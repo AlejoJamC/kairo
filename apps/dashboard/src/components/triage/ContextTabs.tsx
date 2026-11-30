@@ -1,5 +1,6 @@
 // Client and Escalate tabs of the context panel, wired to the open ticket.
 
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getSimilarTickets, escalateTicket } from "@kairo/client-core/endpoints";
@@ -26,6 +27,7 @@ function viewForStatus(status: string): AppView {
 
 export function ClientTabContainer({ loading }: { loading: boolean }) {
   const { t } = useTranslation("dashboard");
+  const formatId = useFormatTicketId();
   const clientProfile = useTriageStore((s) => s.clientProfile);
   const selectedTicketId = useTriageStore((s) => s.selectedTicketId);
   const ticket = useTriageStore((s) => s.tickets.find((entry) => entry.id === s.selectedTicketId) ?? null);
@@ -71,17 +73,17 @@ export function ClientTabContainer({ loading }: { loading: boolean }) {
             entry.status === "resolved" || entry.status === "ai_resolved" ? t("clientPanel.resolved")
             : entry.status === "awaiting_customer" ? t("clientPanel.awaiting")
             : `${ageDays}d`;
-          return { id: entry.id, kind: "compact" as const, code: `KAI-${entry.ticket_number}`, title: entry.subject ?? "—", meta, onOpen: () => void open(entry.id, entry.status) };
+          return { id: entry.id, kind: "compact" as const, code: formatId(entry.ticket_number), title: entry.subject ?? "—", meta, onOpen: () => void open(entry.id, entry.status) };
         }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [clientProfile, selectedTicketId, now, t],
+    [clientProfile, selectedTicketId, now, t, formatId],
   );
   const similarTickets: SourceItem[] = similar.map((row) => {
     const known = useTriageStore.getState().tickets.find((entry) => entry.id === row.ticket_id);
     return {
       id: row.ticket_id,
       kind: "similar" as const,
-      code: known?.ticket_number ? `KAI-${known.ticket_number}` : undefined,
+      code: known?.ticket_number ? formatId(known.ticket_number) : undefined,
       title: row.subject ?? "—",
       meta: t("clientPanel.sameIssue"),
       onOpen: () => void open(row.ticket_id, known?.status ?? null),
@@ -134,6 +136,7 @@ function confidenceTone(value: number | null | undefined): SignalTone {
 
 export function EscalateTabContainer({ ticket, readOnly }: { ticket: Ticket; readOnly: boolean }) {
   const { t } = useTranslation("dashboard");
+  const formatId = useFormatTicketId();
   const slaConfig = useTriageStore((s) => s.operationalSlaConfig);
   const setPendingEscalation = useTriageStore((s) => s.setPendingEscalation);
   const updateClassification = useTriageStore((s) => s.updateClassification);
@@ -163,7 +166,7 @@ export function EscalateTabContainer({ ticket, readOnly }: { ticket: Ticket; rea
     frustrated ? t(`escalatePanel.sentiment.${ticket.sentiment}`, { defaultValue: ticket.sentiment ?? "" }) : null,
   ].filter(Boolean).join(" · ");
 
-  const id = ticket.ticket_number ? `KAI-${ticket.ticket_number}` : "";
+  const id = ticket.ticket_number ? formatId(ticket.ticket_number) : "";
 
   async function submit() {
     if (submitting) return;

@@ -14,6 +14,7 @@ import type { Ticket } from "@kairo/types";
 // SlaBadge are untouched (confirmed by not asserting on them here).
 // ---------------------------------------------------------------------------
 
+vi.mock("@kairo/client-core/hooks/use-ticket-id", () => ({ useFormatTicketId: () => (ticketNumber: number) => `ACM-${ticketNumber}` }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) => `${key}:${opts?.count ?? ""}`,

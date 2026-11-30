@@ -1,6 +1,7 @@
 // Ticket bar and ticket heading: where the agent is in the queue and the
 // subject, classification and SLA of the open ticket.
 
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Ticket, TicketStatus } from "@kairo/types";
@@ -40,6 +41,7 @@ interface TicketHeaderProps {
 
 export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes }: TicketHeaderProps) {
   const { t } = useTranslation("dashboard");
+  const formatId = useFormatTicketId();
   const updateClassification = useTriageStore((s) => s.updateClassification);
   const selectRelativeTicket = useTriageStore((s) => s.selectRelativeTicket);
   const queueIds = useTriageStore((s) => s.queueIds);
@@ -94,7 +96,7 @@ export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes 
     }
   }
 
-  const ticketId = ticket.ticket_number ? `KAI-${ticket.ticket_number}` : "";
+  const ticketId = ticket.ticket_number ? formatId(ticket.ticket_number) : "";
   const statusOptions = STATUS_OPTIONS.map((status) => ({ status, label: t(`ticketStatus.${status}`) }));
 
   const status: ReactNode = (
@@ -159,7 +161,7 @@ export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes 
                   return [{
                     id,
                     priority: entry.priority,
-                    code: entry.ticket_number ? `KAI-${entry.ticket_number}` : "",
+                    code: entry.ticket_number ? formatId(entry.ticket_number) : "",
                     subject: entry.subject ?? "—",
                     age: formatRelativeTime(entry.received_at ?? entry.created_at, t),
                     current: id === ticket.id,

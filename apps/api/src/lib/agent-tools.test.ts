@@ -2,7 +2,7 @@ import { describe, expect, it, mock } from 'bun:test';
 // Application modules validate their environment on import; synthetic values keep this suite independent of file order.
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
 process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-service-role-key';
-const { sharedAgentTools, contractTools, formatInstant, localizeInstants } = await import('./agent-tools');
+const { sharedAgentTools, contractTools, formatInstant, localizeInstants, durationText } = await import('./agent-tools');
 const { AssistantRequestSchema } = await import('./ticket-assistant');
 const { memoryDb } = await import('../test-support/memory-db');
 const { inngestAgentSteps } = await import('./agent-steps');
@@ -107,6 +107,37 @@ describe('shared agent tools', () => {
     expect(result.data['ticket']).not.toHaveProperty('received_at');
   });
 
+  it('writes durations the way a person says them', () => {
+    expect(durationText(0)).toBe('0 min');
+    expect(durationText(59 * 60)).toBe('59 min');
+    expect(durationText(2 * 3_600 + 5 * 60)).toBe('2 h 5 min');
+    expect(durationText(3 * 86_400)).toBe('3 d 0 h 0 min');
+    expect(durationText(198 * 86_400 + 20 * 3_600 + 17 * 60 + 40)).toBe('198 d 20 h 17 min');
+    expect(durationText(-5)).toBe('0 min');
+  });
+
+  it('gives the current time and how long the ticket has been open and overdue, so the model never computes them', async () => {
+    // Opened 3 days before "now"; a P2 ticket is due 4 hours after it opens, so it is overdue by 2 d 20 h.
+    const imported = { ...ticket, created_at: '2026-05-15T22:03:17Z', received_at: '2026-05-15T22:03:17Z', first_response_at: null, resolved_at: null };
+    const db = memoryDb({ tickets: [{ ...imported, account_id: 'account' }], messages: [], ticket_priority_sla_config: [] });
+    const tools = sharedAgentTools({ ...scope, timeZone: 'Europe/Madrid' },
+      { db: db as never, now: () => new Date('2026-05-18T22:03:17Z'), retrieveContext: async () => ({ kbArticles: [], resolvedCases: [], degraded: [] }) });
+    const inspected = await tools.inspect_ticket!.execute({});
+    expect(inspected.data['now']).toBe('19/05/2026 00:03');
+    expect(inspected.data['ticket']).toMatchObject({ operationalSla: { status: 'breached', elapsedText: '3 d 0 h 0 min', overdueText: '2 d 20 h 0 min', remainingText: '0 min' } });
+    expect((await tools.read_conversation!.execute({})).data['now']).toBe('19/05/2026 00:03');
+    const sla = await tools.read_ticket_sla!.execute({});
+    expect(sla.data['now']).toBe('19/05/2026 00:03');
+    expect(sla.data['operational']).toMatchObject({ status: 'breached', overdueText: '2 d 20 h 0 min' });
+  });
+
+  it('stops the clock at the first response and at resolution instead of reading the current time', async () => {
+    const answered = { ...ticket, received_at: '2026-05-15T22:03:17Z', created_at: '2026-05-15T22:03:17Z', first_response_at: '2026-05-15T22:33:17Z', resolved_at: null };
+    const db = memoryDb({ tickets: [{ ...answered, account_id: 'account' }], messages: [] });
+    const result = await sharedAgentTools(scope, { db: db as never, now: () => new Date('2026-05-18T22:03:17Z') }).read_conversation!.execute({});
+    expect(result.data['ticket']).toMatchObject({ operationalSla: { status: 'ok', elapsedText: '30 min', remainingText: '3 h 30 min', overdueText: '0 min' } });
+  });
+
   it('serves the account assistant, without ticket tools, when no ticket is selected', () => {
     const registry = sharedAgentTools({ feature: 'account_assistant', accountId: 'account', userId: 'user' }, { db: database({}).db });
     expect(assistantContract(undefined)).toBe(ACCOUNT_ASSISTANT_CONTRACT);
@@ -119,7 +150,7 @@ describe('shared agent tools', () => {
     const { db, queries } = database({ tickets: ticket, messages: [{ direction: 'inbound', body_plain: 'Please restore access.', received_at: '2026-01-01T00:00:00Z' }] });
     const result = await sharedAgentTools(scope, { db }).read_conversation!.execute({});
     expect(result).toMatchObject({ status: 'completed', authorization: 'read', data: { ticket: { id: 'ticket' }, messages: [{ direction: 'inbound' }] } });
-    expect(queries.map((query) => [query.table, query.filters['account_id']])).toEqual([['tickets', 'account'], ['messages', 'account']]);
+    expect(queries.map((query) => [query.table, query.filters['account_id']])).toEqual([['tickets', 'account'], ['ticket_priority_sla_config', 'account'], ['messages', 'account']]);
   });
 
   it('fails instead of reading when the scope has no ticket', async () => {

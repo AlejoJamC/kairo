@@ -12,7 +12,7 @@ import { listApprovedLearnings } from './operational-learning.js';
 import { suggestReply } from './reply-suggestion.js';
 import { supabase } from './supabase.js';
 import { RESOLVED_STATUSES, TICKET_STATUSES } from '@kairo/types';
-import { computeTicketOperationalSla, buildConfigByPriority } from '@kairo/types';
+import { computeTicketOperationalSla, buildConfigByPriority, type OperationalSlaTiming } from '@kairo/types';
 import { resolveSenderIdentity } from './client-identity.js';
 import { contractualSlaFor } from './sla.js';
 import { retrieveTicketContext, ticketQueryText } from './ticket-context.js';
@@ -44,6 +44,23 @@ export interface AgentToolDeps {
   approvedKnowledge?: typeof approvedWorkflowKnowledge;
   approvedLearnings?: typeof listApprovedLearnings;
   identify?: typeof resolveSenderIdentity;
+  /** The clock the tools read; tests replace it. */
+  now?: () => Date;
+}
+
+/** A length of time written the way a person says it, so the model copies it instead of doing the arithmetic. */
+export function durationText(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const days = Math.floor(total / 86_400);
+  const hours = Math.floor((total % 86_400) / 3_600);
+  const minutes = Math.floor((total % 3_600) / 60);
+  return [days ? `${days} d` : '', days || hours ? `${hours} h` : '', `${minutes} min`].filter(Boolean).join(' ');
+}
+
+/** The operational SLA clock with every duration already written out. */
+function describeTiming(timing: OperationalSlaTiming | null) {
+  return timing && { ...timing, elapsedText: durationText(timing.elapsedSeconds), remainingText: durationText(timing.remainingSeconds),
+    overdueText: durationText(timing.overdueSeconds) };
 }
 
 const noArguments = z.object({}).strict();
@@ -118,18 +135,29 @@ export function sharedAgentTools(scope: AgentToolScope, deps: AgentToolDeps = {}
     const { data } = await db.from('profiles').select('id, name').in('id', unique);
     return new Map((data ?? []).map((row) => [String(row.id), String(row.name ?? '')] as const));
   };
+  const nowIso = () => (deps.now ? deps.now() : new Date()).toISOString();
+  /** The operational SLA clock of the ticket at this moment, from the account's priority configuration. */
+  const operationalSla = async (current: ScopedTicket) => {
+    const { data, error } = await db.from('ticket_priority_sla_config').select('*').eq('account_id', scope.accountId);
+    if (error) return { sla: null, missing: ['sla'] };
+    return { sla: describeTiming(computeTicketOperationalSla(current as never, buildConfigByPriority(data ?? []), nowIso())), missing: [] as string[] };
+  };
   const conversation = async (current: ScopedTicket) => {
-    const { data: history, error } = current.conversation_id
-      ? await db.from('messages').select('direction, body_plain, received_at')
-        .eq('account_id', scope.accountId).eq('conversation_id', current.conversation_id)
-        .order('received_at', { ascending: false }).limit(20)
-      : { data: [], error: null };
+    const [{ sla, missing: slaMissing }, { data: history, error }] = await Promise.all([
+      operationalSla(current),
+      current.conversation_id
+        ? db.from('messages').select('direction, body_plain, received_at')
+          .eq('account_id', scope.accountId).eq('conversation_id', current.conversation_id)
+          .order('received_at', { ascending: false }).limit(20)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
     const truncated = (current.body_plain?.length ?? 0) > 6000 || (history?.length ?? 0) === 20
       || Boolean(history?.some((message) => (message.body_plain?.length ?? 0) > 2000));
     return {
-      ticket: { ...modelTicket(current), body_plain: current.body_plain?.slice(0, 6000) ?? null },
+      now: nowIso(),
+      ticket: { ...modelTicket(current), body_plain: current.body_plain?.slice(0, 6000) ?? null, operationalSla: sla },
       messages: (history ?? []).reverse().map((message) => ({ ...message, body_plain: message.body_plain?.slice(0, 2000) ?? null })),
-      missing: [...(current.body_plain ? [] : ['message_body']), ...(error ? ['message_history'] : []), ...(truncated ? ['truncated_context'] : [])],
+      missing: [...(current.body_plain ? [] : ['message_body']), ...(error ? ['message_history'] : []), ...(truncated ? ['truncated_context'] : []), ...slaMissing],
     };
   };
   const context = async (current: ScopedTicket) => (deps.retrieveContext ?? retrieveTicketContext)({
@@ -177,7 +205,7 @@ export function sharedAgentTools(scope: AgentToolScope, deps: AgentToolDeps = {}
         const [thread, knowledge] = await Promise.all([conversation(current), context(current)]);
         const missing = [...knowledge.degraded, ...thread.missing];
         return { status: 'completed', authorization: 'read',
-          data: { ticket: thread.ticket, messages: thread.messages, knowledge: knowledge.kbArticles, resolvedCases: knowledge.resolvedCases },
+          data: { now: thread.now, ticket: thread.ticket, messages: thread.messages, knowledge: knowledge.kbArticles, resolvedCases: knowledge.resolvedCases },
           missing, needsReview: missing.length > 0 || Boolean(current.abstain) };
       },
     },
@@ -188,7 +216,7 @@ export function sharedAgentTools(scope: AgentToolScope, deps: AgentToolDeps = {}
         const current = await ticket();
         if (!current) return failed(['ticket']);
         const thread = await conversation(current);
-        return read({ ticket: thread.ticket, messages: thread.messages }, thread.missing);
+        return read({ now: thread.now, ticket: thread.ticket, messages: thread.messages }, thread.missing);
       },
     },
     {
@@ -299,8 +327,8 @@ export function sharedAgentTools(scope: AgentToolScope, deps: AgentToolDeps = {}
           db.from('tenant_sla_rules').select('id, ticket_type, plan_tier, response_hours, resolution_hours').eq('account_id', scope.accountId),
         ]);
         if (config.error || rules.error) return failed(['sla']);
-        return read({ priority: current.priority, dueAt: current.sla_due_at, breached: current.sla_breached, firstResponseAt: current.first_response_at,
-          resolvedAt: current.resolved_at, operational: computeTicketOperationalSla(current as never, buildConfigByPriority(config.data ?? [])),
+        return read({ now: nowIso(), priority: current.priority, dueAt: current.sla_due_at, breached: current.sla_breached, firstResponseAt: current.first_response_at,
+          resolvedAt: current.resolved_at, operational: describeTiming(computeTicketOperationalSla(current as never, buildConfigByPriority(config.data ?? []), nowIso())),
           contractual: contractualSlaFor(rules.data ?? [], current.ticket_type, null) });
       },
     },

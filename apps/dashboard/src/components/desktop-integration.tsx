@@ -2,6 +2,7 @@
 // counter on the app icon and the system notifications. It draws nothing in the
 // window; the OS draws all three from what the app already knows.
 
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
@@ -51,6 +52,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
   const host = getPlatform().host;
   const { t, i18n } = useTranslation(["dashboard"]);
   const { signOut } = useAuth();
+  const formatId = useFormatTicketId();
   const { language, setLanguage } = useLocale();
   const tickets = useTriageStore((state) => state.tickets);
   const selectedId = useTriageStore((state) => state.selectedTicketId);
@@ -61,7 +63,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
   const contextTab = useAppCommands((state) => state.contextTab);
   const composerEmpty = useAppCommands((state) => state.composerEmpty);
   const selected = tickets.find((ticket) => ticket.id === selectedId) ?? null;
-  const selectedShortId = selected?.ticket_number ? `KAI-${selected.ticket_number}` : null;
+  const selectedShortId = selected?.ticket_number ? formatId(selected.ticket_number) : null;
 
   // Reaching the app puts the window at the app size, in the middle of the screen. The sign-in hand-off
   // reloads the window, so the sign-in view is gone before it can restore the size it shrank.
@@ -225,7 +227,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
         const { status, seconds } = slaDisplay(timing);
         next.set(ticket.id, status);
         if (!previous || previous.get(ticket.id) === status || status === "onTime") continue;
-        const id = ticket.ticket_number ? `KAI-${ticket.ticket_number}` : ticket.id;
+        const id = ticket.ticket_number ? formatId(ticket.ticket_number) : ticket.id;
         const subject = ticket.subject ?? "—";
         const client = ticket.from_name ?? ticket.from_email ?? "—";
         const minutes = Math.max(0, Math.floor(seconds / 60));
@@ -239,7 +241,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
     check();
     const timer = setInterval(check, SLA_CHECK_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [slaConfig, t]);
+  }, [slaConfig, t, formatId]);
 
   return null;
 }

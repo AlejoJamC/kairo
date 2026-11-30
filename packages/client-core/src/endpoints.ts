@@ -147,6 +147,8 @@ export const completeOnboarding = (industry: string | null, businessContext: str
 export const getCurrentAccount = () => apiCall("/bff/account/current");
 export const updateAccountBusinessContext = (accountId: string, businessContext: string) =>
   apiCall("/bff/account/current", patch({ account_id: accountId, business_context: businessContext }));
+export const updateAccountTicketPrefix = (accountId: string, ticketPrefix: string) =>
+  apiCall("/bff/account/current", patch({ account_id: accountId, ticket_prefix: ticketPrefix }));
 
 /** Records, once, that the onboarding setup was shown to the owner. */
 export const markOnboardingOffered = () => apiCall("/bff/onboarding/offered/", post());

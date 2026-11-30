@@ -137,7 +137,7 @@ export async function fanOutNoteMentions(
         : plainBody;
 
     // `title` carries ONLY the author's display name — the sentence ("X
-    // mentioned you in KAI-T-1247") is composed client-side from the i18n
+    // mentioned you in KAI-1247") is composed client-side from the i18n
     // catalog plus the ticket's short_id, so mention notifications are
     // properly localized instead of server-rendered Spanish (the debt KAI-168
     // left behind for `sla_escalation`).

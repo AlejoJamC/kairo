@@ -9,7 +9,7 @@ const ENV_KEY = "FEATURE_FLAG_ENABLE_TICKET_ACKNOWLEDGEMENT";
 const renderAcknowledgementMock = mock((vars: Record<string, unknown>) => `<html>${JSON.stringify(vars)}</html>`);
 mock.module("../emails/registry.js", () => ({
   renderAcknowledgement: renderAcknowledgementMock,
-  buildTicketId: (n: number) => `KAI-${n}`,
+  buildTicketId: (n: number, prefix: string) => (prefix ? `${prefix}-${n}` : String(n)),
 }));
 
 let resolvedUrls = {
@@ -29,6 +29,7 @@ mock.module("../emails/format.js", () => ({
 
 let gmailEmail = "support@acme.com";
 let channelAddresses: string[] = [];
+let accountPrefix = "ACM";
 const getGmailEmailByAccountMock = mock(() => Promise.resolve(gmailEmail));
 mock.module("./gmail-token.js", () => ({
   getGmailEmailByAccount: getGmailEmailByAccountMock,
@@ -85,6 +86,14 @@ function makeSupabaseStub(opts: Partial<SupabaseStub> = {}) {
         };
         return chain;
       }
+      if (table === "accounts") {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: async () => ({ data: { ticket_prefix: accountPrefix }, error: null }),
+        };
+        return chain;
+      }
       return {
         insert: (payload: Record<string, unknown>) => {
           state.inserted.push(payload);
@@ -124,6 +133,7 @@ beforeEach(() => {
   };
   gmailEmail = "support@acme.com";
   channelAddresses = [];
+  accountPrefix = "ACM";
 });
 
 describe("maybeSendTicketAcknowledgement — guards", () => {
@@ -242,7 +252,7 @@ describe("maybeSendTicketAcknowledgement — happy path", () => {
     expect(renderAcknowledgementMock).toHaveBeenCalledTimes(1);
     const vars = renderAcknowledgementMock.mock.calls[0][0] as Record<string, unknown>;
     expect(vars.customer_name).toBe("Jane");
-    expect(vars.ticket_id).toBe("KAI-453");
+    expect(vars.ticket_id).toBe("ACM-453");
     expect(vars.ticket_subject).toBe("Order issue");
     expect(vars.ticket_category).toBe("billing");
     expect(vars.ticket_created_at).toBe(`formatted(${BASE_ARGS.receivedAt})`);
@@ -270,9 +280,23 @@ describe("maybeSendTicketAcknowledgement — happy path", () => {
     expect(event.data.accountId).toBe("acc-1");
     expect(event.data.provider).toBe("gmail");
     expect(event.data.to).toBe("jane@example.com");
-    expect(event.data.subject).toBe("Re: Order issue [KAIRO-453]");
+    expect(event.data.subject).toBe("Re: Order issue [ACM-453]");
     expect(event.data.threadExternalId).toBe("thread-1");
     expect(event.data.inReplyToExternalId).toBe("<msg-1@mail.gmail.com>");
+  });
+
+  it("sends no token and shows the number alone while the account has not set a prefix", async () => {
+    process.env[ENV_KEY] = "true";
+    accountPrefix = "";
+    const { client } = makeSupabaseStub();
+
+    const result = await maybeSendTicketAcknowledgement({ ...BASE_ARGS, supabase: client as never });
+
+    expect(result).toEqual({ sent: true });
+    const vars = renderAcknowledgementMock.mock.calls[0][0] as Record<string, unknown>;
+    expect(vars.ticket_id).toBe("453");
+    const event = inngestSendMock.mock.calls[0][0] as { data: Record<string, unknown> };
+    expect(event.data.subject).toBe("Re: Order issue");
   });
 
   it("falls back to the local part of the recipient email when customerDisplayName is null", async () => {

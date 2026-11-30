@@ -3,7 +3,7 @@
 // Called through `runTicketCreatedFollowUps` right after a NEW ticket is
 // persisted, whichever flow created it. Renders `acknowledgement.html`
 // (KAI-244) and sends it via the outbox (ADR-023 §1) so the customer gets
-// their `KAI-n` ticket number.
+// their ticket id.
 //
 // Guards (in priority order, first one matching aborts the send):
 //   1. Feature flag — `enable_ticket_acknowledgement`, OFF by default.
@@ -26,6 +26,7 @@ import { renderAcknowledgement, buildTicketId } from "../emails/registry.js";
 import { resolveEmailUrls } from "../emails/urls.js";
 import { formatEmailDate } from "../emails/format.js";
 import { buildKairoToken, appendKairoToken } from "./ticket-traceability.js";
+import { readTicketPrefix } from "./ticket-prefix.js";
 import { buildPlainBody } from "./template-renderer.js";
 import { linkMessageToTicket } from "./ticket-messages.js";
 import { getGmailEmailByAccount } from "./gmail-token.js";
@@ -117,7 +118,8 @@ export async function maybeSendTicketAcknowledgement(
     accountId: args.accountId,
   });
 
-  const ticketIdHuman = buildTicketId(args.ticketNumber);
+  const prefix = await readTicketPrefix(args.supabase, args.accountId);
+  const ticketIdHuman = buildTicketId(args.ticketNumber, prefix);
   const customerName = args.customerDisplayName ?? recipient.split("@")[0] ?? "";
 
   const bodyHtml = renderAcknowledgement({
@@ -129,12 +131,12 @@ export async function maybeSendTicketAcknowledgement(
     ticket_created_at: formatEmailDate(args.receivedAt),
   });
 
-  const kairoToken = buildKairoToken(args.ticketNumber);
+  const kairoToken = buildKairoToken(args.ticketNumber, prefix);
   const plainBody = `Hola ${customerName},\n\nHemos recibido tu mensaje y creado el ticket ${ticketIdHuman}. Nuestro equipo lo revisará en breve.`;
   const bodyPlain = buildPlainBody({ body: plainBody, kairoToken, signaturePlain: null });
 
   const baseSubject = args.subject.startsWith("Re:") ? args.subject : `Re: ${args.subject}`;
-  const subject = appendKairoToken(baseSubject, args.ticketNumber);
+  const subject = appendKairoToken(baseSubject, args.ticketNumber, prefix);
 
   const nowIso = now.toISOString();
 

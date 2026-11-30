@@ -64,6 +64,7 @@ export async function ingestMessages(
     return total;
   }
 
+  const ticketPrefix = await deps.readTicketPrefix(deps.db, accountId);
   let ticketsCreated = 0;
   let ticketsReopened = 0;
   let skipped = 0;
@@ -146,7 +147,7 @@ export async function ingestMessages(
     }
     try {
       let resolvedConversationId: string | undefined;
-      const kairoTicketNumber = deps.extractLastKairoToken(subject);
+      const kairoTicketNumber = deps.extractLastKairoToken(subject, ticketPrefix);
       if (kairoTicketNumber !== null) {
         const existingTicket = await deps.findTicketByKairoToken(deps.db, accountId, kairoTicketNumber);
         if (existingTicket?.conversationId) {

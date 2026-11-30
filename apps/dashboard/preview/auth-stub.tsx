@@ -9,6 +9,7 @@ const value = {
   profile,
   userRole: "owner" as DashboardRole,
   accountId: "acct-1",
+  ticketPrefix: "",
   isAdmin: true,
   loading: false,
   signOut: async () => undefined,

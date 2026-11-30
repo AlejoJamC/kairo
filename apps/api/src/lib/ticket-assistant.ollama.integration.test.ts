@@ -48,6 +48,8 @@ const db = memoryDb({
 });
 const deps: TicketAssistantDeps = {
   db: db as unknown as NonNullable<TicketAssistantDeps['db']>,
+  // Three days after the ticket was opened: a P2 ticket is then overdue by 2 d 20 h.
+  now: () => new Date('2026-05-18T22:03:17Z'),
   resolveContext: async () => ({ language: 'en', tenantMailbox: 'support@acme.com', tenantMailboxes: ['support@acme.com'],
     businessContext: 'Acme provides customer support software.' }) as never,
   retrieveContext: async () => ({ kbArticles: [article], resolvedCases: [], degraded: [] }),

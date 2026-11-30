@@ -68,8 +68,12 @@ const escalatedVars: EscalatedVars = {
 };
 
 describe("buildTicketId", () => {
-  it("formats KAI-<ticket_number>", () => {
-    expect(buildTicketId(453)).toBe("KAI-453");
+  it("formats <prefix>-<ticket_number>", () => {
+    expect(buildTicketId(453, "ACM")).toBe("ACM-453");
+  });
+
+  it("is the number alone without a prefix", () => {
+    expect(buildTicketId(453, "")).toBe("453");
   });
 });
 

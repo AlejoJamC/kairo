@@ -49,6 +49,15 @@ describe('Field', () => {
     expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBeNull()
   })
 
+  it('keeps the invalid state a control already has, with no message under it', () => {
+    renderUi(
+      <Field label="Prefix">
+        <FieldInput invalid />
+      </Field>,
+    )
+    expect(screen.getByLabelText('Prefix').getAttribute('aria-invalid')).toBe('true')
+  })
+
   it('shows a unit, or a spinner while checking', () => {
     const { container, rerender } = renderUi(
       <Field label="Delay" unit="min">

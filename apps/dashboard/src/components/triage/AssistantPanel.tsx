@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { EMPTY_CHAT, useAssistantChats, type AssistantAnswer } from "@kairo/client-core/stores/assistant-chat-store";
 import { useAuth } from "@kairo/client-core/auth";
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useAppCommands } from "@/lib/app-commands";
 import { ASSISTANT_OPEN_CHAT_ENABLED } from "@/lib/panel-flags";
 import { AskBox, AssistantEmpty, AssistantMark, AssistantTurn, Bold, Box, Button, DraftCard as DraftCardView, FollowUps, Icon, InlineCode, PromptStarters, SourceList, Text, UserTurn, type IconName } from "@kairo/ui";
@@ -52,7 +53,7 @@ const ArticleSchema = z.object({ id: z.string(), title: z.string().optional(), c
 const TicketRowSchema = z.object({ id: z.string(), subject: z.string().nullable().optional() });
 
 /** The articles and cases the assistant's reads brought back, deduplicated, as the sources of its answer. */
-function citationsFrom(operations: { tool: string; result: { status: string; data: Record<string, unknown> } }[], labels: { article: string; resolved: string; ticket: string }): Citation[] {
+function citationsFrom(operations: { tool: string; result: { status: string; data: Record<string, unknown> } }[], labels: { article: string; resolved: string; ticket: string; formatId: (ticketNumber: number) => string }): Citation[] {
   const found = new Map<string, Citation>();
   for (const { result, tool } of operations) {
     if (result.status !== "completed") continue;
@@ -62,7 +63,7 @@ function citationsFrom(operations: { tool: string; result: { status: string; dat
     }
     const cases = z.array(CaseSchema).safeParse(result.data["resolvedCases"]);
     for (const c of cases.success ? cases.data : []) {
-      found.set(`case:${c.id}`, { kind: "ticket", id: c.ticketNumber === undefined ? "" : `KAI-T-${c.ticketNumber}`, title: c.subject ?? "", meta: labels.resolved });
+      found.set(`case:${c.id}`, { kind: "ticket", id: c.ticketNumber === undefined ? "" : labels.formatId(c.ticketNumber), title: c.subject ?? "", meta: labels.resolved });
     }
     const tickets = tool === "list_account_tickets" ? z.array(TicketRowSchema).safeParse(result.data["tickets"]) : null;
     for (const row of tickets?.success ? tickets.data : []) {
@@ -192,6 +193,7 @@ export function AssistantPanel() {
   }, [focusPending, selectedTicket, accountMode, clearFocus]);
 
   const { user } = useAuth();
+  const formatId = useFormatTicketId();
   const chatKey = `${user?.id ?? "anonymous"}:${selectedTicketId ?? "account"}`;
   const chat = useAssistantChats((state) => state.chats[chatKey]) ?? EMPTY_CHAT;
   const { turns, busy, draft } = chat;
@@ -247,7 +249,7 @@ export function AssistantPanel() {
           detail: t(`ai.assistantOperation_${operation.result.status}`),
         })),
         prose: [{ type: 'p', text: result.text }],
-        citations: citationsFrom(result.operations, { article: t('ai.assistantSourceArticle'), resolved: t('ai.assistantSourceCase'), ticket: t('ai.assistantSourceTicket') }),
+        citations: citationsFrom(result.operations, { article: t('ai.assistantSourceArticle'), resolved: t('ai.assistantSourceCase'), ticket: t('ai.assistantSourceTicket'), formatId }),
         ...(proposal.success ? { draft: { subject, body: proposal.data.suggestion } } : {}),
       };
       useAssistantChats.getState().addAnswer(key, answer);
@@ -269,7 +271,7 @@ export function AssistantPanel() {
     );
   }
 
-  const ticketLabel = selectedTicket ? `KAI-T-${selectedTicket.ticket_number}` : "";
+  const ticketLabel = selectedTicket ? formatId(selectedTicket.ticket_number) : "";
   const senderName  = selectedTicket ? selectedTicket.from_name ?? selectedTicket.from_email ?? t("ai.assistantUnknownSender") : "";
   const empty = turns.length === 0;
 
