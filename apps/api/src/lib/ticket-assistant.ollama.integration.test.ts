@@ -17,6 +17,9 @@ const ticket = { id: ticketId, subject: 'Cannot export', body_plain: 'The export
 const article = { id: 'acme-article', title: 'Repair export configuration',
   content: 'Open Settings, enable exports, then retry the export button.', tags: [], similarity: 0.9 };
 
+const resolvedCase = { id: 'acme-case', ticketNumber: 3, subject: 'Export button stuck', resolvedAt: '2026-06-01T10:00:00Z',
+  resolutionSummary: 'Enabled exports in settings', similarity: 0.82 };
+
 const AGENT = '11111111-1111-4111-8111-111111111111';
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const sender = 'client@outside.com';
@@ -52,7 +55,7 @@ const deps: TicketAssistantDeps = {
   now: () => new Date('2026-05-18T22:03:17Z'),
   resolveContext: async () => ({ language: 'en', tenantMailbox: 'support@acme.com', tenantMailboxes: ['support@acme.com'],
     businessContext: 'Acme provides customer support software.' }) as never,
-  retrieveContext: async () => ({ kbArticles: [article], resolvedCases: [], degraded: [] }),
+  retrieveContext: async () => ({ kbArticles: [article], resolvedCases: [resolvedCase], degraded: [] }),
   tenantSettings: async () => ({ businessContext: 'Acme provides customer support software.', language: 'en' }) as never,
   approvedKnowledge: async () => [],
   approvedLearnings: async () => [],

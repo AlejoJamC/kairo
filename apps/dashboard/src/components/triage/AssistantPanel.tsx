@@ -8,13 +8,13 @@ import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { EMPTY_CHAT, useAssistantChats, type AssistantAnswer } from "@kairo/client-core/stores/assistant-chat-store";
 import { useAuth } from "@kairo/client-core/auth";
 import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
+import { citationsFrom, TOOL_LABELS } from "./assistant-tools";
 import { useAppCommands } from "@/lib/app-commands";
 import { ASSISTANT_OPEN_CHAT_ENABLED } from "@/lib/panel-flags";
 import { AskBox, AssistantEmpty, AssistantMark, AssistantTurn, Bold, Box, Button, DraftCard as DraftCardView, FollowUps, Icon, InlineCode, PromptStarters, SourceList, Text, UserTurn, type IconName } from "@kairo/ui";
 
 // ── Types ───────────────────────────────────────────────────────────────────
 type Answer = AssistantAnswer;
-type Citation = NonNullable<Answer["citations"]>[number];
 /** Requests in flight by conversation: a request outlives a ticket switch and lands in its own chat. */
 const inFlight = new Map<string, AbortController>();
 
@@ -44,34 +44,6 @@ const ACCOUNT_STARTERS: { id: string; icon: IconName; labelKey: AccountStarterKe
   { id: "knowledge", icon: "knowledge", labelKey: "ai.assistantAccountStarterKnowledge" },
   { id: "recent",    icon: "activity",  labelKey: "ai.assistantAccountStarterRecent"    },
 ];
-const TOOL_LABELS = {
-  inspect_ticket: "ai.assistantToolInspect", draft_reply: "ai.assistantToolDraft", read_account_memory: "ai.assistantToolMemory",
-  search_similar_cases: "ai.assistantToolSimilar", list_account_tickets: "ai.assistantToolTickets",
-} as const;
-const CaseSchema = z.object({ id: z.string(), ticketNumber: z.number().optional(), subject: z.string().nullable().optional() });
-const ArticleSchema = z.object({ id: z.string(), title: z.string().optional(), content: z.string().optional() });
-const TicketRowSchema = z.object({ id: z.string(), subject: z.string().nullable().optional() });
-
-/** The articles and cases the assistant's reads brought back, deduplicated, as the sources of its answer. */
-function citationsFrom(operations: { tool: string; result: { status: string; data: Record<string, unknown> } }[], labels: { article: string; resolved: string; ticket: string; formatId: (ticketNumber: number) => string }): Citation[] {
-  const found = new Map<string, Citation>();
-  for (const { result, tool } of operations) {
-    if (result.status !== "completed") continue;
-    const articles = z.array(ArticleSchema).safeParse(tool === "inspect_ticket" ? result.data["knowledge"] : result.data["approvedKnowledge"]);
-    for (const a of articles.success ? articles.data : []) {
-      found.set(`kb:${a.id}`, { kind: "kb", id: "KB", title: a.title ?? (a.content ?? "").slice(0, 80), meta: labels.article });
-    }
-    const cases = z.array(CaseSchema).safeParse(result.data["resolvedCases"]);
-    for (const c of cases.success ? cases.data : []) {
-      found.set(`case:${c.id}`, { kind: "ticket", id: c.ticketNumber === undefined ? "" : labels.formatId(c.ticketNumber), title: c.subject ?? "", meta: labels.resolved });
-    }
-    const tickets = tool === "list_account_tickets" ? z.array(TicketRowSchema).safeParse(result.data["tickets"]) : null;
-    for (const row of tickets?.success ? tickets.data : []) {
-      found.set(`ticket:${row.id}`, { kind: "ticket", id: "", title: row.subject ?? "", meta: labels.ticket });
-    }
-  }
-  return [...found.values()].slice(0, 8);
-}
 const ProposalSchema = z.object({ suggestion: z.string(), proposalId: z.string(), referencedKbArticles: z.array(z.string()) });
 
 function renderInline(text: string): ReactNode[] {

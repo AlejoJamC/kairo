@@ -138,6 +138,26 @@ describe('shared agent tools', () => {
     expect(result.data['ticket']).toMatchObject({ operationalSla: { status: 'ok', elapsedText: '30 min', remainingText: '3 h 30 min', overdueText: '0 min' } });
   });
 
+  it('finds the resolved cases that resemble the ticket, and says when retrieval was degraded', async () => {
+    const db = memoryDb({ tickets: [{ ...ticket, account_id: 'account' }] });
+    const resolvedCase = { id: 'case-1', ticketNumber: 3, subject: 'Export button stuck', resolvedAt: '2026-06-01T10:00:00Z', resolutionSummary: 'Enabled exports in settings', similarity: 0.82 };
+    const found = await sharedAgentTools(scope, { db: db as never, retrieveContext: async () => ({ kbArticles: [], resolvedCases: [resolvedCase], degraded: [] }) }).search_similar_cases!.execute({});
+    expect(found).toMatchObject({ status: 'completed', authorization: 'read', data: { resolvedCases: [{ id: 'case-1', resolutionSummary: 'Enabled exports in settings' }] }, missing: [] });
+
+    const degraded = await sharedAgentTools(scope, { db: db as never, retrieveContext: async () => ({ kbArticles: [], resolvedCases: [], degraded: ['embedding_unavailable'] }) }).search_similar_cases!.execute({});
+    expect(degraded).toMatchObject({ status: 'completed', data: { resolvedCases: [] }, missing: ['embedding_unavailable'], needsReview: true });
+  });
+
+  it('finds no similar cases outside its ticket or account', async () => {
+    const other = memoryDb({ tickets: [{ ...ticket, account_id: 'other-account' }] });
+    const retrieve = mock(async () => ({ kbArticles: [], resolvedCases: [], degraded: [] }));
+    expect(await sharedAgentTools(scope, { db: other as never, retrieveContext: retrieve }).search_similar_cases!.execute({}))
+      .toEqual({ status: 'failed', authorization: 'denied', data: {}, missing: ['ticket'], needsReview: true });
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(await sharedAgentTools({ feature: 'synthetic_block', accountId: 'account' }, { db: database({}).db }).search_similar_cases!.execute({}))
+      .toMatchObject({ status: 'failed', missing: ['ticket'] });
+  });
+
   it('serves the account assistant, without ticket tools, when no ticket is selected', () => {
     const registry = sharedAgentTools({ feature: 'account_assistant', accountId: 'account', userId: 'user' }, { db: database({}).db });
     expect(assistantContract(undefined)).toBe(ACCOUNT_ASSISTANT_CONTRACT);

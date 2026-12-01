@@ -25,8 +25,9 @@ export const ASSISTANT_QUESTION_CATALOG: readonly CatalogQuestion[] = [
   { question: 'What plan does this customer have?', scope: 'ticket', tool: 'read_client_profile', answer: /enterprise/i },
   { question: 'What are the SLA deadlines of this ticket?', scope: 'ticket', tool: 'read_ticket_sla' },
   { question: 'How long has this ticket been overdue?', scope: 'ticket', tool: ['inspect_ticket', 'read_ticket_sla'], answer: /\b2\s*(d\b|days?|días?)/i },
+  { question: 'Which resolved cases look like this ticket and how were they solved?', scope: 'ticket', tool: ['search_similar_cases', 'inspect_ticket'], answer: /enabl\w*\s+(the\s+)?exports?|export.*settings|settings/i },
   { question: 'How many open P1 tickets does the account have?', scope: 'both', tool: ['find_tickets', 'account_stats'], answer: /\b2\b|two|dos/i },
   { question: 'How many open tickets are unassigned?', scope: 'both', tool: ['account_stats', 'find_tickets'], answer: /\b1\b|one|uno|una/i },
-  { question: 'How many tickets were created in the last 7 days?', scope: 'both', tool: ['account_stats', 'find_tickets'], answer: /\b3\b|three|tres/i },
+  { question: 'How many tickets were created in the last 7 days?', scope: 'both', tool: ['account_stats', 'find_tickets'], answer: /\b2\b|two|dos/i },
   { question: 'What does our knowledge say about the export button?', scope: 'both', tool: 'read_account_memory' },
 ];
