@@ -25,6 +25,7 @@
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { formatTicketId } from "@kairo/types";
 import { sanitizeHtml } from "../lib/template-renderer.js";
 import type {
   AcknowledgementVars,
@@ -86,9 +87,9 @@ function resolveVariables(html: string, vars: Record<string, string>, templateNa
   });
 }
 
-/** Build the human ticket id, e.g. `KAI-453`, from `tickets.ticket_number`. */
-export function buildTicketId(ticketNumber: number): string {
-  return `KAI-${ticketNumber}`;
+/** Build the human ticket id from the account's prefix and `tickets.ticket_number`. */
+export function buildTicketId(ticketNumber: number, prefix: string): string {
+  return formatTicketId(ticketNumber, prefix);
 }
 
 export function renderAcknowledgement(vars: AcknowledgementVars): string {

@@ -41,6 +41,13 @@ export * from './prompt-suggestions'
 export * from './status-chip'
 export * from './sla-indicator'
 export * from './rich-text'
+export * from './citation'
+export * from './ticket-brief'
+export * from './next-step'
+export * from './action-card'
+export * from './slash-commands'
+export * from './context-sources'
+export * from './assistant-header'
 export * from './ticket-row'
 export * from './note-card'
 export * from './thread-message'
@@ -70,3 +77,4 @@ export * from "./pricing-table";
 export * from "./product-frame";
 export * from "./section";
 export * from "./top-nav";
+export * from './scroll-jump'

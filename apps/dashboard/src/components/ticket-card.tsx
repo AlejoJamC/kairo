@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useTranslation } from "react-i18next";
 import type { Ticket } from "@kairo/types";
 import { computeTicketOperationalSla } from "@kairo/types";
@@ -110,6 +111,7 @@ export function TicketCard({
   onOpenHistory,
 }: TicketCardProps) {
   const { t } = useTranslation("dashboard");
+  const formatId = useFormatTicketId();
   const [hovered, setHovered] = useState(false);
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressFired = useRef(false);
@@ -151,7 +153,7 @@ export function TicketCard({
       onMouseLeave={() => setHovered(false)}
     >
       <TicketRow
-        code={ticket.ticket_number ? `KAI-${ticket.ticket_number}` : ""}
+        code={ticket.ticket_number ? formatId(ticket.ticket_number) : ""}
         subject={ticket.subject ?? ""}
         priority={ticket.priority}
         escalated={ticket.status === "escalated"}

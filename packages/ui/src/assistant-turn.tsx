@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
-import { Button } from './button'
+import { Button, IconButton } from './button'
 import { Callout } from './callout'
+import { Icon, type IconName } from './icon'
 import { KairoCharacter } from './kairo-character'
 import { Box, Text } from './layout'
 import { ReasoningSteps, type ProgressStep, type ReasoningPhase } from './progress-steps'
 
 // The Kairo Assistant conversation in the context panel: the empty state, the
-// agent's question and the assistant's answer. The answer body, draft card,
-// sources and follow-ups are slots, so every answer type shares one frame.
+// agent's question and the assistant's answer. The answer body, its result,
+// follow-ups and footer are slots, so every answer type shares one frame.
 
 type AssistantMarkProps = { size?: number }
 
@@ -57,7 +58,7 @@ function UserTurn({ children }: { children: ReactNode }) {
       <Text
         tag="div"
         display="block"
-        maxWidth="85%"
+        maxWidth="86%"
         paddingVertical={8}
         paddingHorizontal={12}
         borderTopLeftRadius={12}
@@ -75,29 +76,71 @@ function UserTurn({ children }: { children: ReactNode }) {
   )
 }
 
+type AnswerFooterProps = {
+  copyLabel: string
+  onCopy?: () => void
+  /** A label is needed only where its handler is given. */
+  helpfulLabel?: string
+  onHelpful?: () => void
+  notHelpfulLabel?: string
+  onNotHelpful?: () => void
+  regenerateLabel?: string
+  onRegenerate?: () => void
+  /** Where the answer comes from: "2 sources · [model]", or "Stripe · read-only until confirmed". */
+  provenance: string
+}
+
+/** The footer of a finished answer. A button without a handler is not offered. */
+function AnswerFooter({ copyLabel, onCopy, helpfulLabel, onHelpful, notHelpfulLabel, onNotHelpful, regenerateLabel, onRegenerate, provenance }: AnswerFooterProps) {
+  const actions: [string | undefined, IconName, (() => void) | undefined][] = [
+    [copyLabel, 'copy', onCopy],
+    [helpfulLabel, 'thumbsUp', onHelpful],
+    [notHelpfulLabel, 'thumbsDown', onNotHelpful],
+    [regenerateLabel, 'refresh', onRegenerate],
+  ]
+  return (
+    <Box display="flex" alignItems="center" gap={2} marginLeft={-4}>
+      {actions.map(([label, icon, onPress]) =>
+        onPress && label ? (
+          <IconButton key={icon} label={label} title={label} size="sm" onPress={onPress}>
+            <Icon name={icon} size={13} />
+          </IconButton>
+        ) : null,
+      )}
+      <Box flexGrow={1} />
+      <Text font="mono" fontSize={10.5} color={tokens['text.tertiary']}>
+        {provenance}
+      </Text>
+    </Box>
+  )
+}
+
 type AssistantTurnProps = {
   steps: readonly ProgressStep[]
   phase: ReasoningPhase
   stepsLabels: { thinking: string; writing: string; done: string }
   /** The answer text blocks. */
   children?: ReactNode
-  /** Draft card for draft answers. Shown when the answer is done. */
+  /** The result: a DraftCard or an ActionCard. Shown when the answer is done. */
   draft?: ReactNode
   /** SourceList. Shown when the answer is done. */
   sources?: ReactNode
   /** FollowUps. Shown when the answer is done. */
   followUps?: ReactNode
+  /** AnswerFooter. Shown when the answer is done. */
+  footer?: ReactNode
   /** The answer failed: a callout with Retry replaces the answer. */
   error?: { message: string; retryLabel: string; onRetry: () => void }
 }
 
-function AssistantTurn({ steps, phase, stepsLabels, children, draft, sources, followUps, error }: AssistantTurnProps) {
+function AssistantTurn({ steps, phase, stepsLabels, children, draft, sources, followUps, footer, error }: AssistantTurnProps) {
   const done = phase === 'done' && !error
   return (
-    <Box display="flex" gap={9} marginBottom={20}>
+    // Busy while it is written, so a live conversation announces it once it is finished.
+    <Box display="flex" gap={9} marginBottom={18} aria-busy={phase !== 'done' && !error}>
       <AssistantMark size={24} />
-      <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} paddingTop={1}>
-        <ReasoningSteps steps={steps} phase={phase} labels={stepsLabels} />
+      <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} paddingTop={2}>
+        {(steps.length > 0 || (phase !== 'done' && !error)) && <ReasoningSteps steps={steps} phase={phase} labels={stepsLabels} />}
         {error ? (
           <Box display="flex" flexDirection="column" alignItems="flex-start" gap={8}>
             <Callout tone="error">{error.message}</Callout>
@@ -106,21 +149,18 @@ function AssistantTurn({ steps, phase, stepsLabels, children, draft, sources, fo
             </Button>
           </Box>
         ) : (
-          <>
-            {children}
-            {done && draft && (
-              <Box fadeIn marginTop={2} marginBottom={11}>
-                {draft}
-              </Box>
-            )}
-            {done && sources && <Box marginBottom={12}>{sources}</Box>}
+          <Box display="flex" flexDirection="column" gap={10}>
+            {children && <Box>{children}</Box>}
+            {done && draft && <Box fadeIn>{draft}</Box>}
+            {done && sources && <Box>{sources}</Box>}
             {done && followUps && <Box fadeIn>{followUps}</Box>}
-          </>
+            {done && footer && <Box fadeIn>{footer}</Box>}
+          </Box>
         )}
       </Box>
     </Box>
   )
 }
 
-export { AssistantMark, AssistantEmpty, UserTurn, AssistantTurn }
-export type { AssistantMarkProps, AssistantEmptyProps, AssistantTurnProps }
+export { AssistantMark, AssistantEmpty, UserTurn, AssistantTurn, AnswerFooter }
+export type { AssistantMarkProps, AssistantEmptyProps, AssistantTurnProps, AnswerFooterProps }

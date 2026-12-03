@@ -7,7 +7,7 @@ Lists where an answer comes from or which tickets are related.
 ## Variants
 
 - Row (`.mini`): `border.default`, `radius.field`, padding 9px 10px, 10px gap, 12.5px, `surface.panel`. Rows stack with a 6px gap under a `label` header.
-- Source row (assistant-turn): 22px icon with 6px radius, mono ID, mono meta on the right, 12.5px title with ellipsis below. Ticket: ticket icon in `accent.ink` on `accent.soft`, meta in `accent.ink` when it opens ("same issue") and in `text.tertiary` when it does not ("current thread"). Client: person icon in `text.secondary` on `surface.hover`, title "[Client] · N tickets", meta "draft" or —; does not open.
+- Source row: not used by assistant-turn, which cites its sources inline with citation and counts them in the answer footer. 22px icon with 6px radius, mono ID, mono meta on the right, 12.5px title with ellipsis below. Ticket: ticket icon in `accent.ink` on `accent.soft`, meta in `accent.ink` when it opens ("same issue") and in `text.tertiary` when it does not ("current thread"). Client: person icon in `text.secondary` on `surface.hover`, title "[Client] · N tickets", meta "draft" or —; does not open.
 - Compact ticket row ("Other tickets" of client-panel), one line: 12px priority-glyph · mono 11.5px ID in `text.tertiary` · subject 12.5px with ellipsis (flex 1) · mono 11px location in `text.tertiary` on the right: the age ("153d") when open, "awaiting" or "resolved".
 - Similar ticket row ("Similar tickets" of client-panel), one line: 12px link icon in `accent.ink` · mono 11.5px ID in `text.tertiary` · subject with ellipsis · "same issue" in mono 11px `accent.ink`.
 - Web: stacked similar cases with the similarity in mono `color.ok-ink` ("0.91") instead of "same issue".
@@ -30,7 +30,7 @@ Lists where an answer comes from or which tickets are related.
 
 ## Domain value
 
-Assistant sources, client-panel other tickets and similar tickets, similar cases on the public web. For Acme, the agent opens the other ticket from support@acme.com that is awaiting a reply.
+Client-panel other tickets and similar tickets, similar cases on the public web. For Acme, the agent opens the other ticket from support@acme.com that is awaiting a reply.
 
 ## Platforms
 

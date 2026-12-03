@@ -22,7 +22,7 @@ Regla del botón Enviar: si la acción es solo enviar → `agent-reply.html`; si
 2. **Renderizado server-side al momento del envío** (ADR-023 §4): lo que se persiste en `messages.body_html` es exactamente lo que se entrega.
 3. **Envío SIEMPRE por el outbox** (ADR-023 §1): insertar `messages` con `direction='outbound'`, `delivery_status='queued'` y emitir `messages/outbound.queued`. Nunca llamar a Gmail directo desde el trigger.
 4. **Sintaxis de variables:** `{{snake_case}}`. Una variable sin valor se resuelve a `""` (nunca dejar el placeholder visible al cliente). El resolver de estos templates es independiente del vocabulario `{{cliente.nombre}}` del composer de agentes — son dos contratos distintos.
-5. **Trazabilidad:** el token `[KAIRO-<ticket_number>]` viaja en el subject (vía `appendKairoToken`, `lib/ticket-traceability.ts`) y los templates ya renderizan `[{{ticket_id}}]` en el footer. `{{ticket_id}}` = id humano `KAI-<ticket_number>`, no UUID. (El token de threading `[KAIRO-n]` y el id visible `KAI-n` son strings distintos — no confundir.)
+5. **Trazabilidad:** el token `[<ticket_prefix>-<ticket_number>]` viaja en el subject (vía `appendKairoToken`, `lib/ticket-traceability.ts`) y los templates ya renderizan `[{{ticket_id}}]` en el footer. `{{ticket_id}}` = id humano `<ticket_prefix>-<ticket_number>`, no UUID. El token de threading es ese mismo id entre corchetes.
 6. **Threading:** todo envío sobre un ticket existente setea `In-Reply-To`/`References` desde el último `message_id_header` entrante (ya implementado en `/reply`).
 7. **Bloques condicionales (KAI-245):** `<!-- kairo:if some_var -->...<!-- /kairo:if -->` se elimina por completo si `some_var` resuelve a `""`/no está definida, o se "desenvuelve" (se quitan los comentarios, se conserva el contenido) si tiene valor. Se usa para ocultar enlaces de footer y CTAs cuyo destino no existe para un tenant (`csat_url`, `reopen_url`, `help_center_url`, `status_url`, `unsubscribe_url`) en lugar de renderizar una URL muerta. Se aplica en `registry.ts` **antes** de `resolveVariables()`.
 
@@ -32,13 +32,13 @@ Regla del botón Enviar: si la acción es solo enviar → `agent-reply.html`; si
 | Variable | Fuente |
 |---|---|
 | `{{customer_name}}` | `conversations.customer_display_name` (fallback: parte local del email) |
-| `{{ticket_id}}` | `KAI-<tickets.ticket_number>` |
+| `{{ticket_id}}` | `<accounts.ticket_prefix>-<tickets.ticket_number>` |
 | `{{ticket_subject}}` | `tickets.subject` |
 | `{{help_center_url}}` | `accounts.help_center_url` (override por tenant). Sin fallback de plataforma — no existe centro de ayuda hoy. Si está vacía, el bloque del footer se oculta vía `kairo:if` |
 | `{{status_url}}` | `accounts.status_url` (override por tenant). Sin fallback de plataforma — no existe página de estado hoy. Si está vacía, el bloque del footer se oculta vía `kairo:if` |
 | `{{privacy_url}}` | `accounts.privacy_url` (override por tenant), fallback a `env.PRIVACY_URL` (`https://kairo.alejojamc.com/privacy/`, página de privacidad de Kairo). Siempre tiene valor — nunca se oculta |
 | `{{unsubscribe_url}}` | `accounts.unsubscribe_url` (override por tenant). Sin fallback de plataforma — no existe flujo de unsubscribe hoy. Si está vacía, el bloque del footer se oculta vía `kairo:if` |
-| ~~`{{ticket_url}}`~~ | **Eliminado (KAI-248 Grupo 3).** No existía portal de cliente; resolvía a un `mailto:` con el token `[KAIRO-n]`. El botón mailto se quitó de **todos** los templates y se reemplazó por el bloque "Responde directamente a este correo", que aprovecha el threading nativo de Gmail sin un CTA redundante. La variable, su tipo y su resolución se eliminaron de `emails/urls.ts`, `emails/types.ts` y los callers |
+| ~~`{{ticket_url}}`~~ | **Eliminado (KAI-248 Grupo 3).** No existía portal de cliente; resolvía a un `mailto:` con el token `[<prefix>-n]`. El botón mailto se quitó de **todos** los templates y se reemplazó por el bloque "Responde directamente a este correo", que aprovecha el threading nativo de Gmail sin un CTA redundante. La variable, su tipo y su resolución se eliminaron de `emails/urls.ts`, `emails/types.ts` y los callers |
 
 Las cuatro (`help_center_url`, `status_url`, `privacy_url`, `unsubscribe_url`) se resuelven con el helper único `resolveEmailUrls()` (`apps/api/src/emails/urls.ts`) — single source of truth para todos los templates.
 

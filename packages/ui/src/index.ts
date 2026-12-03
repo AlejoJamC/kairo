@@ -40,7 +40,14 @@ export * from "./prompt-suggestions";
 export * from "./status-chip";
 export * from "./sla-indicator";
 export * from "./sla-policy-card";
-export * from "./rich-text";
+export * from "./rich-text"
+export * from "./citation"
+export * from "./ticket-brief"
+export * from "./next-step"
+export * from "./action-card"
+export * from "./slash-commands"
+export * from "./context-sources"
+export * from "./assistant-header";
 export * from "./ticket-row";
 export * from "./note-card";
 export * from "./thread-message";
@@ -89,3 +96,4 @@ export * from "./window-chrome";
 export * from "./dock-badge";
 export * from "./app-menu";
 export * from "./system-notification";
+export * from "./scroll-jump";

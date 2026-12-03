@@ -13,6 +13,7 @@ import type { Ticket } from "@kairo/types";
 // vi.resetModules() and re-imports after stubbing the env var.
 // ---------------------------------------------------------------------------
 
+vi.mock("@kairo/client-core/hooks/use-ticket-id", () => ({ useFormatTicketId: () => (ticketNumber: number) => `ACM-${ticketNumber}` }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, fallback?: string | Record<string, unknown>) =>
@@ -66,7 +67,7 @@ describe("TicketHeader — the ticket bar", () => {
     vi.resetModules();
     const { TicketHeader } = await import("./ticket-header");
     renderWithProviders(React.createElement(TicketHeader, { ticket: baseTicket(), queueName: "Triage" }));
-    expect(screen.getByText("KAI-42")).toBeInTheDocument();
+    expect(screen.getByText("ACM-42")).toBeInTheDocument();
     expect(screen.getByText("ticketHeader.position")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /ticketStatus\.open/ })).toBeInTheDocument();
   });

@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
 import { updateProfileName } from "@kairo/client-core/queries";
-import { getCurrentAccount, updateAccountBusinessContext, getOperationalSlaConfig, saveOperationalSlaConfig, listChannels } from "@kairo/client-core/endpoints";
+import { getCurrentAccount, updateAccountBusinessContext, updateAccountTicketPrefix, getOperationalSlaConfig, saveOperationalSlaConfig, listChannels } from "@kairo/client-core/endpoints";
 import { INDUSTRIES, INDUSTRY_NAMES, isIndustryChoice } from "@kairo/types/industry";
+import { normalizeTicketPrefix } from "@kairo/types/ticket-id";
 import { useAccountMembers } from "@kairo/client-core/hooks/use-account-members";
 import type { AppView } from "@/types";
 import {
-  Avatar, Box, Button, Card, Chip, EmptyState, Field, FieldInput, FieldRange, FieldSelect, FieldTextarea, Icon, IntegrationCard, MemberRow, MemberTable, NavItem,
+  Avatar, Box, Button, Callout, Card, Chip, EmptyState, Field, FieldInput, FieldRange, FieldSelect, FieldTextarea, Icon, IntegrationCard, MemberRow, MemberTable, NavItem,
   PageFormFooter, PageFrame, PageHeader, SettingsNav, SettingsRow, SlaPolicyCard, Spinner, Switch, Text, isSlaOrderValid,
   type IconName, type IntegrationStatus, type SlaPolicyKey,
 } from "@kairo/ui";
@@ -43,6 +44,8 @@ function WorkspaceSection() {
   const [industry, setIndustry] = useState<string | null>(null);
   const [businessContext, setBusinessContext] = useState("");
   const [savedContext, setSavedContext] = useState("");
+  const [ticketPrefix, setTicketPrefix] = useState("");
+  const [savedPrefix, setSavedPrefix] = useState("");
   const [accountLoaded, setAccountLoaded] = useState(false);
   const [accountLoadFailed, setAccountLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -56,7 +59,7 @@ function WorkspaceSection() {
     getCurrentAccount()
       .then(async (response) => {
         if (!response.ok) throw new Error("Account unavailable");
-        return response.json() as Promise<{ id: string; industry: string | null; business_context: string | null }>;
+        return response.json() as Promise<{ id: string; industry: string | null; business_context: string | null; ticket_prefix: string | null }>;
       })
       .then((account) => {
         if (cancelled) return;
@@ -64,6 +67,8 @@ function WorkspaceSection() {
         setIndustry(account.industry);
         setBusinessContext(account.business_context ?? "");
         setSavedContext(account.business_context ?? "");
+        setTicketPrefix(account.ticket_prefix ?? "");
+        setSavedPrefix(account.ticket_prefix ?? "");
         setAccountLoaded(true);
       })
       .catch(() => { if (!cancelled) setAccountLoadFailed(true); });
@@ -86,6 +91,14 @@ function WorkspaceSection() {
         const result: { business_context: string | null } = await response.json();
         setBusinessContext(result.business_context ?? "");
         setSavedContext(result.business_context ?? "");
+      }
+      if (ticketPrefix !== savedPrefix && accountId && accountLoaded && canEditAccount) {
+        const response = await updateAccountTicketPrefix(accountId, ticketPrefix);
+        if (!response.ok) { setError(t("dashboard:settings.savedError")); return; }
+        const result: { ticket_prefix: string } = await response.json();
+        setTicketPrefix(result.ticket_prefix);
+        setSavedPrefix(result.ticket_prefix);
+        await refreshProfile();
       }
     } catch {
       setError(t("dashboard:settings.savedError"));
@@ -115,13 +128,27 @@ function WorkspaceSection() {
           </Field>
         </Box>
         <Box display="flex" flexDirection="column" gap={16} marginTop={20}>
-          <Field label={t("dashboard:settings.workspace.industryLabel")}>
-            <FieldSelect value={industry && isIndustryChoice(industry) ? industry : ""} disabled>
-              <option value="">{t("dashboard:settings.workspace.industryUnselected")}</option>
-              {INDUSTRIES.map((value) => <option key={value} value={value}>{INDUSTRY_NAMES[value][language]}</option>)}
-              <option value="other">{t("dashboard:settings.workspace.industryOther")}</option>
-            </FieldSelect>
-          </Field>
+          <Box grid gridTemplateColumns="1fr 180px" gap={16}>
+            <Field label={t("dashboard:settings.workspace.industryLabel")}>
+              <FieldSelect value={industry && isIndustryChoice(industry) ? industry : ""} disabled>
+                <option value="">{t("dashboard:settings.workspace.industryUnselected")}</option>
+                {INDUSTRIES.map((value) => <option key={value} value={value}>{INDUSTRY_NAMES[value][language]}</option>)}
+                <option value="other">{t("dashboard:settings.workspace.industryOther")}</option>
+              </FieldSelect>
+            </Field>
+            <Field label={t("dashboard:settings.workspace.ticketPrefixLabel")}>
+              <FieldInput
+                value={ticketPrefix}
+                onChangeText={(value) => setTicketPrefix(normalizeTicketPrefix(value))}
+                placeholder={t("dashboard:settings.workspace.ticketPrefixPlaceholder")}
+                invalid={accountLoaded && ticketPrefix === ""}
+                disabled={!accountLoaded || !canEditAccount || saving}
+              />
+            </Field>
+          </Box>
+          {accountLoaded && savedPrefix === "" && (
+            <Callout tone="error">{t("dashboard:settings.workspace.ticketPrefixMissing")}</Callout>
+          )}
           <Field label={t("dashboard:settings.workspace.businessContextLabel")}>
             <FieldTextarea
               value={businessContext}
@@ -144,9 +171,9 @@ function WorkspaceSection() {
         </SettingsRow>
       </Card>
       <PageFormFooter
-        onDiscard={() => { setName(null); setBusinessContext(savedContext); setError(undefined); }}
+        onDiscard={() => { setName(null); setBusinessContext(savedContext); setTicketPrefix(savedPrefix); setError(undefined); }}
         onSave={save}
-        canSave={name !== initial || (accountLoaded && canEditAccount && businessContext !== savedContext)}
+        canSave={name !== initial || (accountLoaded && canEditAccount && (businessContext !== savedContext || ticketPrefix !== savedPrefix))}
         saving={saving}
         error={error ?? (accountLoadFailed ? t("dashboard:settings.workspace.loadError") : undefined)}
         labels={{ discard: t("dashboard:settings.discard"), save: t("dashboard:settings.saveChanges") }}

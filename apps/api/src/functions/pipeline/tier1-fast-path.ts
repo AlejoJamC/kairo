@@ -25,6 +25,7 @@ import { linkMessageToTicket } from "../../lib/ticket-messages.js";
 import { enqueueOnboardingLearning, type SampleLearningSource } from "../../lib/onboarding-learning.js";
 import { applyCustomerReplyTransition } from "../../lib/ticket-thread-transitions.js";
 import { extractKairoToken, findTicketByKairoToken } from "../../lib/ticket-traceability.js";
+import { readTicketPrefix } from "../../lib/ticket-prefix.js";
 import { createSemaphore } from "../../lib/semaphore.js";
 import { withRetry } from "../../lib/retry.js";
 import { createCircuitBreaker } from "../../lib/circuit-breaker.js";
@@ -410,7 +411,7 @@ export const tier1FastPath = inngest.createFunction(
             else pipelineLog("tier1:db", `ticket_proposals OK → proposal_id=${proposal?.id}`);
 
             // KAI-165: upsert conversation by thread, then find-or-create ticket.
-            // KAI-115 §B: Before upsert, attempt broken-thread re-association via [KAIRO-xxx] token.
+            // KAI-115 §B: Before upsert, attempt broken-thread re-association via the ticket-id token.
             let ticket: { id: string; ticket_number: number } | null = null;
             let was_created = true;
             let prior_status: string | null = null;
@@ -419,11 +420,11 @@ export const tier1FastPath = inngest.createFunction(
             if (channelIntegrationId) {
               try {
                 // KAI-115: Broken-thread re-association — if subject carries a
-                // [KAIRO-<ticket_number>] token, find the original ticket's
+                // [<prefix>-<ticket_number>] token, find the original ticket's
                 // conversation and bypass threadId upsert (handles clients that
                 // break the Gmail thread).
                 let resolvedConversationId: string | undefined;
-                const kairoTicketNumber = extractKairoToken(subject);
+                const kairoTicketNumber = extractKairoToken(subject, await readTicketPrefix(supabase, accountId));
                 if (kairoTicketNumber !== null) {
                   const existing = await findTicketByKairoToken(supabase, accountId, kairoTicketNumber);
                   if (existing?.conversationId) {

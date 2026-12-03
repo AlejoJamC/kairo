@@ -8,7 +8,7 @@
  * Merge variable vocabulary:
  *   {{cliente.nombre}}  → conversation.customer_display_name (or empty string)
  *   {{cliente.email}}   → ticket.from_email
- *   {{ticket.id}}       → human ticket id (KAI-<ticket_number>)
+ *   {{ticket.id}}       → human ticket id (<prefix>-<ticket_number>)
  *   {{ticket.asunto}}   → ticket.subject
  *   {{agente.email}}    → sending mailbox address (gmailFromEmail)
  *   {{agente.nombre}}   → same as agente.email until display names are stored
@@ -108,7 +108,7 @@ export function sanitizeHtml(html: string): string {
 export interface BuildPlainBodyOpts {
   /** Agent-authored body (may contain {{...}} already resolved). */
   body: string;
-  /** [KAIRO-xxx] token to inject into footer (from ticket traceability). */
+  /** [<prefix>-<n>] token to inject into footer (from ticket traceability). */
   kairoToken: string;
   /** Optional account signature (plain text). */
   signaturePlain?: string | null;
@@ -120,7 +120,7 @@ export interface BuildPlainBodyOpts {
  *   <blank line>
  *   --
  *   <signature if present>
- *   Ref: [KAIRO-xxx]
+ *   Ref: [<prefix>-<n>]
  */
 export function buildPlainBody(opts: BuildPlainBodyOpts): string {
   const parts: string[] = [opts.body, ""];
@@ -140,7 +140,7 @@ export interface BuildHtmlBodyOpts {
   bodyPlain: string;
   /** Optional HTML content (already sanitized). */
   bodyHtml?: string | null;
-  /** [KAIRO-xxx] token. */
+  /** [<prefix>-<n>] token. */
   kairoToken: string;
   /** Account brand color (hex, e.g. '#5c6bc0'). */
   brandColor?: string | null;
@@ -174,7 +174,7 @@ export function plainToHtmlParagraphs(text: string): string {
  * - Brand-colored header bar
  * - Message body (HTML or derived from plain)
  * - Signature block
- * - Ref footer with [KAIRO-xxx] token (hidden via small muted text)
+ * - Ref footer with [<prefix>-<n>] token (hidden via small muted text)
  */
 export function buildHtmlBody(opts: BuildHtmlBodyOpts): string {
   const color = opts.brandColor ?? "#5c6bc0";

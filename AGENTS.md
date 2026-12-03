@@ -93,6 +93,16 @@ Kairo puts a company's support email in order, learns the business, and helps th
 - For file-based specifications, move the existing specification from `specs/pending/` to `specs/done/` and add a brief implementation summary only when the work and required validation are complete.
 - Keep long-running task progress concise and free of customer or evaluation data. Do not introduce a separate agent instruction file to persist progress.
 
+## ⛔ A prompt version moves once per change, counted against `main`
+
+The version in a prompt heading (`# Name — v1.Y.Z` in `packages/intelligence/prompts/<id>/{en,es}.md`) records what reached `main`, not how many edits it took to get there. The meaning of `Y` and `Z` is in `packages/intelligence/prompts/README.md`.
+
+- Before editing a prompt, read its version on `main` (`git show main:<path>`). The whole change moves it **at most one step** from that value: `Z` for rules, thresholds, definitions, wording or ordering; `Y` (resetting `Z`) only for a block replaced whole or a model output field or class removed. `X` stays 1.
+- Editing a prompt again in a change that is not merged never bumps it again. The step for the change is already taken: edit the text and leave the number.
+- A prompt that does not exist on `main` is new, and its version is `1.0.0` for the whole change however many times it is edited before the merge.
+- EN and ES always show the same version.
+- Before finishing a change that touches a prompt, run `git diff main -- packages/intelligence/prompts | grep '^[-+]# '` and confirm each prompt moved at most one step from `main`.
+
 ## ⛔ Nothing is published that was not asked for
 
 **Architecture decision records are private.** They live only in the git-ignored internal folder. Never create an ADR, a folder for ADRs or any architecture-decision document in a tracked location (`docs/`, `README`, `AGENTS.md`, skills, comments, Linear, commit or PR text), never propose one, and never quote or paraphrase the content of a private ADR in anything tracked. When a task or criterion calls for one, say so and wait for the explicit order: it is then written in the internal folder with the next free id.

@@ -43,8 +43,12 @@ export const requestEscalationReasons = (ticketId: string) =>
   apiCall(`/api/v1/tickets/${ticketId}/escalation-reasons`, { method: "POST" });
 export const getClientProfile = (ticketId: string) =>
   apiCall(`/api/v1/tickets/${ticketId}/client-profile`);
+const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const askAssistant = (ticketId: string, messages: unknown[], signal?: AbortSignal) =>
-  apiCall(`/api/v1/tickets/${ticketId}/assistant`, { ...post({ messages }), signal });
+  apiCall(`/api/v1/tickets/${ticketId}/assistant`, { ...post({ messages, timeZone: timeZone() }), signal });
+export const getAssistantModel = () => apiCall("/api/v1/assistant/model");
+export const askAccountAssistant = (messages: unknown[], signal?: AbortSignal) =>
+  apiCall("/api/v1/assistant", { ...post({ messages, timeZone: timeZone() }), signal });
 
 // ── Ticket groups ──────────────────────────────────────────────────────────
 export const createTicketGroup = (name: string) =>
@@ -143,6 +147,8 @@ export const completeOnboarding = (industry: string | null, businessContext: str
 export const getCurrentAccount = () => apiCall("/bff/account/current");
 export const updateAccountBusinessContext = (accountId: string, businessContext: string) =>
   apiCall("/bff/account/current", patch({ account_id: accountId, business_context: businessContext }));
+export const updateAccountTicketPrefix = (accountId: string, ticketPrefix: string) =>
+  apiCall("/bff/account/current", patch({ account_id: accountId, ticket_prefix: ticketPrefix }));
 
 /** Records, once, that the onboarding setup was shown to the owner. */
 export const markOnboardingOffered = () => apiCall("/bff/onboarding/offered/", post());

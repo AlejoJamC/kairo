@@ -151,11 +151,13 @@ export interface GmailPollDeps {
     priorStatus: string | null
   ) => Promise<{ newStatus: string | null }>;
   /**
-   * KAI-248 Grupo 1 — broken-thread re-association via [KAIRO-<n>] subject
-   * token (mirrors tier1-fast-path's extractKairoToken usage, but takes the
-   * LAST token in the subject rather than the first).
+   * KAI-248 Grupo 1 — broken-thread re-association via the [<prefix>-<n>]
+   * subject token (mirrors tier1-fast-path's extractKairoToken usage, but
+   * takes the LAST token in the subject rather than the first).
    */
-  extractLastKairoToken: (subject: string) => number | null;
+  extractLastKairoToken: (subject: string, prefix: string) => number | null;
+  /** The account's ticket prefix, which the token in the subject starts with. */
+  readTicketPrefix: (client: DbClient, accountId: string) => Promise<string>;
   findTicketByKairoToken: (
     client: DbClient,
     accountId: string,
@@ -165,7 +167,7 @@ export interface GmailPollDeps {
    * KAI-248 Grupo 4 — sender-validation guard for broken-thread re-association.
    * Looks up the `customer_external_id` of a conversation (by id) so the
    * gmail-poll worker can confirm the inbound sender actually owns that
-   * conversation before re-attaching a message to it via [KAIRO-<n>] token.
+   * conversation before re-attaching a message to it via the [<prefix>-<n>] token.
    * Returns null if the conversation does not exist.
    */
   getConversationCustomer: (

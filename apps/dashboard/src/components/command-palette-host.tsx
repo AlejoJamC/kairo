@@ -1,6 +1,7 @@
 // Command palette — tickets, actions and views in the All scope (⌘K), and the
 // complete list of commands with their keys in the Commands scope (?).
 
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
@@ -40,6 +41,7 @@ const VIEWS: { id: CommandId; icon: IconName }[] = [
 
 export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, onViewChange }: CommandPaletteHostProps) {
   const { t } = useTranslation(["dashboard"]);
+  const formatId = useFormatTicketId();
   const tickets = useTriageStore((state) => state.tickets);
   const selectTicket = useTriageStore((state) => state.selectTicket);
   const { run, stateOf, otherLanguage } = useCommands(view, onViewChange);
@@ -77,7 +79,7 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
         label: ticket.subject ?? "—",
         leading: ticket.priority ? <PriorityGlyph priority={ticket.priority} size={12} label={false} /> : undefined,
         icon: ticket.priority ? undefined : "ticket",
-        code: ticket.ticket_number ? `KAI-${ticket.ticket_number}` : undefined,
+        code: ticket.ticket_number ? formatId(ticket.ticket_number) : undefined,
         where: ticket.status ? t(`dashboard:ticketStatus.${ticket.status}`, { defaultValue: ticket.status }) : undefined,
       }));
     const actionItems = ACTIONS.filter((action) => matches(label(action.id)) && !stateOf(COMMANDS.find((c) => c.id === action.id)!).disabled).map((action): PaletteItem => ({
@@ -100,7 +102,7 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
     ].filter((section) => section.items.length > 0);
     // `label` and `stateOf` change with the language, the open ticket and the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tickets, query, scope, t, stateOf, otherLanguage]);
+  }, [tickets, query, scope, t, stateOf, otherLanguage, formatId]);
 
   function close() {
     setQuery("");
