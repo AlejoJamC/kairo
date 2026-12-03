@@ -18,8 +18,9 @@ vi.mock("@kairo/client-core/endpoints", () => ({
 }));
 vi.mock("@kairo/client-core/auth", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 vi.mock("@kairo/client-core/hooks/use-ticket-id", () => ({ useFormatTicketId: () => (ticketNumber: number) => `ACM-${ticketNumber}` }));
+const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
 vi.mock("@kairo/client-core/config", () => ({
-  getPlatform: () => ({ storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, clipboard: { writeText: async () => {} } }),
+  getPlatform: () => ({ storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, clipboard: { writeText } }),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 
@@ -42,6 +43,7 @@ async function ask(text: string) {
 beforeEach(() => {
   askAssistant.mockReset();
   askAccountAssistant.mockReset();
+  writeText.mockClear();
   openChat = false;
   useTriageStore.setState({ selectedTicketId: null, tickets: [] });
   useAssistantChats.setState({ chats: {} });
@@ -101,7 +103,89 @@ describe("AssistantPanel with a selected ticket", () => {
     })]));
     renderWithProviders(<AssistantPanel />);
     await ask("How do I fix this?");
-    expect(await screen.findByText(/Reset access/)).toBeTruthy();
-    expect(await screen.findByText(/ACM-7/)).toBeTruthy();
+    expect(await screen.findByTitle("Reset access · ai.assistantSourceArticle")).toBeTruthy();
+    expect((await screen.findByTitle("Export fails earlier · ai.assistantSourceCase")).textContent).toBe("ACM-7");
+    expect(screen.getByText("ai.assistantSourceCount · acme-local:1b")).toBeTruthy();
+  });
+
+  it("cites a ticket where the answer names it, once, and splits the answer into paragraphs and bullets", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValue({ ok: true, json: async () => ({ model: "acme-local:1b",
+      text: "It happened before in ACM-7 and was fixed.\n\n- Ask for the file size\n- Retry the export",
+      operations: [operation("inspect_ticket", "completed", { resolvedCases: [{ id: "c1", ticketNumber: 7, subject: "Export fails earlier" }] })] }) });
+    renderWithProviders(<AssistantPanel />);
+    await ask("Has this happened before?");
+    const cited = await screen.findByTitle("Export fails earlier · ai.assistantSourceCase");
+    expect(cited.closest("p")?.textContent).toBe("It happened before in ACM-7 and was fixed.");
+    expect(screen.getAllByTitle("Export fails earlier · ai.assistantSourceCase")).toHaveLength(1);
+    expect(screen.getByText("Retry the export")).toBeTruthy();
+  });
+
+  it("names the ticket and the sender as context, and the ticket in the header", async () => {
+    selectTicket();
+    renderWithProviders(<AssistantPanel />);
+    expect(screen.getByText("ai.assistantContextLabel")).toBeTruthy();
+    expect(screen.getAllByText("ACM-8")).toHaveLength(2);
+    expect(screen.getByText("Dana")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /ai\.assistantContextLabel/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "ai.assistantHistory" })).toBeNull();
+  });
+
+  it("asks for an answer type by command", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValue(reply([]));
+    renderWithProviders(<AssistantPanel />);
+    fireEvent.change(screen.getByLabelText("ai.assistantQuestionLabel"), { target: { value: "/" } });
+    expect(screen.getAllByRole("option")).toHaveLength(4);
+    fireEvent.keyDown(screen.getByLabelText("ai.assistantQuestionLabel"), { key: "Enter" });
+    await waitFor(() => expect(askAssistant).toHaveBeenCalledWith("t-1", [{ role: "user", content: "ai.assistantStarterResume" }], expect.anything()));
+  });
+
+  it("copies an answer and writes the latest one again in its place", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValueOnce(reply([])).mockResolvedValueOnce({ ok: true, json: async () => ({ text: "A second answer.", model: "acme-local:1b", operations: [] }) });
+    renderWithProviders(<AssistantPanel />);
+    await ask("What happened?");
+    fireEvent.click(await screen.findByRole("button", { name: "ai.assistantCopyAnswer" }));
+    expect(writeText).toHaveBeenCalledWith("Here is the answer.");
+    fireEvent.click(screen.getByRole("button", { name: "ai.assistantRegenerate" }));
+    expect(await screen.findByText("A second answer.")).toBeTruthy();
+    expect(screen.queryByText("Here is the answer.")).toBeNull();
+    expect(screen.getAllByText("What happened?")).toHaveLength(1);
+    expect(askAssistant.mock.calls[1]![1]).toEqual([{ role: "user", content: "What happened?" }]);
+  });
+
+  it("keeps the question when the answer fails, and retries it without asking twice", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce(reply([]));
+    renderWithProviders(<AssistantPanel />);
+    await ask("What happened?");
+    expect((await screen.findByRole("alert")).textContent).toContain("ai.assistantRequestFailed");
+    fireEvent.click(screen.getByRole("button", { name: "ai.assistantRetry" }));
+    expect(await screen.findByText("Here is the answer.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByText("What happened?")).toHaveLength(1);
+  });
+
+  it("starts the conversation over", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValue(reply([]));
+    renderWithProviders(<AssistantPanel />);
+    await ask("What happened?");
+    await screen.findByText("Here is the answer.");
+    fireEvent.click(screen.getByRole("button", { name: "ai.assistantNewConversation" }));
+    expect(screen.queryByText("Here is the answer.")).toBeNull();
+    expect(screen.getByText("ai.assistantSuggestions")).toBeTruthy();
+  });
+
+  it("does not let a draft be inserted in a resolved ticket", async () => {
+    selectTicket();
+    useTriageStore.setState({ tickets: [{ ...useTriageStore.getState().tickets[0]!, status: "resolved" } as never] });
+    askAssistant.mockResolvedValue(reply([operation("draft_reply", "proposed", { proposal: { suggestion: "Hello", proposalId: "p-1", referencedKbArticles: [] } })]));
+    renderWithProviders(<AssistantPanel />);
+    await ask("Draft a reply.");
+    const insert = await screen.findByTitle("ai.assistantReadOnly");
+    fireEvent.click(insert);
+    expect(screen.queryByText("ai.assistantInserted")).toBeNull();
   });
 });

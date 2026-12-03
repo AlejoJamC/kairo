@@ -7,11 +7,11 @@ import type { StoragePort } from "../platform";
 
 export interface AssistantAnswer {
   steps: { label: string; detail: string }[];
+  /** The model that wrote the answer. */
+  model?: string;
   prose: ({ type: "p"; text: string } | { type: "bullets"; items: string[] })[];
-  quote?: { text: string; source: string };
   draft?: { subject: string; body: string };
   citations?: { kind: "kb" | "ticket"; id: string; title: string; meta: string }[];
-  followups?: string[];
 }
 export type AssistantTurn =
   | { id: number; role: "u"; text: string }
@@ -89,9 +89,10 @@ export interface AssistantChat {
   failed: boolean;
   /** What the person has typed and not yet sent. */
   draft: string;
-  lastQuestion: string;
+  /** The answer the request in flight is writing again. */
+  replacing: number | null;
 }
-export const EMPTY_CHAT: AssistantChat = { turns: [], busy: false, failed: false, draft: "", lastQuestion: "" };
+export const EMPTY_CHAT: AssistantChat = { turns: [], busy: false, failed: false, draft: "", replacing: null };
 
 interface AssistantChatState {
   chats: Record<string, AssistantChat>;
@@ -99,7 +100,10 @@ interface AssistantChatState {
   open: (key: string) => void;
   addQuestion: (key: string, text: string) => void;
   addAnswer: (key: string, answer: AssistantAnswer) => void;
-  setBusy: (key: string, busy: boolean) => void;
+  replaceAnswer: (key: string, id: number, answer: AssistantAnswer) => void;
+  /** Starts the conversation over: what was said is dropped. */
+  clear: (key: string) => void;
+  setBusy: (key: string, busy: boolean, replacing?: number) => void;
   setFailed: (key: string, failed: boolean) => void;
   setDraft: (key: string, draft: string) => void;
 }
@@ -123,10 +127,17 @@ export const useAssistantChats = create<AssistantChatState>((set, get) => {
       const port = storage();
       update(key, (chat) => ({ ...chat, turns: port ? readChat(port, key) : [] }));
     },
-    addQuestion: (key, text) => update(key, (chat) => ({ ...chat, lastQuestion: text, failed: false,
+    addQuestion: (key, text) => update(key, (chat) => ({ ...chat, failed: false,
       turns: [...chat.turns, { id: nextId(chat), role: "u", text }] }), true),
     addAnswer: (key, answer) => update(key, (chat) => ({ ...chat, turns: [...chat.turns, { id: nextId(chat), role: "a", answer }] }), true),
-    setBusy: (key, busy) => update(key, (chat) => ({ ...chat, busy })),
+    replaceAnswer: (key, id, answer) => update(key, (chat) => ({ ...chat,
+      turns: chat.turns.map((turn) => turn.id === id ? { id, role: "a", answer } : turn) }), true),
+    clear: (key) => {
+      update(key, () => EMPTY_CHAT);
+      const port = storage();
+      if (port) removeChat(port, key);
+    },
+    setBusy: (key, busy, replacing) => update(key, (chat) => ({ ...chat, busy, replacing: replacing ?? null })),
     setFailed: (key, failed) => update(key, (chat) => ({ ...chat, failed })),
     setDraft: (key, draft) => update(key, (chat) => ({ ...chat, draft })),
   };

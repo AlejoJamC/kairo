@@ -5,6 +5,7 @@ import {
   AiProposal,
   AskBox,
   AssistantEmpty,
+  AnswerFooter,
   AssistantTurn,
   AuthCard,
   AuthFooter,
@@ -939,5 +940,35 @@ describe('Public web pieces', () => {
     renderUi(<WizardHeader brand={<span>Kairo</span>} stepper={<span>steps</span>} />)
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByText('steps')).toBeTruthy()
+  })
+})
+
+describe('AnswerFooter', () => {
+  const labels = { copyLabel: 'Copy answer', helpfulLabel: 'Helpful answer', notHelpfulLabel: 'Not helpful answer', regenerateLabel: 'Regenerate answer' }
+  const turn = { steps: [], stepsLabels: { thinking: 'Thinking', writing: 'Writing', done: 'Reasoned' } }
+
+  it('offers only the actions it can carry out, and says where the answer comes from', () => {
+    const onCopy = vi.fn()
+    renderUi(<AnswerFooter {...labels} provenance="2 sources · acme-model" onCopy={onCopy} onRegenerate={() => {}} />)
+    expect(screen.getByText('2 sources · acme-model')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy answer' }))
+    expect(onCopy).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Regenerate answer' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Helpful answer' })).toBeNull()
+  })
+
+  it('marks the turn as busy until the answer is finished', () => {
+    const { container, rerender } = renderUi(<AssistantTurn {...turn} phase="writing">Answer</AssistantTurn>)
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy()
+    rerender(<UiProvider><AssistantTurn {...turn} phase="done">Answer</AssistantTurn></UiProvider>)
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull()
+  })
+
+  it('appears under an answer only once it is done', () => {
+    const footer = <AnswerFooter {...labels} provenance="1 source" />
+    const { rerender } = renderUi(<AssistantTurn {...turn} phase="writing" footer={footer}>Answer</AssistantTurn>)
+    expect(screen.queryByText('1 source')).toBeNull()
+    rerender(<UiProvider><AssistantTurn {...turn} phase="done" footer={footer}>Answer</AssistantTurn></UiProvider>)
+    expect(screen.getByText('1 source')).toBeTruthy()
   })
 })

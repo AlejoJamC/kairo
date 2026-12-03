@@ -22,10 +22,10 @@ type PromptStartersProps = {
 function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptStartersProps) {
   return (
     <Box>
-      <Text tag="div" display="block" font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']} marginBottom={8}>
+      <Text tag="div" display="block" font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']} marginBottom={7}>
         {title}
       </Text>
-      <Box display="flex" flexDirection="column" gap={6}>
+      <Box display="flex" flexDirection="column" gap={7}>
         {items.map((item) => {
           const pending = pendingId === item.id
           return (
@@ -50,7 +50,7 @@ function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptSta
               opacity={disabled && !pending ? 0.6 : 1}
             >
               <Box width={26} height={26} flexShrink={0} display="flex" alignItems="center" justifyContent="center" borderRadius={7} backgroundColor={tokens['accent.soft']}>
-                <Icon name={item.icon} size={13} color={tokens['accent.ink']} />
+                <Icon name={item.icon} size={14} color={tokens['accent.ink']} />
               </Box>
               <Text flexGrow={1} flexShrink={1} flexBasis="0%">
                 {item.text}
