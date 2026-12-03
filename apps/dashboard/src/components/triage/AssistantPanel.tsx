@@ -1,36 +1,36 @@
 import { askAccountAssistant, askAssistant, getAssistantModel } from "@kairo/client-core/endpoints";
-import { getPlatform } from "@kairo/client-core/config";
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
-import { EMPTY_CHAT, useAssistantChats, type AssistantAnswer } from "@kairo/client-core/stores/assistant-chat-store";
+import { EMPTY_CHAT, useAssistantChats, type AssistantAnswer, type AssistantTurn as ChatTurn } from "@kairo/client-core/stores/assistant-chat-store";
 import { useAuth } from "@kairo/client-core/auth";
 import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
+import { isTicketReadOnly } from "@kairo/client-core/triage-status";
+import { AnswerTurn } from "./assistant-answer";
 import { citationsFrom, TOOL_LABELS } from "./assistant-tools";
 import { useAppCommands } from "@/lib/app-commands";
 import { ASSISTANT_OPEN_CHAT_ENABLED } from "@/lib/panel-flags";
-import { AskBox, AssistantEmpty, AssistantMark, AssistantTurn, Bold, Box, Button, DraftCard as DraftCardView, FollowUps, Icon, InlineCode, PromptStarters, SourceList, Text, UserTurn, type IconName } from "@kairo/ui";
+import { AskBox, AssistantEmpty, AssistantHeader, AssistantMark, AssistantTurn, Box, PromptStarters, Text, UserTurn, type IconName } from "@kairo/ui";
+import { tokens } from "@kairo/tokens";
 
-// ── Types ───────────────────────────────────────────────────────────────────
-type Answer = AssistantAnswer;
 /** Requests in flight by conversation: a request outlives a ticket switch and lands in its own chat. */
 const inFlight = new Map<string, AbortController>();
+/** Turns of the conversation sent along with a question. */
+const HISTORY_TURNS = 18;
 
-// ── Starters (suggestion chips) — labels are i18n, answers are scripted ───────
-type StarterKey =
-  | "ai.assistantStarterResume"
-  | "ai.assistantStarterPolicy"
-  | "ai.assistantStarterDraft"
-  | "ai.assistantStarterSimilar";
-type AccountStarterKey = "ai.assistantAccountStarterKnowledge" | "ai.assistantAccountStarterRecent";
-const STARTERS: { id: string; icon: IconName; labelKey: StarterKey }[] = [
-  { id: "resume",  icon: "activity", labelKey: "ai.assistantStarterResume"  },
-  { id: "policy",  icon: "knowledge", labelKey: "ai.assistantStarterPolicy"  },
-  { id: "draft",   icon: "pen",  labelKey: "ai.assistantStarterDraft"   },
-  { id: "similar", icon: "layers",   labelKey: "ai.assistantStarterSimilar" },
-];
+/** The answers the assistant can be asked for on a ticket, as a starter suggestion or by command. */
+const TICKET_QUESTIONS = [
+  { id: "summarize", icon: "activity", question: "ai.assistantStarterResume", command: "ai.assistantCommandSummarize", help: "ai.assistantCommandSummarizeHelp" },
+  { id: "draft", icon: "pen", question: "ai.assistantStarterDraft", command: "ai.assistantCommandDraft", help: "ai.assistantCommandDraftHelp" },
+  { id: "similar", icon: "layers", question: "ai.assistantStarterSimilar", command: "ai.assistantCommandSimilar", help: "ai.assistantCommandSimilarHelp" },
+  { id: "policy", icon: "knowledge", question: "ai.assistantStarterKnowledge", command: "ai.assistantCommandPolicy", help: "ai.assistantCommandPolicyHelp" },
+] as const satisfies readonly { id: string; icon: IconName; question: string; command: string; help: string }[];
+
+const ACCOUNT_QUESTIONS = [
+  { id: "knowledge", icon: "knowledge", question: "ai.assistantAccountStarterKnowledge" },
+  { id: "recent", icon: "activity", question: "ai.assistantAccountStarterRecent" },
+] as const satisfies readonly { id: string; icon: IconName; question: string }[];
 
 const AssistantResponseSchema = z.object({
   text: z.string(),
@@ -40,120 +40,12 @@ const AssistantResponseSchema = z.object({
       data: z.record(z.string(), z.unknown()) }),
   })),
 });
-const ACCOUNT_STARTERS: { id: string; icon: IconName; labelKey: AccountStarterKey }[] = [
-  { id: "knowledge", icon: "knowledge", labelKey: "ai.assistantAccountStarterKnowledge" },
-  { id: "recent",    icon: "activity",  labelKey: "ai.assistantAccountStarterRecent"    },
-];
 const ProposalSchema = z.object({ suggestion: z.string(), proposalId: z.string(), referencedKbArticles: z.array(z.string()) });
-
-function renderInline(text: string): ReactNode[] {
-  const out: ReactNode[] = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
-  let last = 0, k = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    const tok = m[0];
-    out.push(tok.startsWith("**")
-      ? <Bold key={k++}>{tok.slice(2, -2)}</Bold>
-      : <InlineCode key={k++}>{tok.slice(1, -1)}</InlineCode>);
-    last = m.index + tok.length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
-}
-
-function AssistantDraft({ d, onInsert, inserted }: { d: NonNullable<Answer["draft"]>; onInsert: () => void; inserted: boolean }) {
-  const { t } = useTranslation("dashboard");
-  const [copied, setCopied] = useState(false);
-  return (
-    <DraftCardView
-      badge={t("ai.assistantDraftBadge")}
-      heading={d.subject}
-      body={d.body}
-      actions={
-        <>
-          <Button
-            size="sm"
-            icon={<Icon name={copied ? "check" : "copy"} size={12} />}
-            onPress={() => {
-              getPlatform().clipboard.writeText(d.body).catch(() => {});
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1400);
-            }}
-          >
-            {copied ? t("ai.assistantCopied") : t("ai.assistantCopy")}
-          </Button>
-          <Button variant="primary" size="sm" disabled={inserted} icon={<Icon name={inserted ? "check" : "plus"} size={12} color="white" />} onPress={onInsert}>
-            {inserted ? t("ai.assistantInserted") : t("ai.assistantInsert")}
-          </Button>
-        </>
-      }
-    />
-  );
-}
-
-// ── Assistant turn ───────────────────────────────────────────────────────────
-function AnswerTurn({ answer, onInsert, onFollowup }: {
-  answer: Answer;
-  onInsert: () => void;
-  onFollowup: (f: string) => void;
-}) {
-  const { t } = useTranslation("dashboard");
-  const [inserted, setInserted] = useState(false);
-
-  return (
-    <AssistantTurn
-      steps={answer.steps.map((step, index) => ({ id: String(index), label: step.label, detail: step.detail, status: "done" as const }))}
-      phase="done"
-      stepsLabels={{ thinking: t("ai.assistantThinking"), writing: t("ai.assistantWriting"), done: t("ai.assistantReasoned", { count: answer.steps.length }) }}
-      draft={answer.draft && <AssistantDraft d={answer.draft} inserted={inserted} onInsert={() => { setInserted(true); onInsert(); }} />}
-      sources={answer.citations && (
-        <SourceList
-          title={`${t("ai.assistantSources")} · ${answer.citations.length}`}
-          items={answer.citations.map((c, index) => ({
-            id: String(index),
-            kind: "ticket" as const,
-            icon: c.kind === "kb" ? ("knowledge" as const) : undefined,
-            code: c.id,
-            title: c.title,
-            meta: c.meta,
-          }))}
-        />
-      )}
-      followUps={answer.followups && (
-        <FollowUps
-          items={answer.followups.map((text, index) => ({ id: String(index), text }))}
-          onPick={(id) => onFollowup(answer.followups![Number(id)]!)}
-        />
-      )}
-    >
-      {answer.prose.map((b, i) => b.type === "p"
-        ? <Text tag="p" key={i} marginTop={0} marginHorizontal={0} marginBottom={9} fontSize={13.5} lineHeight={21.6} color="var(--k-text-secondary)" display="block">{renderInline(b.text)}</Text>
-        : (
-          <Box tag="ul" key={i} marginTop={0} marginHorizontal={0} marginBottom={9} paddingLeft={2} listStyle="none" display="flex" flexDirection="column" gap={6}>
-            {b.items.map((it, j) => it !== "" && (
-              <Text tag="li" key={j} display="flex" gap={8} fontSize={13} lineHeight={20.15} color="var(--k-text-secondary)">
-                <Text marginTop={7} width={4} height={4} borderRadius={999} backgroundColor="var(--k-accent)" flexShrink={0} />
-                <span>{renderInline(it)}</span>
-              </Text>
-            ))}
-          </Box>
-        ))}
-      {answer.quote && (
-        <Box marginTop={0} marginHorizontal={0} marginBottom={11} paddingVertical={10} paddingHorizontal={12} backgroundColor="var(--k-surface)" borderLeftWidth={2} borderLeftColor="var(--k-accent)" borderTopLeftRadius={0} borderTopRightRadius={8} borderBottomRightRadius={8} borderBottomLeftRadius={0} borderStyle="solid">
-          <Text tag="div" fontSize={12.5} lineHeight={19.38} color="var(--k-text-primary)" fontStyle="italic" display="block">“{answer.quote.text}”</Text>
-          <Text tag="div" font="mono" fontSize={10.5} color="var(--k-text-tertiary)" marginTop={6} display="block">— {answer.quote.source}</Text>
-        </Box>
-      )}
-    </AssistantTurn>
-  );
-}
 
 // ── Panel ────────────────────────────────────────────────────────────────────
 export function AssistantPanel() {
   const { t } = useTranslation("dashboard");
-  const { selectedTicketId, tickets, setSuggestedReply } = useTriageStore();
+  const { selectedTicketId, tickets, clientProfile, setSuggestedReply } = useTriageStore();
   const selectedTicket = tickets.find((tk) => tk.id === selectedTicketId) ?? null;
   // Without a ticket the chat exists only while the open-chat flag is on.
   const accountMode = !selectedTicket && ASSISTANT_OPEN_CHAT_ENABLED;
@@ -168,8 +60,7 @@ export function AssistantPanel() {
   const formatId = useFormatTicketId();
   const chatKey = `${user?.id ?? "anonymous"}:${selectedTicketId ?? "account"}`;
   const chat = useAssistantChats((state) => state.chats[chatKey]) ?? EMPTY_CHAT;
-  const { turns, busy, draft } = chat;
-  const error = chat.failed ? t("ai.assistantRequestFailed") : null;
+  const { turns, busy, draft, failed, replacing } = chat;
   const openChat = useAssistantChats((state) => state.open);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [modelName, setModelName] = useState<string | undefined>(undefined);
@@ -191,23 +82,24 @@ export function AssistantPanel() {
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [turns, busy, chatKey]);
+  }, [turns, busy, failed, chatKey]);
 
-  async function ask(text: string) {
-    if (busy || (!selectedTicketId && !accountMode)) return;
+  /** Asks `text` after the turns `before`; the answer is appended, or written over the answer `replace`. */
+  async function run(text: string, before: ChatTurn[], replace?: number) {
+    if (!selectedTicketId && !accountMode) return;
     const key = chatKey;
     const ticketId = selectedTicketId;
     const subject = selectedTicket?.subject ?? '';
     const chats = useAssistantChats.getState();
     const abort = new AbortController();
     inFlight.set(key, abort);
-    chats.setBusy(key, true);
-    const history = turns.map((turn) => turn.role === 'u'
+    chats.setFailed(key, false);
+    chats.setBusy(key, true, replace);
+    const history = before.slice(-HISTORY_TURNS).map((turn) => turn.role === 'u'
       ? { role: 'user' as const, content: turn.text }
       : { role: 'assistant' as const, content: turn.answer.prose.map((block) => block.type === 'p' ? block.text : block.items.join('\n')).join('\n') });
-    chats.addQuestion(key, text);
     try {
-      const messages = [...history.slice(-18), { role: 'user', content: text }];
+      const messages = [...history, { role: 'user', content: text }];
       const response = ticketId ? await askAssistant(ticketId, messages, abort.signal) : await askAccountAssistant(messages, abort.signal);
       if (!response.ok) throw new Error('Assistant request failed');
       const result = AssistantResponseSchema.parse(await response.json());
@@ -215,21 +107,51 @@ export function AssistantPanel() {
       setModelName(result.model);
       const draftOperation = [...result.operations].reverse().find((operation) => operation.tool === 'draft_reply' && operation.result.status === 'proposed');
       const proposal = ProposalSchema.safeParse(draftOperation?.result.data['proposal']);
-      const answer: Answer = {
+      const answer: AssistantAnswer = {
         steps: result.operations.map((operation) => ({
           label: t(TOOL_LABELS[operation.tool as keyof typeof TOOL_LABELS] ?? 'ai.assistantToolDecide'),
           detail: t(`ai.assistantOperation_${operation.result.status}`),
         })),
+        model: result.model,
         prose: [{ type: 'p', text: result.text }],
         citations: citationsFrom(result.operations, { article: t('ai.assistantSourceArticle'), resolved: t('ai.assistantSourceCase'), ticket: t('ai.assistantSourceTicket'), formatId }),
         ...(proposal.success ? { draft: { subject, body: proposal.data.suggestion } } : {}),
       };
-      useAssistantChats.getState().addAnswer(key, answer);
+      if (replace === undefined) useAssistantChats.getState().addAnswer(key, answer);
+      else useAssistantChats.getState().replaceAnswer(key, replace, answer);
     } catch {
       if (!abort.signal.aborted) useAssistantChats.getState().setFailed(key, true);
     } finally {
       if (inFlight.get(key) === abort) { inFlight.delete(key); useAssistantChats.getState().setBusy(key, false); }
     }
+  }
+
+  function ask(text: string) {
+    if (busy || (!selectedTicketId && !accountMode)) return;
+    useAssistantChats.getState().addQuestion(chatKey, text);
+    void run(text, turns);
+  }
+
+  /** Writes the latest answer again from the same question. */
+  function regenerate() {
+    const answer = turns.at(-1);
+    const question = turns.at(-2);
+    if (busy || answer?.role !== "a" || question?.role !== "u") return;
+    void run(question.text, turns.slice(0, -2), answer.id);
+  }
+
+  /** Asks again what failed: the unanswered question, or the answer that was being rewritten. */
+  function retry() {
+    const last = turns.at(-1);
+    if (busy) return;
+    if (last?.role === "u") void run(last.text, turns.slice(0, -1));
+    else regenerate();
+  }
+
+  function stop() {
+    inFlight.get(chatKey)?.abort();
+    inFlight.delete(chatKey);
+    useAssistantChats.getState().setBusy(chatKey, false);
   }
 
   // No ticket selected and no open chat — nothing to reason about yet.
@@ -244,55 +166,105 @@ export function AssistantPanel() {
   }
 
   const ticketLabel = selectedTicket ? formatId(selectedTicket.ticket_number) : "";
-  const senderName  = selectedTicket ? selectedTicket.from_name ?? selectedTicket.from_email ?? t("ai.assistantUnknownSender") : "";
-  const empty = turns.length === 0;
+  const senderName = selectedTicket ? selectedTicket.from_name ?? selectedTicket.from_email ?? t("ai.assistantUnknownSender") : "";
+  const clientName = selectedTicket ? clientProfile?.organization ?? clientProfile?.name ?? senderName : "";
+  const readOnly = selectedTicket ? isTicketReadOnly(selectedTicket.status) : false;
+  const empty = turns.length === 0 && !busy && !failed;
+  const questions = accountMode ? ACCOUNT_QUESTIONS : TICKET_QUESTIONS;
+  const stepsLabels = { thinking: t("ai.assistantThinking"), writing: t("ai.assistantWriting"), done: "" };
 
   return (
     <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
-      <Box ref={scrollRef} flexGrow={1} flexShrink={1} flexBasis="0%" scroll paddingTop={empty ? 0 : 16} paddingRight={empty ? 0 : 14} paddingBottom={empty ? 0 : 8} paddingLeft={empty ? 0 : 14} minHeight={0}>
+      {selectedTicket && (
+        <AssistantHeader
+          contextLabel={t("ai.assistantContextLabel")}
+          summary={ticketLabel}
+          historyLabel={t("ai.assistantHistory")}
+          newLabel={t("ai.assistantNewConversation")}
+          onNew={() => { stop(); useAssistantChats.getState().clear(chatKey); }}
+        />
+      )}
+      <Box ref={scrollRef} role="log" aria-live="polite" aria-label={t("ai.assistantConversation")} flexGrow={1} flexShrink={1} flexBasis="0%" scroll paddingTop={empty ? 0 : 16} paddingHorizontal={empty ? 0 : 16} paddingBottom={empty ? 0 : 14} minHeight={0}>
         {empty ? (
           <AssistantEmpty name={t("ai.assistantName")} tagline={accountMode ? t("ai.assistantAccountTagline") : t("ai.assistantTagline")} intro={accountMode ? t("ai.assistantAccountIntro") : t("ai.assistantIntro", { ticket: ticketLabel, name: senderName })}>
             <PromptStarters
               title={t("ai.assistantSuggestions")}
-              items={(accountMode ? ACCOUNT_STARTERS : STARTERS).map((st) => ({ id: st.id, icon: st.icon, text: t(st.labelKey) }))}
+              items={questions.map((entry) => ({ id: entry.id, icon: entry.icon, text: t(entry.question) }))}
               onPick={(id) => {
-                const starter = (accountMode ? ACCOUNT_STARTERS : STARTERS).find((st) => st.id === id);
-                if (starter) ask(t(starter.labelKey));
+                const picked = questions.find((entry) => entry.id === id);
+                if (picked) ask(t(picked.question));
               }}
             />
           </AssistantEmpty>
         ) : (
-          turns.map((turn) => turn.role === "u"
-            ? <UserTurn key={turn.id}>{turn.text}</UserTurn>
-            : <AnswerTurn
-                key={turn.id}
-                answer={turn.answer}
-                onInsert={() => { if (turn.answer.draft) setSuggestedReply(turn.answer.draft.body); }}
-                onFollowup={(f) => ask(f)}
-              />)
+          <>
+            {turns.map((turn, index) => turn.role === "u"
+              ? <UserTurn key={`${chatKey}:${turn.id}`}>{turn.text}</UserTurn>
+              : !(busy && replacing === turn.id) && (
+                <AnswerTurn
+                  key={`${chatKey}:${turn.id}`}
+                  answer={turn.answer}
+                  readOnly={readOnly}
+                  onInsert={() => { if (turn.answer.draft) setSuggestedReply(turn.answer.draft.body); }}
+                  onRegenerate={!busy && !failed && index === turns.length - 1 ? regenerate : undefined}
+                />
+              ))}
+            {busy && (
+              <AssistantTurn
+                steps={[{ id: "waiting", label: accountMode ? t("ai.assistantAccountWaiting") : t("ai.assistantWaiting"), status: "active" }]}
+                phase="thinking"
+                stepsLabels={stepsLabels}
+              />
+            )}
+            {!busy && failed && (
+              <AssistantTurn
+                steps={[]}
+                phase="done"
+                stepsLabels={stepsLabels}
+                error={{ message: t("ai.assistantRequestFailed"), retryLabel: t("ai.assistantRetry"), onRetry: retry }}
+              />
+            )}
+          </>
         )}
       </Box>
-      {busy && <Text tag="p" role="status" paddingVertical={0} paddingHorizontal={14} display="block">{accountMode ? t('ai.assistantAccountWaiting') : t('ai.assistantWaiting')}</Text>}
-      <Box borderTopWidth={1} borderTopColor="var(--k-border)" paddingTop={10} paddingHorizontal={12} paddingBottom={12} backgroundColor="var(--kairo-color-surface)" flexShrink={0} borderStyle="solid">
+      <Box borderTopWidth={1} borderStyle="solid" borderTopColor={tokens["border.default"]} backgroundColor={tokens["surface.panel"]} paddingTop={10} paddingHorizontal={12} paddingBottom={12} flexShrink={0}>
         <AskBox
           value={draft}
           onChange={(value) => useAssistantChats.getState().setDraft(chatKey, value)}
-          onSend={() => { const text = draft.trim(); if (!text || busy) return; useAssistantChats.getState().setDraft(chatKey, ""); void ask(text); }}
-          onStop={() => { inFlight.get(chatKey)?.abort(); inFlight.delete(chatKey); useAssistantChats.getState().setBusy(chatKey, false); }}
+          onSend={() => { const text = draft.trim(); if (!text || busy) return; useAssistantChats.getState().setDraft(chatKey, ""); ask(text); }}
+          onStop={stop}
           autoFocus={focusPending}
           onFocused={clearFocus}
           answering={busy}
-          error={Boolean(error)}
-          onRetry={() => { useAssistantChats.getState().setDraft(chatKey, ""); void ask(chat.lastQuestion); }}
           model={modelName}
+          contexts={selectedTicket ? [
+            { id: "ticket", icon: "ticket", label: ticketLabel },
+            { id: "client", icon: "user", label: clientName },
+          ] : undefined}
+          commands={selectedTicket ? {
+            items: TICKET_QUESTIONS.map((entry) => ({ id: entry.id, icon: entry.icon, command: `/${t(entry.command)}`, description: t(entry.help) })),
+            onChoose: (id) => {
+              const picked = TICKET_QUESTIONS.find((entry) => entry.id === id);
+              if (picked) ask(t(picked.question));
+            },
+            labels: {
+              list: t("ai.assistantCommands"),
+              title: t("ai.assistantCommandsTitle"),
+              navigate: t("ai.assistantCommandsNavigate"),
+              choose: t("ai.assistantCommandsChoose"),
+              close: t("ai.assistantCommandsClose"),
+            },
+          } : undefined}
           hint={accountMode ? t("ai.assistantAccountContext") : t("ai.assistantModelContext")}
+          hintFilled={t("ai.assistantNewLineHint")}
           labels={{
             placeholder: accountMode ? t("ai.assistantAccountPlaceholder") : t("ai.assistantComposerPlaceholder"),
+            answeringPlaceholder: t("ai.assistantAnswering"),
             textarea: t("ai.assistantQuestionLabel"),
             send: t("ai.assistantSend"),
             stop: t("ai.assistantStop"),
             retry: t("ai.assistantRetry"),
-            error: error ?? "",
+            error: t("ai.assistantRequestFailed"),
           }}
         />
       </Box>

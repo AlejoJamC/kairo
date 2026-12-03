@@ -48,6 +48,9 @@ const ButtonFrame = styled(Stack, {
         hoverStyle: { backgroundColor: tokens['accent.hover'] },
         pressStyle: { backgroundColor: tokens['accent.hover'], opacity: 0.92 },
       },
+      done: {
+        backgroundColor: tokens['color.ok-solid'],
+      },
       ghost: {
         backgroundColor: 'transparent',
         hoverStyle: { backgroundColor: tokens['surface.hover'] },
@@ -81,6 +84,7 @@ const LabelText = styled(Text, {
     variant: {
       secondary: { color: tokens['text.primary'] },
       primary: { color: tokens['text.onAccent'] },
+      done: { color: tokens['text.onAccent'] },
       ghost: { color: tokens['text.secondary'] },
       link: { color: tokens['accent.ink'] },
     },
@@ -95,7 +99,7 @@ const LabelText = styled(Text, {
   } as const,
 })
 
-type Variant = 'secondary' | 'primary' | 'ghost' | 'link'
+type Variant = 'secondary' | 'primary' | 'done' | 'ghost' | 'link'
 /** xs: actions inside rows and headers; sm: 28px; md: 30px; lg: form footers and page toolbars. */
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'web' | 'webLg'
 
@@ -183,7 +187,9 @@ const IconFrame = styled(Stack, {
   hoverStyle: { backgroundColor: tokens['surface.hover'] },
   pressStyle: { backgroundColor: tokens['border.strong'] },
   variants: {
+    // sm: inside an AI turn (the footer of an answer, regenerate of the brief); lg: the public web mobile menu.
     size: {
+      sm: { width: 24, height: 24 },
       md: { width: 28, height: 28 },
       lg: { width: 44, height: 44 },
     },

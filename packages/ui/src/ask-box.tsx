@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Icon, type IconName } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { PlainTextarea } from './plain'
+import { SlashCommands, slashOptionId, type SlashCommand, type SlashCommandsLabels } from './slash-commands'
 import { px } from './lib/units'
 
 // The input to ask the AI, fixed at the bottom of the assistant panel. Enter
@@ -34,10 +35,14 @@ type AskBoxProps = {
   /** Name of the model, shown in the selector chip. */
   model?: string
   hint?: string
+  /** Hint shown instead once there is text, "⇧↵ new line". */
+  hintFilled?: string
+  /** Commands offered while the text starts with "/"; choosing one clears the text. */
+  commands?: { items: readonly SlashCommand[]; onChoose: (id: string) => void; labels: SlashCommandsLabels }
   /** Moves the focus to the field (Cmd+J); `onFocused` tells the caller it happened. */
   autoFocus?: boolean
   onFocused?: () => void
-  labels: { placeholder: string; textarea: string; send: string; stop: string; retry: string; error: string }
+  labels: { placeholder: string; answeringPlaceholder?: string; textarea: string; send: string; stop: string; retry: string; error: string }
 }
 
 const CHIP = {
@@ -58,9 +63,27 @@ function grow(element: HTMLElement) {
   target.style.height = `${Math.min(120, target.scrollHeight)}px`
 }
 
-function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, contexts, model, hint, autoFocus, onFocused, labels }: AskBoxProps) {
+function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, contexts, model, hint, hintFilled, commands, autoFocus, onFocused, labels }: AskBoxProps) {
   const filled = value.trim().length > 0
   const field = useRef<HTMLTextAreaElement>(null)
+  const [focused, setFocused] = useState(false)
+  const [highlighted, setHighlighted] = useState(0)
+  const [dismissed, setDismissed] = useState(false)
+  const listId = useId()
+  // "/" as the first character asks for a command by name; a space ends it.
+  const typingCommand = value.startsWith('/') && !/\s/.test(value)
+  const matches = commands && typingCommand ? commands.items.filter((item) => item.command.startsWith(value)) : []
+  const menuOpen = !answering && !dismissed && matches.length > 0
+  const current = Math.min(highlighted, Math.max(0, matches.length - 1))
+  useEffect(() => {
+    setHighlighted(0)
+    if (!typingCommand) setDismissed(false)
+  }, [value, typingCommand])
+  const choose = (id: string) => {
+    onChange('')
+    commands?.onChoose(id)
+  }
+  const lit = focused || filled
   useEffect(() => {
     if (!autoFocus) return
     field.current?.focus()
@@ -70,43 +93,76 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
     if (!value && field.current) field.current.style.height = 'auto'
   }, [value])
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (menuOpen) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setHighlighted((current + step + matches.length) % matches.length)
+        return
+      }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault()
+        choose(matches[current]!.id)
+        return
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setDismissed(true)
+        return
+      }
+    }
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
       if (filled && !answering) onSend()
     }
   }
   return (
+    <Box position="relative">
+      {menuOpen && commands && (
+        // Opens upward, over the box.
+        <Box position="absolute" left={0} right={0} bottom="100%" marginBottom={8} zIndex={10}>
+          <SlashCommands id={listId} commands={matches} active={current} onActiveChange={setHighlighted} onChoose={choose} labels={commands.labels} />
+        </Box>
+      )}
     <Box
       borderWidth={1}
       borderStyle="solid"
-      borderColor={tokens['border.default']}
+      borderColor={lit ? tokens['accent.line'] : tokens['border.default']}
       borderRadius={12}
       backgroundColor={tokens['surface.panel']}
-      boxShadow={tokens['shadow.xs']}
+      boxShadow={lit ? `0 0 0 3px ${tokens['accent.soft']}` : tokens['shadow.xs']}
       overflow="hidden"
     >
       {contexts && contexts.length > 0 && (
         <Box display="flex" alignItems="center" gap={5} paddingTop={7} paddingHorizontal={8} flexWrap="wrap">
-          {contexts.map((context) => (
-            <Pressable
-              key={context.id}
-              type="button"
-              onClick={context.onPress}
-              {...CHIP}
-              borderStyle={context.add ? 'dashed' : 'solid'}
-              borderColor={tokens['border.default']}
-              backgroundColor={context.add ? 'transparent' : tokens['surface.sidebar']}
-              color={context.add ? tokens['text.tertiary'] : tokens['text.secondary']}
-              maxWidth={150}
-              cursor={context.onPress ? 'pointer' : 'default'}
-              hoverStyle={{ borderColor: tokens['border.strong'] }}
-            >
-              {context.icon && <Icon name={context.icon} size={11} color={tokens['text.tertiary']} />}
-              <Text overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
-                {context.label}
-              </Text>
-            </Pressable>
-          ))}
+          {contexts.map((context) => {
+            const content = (
+              <>
+                {context.icon && <Icon name={context.icon} size={11} color={tokens['text.tertiary']} />}
+                <Text overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                  {context.label}
+                </Text>
+              </>
+            )
+            const chip = {
+              ...CHIP,
+              borderStyle: context.add ? ('dashed' as const) : ('solid' as const),
+              borderColor: context.add ? tokens['border.strong'] : tokens['border.default'],
+              backgroundColor: context.add ? 'transparent' : tokens['surface.sunken'],
+              color: context.add ? tokens['text.tertiary'] : tokens['text.secondary'],
+              maxWidth: 150,
+            }
+            return context.onPress ? (
+              <Pressable key={context.id} type="button" onClick={context.onPress} {...chip} hoverStyle={{ borderColor: tokens['border.strong'] }}>
+                {content}
+              </Pressable>
+            ) : (
+              <Box key={context.id} {...chip}>
+                {content}
+              </Box>
+            )
+          })}
         </Box>
       )}
       {error && (
@@ -124,8 +180,12 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
       <PlainTextarea
         ref={field}
         aria-label={labels.textarea}
-        placeholder={labels.placeholder}
+        placeholder={answering ? (labels.answeringPlaceholder ?? labels.placeholder) : labels.placeholder}
         value={value}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        aria-controls={menuOpen ? listId : undefined}
+        aria-activedescendant={menuOpen ? slashOptionId(listId, matches[current]!) : undefined}
         rows={1}
         onChange={(event) => {
           onChange(event.target.value)
@@ -143,7 +203,8 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
         lineHeight={20.25}
         color={tokens['text.primary']}
         resize="none"
-        outlineWidth={0}
+        // The card's halo is the focus mark; a native "auto" ring ignores a zero width.
+        outlineStyle="none"
       />
       <Box display="flex" alignItems="center" gap={8} paddingTop={4} paddingHorizontal={8} paddingBottom={8} minWidth={0}>
         {model && (
@@ -168,9 +229,9 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
             {model}
           </Text>
         )}
-        {hint && (
+        {(filled ? (hintFilled ?? hint) : hint) && (
           <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" font="mono" fontSize={10.5} color={tokens['text.tertiary']}>
-            {hint}
+            {filled ? (hintFilled ?? hint) : hint}
           </Text>
         )}
         {answering ? (
@@ -215,6 +276,7 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
           </Pressable>
         )}
       </Box>
+    </Box>
     </Box>
   )
 }

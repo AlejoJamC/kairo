@@ -84,3 +84,27 @@ describe("assistant chat store", () => {
     expect(useAssistantChats.getState().chats["acme:t-2"] ?? EMPTY_CHAT).toEqual(EMPTY_CHAT);
   });
 });
+
+describe("assistant chat changes", () => {
+  const chats = () => useAssistantChats.getState();
+
+  it("writes an answer again in its place", () => {
+    chats().addQuestion("acme:t-1", "Question");
+    chats().addAnswer("acme:t-1", answer);
+    const id = chats().chats["acme:t-1"]!.turns[1]!.id;
+    chats().setBusy("acme:t-1", true, id);
+    expect(chats().chats["acme:t-1"]!.replacing).toBe(id);
+    chats().replaceAnswer("acme:t-1", id, { steps: [], prose: [{ type: "p", text: "Again" }] });
+    chats().setBusy("acme:t-1", false);
+    expect(chats().chats["acme:t-1"]!.replacing).toBeNull();
+    expect(readChat(storage, "acme:t-1")).toHaveLength(2);
+    expect(JSON.stringify(readChat(storage, "acme:t-1"))).toContain("Again");
+  });
+
+  it("starts a conversation over and drops what was stored", () => {
+    chats().addQuestion("acme:t-1", "Question");
+    chats().clear("acme:t-1");
+    expect(chats().chats["acme:t-1"]).toEqual(EMPTY_CHAT);
+    expect(readChat(storage, "acme:t-1")).toEqual([]);
+  });
+});

@@ -63,4 +63,19 @@ describe('IconButton', () => {
     fireEvent.click(button)
     expect(onPress).toHaveBeenCalledTimes(1)
   })
+
+  it('has a 24px size for the footer of an AI turn, and 28px by default', () => {
+    renderUi(
+      <>
+        <IconButton label="Regenerate answer" size="sm">
+          <Icon name="link" />
+        </IconButton>
+        <IconButton label="Copy link">
+          <Icon name="link" />
+        </IconButton>
+      </>,
+    )
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Regenerate answer' })).width).toBe('24px')
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Copy link' })).width).toBe('28px')
+  })
 })

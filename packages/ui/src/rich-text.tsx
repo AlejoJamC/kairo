@@ -56,4 +56,13 @@ function Bullet({ children }: { children: ReactNode }) {
   )
 }
 
-export { Bold, InlineCode, MentionMark, Bullet }
+/** A paragraph of an assistant answer: 13/1.6 in the secondary text color. */
+function Paragraph({ children }: { children: ReactNode }) {
+  return (
+    <Text tag="p" display="block" margin={0} fontSize={13} lineHeightRatio={1.6} color={tokens['text.secondary']}>
+      {children}
+    </Text>
+  )
+}
+
+export { Bold, InlineCode, MentionMark, Bullet, Paragraph }

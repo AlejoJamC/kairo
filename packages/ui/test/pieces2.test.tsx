@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import {
   Bold,
+  Button,
+  ActionCard,
+  AssistantHeader,
+  ContextSources,
+  AskBox,
+  AssistantTurn,
+  Citation,
   DraftCard,
+  NextStep,
+  TicketBrief,
   NoteCard,
   NotificationRow,
   ThreadMessage,
@@ -425,6 +434,30 @@ describe('NotificationRow', () => {
 })
 
 describe('DraftCard', () => {
+  const tone = (onChange: (value: string) => void) => ({
+    label: 'Tone', groupLabel: 'Draft tone', value: 'friendly', onChange,
+    options: [{ value: 'friendly', label: 'Friendly' }, { value: 'brief', label: 'Brief' }, { value: 'formal', label: 'Formal' }],
+  })
+
+  it('offers the tone as one choice among three, and reports a change', () => {
+    const onChange = vi.fn()
+    renderUi(<DraftCard badge="DRAFT" body="Hi Dana" tone={tone(onChange)} actions={<button>Copy</button>} />)
+    expect(screen.getByRole('radiogroup', { name: 'Draft tone' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Friendly' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('radio', { name: 'Formal' }))
+    expect(onChange).toHaveBeenCalledWith('formal')
+  })
+
+  it('shows only shimmer bars while the answer is being written, with no tone and no actions', () => {
+    const { container } = renderUi(<DraftCard badge="DRAFT" heading="Re: Export fails" body="not yet" writing tone={tone(() => {})} actions={<button>Copy</button>} />)
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy()
+    expect(container.querySelectorAll('.kairo-ui-shim').length).toBe(6)
+    expect(screen.queryByText('not yet')).toBeNull()
+    expect(screen.queryByText('Re: Export fails')).toBeNull()
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
+  })
+
   it('shows the badge, heading, body and actions', () => {
     renderUi(<DraftCard badge="DRAFT AI" heading="Re: Export fails" body="Hi Dana" actions={<button>Copy</button>} />)
     expect(screen.getByText('DRAFT AI')).toBeTruthy()
@@ -446,5 +479,223 @@ describe('DraftCard', () => {
     expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Citation', () => {
+  it('is a real link named by its label, with the detail as its title', () => {
+    renderUi(<Citation source="KB-014" title="Duplicate charge and reversal policy" label="Source: KB-014, Duplicate charge and reversal policy" />)
+    const link = screen.getByRole('link', { name: 'Source: KB-014, Duplicate charge and reversal policy' })
+    expect(link.tagName).toBe('A')
+    expect(link.getAttribute('href')).toBe('#')
+    expect(link.getAttribute('title')).toBe('Duplicate charge and reversal policy')
+    expect(link.textContent).toBe('KB-014')
+  })
+
+  it('opens the source the caller names, without following the link', () => {
+    const onPress = vi.fn()
+    renderUi(<Citation source="KAI-892" label="Source: KAI-892" href="/tickets/892" onPress={onPress} />)
+    const link = screen.getByRole('link', { name: 'Source: KAI-892' })
+    const notPrevented = fireEvent.click(link)
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(notPrevented).toBe(false)
+  })
+
+  it('keeps the link behaviour when the caller gives no handler', () => {
+    renderUi(<Citation source="thread" label="Source: thread" href="/tickets/1" />)
+    expect(fireEvent.click(screen.getByRole('link', { name: 'Source: thread' }))).toBe(true)
+  })
+})
+
+describe('TicketBrief', () => {
+  const brief = { title: 'Ticket summary', madeAt: 'on open · 09:42', regenerateLabel: 'Regenerate summary' }
+
+  it('shows the summary in full, and regenerates it', () => {
+    const onRegenerate = vi.fn()
+    renderUi(<TicketBrief {...brief} onRegenerate={onRegenerate}>The summary body</TicketBrief>)
+    expect(screen.getByText('Ticket summary')).toBeTruthy()
+    expect(screen.getByText('on open · 09:42')).toBeTruthy()
+    expect(screen.getByText('The summary body')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Regenerate summary' }))
+    expect(onRegenerate).toHaveBeenCalledTimes(1)
+  })
+
+  it('collapses to one row and opens in place', () => {
+    renderUi(
+      <TicketBrief {...brief} collapsed summaryLabel="Summary" essentials="Duplicate $199 charge" showLabel="Show the full summary">
+        The summary body
+      </TicketBrief>,
+    )
+    const row = screen.getByRole('button', { name: /Summary/ })
+    expect(row.getAttribute('aria-expanded')).toBe('false')
+    expect(row.getAttribute('title')).toBe('Show the full summary')
+    expect(screen.queryByText('The summary body')).toBeNull()
+    fireEvent.click(row)
+    expect(row.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('The summary body')).toBeTruthy()
+  })
+})
+
+describe('NextStep', () => {
+  it('names its region and shows the recommendation, its source and its confidence', () => {
+    renderUi(
+      <NextStep label="NEXT STEP" regionLabel="Recommended next step" title="Refund to the original method" source="Based on KB-014" confidence={0.96} confidenceTitle="Recommendation confidence">
+        <Button variant="primary" size="sm">Draft reply</Button>
+        <Button size="sm">Prepare refund</Button>
+      </NextStep>,
+    )
+    expect(screen.getByRole('region', { name: 'Recommended next step' })).toBeTruthy()
+    expect(screen.getByText('Refund to the original method')).toBeTruthy()
+    expect(screen.getByText('Based on KB-014')).toBeTruthy()
+    expect(screen.getByTitle('Recommendation confidence').textContent).toBe('0.96')
+    expect(screen.getByRole('button', { name: 'Draft reply' })).toBeTruthy()
+  })
+})
+
+describe('ActionCard', () => {
+  it('names its region, lists the data as key and value pairs and leaves both decisions to the agent', () => {
+    const onDiscard = vi.fn()
+    const onConfirm = vi.fn()
+    const { container } = renderUi(
+      <ActionCard
+        name="Stripe refund" status="pending" note="Kairo records it in the Acme account note."
+        rows={[
+          { id: 'amount', key: 'Amount', value: '$199.00 USD', mono: true },
+          { id: 'policy', key: 'Policy', value: 'Meets KB-014', policy: { condition: 'under $500' } },
+        ]}
+        discardLabel="Discard" onDiscard={onDiscard} confirmLabel="Confirm refund" onConfirm={onConfirm}
+      />,
+    )
+    expect(screen.getByRole('region', { name: 'Stripe refund' })).toBeTruthy()
+    expect(container.querySelectorAll('dl dt')).toHaveLength(2)
+    expect(screen.getByText('Meets KB-014')).toBeTruthy()
+    expect(screen.getByText('under $500')).toBeTruthy()
+    expect(onConfirm).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm refund' }))
+    expect(onDiscard).toHaveBeenCalledTimes(1)
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('AskBox with slash commands', () => {
+  const items = [
+    { id: 'summarize', command: '/summarize', description: 'Summarizes the ticket', icon: 'summary' as const },
+    { id: 'draft', command: '/draft', description: 'Draft in brand tone', icon: 'draft' as const },
+  ]
+  const labels = { placeholder: 'Ask or type / for commands', answeringPlaceholder: 'Kairo is answering…', textarea: 'Question', send: 'Ask', stop: 'Stop', retry: 'Retry', error: 'Not sent' }
+  const menuLabels = { list: 'Assistant commands', title: 'Commands', hint: '@ adds context', navigate: 'navigate', choose: 'choose', close: 'close' }
+
+  function Harness({ onChoose, onSend }: { onChoose: (id: string) => void; onSend: () => void }) {
+    const [value, setValue] = useState('')
+    return <AskBox value={value} onChange={setValue} onSend={onSend} hint="active ticket context" hintFilled="new line" commands={{ items, onChoose, labels: menuLabels }} labels={labels} />
+  }
+  const field = () => screen.getByRole('textbox', { name: 'Question' })
+
+  it('opens on "/", moves with the arrows, chooses with Enter and clears the text, without sending', () => {
+    const onChoose = vi.fn()
+    const onSend = vi.fn()
+    renderUi(<Harness onChoose={onChoose} onSend={onSend} />)
+    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.change(field(), { target: { value: '/' } })
+    expect(screen.getByRole('listbox', { name: 'Assistant commands' })).toBeTruthy()
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    expect(field().getAttribute('aria-activedescendant')).toBe(screen.getAllByRole('option')[0]!.id)
+    fireEvent.keyDown(field(), { key: 'ArrowDown' })
+    expect(screen.getAllByRole('option')[1]!.getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    expect(onChoose).toHaveBeenCalledWith('draft')
+    expect(onSend).not.toHaveBeenCalled()
+    expect((field() as HTMLTextAreaElement).value).toBe('')
+  })
+
+  it('narrows to what is typed, closes with Escape and stays out of ordinary questions', () => {
+    renderUi(<Harness onChoose={() => {}} onSend={() => {}} />)
+    fireEvent.change(field(), { target: { value: '/dr' } })
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    fireEvent.keyDown(field(), { key: 'Escape' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.change(field(), { target: { value: 'what about 1/2 of it' } })
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('changes the hint once there is text and the placeholder while answering', () => {
+    const { rerender } = renderUi(<AskBox value="" onChange={() => {}} onSend={() => {}} hint="active ticket context" hintFilled="new line" labels={labels} />)
+    expect(screen.getByText('active ticket context')).toBeTruthy()
+    rerender(<UiProvider><AskBox value="hello" onChange={() => {}} onSend={() => {}} hint="active ticket context" hintFilled="new line" labels={labels} /></UiProvider>)
+    expect(screen.getByText('new line')).toBeTruthy()
+    rerender(<UiProvider><AskBox value="" answering onChange={() => {}} onSend={() => {}} labels={labels} /></UiProvider>)
+    expect(field().getAttribute('placeholder')).toBe('Kairo is answering…')
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy()
+  })
+})
+
+describe('AssistantHeader', () => {
+  it('says the context, opens it and offers a new conversation', () => {
+    const onOpenChange = vi.fn()
+    const onNew = vi.fn()
+    renderUi(<AssistantHeader contextLabel="Context" summary="ACM-12 · 4 sources" open={false} onOpenChange={onOpenChange} controlsId="ctx" historyLabel="Previous conversations" newLabel="New conversation" onNew={onNew} />)
+    const context = screen.getByRole('button', { name: /Context/ })
+    expect(context.getAttribute('aria-expanded')).toBe('false')
+    expect(context.getAttribute('aria-controls')).toBe('ctx')
+    expect(screen.getByText('ACM-12 · 4 sources')).toBeTruthy()
+    fireEvent.click(context)
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
+    expect(onNew).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: 'Previous conversations' })).toBeNull()
+  })
+})
+
+describe('ContextSources', () => {
+  const sources = (notes: boolean) => [
+    { id: 'thread', name: 'Ticket thread', detail: 'ACM-12 · 3 messages', on: true },
+    { id: 'notes', name: 'Internal notes', detail: 'TEAM ONLY · 2 notes', on: notes, internal: true },
+  ]
+
+  it('gives each source its own switch and reports a change', () => {
+    const onToggle = vi.fn()
+    renderUi(<ContextSources id="ctx" help="What Kairo reads" sources={sources(false)} onToggle={onToggle} internalNotice="Never copied into a draft" />)
+    expect(screen.getByRole('switch', { name: 'Ticket thread' }).getAttribute('aria-checked')).toBe('true')
+    const notes = screen.getByRole('switch', { name: 'Internal notes' })
+    expect(notes.getAttribute('aria-checked')).toBe('false')
+    expect(screen.queryByText('Never copied into a draft')).toBeNull()
+    fireEvent.click(notes)
+    expect(onToggle).toHaveBeenCalledWith('notes', true)
+  })
+
+  it('explains the internal notes while they are on, as plain text and not an alert', () => {
+    renderUi(<ContextSources id="ctx" help="What Kairo reads" sources={sources(true)} onToggle={() => {}} internalNotice="Never copied into a draft" />)
+    expect(screen.getByText('Never copied into a draft')).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('pieces used before their destination exists', () => {
+  const stepsLabels = { thinking: 'Thinking', writing: 'Writing', done: 'Reasoned' }
+
+  it('AssistantHeader only names the context when there is nothing to open', () => {
+    renderUi(<AssistantHeader contextLabel="Context" summary="ACM-12" historyLabel="Previous conversations" newLabel="New conversation" />)
+    expect(screen.getByText('ACM-12')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('AssistantTurn shows no reasoning for a finished answer without steps', () => {
+    renderUi(<AssistantTurn steps={[]} phase="done" stepsLabels={stepsLabels}>Answer</AssistantTurn>)
+    expect(screen.queryByText('Reasoned')).toBeNull()
+  })
+
+  it('Citation without a destination does not follow its placeholder link', () => {
+    renderUi(<Citation source="thread" label="Source: thread" />)
+    expect(fireEvent.click(screen.getByRole('link', { name: 'Source: thread' }))).toBe(false)
+  })
+
+  it('AskBox shows a context chip without an action as a label', () => {
+    renderUi(
+      <AskBox value="" onChange={() => {}} onSend={() => {}} contexts={[{ id: 'client', label: 'Acme' }]}
+        labels={{ placeholder: 'Ask', textarea: 'Question', send: 'Send', stop: 'Stop', retry: 'Retry', error: '' }} />,
+    )
+    expect(screen.getByText('Acme')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Acme' })).toBeNull()
   })
 })
