@@ -49,6 +49,15 @@ describe('Field', () => {
     expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBeNull()
   })
 
+  it('keeps the invalid state a control already has, with no message under it', () => {
+    renderUi(
+      <Field label="Prefix">
+        <FieldInput invalid />
+      </Field>,
+    )
+    expect(screen.getByLabelText('Prefix').getAttribute('aria-invalid')).toBe('true')
+  })
+
   it('shows a unit, or a spinner while checking', () => {
     const { container, rerender } = renderUi(
       <Field label="Delay" unit="min">
@@ -230,5 +239,34 @@ describe('Resizer', () => {
     const { handle, onReset } = setup()
     fireEvent.doubleClick(handle)
     expect(onReset).toHaveBeenCalledTimes(1)
+  })
+
+  describe('horizontal', () => {
+    it('is a horizontal separator that grows upward when inverted', () => {
+      const { handle, onValueChange, onCommit } = setup({ orientation: 'horizontal', invert: true, value: 87, min: 60, max: 300 })
+      expect(handle.getAttribute('aria-orientation')).toBe('horizontal')
+      fireEvent.keyDown(handle, { key: 'ArrowUp' })
+      expect(onValueChange).toHaveBeenLastCalledWith(103)
+      fireEvent.keyDown(handle, { key: 'ArrowDown', shiftKey: true })
+      expect(onValueChange).toHaveBeenLastCalledWith(60)
+      expect(onCommit).toHaveBeenCalledTimes(2)
+      fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+    })
+
+    it('follows a vertical drag and stays inside its limits', () => {
+      const { handle, onValueChange, onCommit } = setup({ orientation: 'horizontal', invert: true, value: 87, min: 60, max: 300 })
+      fireEvent.pointerDown(handle, { clientY: 500 })
+      expect(document.body.style.cursor).toBe('ns-resize')
+      fireEvent.pointerMove(handle, { clientY: 450 })
+      expect(onValueChange).toHaveBeenLastCalledWith(137)
+      fireEvent.pointerMove(handle, { clientY: 0 })
+      expect(onValueChange).toHaveBeenLastCalledWith(300)
+      fireEvent.pointerMove(handle, { clientY: 900 })
+      expect(onValueChange).toHaveBeenLastCalledWith(60)
+      fireEvent.pointerUp(handle)
+      expect(onCommit).toHaveBeenCalledTimes(1)
+      expect(document.body.style.cursor).toBe('')
+    })
   })
 })

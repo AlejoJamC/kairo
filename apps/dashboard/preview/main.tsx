@@ -14,7 +14,7 @@ import { saveAllSnapshots, saveSnapshot } from "./capture";
 Object.assign(window, { __snapshot: saveSnapshot, __snapshotAll: saveAllSnapshots });
 
 // Answers the dashboard's HTTP calls with fixtures so every screen renders.
-const account = { id: "acct-1", industry: "technology", business_context: "We build software." };
+const account = { id: "acct-1", industry: "technology", business_context: "We build software.", ticket_prefix: "" };
 const routes: Array<[RegExp, unknown]> = [
   [/\/api\/v1\/sidebar\/counts/, sidebarCounts],
   [/\/api\/v1\/notifications/, { data: notifications }],
@@ -35,9 +35,10 @@ window.fetch = async (input, init) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   if (url.startsWith("/__snapshot/")) return realFetch(input, init);
   if (url.includes("/bff/account/current") && init?.method === "PATCH" && typeof init.body === "string") {
-    const body = JSON.parse(init.body) as { business_context: string };
-    account.business_context = body.business_context.trim();
-    return new Response(JSON.stringify({ business_context: account.business_context }), { status: 200, headers: { "Content-Type": "application/json" } });
+    const body = JSON.parse(init.body) as { business_context?: string; ticket_prefix?: string };
+    if (body.business_context !== undefined) account.business_context = body.business_context.trim();
+    if (body.ticket_prefix !== undefined) account.ticket_prefix = body.ticket_prefix;
+    return new Response(JSON.stringify({ business_context: account.business_context, ticket_prefix: account.ticket_prefix }), { status: 200, headers: { "Content-Type": "application/json" } });
   }
   const hit = routes.find(([pattern]) => pattern.test(url));
   if (!hit && !/^https?:\/\/(?!localhost)/.test(url) && !url.includes("/api/") && !url.includes("/bff/")) return realFetch(input, init);

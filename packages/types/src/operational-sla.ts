@@ -130,7 +130,8 @@ export interface TicketForOperationalSla {
  */
 export function computeTicketOperationalSla(
   ticket: TicketForOperationalSla,
-  configByPriority: Record<TicketPriority, PrioritySlaConfig>
+  configByPriority: Record<TicketPriority, PrioritySlaConfig>,
+  now: string = new Date().toISOString()
 ): OperationalSlaTiming | null {
   const priority = ticket.priority as TicketPriority | null;
   if (!priority || !(priority in configByPriority)) return null;
@@ -141,7 +142,7 @@ export function computeTicketOperationalSla(
   return computeOperationalSlaTiming({
     startAt,
     config: configByPriority[priority],
-    now: ticket.resolved_at ?? new Date().toISOString(),
+    now: ticket.resolved_at ?? now,
     firstResponseAt: ticket.first_response_at,
   });
 }

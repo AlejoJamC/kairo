@@ -7,7 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./industry": "./src/industry.ts"
+    "./industry": "./src/industry.ts",
+    "./ticket-id": "./src/ticket-id.ts"
   },
   "scripts": {
     "lint": "tsc --noEmit"

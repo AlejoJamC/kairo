@@ -9,7 +9,7 @@
 /** Variables shared by every transactional template. */
 export interface BaseEmailVars {
   customer_name: string;
-  /** Human ticket id, e.g. `KAI-453` (= `KAI-<ticket_number>`). */
+  /** Human ticket id: the account prefix and the ticket number (`<prefix>-<ticket_number>`). */
   ticket_id: string;
   ticket_subject: string;
   help_center_url: string;

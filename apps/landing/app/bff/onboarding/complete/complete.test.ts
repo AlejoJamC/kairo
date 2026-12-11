@@ -25,7 +25,7 @@ function mockClient() {
       chain.maybeSingle = async () => {
         if (table === "account_members") return { data: state.member, error: null };
         if (state.updateError) return { data: null, error: { message: "db down" } };
-        return { data: state.alreadyCompleted ? null : { id: "acc", business_context: state.update?.business_context }, error: null };
+        return { data: state.alreadyCompleted ? null : { id: "acc", business_context: state.update?.business_context, ticket_prefix: state.update?.ticket_prefix }, error: null };
       };
       return chain;
     },
@@ -115,6 +115,28 @@ describe("/bff/account/current", () => {
     state.member = { account_id: "acc", role: "owner", accounts: { id: "acc", industry: "legal", business_context: "A description", plans: null } };
     const response = await getAccount(new Request("http://127.0.0.1:3000/bff/account/current"));
     expect(await response.json()).toMatchObject({ industry: "legal", business_context: "A description" });
+  });
+
+  it("returns the ticket prefix the account set", async () => {
+    state.member = { account_id: "acc", role: "owner", accounts: { id: "acc", industry: null, business_context: null, ticket_prefix: "ACM", plans: null } };
+    const response = await getAccount(new Request("http://127.0.0.1:3000/bff/account/current"));
+    expect(await response.json()).toMatchObject({ ticket_prefix: "ACM" });
+  });
+
+  it("allows an owner to set only the ticket prefix, keeping the letters as typed", async () => {
+    state.member = { account_id: "acc", role: "owner" };
+    const response = await updateAccount(request({ account_id: "acc", ticket_prefix: " ac-Me9 " }));
+    expect(response.status).toBe(200);
+    expect(state.update).toEqual({ ticket_prefix: "acMe" });
+    expect(await response.json()).toEqual({ ticket_prefix: "acMe" });
+  });
+
+  it("allows clearing the ticket prefix and rejects a request that changes nothing or sends a non-text prefix", async () => {
+    state.member = { account_id: "acc", role: "admin" };
+    expect((await updateAccount(request({ account_id: "acc", ticket_prefix: "" }))).status).toBe(200);
+    expect(state.update).toEqual({ ticket_prefix: "" });
+    expect((await updateAccount(request({ account_id: "acc" }))).status).toBe(400);
+    expect((await updateAccount(request({ account_id: "acc", ticket_prefix: 5 }))).status).toBe(400);
   });
 
   it("allows an owner to update only the business context", async () => {

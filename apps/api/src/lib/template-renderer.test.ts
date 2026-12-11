@@ -102,17 +102,17 @@ describe("buildPlainBody", () => {
   it("includes body, separator, and KAIRO token in footer", () => {
     const result = buildPlainBody({
       body: "Thanks for reaching out!",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
     });
     expect(result).toContain("Thanks for reaching out!");
     expect(result).toContain("--");
-    expect(result).toContain("Ref: [KAIRO-abc12345]");
+    expect(result).toContain("Ref: [ACM-abc12345]");
   });
 
   it("includes signature when provided", () => {
     const result = buildPlainBody({
       body: "Hello!",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
       signaturePlain: "John Doe\nSupport Team",
     });
     expect(result).toContain("John Doe");
@@ -122,11 +122,11 @@ describe("buildPlainBody", () => {
   it("omits signature block when not provided", () => {
     const result = buildPlainBody({
       body: "Hello!",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
     });
     // Still has body + footer
     expect(result).toContain("Hello!");
-    expect(result).toContain("Ref: [KAIRO-abc12345]");
+    expect(result).toContain("Ref: [ACM-abc12345]");
   });
 });
 
@@ -136,15 +136,15 @@ describe("buildPlainBody", () => {
 
 describe("buildHtmlBody", () => {
   it("includes the KAIRO token in the footer", () => {
-    const html = buildHtmlBody({ bodyPlain: "Hello!", kairoToken: "[KAIRO-abc12345]" });
-    expect(html).toContain("[KAIRO-abc12345]");
+    const html = buildHtmlBody({ bodyPlain: "Hello!", kairoToken: "[ACM-abc12345]" });
+    expect(html).toContain("[ACM-abc12345]");
   });
 
   it("uses bodyHtml content when provided (after sanitization)", () => {
     const html = buildHtmlBody({
       bodyPlain: "Fallback",
       bodyHtml: "<p>Hello <strong>world</strong></p>",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
     });
     expect(html).toContain("<strong>world</strong>");
   });
@@ -152,7 +152,7 @@ describe("buildHtmlBody", () => {
   it("escapes bodyPlain for HTML when no bodyHtml given", () => {
     const html = buildHtmlBody({
       bodyPlain: "Hello <script>evil</script>",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
     });
     expect(html).not.toContain("<script");
     expect(html).toContain("&lt;script&gt;");
@@ -161,7 +161,7 @@ describe("buildHtmlBody", () => {
   it("applies brand color in header", () => {
     const html = buildHtmlBody({
       bodyPlain: "Hi",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
       brandColor: "#ff5733",
     });
     expect(html).toContain("#ff5733");
@@ -170,7 +170,7 @@ describe("buildHtmlBody", () => {
   it("shows account name in brand header", () => {
     const html = buildHtmlBody({
       bodyPlain: "Hi",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
       accountName: "Acme Corp",
     });
     expect(html).toContain("Acme Corp");
@@ -179,7 +179,7 @@ describe("buildHtmlBody", () => {
   it("includes HTML signature when provided", () => {
     const html = buildHtmlBody({
       bodyPlain: "Hi",
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
       signatureHtml: "<p><strong>Jane Doe</strong></p>",
     });
     expect(html).toContain("<strong>Jane Doe</strong>");
@@ -189,14 +189,14 @@ describe("buildHtmlBody", () => {
     const html = buildHtmlBody({
       bodyPlain: "Fallback",
       bodyHtml: '<p>Good</p><script>evil()</script>',
-      kairoToken: "[KAIRO-abc12345]",
+      kairoToken: "[ACM-abc12345]",
     });
     expect(html).not.toContain("<script");
     expect(html).toContain("<p>Good</p>");
   });
 
   it("produces valid-looking HTML structure", () => {
-    const html = buildHtmlBody({ bodyPlain: "Test", kairoToken: "[KAIRO-abc12345]" });
+    const html = buildHtmlBody({ bodyPlain: "Test", kairoToken: "[ACM-abc12345]" });
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("<body");
     expect(html).toContain("</body>");

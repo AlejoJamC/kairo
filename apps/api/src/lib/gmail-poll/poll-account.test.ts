@@ -206,6 +206,7 @@ function baseDeps(overrides: Partial<GmailPollDeps>): GmailPollDeps {
     linkMessageToTicket: async () => undefined,
     applyCustomerReplyTransition: async () => ({ newStatus: null }),
     extractLastKairoToken: () => null,
+    readTicketPrefix: async () => "ACM",
     findTicketByKairoToken: async () => null,
     getConversationCustomer: async () => ({ customerExternalId: "client@outside.com" }),
     ...overrides,
@@ -370,8 +371,8 @@ describe("pollGmailAccount — message_id_header persistence", () => {
   });
 });
 
-describe("pollGmailAccount — KAI-248 Grupo 1 §2: [KAIRO-n] broken-thread re-association", () => {
-  it("attaches the message to the existing ticket's conversation when the subject carries a [KAIRO-n] token, even though the Gmail threadId does not match", async () => {
+describe("pollGmailAccount — KAI-248 Grupo 1 §2: [ACM-n] broken-thread re-association", () => {
+  it("attaches the message to the existing ticket's conversation when the subject carries a [ACM-n] token, even though the Gmail threadId does not match", async () => {
     const { db } = createFakeDb({
       integration: { id: INTEGRATION_ID, account_id: ACCOUNT_ID, gmail_history_id: "1000" },
     });
@@ -408,12 +409,12 @@ describe("pollGmailAccount — KAI-248 Grupo 1 §2: [KAIRO-n] broken-thread re-a
         payload: {
           headers: [
             { name: "From", value: "client@outside.com" },
-            { name: "Subject", value: "Re: Need help [KAIRO-42]" },
+            { name: "Subject", value: "Re: Need help [ACM-42]" },
             { name: "Date", value: new Date().toUTCString() },
           ],
         },
       }),
-      extractLastKairoToken: (subject: string) => (subject.includes("[KAIRO-42]") ? 42 : null),
+      extractLastKairoToken: (subject: string) => (subject.includes("[ACM-42]") ? 42 : null),
       findTicketByKairoToken: findByTokenSpy,
       upsertConversationByThread: upsertConversationSpy,
       findOrCreateTicketForThread: findOrCreateSpy,
@@ -430,7 +431,7 @@ describe("pollGmailAccount — KAI-248 Grupo 1 §2: [KAIRO-n] broken-thread re-a
     expect(transitionSpy).toHaveBeenCalledWith(expect.anything(), "ticket-existing", "resolved");
   });
 
-  it("falls back to normal threadId flow when the subject has no [KAIRO-n] token (unchanged behavior)", async () => {
+  it("falls back to normal threadId flow when the subject has no [ACM-n] token (unchanged behavior)", async () => {
     const { db } = createFakeDb({
       integration: { id: INTEGRATION_ID, account_id: ACCOUNT_ID, gmail_history_id: "1000" },
     });
@@ -456,7 +457,7 @@ describe("pollGmailAccount — KAI-248 Grupo 1 §2: [KAIRO-n] broken-thread re-a
     expect(result.ticketsCreated).toBe(1);
   });
 
-  it("falls back to normal threadId flow when a [KAIRO-n] token is present but no matching ticket is found", async () => {
+  it("falls back to normal threadId flow when a [ACM-n] token is present but no matching ticket is found", async () => {
     const { db } = createFakeDb({
       integration: { id: INTEGRATION_ID, account_id: ACCOUNT_ID, gmail_history_id: "1000" },
     });
@@ -517,12 +518,12 @@ describe("pollGmailAccount — KAI-248 Grupo 4: sender validation on token re-as
         payload: {
           headers: [
             { name: "From", value: "client@outside.com" },
-            { name: "Subject", value: "Re: Need help [KAIRO-42]" },
+            { name: "Subject", value: "Re: Need help [ACM-42]" },
             { name: "Date", value: new Date().toUTCString() },
           ],
         },
       }),
-      extractLastKairoToken: (subject: string) => (subject.includes("[KAIRO-42]") ? 42 : null),
+      extractLastKairoToken: (subject: string) => (subject.includes("[ACM-42]") ? 42 : null),
       findTicketByKairoToken: async () => ({ ticketId: "ticket-existing", conversationId: "conv-EXISTING" }),
       getConversationCustomer: getConversationCustomerSpy,
       upsertConversationByThread: upsertConversationSpy,
@@ -567,12 +568,12 @@ describe("pollGmailAccount — KAI-248 Grupo 4: sender validation on token re-as
         payload: {
           headers: [
             { name: "From", value: "support@acme.com" },
-            { name: "Subject", value: "Re: [KAIRO-7]" },
+            { name: "Subject", value: "Re: [ACM-7]" },
             { name: "Date", value: new Date().toUTCString() },
           ],
         },
       }),
-      extractLastKairoToken: (subject: string) => (subject.includes("[KAIRO-7]") ? 7 : null),
+      extractLastKairoToken: (subject: string) => (subject.includes("[ACM-7]") ? 7 : null),
       findTicketByKairoToken: findByTokenSpy,
       getConversationCustomer: getConversationCustomerSpy,
       upsertConversationByThread: upsertConversationSpy,
@@ -622,12 +623,12 @@ describe("pollGmailAccount — KAI-248 Grupo 4: sender validation on token re-as
           headers: [
             // Padded + mixed-case — must still match "client@outside.com" below.
             { name: "From", value: " Client@Outside.COM " },
-            { name: "Subject", value: "Re: [KAIRO-10]" },
+            { name: "Subject", value: "Re: [ACM-10]" },
             { name: "Date", value: new Date().toUTCString() },
           ],
         },
       }),
-      extractLastKairoToken: (subject: string) => (subject.includes("[KAIRO-10]") ? 10 : null),
+      extractLastKairoToken: (subject: string) => (subject.includes("[ACM-10]") ? 10 : null),
       findTicketByKairoToken: async () => ({ ticketId: "ticket-existing", conversationId: "conv-EXISTING" }),
       getConversationCustomer: async () => ({ customerExternalId: "client@outside.com" }),
       upsertConversationByThread: upsertConversationSpy,
@@ -642,7 +643,7 @@ describe("pollGmailAccount — KAI-248 Grupo 4: sender validation on token re-as
     expect(transitionSpy).toHaveBeenCalledWith(expect.anything(), "ticket-existing", "resolved");
   });
 
-  it("falls back to threadId flow without crashing when no [KAIRO-n] token is present (getConversationCustomer not called)", async () => {
+  it("falls back to threadId flow without crashing when no [ACM-n] token is present (getConversationCustomer not called)", async () => {
     const { db } = createFakeDb({
       integration: { id: INTEGRATION_ID, account_id: ACCOUNT_ID, gmail_history_id: "1000" },
     });

@@ -217,8 +217,8 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', chi
   const decorated = cloneElement(children, {
     id,
     size,
-    invalid: error ? true : undefined,
-    'aria-invalid': error ? true : undefined,
+    invalid: error ? true : children.props.invalid,
+    'aria-invalid': error || children.props.invalid ? true : undefined,
     'aria-describedby': describedBy || undefined,
     ...(unit || loading ? { paddingRight: unit ? 44 : 30 } : null),
   })

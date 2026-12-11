@@ -41,6 +41,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   userRole: DashboardRole | null;
   accountId: string | null;   // active account — send as x-account-id header to API
+  /** The account's ticket-id prefix; empty until the account sets one. */
+  ticketPrefix: string;
   isAdmin: boolean;
   loading: boolean;
   /** Email and password sign-in; the error names what failed, never the provider's text. */
@@ -64,6 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [userRole, setUserRole] = useState<DashboardRole | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
+  const [ticketPrefix, setTicketPrefix] = useState("");
   const [loading, setLoading] = useState(true);
   const [onboardingPending, setOnboardingPending] = useState(false);
   const [accountRevision, setAccountRevision] = useState(0);
@@ -129,6 +132,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(session.user);
         setProfile(null);
         setAccountId(null);
+        setTicketPrefix("");
         setUserRole(null);
         setOnboardingPending(false);
         setLoading(true);
@@ -143,6 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
         setProfile(null);
         setAccountId(null);
+        setTicketPrefix("");
         setUserRole(null);
         setOnboardingPending(false);
         setLoading(false);
@@ -191,6 +196,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAccountId(memberResult.data?.account_id ?? null);
 
       const member = memberResult.data;
+      if (member) {
+        const prefixResult = await supabase.from("accounts").select("ticket_prefix").eq("id", member.account_id).maybeSingle();
+        if (version !== authVersion.current) return;
+        setTicketPrefix(prefixResult.data?.ticket_prefix ?? "");
+      } else {
+        setTicketPrefix("");
+      }
       if (member?.role === "owner") {
         // A failed read must not leave the owner without the setup: retry for about a minute.
         const accountResult = await retryWithBackoff(async () => {
@@ -260,6 +272,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setProfile(null);
     setAccountId(null);
+    setTicketPrefix("");
     setUserRole(null);
     setOnboardingPending(false);
     if (!isDesktop()) getPlatform().navigation.navigate(getLandingUrl("/"));
@@ -277,7 +290,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, userRole, accountId, isAdmin, loading, signInWithPassword, signOut, refreshProfile, onboardingPending, accountRevision, completeOnboarding, recordOnboardingOffered }}
+      value={{ user, profile, userRole, accountId, ticketPrefix, isAdmin, loading, signInWithPassword, signOut, refreshProfile, onboardingPending, accountRevision, completeOnboarding, recordOnboardingOffered }}
     >
       {children}
     </AuthContext.Provider>

@@ -9,7 +9,8 @@ Inline marks shared by the assistant, thread, notes and notifications.
 - Bold (`.b`): 600 in `text.primary`.
 - Code (`.code`): mono 12px on `surface.hover`, radius xs; IDs and order numbers.
 - Mention (`.mchip`): mentions scale; `.mchip.me` for the current user.
-- Paragraph and bullet (4px accent dot).
+- Citation (`.cite`): the source of an AI statement, at the end of the sentence. See citation.
+- Paragraph and bullet (4px accent dot). In the assistant, paragraphs are 13/1.6 in `text.secondary`.
 
 ## States
 
@@ -26,7 +27,7 @@ Inline marks shared by the assistant, thread, notes and notifications.
 
 ## Domain value
 
-AI answers, customer thread, internal notes and mention excerpts.
+AI answers, ticket-brief, customer thread, internal notes and mention excerpts.
 
 ## Platforms
 

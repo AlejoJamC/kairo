@@ -1,14 +1,15 @@
 import * as React from "react";
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render-with-providers";
 
 const getCurrentAccount = vi.fn();
+const updateAccountTicketPrefix = vi.fn();
 const session = {
   profile: { id: "u1", company_name: "Acme" },
   accountId: "acc-1",
   userRole: "owner",
-  refreshProfile: vi.fn(),
+  refreshProfile: vi.fn(async () => {}),
   user: { id: "u1" },
   accountRevision: 0,
 };
@@ -19,6 +20,7 @@ vi.mock("@kairo/client-core/hooks/use-account-members", () => ({ useAccountMembe
 vi.mock("@kairo/client-core/endpoints", () => ({
   getCurrentAccount: () => getCurrentAccount(),
   updateAccountBusinessContext: vi.fn(),
+  updateAccountTicketPrefix: (...args: unknown[]) => updateAccountTicketPrefix(...args),
   getOperationalSlaConfig: vi.fn(),
   saveOperationalSlaConfig: vi.fn(),
   listChannels: vi.fn(),
@@ -29,10 +31,12 @@ vi.mock("react-i18next", () => ({
 
 import { ProfileSettings } from "./profile-settings";
 
-const account = (industry: string | null) => ({ ok: true, json: async () => ({ id: "acc-1", industry, business_context: null }) });
+const account = (industry: string | null, ticket_prefix = "") => ({ ok: true, json: async () => ({ id: "acc-1", industry, business_context: null, ticket_prefix }) });
 
 beforeEach(() => {
   getCurrentAccount.mockReset();
+  updateAccountTicketPrefix.mockReset();
+  session.refreshProfile.mockClear();
   session.accountRevision = 0;
 });
 
@@ -49,5 +53,36 @@ describe("ProfileSettings workspace", () => {
 
     await waitFor(() => expect(getCurrentAccount).toHaveBeenCalledTimes(2));
     await waitFor(() => expect((screen.getByLabelText("dashboard:settings.workspace.industryLabel") as HTMLSelectElement).value).toBe("other"));
+  });
+
+  it("asks, in red, to complete the ticket prefix while the account has none", async () => {
+    getCurrentAccount.mockResolvedValue(account(null, ""));
+    renderWithProviders(<ProfileSettings onViewChange={() => {}} />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("dashboard:settings.workspace.ticketPrefixMissing");
+  });
+
+  it("shows no warning once the account has a prefix", async () => {
+    getCurrentAccount.mockResolvedValue(account(null, "ACM"));
+    renderWithProviders(<ProfileSettings onViewChange={() => {}} />);
+    const field = (await screen.findByLabelText("dashboard:settings.workspace.ticketPrefixLabel")) as HTMLInputElement;
+    await waitFor(() => expect(field.value).toBe("ACM"));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps letters only, as typed, saves the prefix and refreshes the session", async () => {
+    getCurrentAccount.mockResolvedValue(account(null, ""));
+    updateAccountTicketPrefix.mockResolvedValue({ ok: true, json: async () => ({ ticket_prefix: "zeTas" }) });
+    renderWithProviders(<ProfileSettings onViewChange={() => {}} />);
+    const field = (await screen.findByLabelText("dashboard:settings.workspace.ticketPrefixLabel")) as HTMLInputElement;
+    await waitFor(() => expect(field.disabled).toBe(false));
+
+    fireEvent.change(field, { target: { value: "ze-T4as" } });
+    expect(field.value).toBe("zeTas");
+    fireEvent.click(screen.getByRole("button", { name: "dashboard:settings.saveChanges" }));
+
+    await waitFor(() => expect(updateAccountTicketPrefix).toHaveBeenCalledWith("acc-1", "zeTas"));
+    await waitFor(() => expect(session.refreshProfile).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 });

@@ -25,9 +25,10 @@ type SegmentedProps<V extends string> = {
   onChange: (value: V) => void
   /** Accessible name of the group. */
   label: string
-  /** tablist for composer modes; group (aria-pressed) for language and billing period. */
-  semantics?: 'tablist' | 'group'
-  size?: 'md' | 'lg'
+  /** tablist for composer modes; group (aria-pressed) for language and billing period; radiogroup for one choice among values. */
+  semantics?: 'tablist' | 'group' | 'radiogroup'
+  /** sm: 24px, inside a draft card; md: 26px; lg: 34px on the public web. */
+  size?: 'sm' | 'md' | 'lg'
   /** track: modes on a shared track; tabs: 28px list filters without a track, with counts. */
   variant?: 'track' | 'tabs'
   /** Equal segments across the full width (the theme switch of the account menu). */
@@ -36,10 +37,10 @@ type SegmentedProps<V extends string> = {
 
 function Segmented<V extends string>({ items, value, onChange, label, semantics = 'tablist', size = 'md', variant = 'track', fullWidth }: SegmentedProps<V>) {
   const tabs = variant === 'tabs'
-  const height = tabs ? 28 : size === 'lg' ? 34 : 26
+  const height = tabs ? 28 : size === 'lg' ? 34 : size === 'sm' ? 24 : 26
   return (
     <Box
-      role={semantics === 'tablist' ? 'tablist' : 'group'}
+      role={semantics}
       aria-label={label}
       display={fullWidth ? 'flex' : 'inline-flex'}
       padding={tabs ? 0 : 2}
@@ -53,8 +54,9 @@ function Segmented<V extends string>({ items, value, onChange, label, semantics 
         return (
           <Pressable
             key={item.value}
-            role={semantics === 'tablist' ? 'tab' : undefined}
+            role={semantics === 'tablist' ? 'tab' : semantics === 'radiogroup' ? 'radio' : undefined}
             aria-selected={semantics === 'tablist' ? active : undefined}
+            aria-checked={semantics === 'radiogroup' ? active : undefined}
             aria-pressed={semantics === 'group' ? active : undefined}
             aria-disabled={item.disabled || undefined}
             disabled={item.disabled}

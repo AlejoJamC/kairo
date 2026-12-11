@@ -44,7 +44,7 @@ import {
 } from "../../lib/ticket-status-machine.js";
 import { checkTransitionPermission } from "../../lib/ticket-transition-permission.js";
 import { transitionTicketStatus } from "../../lib/ticket-transition.js";
-import { TICKET_STATUSES, RESOLVED_STATUSES } from "@kairo/types";
+import { TICKET_STATUSES, RESOLVED_STATUSES, formatTicketId } from "@kairo/types";
 import { upsertConversationByThread } from "../../lib/conversations.js";
 import { linkMessageToTicket, countTicketMessages } from "../../lib/ticket-messages.js";
 import { appendKairoToken, buildKairoToken } from "../../lib/ticket-traceability.js";
@@ -1335,21 +1335,22 @@ tickets.post("/:id/reply", async (c) => {
   // (ADR-023 §1). The worker (messages/outbound.queued) drives the actual send.
   //
   // KAI-115: Before persisting, resolve template vars, inject signature + branding,
-  // and append the [KAIRO-<shortid>] traceability token. Also look up the RFC 2822
+  // and append the ticket-id traceability token. Also look up the RFC 2822
   // Message-ID of the last inbound message for In-Reply-To / References headers.
 
-  // Resolve base subject, then append traceability token (KAI-115 §B).
-  // Token uses the human-visible ticket_number (KAI-453), not a UUID fragment.
-  const baseSubject = ticket.subject?.startsWith("Re:") ? ticket.subject : `Re: ${ticket.subject ?? ""}`;
-  const ticketNumber = (ticket as { ticket_number: number }).ticket_number;
-  const subject = appendKairoToken(baseSubject, ticketNumber);
-
-  // Fetch account signature (plain body footer)
+  // Fetch the account signature (plain body footer) and its ticket prefix.
   const { data: account } = await supabase
     .from("accounts")
-    .select("signature_plain")
+    .select("signature_plain, ticket_prefix")
     .eq("id", ticket.account_id)
     .maybeSingle();
+  const ticketPrefix = account?.ticket_prefix ?? "";
+
+  // Resolve base subject, then append the traceability token.
+  // The token uses the human-visible ticket id, not a UUID fragment.
+  const baseSubject = ticket.subject?.startsWith("Re:") ? ticket.subject : `Re: ${ticket.subject ?? ""}`;
+  const ticketNumber = (ticket as { ticket_number: number }).ticket_number;
+  const subject = appendKairoToken(baseSubject, ticketNumber, ticketPrefix);
 
   // Fetch customer display name from conversation
   let customerDisplayName: string | null = null;
@@ -1382,7 +1383,7 @@ tickets.post("/:id/reply", async (c) => {
   const templateVars: Partial<TemplateVars> = {
     "cliente.nombre": customerDisplayName ?? "",
     "cliente.email": ticket.from_email ?? "",
-    "ticket.id": `KAI-${ticketNumber}`,
+    "ticket.id": formatTicketId(ticketNumber, ticketPrefix),
     "ticket.asunto": ticket.subject ?? "",
     "agente.email": gmailFromEmail ?? "",
     "agente.nombre": gmailFromEmail ?? "",
@@ -1392,7 +1393,7 @@ tickets.post("/:id/reply", async (c) => {
   const rawBody = parsed.data.body;
   const resolvedBody = resolveTemplateVars(rawBody, templateVars);
 
-  const kairoToken = buildKairoToken(ticketNumber);
+  const kairoToken = buildKairoToken(ticketNumber, ticketPrefix);
   const finalBodyPlain = buildPlainBody({
     body: resolvedBody,
     kairoToken,
@@ -1412,7 +1413,7 @@ tickets.post("/:id/reply", async (c) => {
   );
   const emailBaseVars = {
     customer_name: customerDisplayName ?? (ticket.from_email?.split("@")[0] ?? ""),
-    ticket_id: `KAI-${ticketNumber}`,
+    ticket_id: formatTicketId(ticketNumber, ticketPrefix),
     ticket_subject: ticket.subject ?? "",
     ...emailUrls,
   };
@@ -2382,7 +2383,7 @@ tickets.post('/:id/assistant', async (c) => {
   const parsed = AssistantRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: 'Invalid assistant request' }, 400);
   try {
-    const result = await consultTicketAssistant({ ...ctx, ticketId: c.req.param('id'), messages: parsed.data.messages,
+    const result = await consultTicketAssistant({ ...ctx, ticketId: c.req.param('id'), messages: parsed.data.messages, ...(parsed.data.timeZone ? { timeZone: parsed.data.timeZone } : {}),
       signal: c.req.raw.signal });
     if (!result) return c.json({ error: 'Ticket not found' }, 404);
     return c.json(result);

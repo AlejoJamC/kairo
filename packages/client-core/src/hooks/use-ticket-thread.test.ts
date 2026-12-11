@@ -125,7 +125,9 @@ describe("useTicketThread", () => {
       json: async () => ({ messages: [MOCK_MESSAGES[0]], count: 1 }),
     });
 
-    const { result } = renderHook(() => useTicketThread("ticket-1"));
+    // The hook remembers each ticket's last thread at module level, so this test
+    // uses a ticket id no other test loads.
+    const { result } = renderHook(() => useTicketThread("ticket-outbox"));
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.messages).toHaveLength(1);
 

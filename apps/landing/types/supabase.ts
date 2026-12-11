@@ -107,6 +107,7 @@ export type Database = {
           plan_id: string
           seat_limit: number | null
           slug: string
+          ticket_prefix: string
         }
         Insert: {
           business_context?: string | null
@@ -121,6 +122,7 @@ export type Database = {
           plan_id: string
           seat_limit?: number | null
           slug: string
+          ticket_prefix?: string
         }
         Update: {
           business_context?: string | null
@@ -135,6 +137,7 @@ export type Database = {
           plan_id?: string
           seat_limit?: number | null
           slug?: string
+          ticket_prefix?: string
         }
         Relationships: [
           {

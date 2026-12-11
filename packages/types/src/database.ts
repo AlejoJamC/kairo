@@ -114,6 +114,7 @@ export type Database = {
           signature_plain: string | null
           slug: string
           status_url: string | null
+          ticket_prefix: string
           unsubscribe_url: string | null
         }
         Insert: {
@@ -136,6 +137,7 @@ export type Database = {
           signature_plain?: string | null
           slug: string
           status_url?: string | null
+          ticket_prefix?: string
           unsubscribe_url?: string | null
         }
         Update: {
@@ -158,6 +160,7 @@ export type Database = {
           signature_plain?: string | null
           slug?: string
           status_url?: string | null
+          ticket_prefix?: string
           unsubscribe_url?: string | null
         }
         Relationships: [

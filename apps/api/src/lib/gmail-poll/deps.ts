@@ -16,6 +16,7 @@ import { findOrCreateTicketForThread } from "../tickets-by-thread.js";
 import { linkMessageToTicket } from "../ticket-messages.js";
 import { applyCustomerReplyTransition } from "../ticket-thread-transitions.js";
 import { extractLastKairoToken, findTicketByKairoToken } from "../ticket-traceability.js";
+import { readTicketPrefix } from "../ticket-prefix.js";
 import { getProfile, historyList, messagesList, getMessage } from "./gmail-client.js";
 import type { GmailPollDeps } from "./types.js";
 import { runTicketCreatedFollowUps } from "../ticket-created-follow-ups.js";
@@ -52,6 +53,7 @@ export function createGmailPollDeps(): GmailPollDeps {
     linkMessageToTicket,
     applyCustomerReplyTransition,
     extractLastKairoToken,
+    readTicketPrefix,
     findTicketByKairoToken,
     getConversationCustomer,
   };

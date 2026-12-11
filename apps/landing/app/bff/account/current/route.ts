@@ -1,5 +1,6 @@
 import { createClientForRequest, getUserFromRequest } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
+import { normalizeTicketPrefix } from "@kairo/types/ticket-id";
 
 // GET /bff/account/current
 // Returns the active account for the authenticated user.
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
 
     const { data: member, error } = await supabase
       .from("account_members")
-      .select("role, account_id, accounts(id, name, slug, seat_limit, plan_id, industry, business_context, onboarding_completed_at, plans(code, name, seat_limit_default))")
+      .select("role, account_id, accounts(id, name, slug, seat_limit, plan_id, industry, business_context, ticket_prefix, onboarding_completed_at, plans(code, name, seat_limit_default))")
       .eq("user_id", user.id)
       .eq("status", "active")
       .order("joined_at", { ascending: true })
@@ -42,6 +43,7 @@ export async function GET(request: Request) {
       my_role:    member.role,
       industry:   account.industry,
       business_context: account.business_context,
+      ticket_prefix: account.ticket_prefix,
       onboarding_completed_at: account.onboarding_completed_at,
     });
   } catch {
@@ -49,7 +51,7 @@ export async function GET(request: Request) {
   }
 }
 
-// Updates only the active account's optional business description.
+// Updates the active account's optional business description and/or its ticket prefix.
 export async function PATCH(request: Request) {
   try {
     const supabase = await createClientForRequest(request);
@@ -57,8 +59,11 @@ export async function PATCH(request: Request) {
     if (authError || !user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const body: unknown = await request.json().catch(() => null);
-    if (!body || typeof body !== "object" || !("account_id" in body) || !("business_context" in body) ||
-        typeof body.account_id !== "string" || typeof body.business_context !== "string" || body.business_context.length > 2500) {
+    const hasContext = !!body && typeof body === "object" && "business_context" in body;
+    const hasPrefix = !!body && typeof body === "object" && "ticket_prefix" in body;
+    if (!body || typeof body !== "object" || !("account_id" in body) || typeof body.account_id !== "string" || (!hasContext && !hasPrefix) ||
+        (hasContext && (typeof (body as { business_context: unknown }).business_context !== "string" || (body as { business_context: string }).business_context.length > 2500)) ||
+        (hasPrefix && typeof (body as { ticket_prefix: unknown }).ticket_prefix !== "string")) {
       return NextResponse.json({ error: "Invalid account settings" }, { status: 400 });
     }
 
@@ -70,14 +75,18 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Not authorized" }, { status: 403 });
     }
 
-    const businessContext = body.business_context.trim() || null;
-    const { data: account, error } = await supabase.from("accounts").update({
-      business_context: businessContext,
-      business_context_source: businessContext ? "manual" : null,
-      business_context_updated_at: new Date().toISOString(),
-    }).eq("id", member.account_id).select("business_context").maybeSingle();
+    const changes: { business_context?: string | null; business_context_source?: string | null; business_context_updated_at?: string; ticket_prefix?: string } = {};
+    if (hasContext) {
+      const businessContext = (body as { business_context: string }).business_context.trim() || null;
+      changes.business_context = businessContext;
+      changes.business_context_source = businessContext ? "manual" : null;
+      changes.business_context_updated_at = new Date().toISOString();
+    }
+    if (hasPrefix) changes.ticket_prefix = normalizeTicketPrefix((body as { ticket_prefix: string }).ticket_prefix);
+    const { data: account, error } = await supabase.from("accounts").update(changes)
+      .eq("id", member.account_id).select("business_context, ticket_prefix").maybeSingle();
     if (error || !account) return NextResponse.json({ error: "Failed to update account" }, { status: 500 });
-    return NextResponse.json({ business_context: account.business_context });
+    return NextResponse.json({ business_context: account.business_context, ticket_prefix: account.ticket_prefix });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

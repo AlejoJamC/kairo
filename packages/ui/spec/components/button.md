@@ -14,7 +14,7 @@ Triggers an action. One primary action per area; secondary actions use the outli
   - Send keeps its shortcut (⌘↵) in `title`.
 - Primary (`.pbtn`): 30px, `accent.default` fill, `text.onAccent`. `.sm` is 28px for popovers.
 - Ghost (`.qbtn`): 28px, no border, `text.secondary`. Tertiary inline actions such as Cancel. `.qbtn.xs` is 24px with 12px text, for actions inside rows and headers ("Wrong classification?", evidence-panel row actions).
-- Icon (`.ibtn`): 28×28, icon only. `.lg` is 44×44 for the public web mobile menu.
+- Icon (`.ibtn`): 28×28, icon only. `.sm` is 24×24 with a 13px icon, inside an AI turn: Regenerate of ticket-brief and the answer footer of assistant-turn (Copy · Helpful · Not helpful · Regenerate). `.lg` is 44×44 for the public web mobile menu.
 - Link (`.lnk`): `accent.ink`, 500.
 - Split send (`.send`): button, divider and menu trigger on `accent.default`. The main part sends (⌘↵); the chevron opens a 220px popover aligned right and opening upward with one menu item: "Send and resolve" with kbd ⌘⇧↵. Send leaves the ticket awaiting the customer; Send and resolve resolves it.
 - Split send in note mode (`.send.note`): `notes.sendAction`, lock icon + "Add note", no divider and no chevron: a note does not change the ticket status.

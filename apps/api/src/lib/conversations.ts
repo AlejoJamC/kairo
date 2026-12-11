@@ -79,7 +79,7 @@ export interface ConversationCustomer {
 /**
  * KAI-248 Grupo 4 — fetch the `customer_external_id` of a conversation by id.
  * Used by the gmail-poll worker to validate that an inbound sender actually
- * owns the conversation it is about to be re-attached to via a [KAIRO-<n>]
+ * owns the conversation it is about to be re-attached to via a [<prefix>-<n>]
  * subject token, before accepting that re-association.
  *
  * Returns null if the conversation does not exist.
