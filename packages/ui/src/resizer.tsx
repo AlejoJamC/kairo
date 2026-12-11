@@ -1,10 +1,11 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { styled, Stack } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/overlay'
 
-// Drag handle between two panes. A vertical handle resizes horizontally. It is
-// a focusable separator: arrow keys step the size (shift = larger step),
+// Drag handle between two panes. A vertical handle resizes horizontally; a
+// horizontal one resizes vertically (the editor of the composer). It is a
+// focusable separator: arrow keys step the size (shift = larger step),
 // home/end jump to the limits and a double press resets.
 
 const Handle = styled(Stack, {
@@ -19,6 +20,24 @@ const Handle = styled(Stack, {
   focusStyle: { backgroundColor: tokens['accent.line'], outlineWidth: 0 },
 })
 
+const Bar = styled(Stack, {
+  name: 'ResizerBar',
+  alignSelf: 'stretch',
+  height: 14,
+  cursor: 'ns-resize',
+  alignItems: 'center',
+  justifyContent: 'center',
+  focusStyle: { outlineWidth: 0 },
+})
+
+const Grip = styled(Stack, {
+  name: 'ResizerGrip',
+  width: 32,
+  height: 4,
+  borderRadius: 999,
+  transition: 'background 0.15s ease',
+})
+
 type ResizerProps = {
   /** Accessible name, for example "Resize the context panel". */
   label: string
@@ -31,13 +50,17 @@ type ResizerProps = {
   onCommit?: (value: number) => void
   /** Called on double press. */
   onReset?: () => void
-  /** The pane grows when the pointer moves left (a pane pinned to the right edge). */
+  /** `horizontal` is a bar that resizes the height of the pane below it. Default `vertical`. */
+  orientation?: 'vertical' | 'horizontal'
+  /** The pane grows when the pointer moves left, or up when horizontal (a pane pinned to the right or bottom edge). */
   invert?: boolean
   step?: number
 }
 
-function Resizer({ label, value, min, max, onValueChange, onCommit, onReset, invert, step = 16 }: ResizerProps) {
-  const drag = useRef<{ x: number; start: number } | null>(null)
+function Resizer({ label, value, min, max, onValueChange, onCommit, onReset, orientation = 'vertical', invert, step = 16 }: ResizerProps) {
+  const horizontal = orientation === 'horizontal'
+  const [lit, setLit] = useState(false)
+  const drag = useRef<{ from: number; start: number } | null>(null)
   const latest = useRef(value)
   latest.current = value
   const clamp = (next: number) => Math.min(Math.max(next, min), max)
@@ -49,16 +72,17 @@ function Resizer({ label, value, min, max, onValueChange, onCommit, onReset, inv
     onValueChange(clamped)
   }
 
-  const onPointerDown = (event: { clientX: number; currentTarget: Element; pointerId: number; preventDefault: () => void }) => {
+  const point = (event: { clientX: number; clientY: number }) => (horizontal ? event.clientY : event.clientX)
+  const onPointerDown = (event: { clientX: number; clientY: number; currentTarget: Element; pointerId: number; preventDefault: () => void }) => {
     event.preventDefault()
     event.currentTarget.setPointerCapture?.(event.pointerId)
-    drag.current = { x: event.clientX, start: latest.current }
-    document.body.style.cursor = 'col-resize'
+    drag.current = { from: point(event), start: latest.current }
+    document.body.style.cursor = horizontal ? 'ns-resize' : 'col-resize'
     document.body.style.userSelect = 'none'
   }
-  const onPointerMove = (event: { clientX: number }) => {
+  const onPointerMove = (event: { clientX: number; clientY: number }) => {
     if (!drag.current) return
-    set(drag.current.start + (event.clientX - drag.current.x) * direction)
+    set(drag.current.start + (point(event) - drag.current.from) * direction)
   }
   const onPointerUp = () => {
     if (!drag.current) return
@@ -74,10 +98,39 @@ function Resizer({ label, value, min, max, onValueChange, onCommit, onReset, inv
       set(latest.current + delta)
       onCommit?.(latest.current)
     }
-    if (event.key === 'ArrowLeft') move(-size * direction)
-    else if (event.key === 'ArrowRight') move(size * direction)
+    const [less, more] = horizontal ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']
+    if (event.key === less) move(-size * direction)
+    else if (event.key === more) move(size * direction)
     else if (event.key === 'Home') move(min - latest.current)
     else if (event.key === 'End') move(max - latest.current)
+  }
+
+  if (horizontal) {
+    return (
+      <Bar
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label={label}
+        aria-valuenow={Math.round(value)}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        tabIndex={0}
+        {...domProps({
+          onPointerDown,
+          onPointerMove,
+          onPointerUp,
+          onPointerCancel: onPointerUp,
+          onKeyDown,
+          onDoubleClick: onReset,
+          onPointerEnter: () => setLit(true),
+          onPointerLeave: () => setLit(false),
+          onFocus: () => setLit(true),
+          onBlur: () => setLit(false),
+        })}
+      >
+        <Grip backgroundColor={lit ? tokens['text.tertiary'] : tokens['border.default']} />
+      </Bar>
+    )
   }
 
   return (

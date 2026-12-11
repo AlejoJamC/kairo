@@ -261,6 +261,7 @@ export function AssistantPanel() {
             placeholder: accountMode ? t("ai.assistantAccountPlaceholder") : t("ai.assistantComposerPlaceholder"),
             answeringPlaceholder: t("ai.assistantAnswering"),
             textarea: t("ai.assistantQuestionLabel"),
+            resize: t("ai.assistantResize"),
             send: t("ai.assistantSend"),
             stop: t("ai.assistantStop"),
             retry: t("ai.assistantRetry"),

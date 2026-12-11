@@ -693,6 +693,7 @@
     "assistantStop": "Detener",
     "assistantRetry": "Reintentar",
     "assistantQuestionLabel": "Preguntar al asistente de Kairo",
+    "assistantResize": "Cambiar el tamaño de la caja de la pregunta",
     "assistantDraftBadge": "BORRADOR",
     "assistantCopy": "Copiar",
     "assistantCopied": "Copiado",

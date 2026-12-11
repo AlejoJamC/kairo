@@ -4,13 +4,22 @@ import { tokens } from '@kairo/tokens'
 import { Icon, type IconName } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { PlainTextarea } from './plain'
+import { Resizer } from './resizer'
 import { SlashCommands, slashOptionId, type SlashCommand, type SlashCommandsLabels } from './slash-commands'
 import { px } from './lib/units'
 
 // The input to ask the AI, fixed at the bottom of the assistant panel. Enter
 // sends, Shift+Enter adds a line. While an answer is running the send button
 // becomes Stop and no new question can be sent. The textarea grows with its
-// content up to 120px.
+// content up to 120px. The agent can drag the bar on top of the card to set its
+// own height (ASK_HEIGHT); until then the height follows the content.
+
+/**
+ * Limits of the height handle, in pixels. The box is 3px taller around its textarea than the ticket
+ * composer, so a textarea of 297px makes its footer as tall as the composer at its 300px maximum:
+ * both top borders meet when both boxes are fully open.
+ */
+const ASK_HEIGHT = { min: 32, max: 297 } as const
 
 type AskContext = {
   id: string
@@ -42,7 +51,8 @@ type AskBoxProps = {
   /** Moves the focus to the field (Cmd+J); `onFocused` tells the caller it happened. */
   autoFocus?: boolean
   onFocused?: () => void
-  labels: { placeholder: string; answeringPlaceholder?: string; textarea: string; send: string; stop: string; retry: string; error: string }
+  /** `resize` names the height handle; without it the handle is not rendered. */
+  labels: { placeholder: string; answeringPlaceholder?: string; textarea: string; send: string; stop: string; retry: string; error: string; resize?: string }
 }
 
 const CHIP = {
@@ -69,6 +79,9 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
   const [focused, setFocused] = useState(false)
   const [highlighted, setHighlighted] = useState(0)
   const [dismissed, setDismissed] = useState(false)
+  // The height the agent chose by dragging; null while the height follows the content.
+  const [chosen, setChosen] = useState<number | null>(null)
+  const [fitted, setFitted] = useState<number>(ASK_HEIGHT.min)
   const listId = useId()
   // "/" as the first character asks for a command by name; a space ends it.
   const typingCommand = value.startsWith('/') && !/\s/.test(value)
@@ -90,8 +103,16 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
     onFocused?.()
   }, [autoFocus, onFocused])
   useEffect(() => {
-    if (!value && field.current) field.current.style.height = 'auto'
-  }, [value])
+    const element = field.current
+    if (!element) return
+    if (chosen !== null) {
+      element.style.height = ''
+      return
+    }
+    if (value) grow(element)
+    else element.style.height = 'auto'
+    setFitted(Math.round(element.offsetHeight))
+  }, [value, chosen])
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (menuOpen) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -134,6 +155,20 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
       boxShadow={lit ? `0 0 0 3px ${tokens['accent.soft']}` : tokens['shadow.xs']}
       overflow="hidden"
     >
+      {labels.resize && (
+        <Box marginBottom={-4}>
+          <Resizer
+            orientation="horizontal"
+            invert
+            label={labels.resize}
+            value={chosen ?? Math.max(fitted, ASK_HEIGHT.min)}
+            min={ASK_HEIGHT.min}
+            max={ASK_HEIGHT.max}
+            onValueChange={setChosen}
+            onReset={() => setChosen(null)}
+          />
+        </Box>
+      )}
       {contexts && contexts.length > 0 && (
         <Box display="flex" alignItems="center" gap={5} paddingTop={7} paddingHorizontal={8} flexWrap="wrap">
           {contexts.map((context) => {
@@ -187,10 +222,8 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
         aria-controls={menuOpen ? listId : undefined}
         aria-activedescendant={menuOpen ? slashOptionId(listId, matches[current]!) : undefined}
         rows={1}
-        onChange={(event) => {
-          onChange(event.target.value)
-          grow(event.target)
-        }}
+        height={chosen ?? undefined}
+        onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
         display="block"
         width="100%"

@@ -693,6 +693,7 @@
     "assistantStop": "Stop",
     "assistantRetry": "Retry",
     "assistantQuestionLabel": "Ask Kairo Assistant",
+    "assistantResize": "Resize the question box",
     "assistantDraftBadge": "DRAFT",
     "assistantCopy": "Copy",
     "assistantCopied": "Copied",

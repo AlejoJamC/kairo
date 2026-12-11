@@ -1,5 +1,5 @@
 import { tokens } from '@kairo/tokens'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Callout } from './callout'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
@@ -8,6 +8,7 @@ import { Kbd } from './kbd'
 import { Menu, MenuItem } from './menu'
 import { PlainTextarea } from './plain'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { Resizer } from './resizer'
 import { Segmented } from './segmented'
 import { px } from './lib/units'
 import type { ComposerProps } from './composer-types'
@@ -16,6 +17,11 @@ import type { ComposerProps } from './composer-types'
 // whole surface to the note palette. Send is disabled while empty; ⌘↵ sends.
 // The caller owns the behavior (drafts, mentions, templates); this piece owns
 // the frame, the modes, the split Send and the sending and error states.
+// The agent can drag the bar above the textarea to change its height, within
+// FIELD_HEIGHT; the height lasts while the composer stays mounted.
+
+/** Height of the textarea in pixels: the 3-row default and the limits of its drag handle. */
+const FIELD_HEIGHT = { initial: 87, min: 60, max: 300 } as const
 
 function SendControls({ note, canSend, sending, onSend, sendOptions, labels }: Pick<ComposerProps, 'sending' | 'onSend' | 'sendOptions' | 'labels'> & { note: boolean; canSend: boolean }) {
   const text = sending ? labels.sending : labels.send
@@ -134,6 +140,7 @@ function Composer({
   const note = mode === 'note'
   const canSend = value.trim().length > 0 && !sending
   const hintId = useId()
+  const [height, setHeight] = useState<number>(FIELD_HEIGHT.initial)
   const hintText = status?.tone === 'success' ? status.text : hint
   return (
     <Box
@@ -181,6 +188,20 @@ function Composer({
         {banner ?? (
           <Box position="relative">
             {popover}
+            {labels.resize && (
+              <Box marginBottom={-4}>
+                <Resizer
+                  orientation="horizontal"
+                  invert
+                  label={labels.resize}
+                  value={height}
+                  min={FIELD_HEIGHT.min}
+                  max={FIELD_HEIGHT.max}
+                  onValueChange={setHeight}
+                  onReset={() => setHeight(FIELD_HEIGHT.initial)}
+                />
+              </Box>
+            )}
             <PlainTextarea
               ref={fieldRef}
               aria-label={labels.textarea}
@@ -190,6 +211,7 @@ function Composer({
               value={value}
               readOnly={sending}
               rows={3}
+              height={height}
               onChange={(event) => onChange(event.target.value, event.target.selectionStart ?? 0)}
               onSelect={(event) => {
                 const field = event.currentTarget as HTMLTextAreaElement

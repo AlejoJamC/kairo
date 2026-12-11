@@ -232,6 +232,31 @@ describe('AskBox', () => {
   const labels = { placeholder: 'Ask about this ticket', textarea: 'Question', send: 'Send', stop: 'Stop', retry: 'Retry', error: 'Not sent' }
   const base = { value: '', onChange: vi.fn(), onSend: vi.fn(), labels }
 
+  it('lets the agent set the height of the textarea and go back to growing with the text', () => {
+    renderUi(<AskBox {...base} labels={{ ...labels, resize: 'Resize the question box' }} />)
+    const handle = screen.getByRole('separator', { name: 'Resize the question box' })
+    const field = screen.getByLabelText('Question')
+    expect(handle.getAttribute('aria-valuemin')).toBe('32')
+    expect(handle.getAttribute('aria-valuemax')).toBe('297')
+    fireEvent.pointerDown(handle, { clientY: 600 })
+    fireEvent.pointerMove(handle, { clientY: 500 })
+    fireEvent.pointerUp(handle)
+    expect(handle.getAttribute('aria-valuenow')).toBe('132')
+    expect(getComputedStyle(field).height).toBe('132px')
+    fireEvent.keyDown(handle, { key: 'End' })
+    expect(getComputedStyle(field).height).toBe('297px')
+    fireEvent.keyDown(handle, { key: 'ArrowDown', shiftKey: true })
+    expect(getComputedStyle(field).height).toBe('233px')
+    fireEvent.doubleClick(handle)
+    expect(getComputedStyle(field).height).not.toBe('233px')
+    expect(handle.getAttribute('aria-valuenow')).toBe('32')
+  })
+
+  it('has no height handle without its label', () => {
+    renderUi(<AskBox {...base} />)
+    expect(screen.queryByRole('separator')).toBeNull()
+  })
+
   it('disables send while empty and sends on Enter but not Shift+Enter', () => {
     const onSend = vi.fn()
     const { rerender } = renderUi(<AskBox {...base} onSend={onSend} />)
@@ -335,7 +360,7 @@ describe('Composer', () => {
     sending: 'Sending…',
     retry: 'Retry',
     sendOptions: 'More send options',
-    dragHandle: 'Resize',
+    resize: 'Resize composer',
   }
   const base = { mode: 'reply' as const, value: '', onChange: vi.fn(), onSend: vi.fn(), labels }
 
@@ -413,6 +438,34 @@ describe('Composer', () => {
     renderUi(<Composer {...base} banner={<span>AI draft</span>} />)
     expect(screen.getByText('AI draft')).toBeTruthy()
     expect(screen.queryByLabelText('Message')).toBeNull()
+  })
+
+  it('lets the agent change the height of the textarea with the handle', () => {
+    renderUi(<Composer {...base} />)
+    const handle = screen.getByRole('separator', { name: 'Resize composer' })
+    const field = screen.getByLabelText('Message') as HTMLTextAreaElement
+    expect(handle.getAttribute('aria-valuenow')).toBe('87')
+    expect(getComputedStyle(field).height).toBe('87px')
+    fireEvent.pointerDown(handle, { clientY: 600 })
+    fireEvent.pointerMove(handle, { clientY: 500 })
+    fireEvent.pointerUp(handle)
+    expect(handle.getAttribute('aria-valuenow')).toBe('187')
+    expect(getComputedStyle(field).height).toBe('187px')
+    fireEvent.keyDown(handle, { key: 'End' })
+    expect(getComputedStyle(field).height).toBe('300px')
+    fireEvent.keyDown(handle, { key: 'Home' })
+    expect(getComputedStyle(field).height).toBe('60px')
+    fireEvent.doubleClick(handle)
+    expect(getComputedStyle(field).height).toBe('87px')
+  })
+
+  it('has no height handle without its label or when a banner replaces the textarea', () => {
+    const { resize: _resize, ...withoutResize } = labels
+    const { unmount } = renderUi(<Composer {...base} labels={withoutResize} />)
+    expect(screen.queryByRole('separator')).toBeNull()
+    unmount()
+    renderUi(<Composer {...base} banner={<span>AI draft</span>} />)
+    expect(screen.queryByRole('separator')).toBeNull()
   })
 
   const mentionLabels = { counter: '1 of 3', empty: 'No teammates match', searching: 'Searching…', keyInsert: 'insert', keyClose: 'close' }

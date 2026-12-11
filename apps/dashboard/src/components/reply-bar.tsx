@@ -620,6 +620,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
         sending: isNote ? t("replyBar.sendingNote", "Saving…") : t("replyBar.sending"),
         retry: t("replyBar.retry"),
         sendOptions: t("replyBar.sendOptionsLabel", "More send options"),
+        resize: t("replyBar.resize", "Resize composer"),
       }}
     />
   );

@@ -12,6 +12,8 @@ export type ComposerLabels = {
   sending: string
   retry: string
   sendOptions: string
+  /** Name of the height handle above the textarea. Without it the handle is not rendered. */
+  resize?: string
 }
 
 export type SendOption = {

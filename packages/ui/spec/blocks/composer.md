@@ -9,7 +9,7 @@ Reply and internal-note composer of a ticket.
 - Fixed at the foot of the ticket pane, `border.default` top border, padding 10px 20px 14px, max width `layout.reading`.
 - Mode row (8px gap): mode segmented (Reply / Internal note, `role="tablist"`) · 12px hint in `text.tertiary` with ellipsis: "Sends to support@acme.com" in Reply, "Visible only to your team" in Internal note · quick reply (bolt) and attach (clip) icon buttons.
 - Note row (Internal note only): team-only badge · mention chips of mention-menu · "Type @ to mention a teammate" in 11.5px `text.tertiary`.
-- 3-row textarea (`typography.reply`, `radius.input`, padding 10px 12px) with its label. Placeholder: "Write your reply to [client]…" or "Add an internal note — type @ to mention…".
+- 3-row textarea (`typography.reply`, `radius.input`, padding 10px 12px, 87px high) with its label. A height handle sits on its top edge: a 14px bar with a 32×4 grip in `border.default` (`text.tertiary` on hover and focus), cursor `ns-resize`. Dragging up makes the textarea taller, between 60px and 300px; a double press restores 87px. The height lasts while the composer stays on screen and is not saved. At 300px its top border meets the top border of the assistant box when that box is also fully open (see ask-box). Placeholder: "Write your reply to [client]…" or "Add an internal note — type @ to mention…".
 - Action row (6px gap): buttons with key (see button) "Acknowledge A", "Resolve R", "Escalate E" · flexible space · split Send.
 - Reply mode: `surface.panel`; textarea on `surface.sunken` with `border.default`; Send on `accent.default` with its menu ("Send and resolve", ⌘⇧↵). Send leaves the ticket awaiting the customer and takes it out of the Triage queue.
 - Internal note mode: container on `notes.background` with a `notes.border` top border, textarea on `surface.panel` with `notes.border`, the note row appears, and Send becomes `.send.note`: lock + "Add note", no menu. The note goes to the thread and the Notes tab; mentioned people get notified.
@@ -31,6 +31,7 @@ Reply and internal-note composer of a ticket.
 
 - Textarea with a label that follows the mode ("Reply" / "Internal note"); the hint goes in `aria-describedby`.
 - ⌘↵ sends; ⌘⇧↵ sends and resolves; N switches to Internal note from outside the textarea.
+- The height handle is a focusable `role="separator"` named "Resize composer" with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Up and down arrows change the height by 16px, shift by 64px; home and end jump to 60px and 300px.
 - Buttons with a key carry `aria-keyshortcuts`. See mention-menu for the mentions keyboard.
 
 ## Domain value

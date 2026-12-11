@@ -43,7 +43,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `prompt-suggestions` | implemented | `FollowUps`, `PromptStarters` | Suggests what to ask the AI. |
 | `prop-row` | implemented | `PropRow` | Key–value row for entity properties. |
 | `read-only-bar` | implemented | `ReadOnlyBar` | Takes the place of the composer at the foot of a ticket in a final status and says why nothing can be written. |
-| `resizer` | implemented | `Resizer` | Lets the agent change the width of a pane by dragging its edge. |
+| `resizer` | implemented | `Resizer` | Lets the agent change the size of a pane by dragging its edge. |
 | `rich-text` | implemented | `Bold`, `Bullet`, `InlineCode`, `MentionMark`, `Paragraph` | Inline marks shared by the assistant, thread, notes and notifications. |
 | `scroll-jump` | implemented | `ScrollJump` | Takes the reader to the end of a long scrollable area, and back to its start once they are at the end. |
 | `segmented` | implemented | `Segmented` | Switches between two or three mutually exclusive modes in place, and filters a list without leaving the view. |
