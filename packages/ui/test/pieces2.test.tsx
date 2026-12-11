@@ -583,12 +583,26 @@ describe('AskBox with slash commands', () => {
     { id: 'summarize', command: '/summarize', description: 'Summarizes the ticket', icon: 'summary' as const },
     { id: 'draft', command: '/draft', description: 'Draft in brand tone', icon: 'draft' as const },
   ]
-  const labels = { placeholder: 'Ask or type / for commands', answeringPlaceholder: 'Kairo is answering…', textarea: 'Question', send: 'Ask', stop: 'Stop', retry: 'Retry', error: 'Not sent' }
-  const menuLabels = { list: 'Assistant commands', title: 'Commands', hint: '@ adds context', navigate: 'navigate', choose: 'choose', close: 'close' }
+  const labels = {
+    placeholder: 'Ask about this ticket',
+    answeringPlaceholder: 'Type the next question…',
+    textarea: 'Question',
+    send: 'Ask',
+    stop: 'Stop',
+    retry: 'Retry',
+    error: 'Not sent',
+    add: 'Add context, commands or model',
+    addMenu: 'Add',
+    mention: 'Mention ticket or article',
+    commands: 'Commands',
+    attach: 'Attach file',
+    model: 'Model',
+  }
+  const menuLabels = { list: 'Assistant commands', title: 'Commands', navigate: 'navigate', choose: 'choose', close: 'close' }
 
   function Harness({ onChoose, onSend }: { onChoose: (id: string) => void; onSend: () => void }) {
     const [value, setValue] = useState('')
-    return <AskBox value={value} onChange={setValue} onSend={onSend} hint="active ticket context" hintFilled="new line" commands={{ items, onChoose, labels: menuLabels }} labels={labels} />
+    return <AskBox value={value} onChange={setValue} onSend={onSend} commands={{ items, onChoose, labels: menuLabels }} labels={labels} />
   }
   const field = () => screen.getByRole('textbox', { name: 'Question' })
 
@@ -619,14 +633,11 @@ describe('AskBox with slash commands', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 
-  it('changes the hint once there is text and the placeholder while answering', () => {
-    const { rerender } = renderUi(<AskBox value="" onChange={() => {}} onSend={() => {}} hint="active ticket context" hintFilled="new line" labels={labels} />)
-    expect(screen.getByText('active ticket context')).toBeTruthy()
-    rerender(<UiProvider><AskBox value="hello" onChange={() => {}} onSend={() => {}} hint="active ticket context" hintFilled="new line" labels={labels} /></UiProvider>)
-    expect(screen.getByText('new line')).toBeTruthy()
-    rerender(<UiProvider><AskBox value="" answering onChange={() => {}} onSend={() => {}} labels={labels} /></UiProvider>)
-    expect(field().getAttribute('placeholder')).toBe('Kairo is answering…')
-    expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy()
+  it('has no help text in the command header', () => {
+    renderUi(<Harness onChoose={() => {}} onSend={() => {}} />)
+    fireEvent.change(field(), { target: { value: '/' } })
+    expect(screen.getByText('Commands')).toBeTruthy()
+    expect(screen.queryByText('@ adds context')).toBeNull()
   })
 })
 
@@ -688,14 +699,5 @@ describe('pieces used before their destination exists', () => {
   it('Citation without a destination does not follow its placeholder link', () => {
     renderUi(<Citation source="thread" label="Source: thread" />)
     expect(fireEvent.click(screen.getByRole('link', { name: 'Source: thread' }))).toBe(false)
-  })
-
-  it('AskBox shows a context chip without an action as a label', () => {
-    renderUi(
-      <AskBox value="" onChange={() => {}} onSend={() => {}} contexts={[{ id: 'client', label: 'Acme' }]}
-        labels={{ placeholder: 'Ask', textarea: 'Question', send: 'Send', stop: 'Stop', retry: 'Retry', error: '' }} />,
-    )
-    expect(screen.getByText('Acme')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Acme' })).toBeNull()
   })
 })

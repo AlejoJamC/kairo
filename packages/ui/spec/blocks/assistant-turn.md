@@ -27,7 +27,7 @@ Kairo Assistant conversation in the context panel.
 - **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: Thinking: steps open, spinner, accent dots; ask-box shows "Kairo is answering…" and Stop. Writing: spinner, ok dots, text with caret, and the draft-card skeleton when the answer will carry a draft. Done: steps collapse to "Reasoned · N steps". Stopped: the answer completes at once.
+- **loading**: Thinking: steps open, spinner, accent dots; ask-box keeps its field editable ("Type the next question…") and shows Stop in place of send. Writing: spinner, ok dots, text with caret, and the draft-card skeleton when the answer will carry a draft. Done: steps collapse to "Reasoned · N steps". Stopped: the answer completes at once.
 - **error**: Answer failed: the reasoning step that failed gets a `color.bad` dot, and the turn shows a bad callout (`role="alert"`) with Retry (secondary sm). The question stays in the conversation.
 
 ## Accessibility

@@ -5,7 +5,8 @@ import { Box, Pressable, Text } from './layout'
 import { px } from './lib/units'
 
 // The command menu of the assistant: the answer types it can be asked for, by
-// name. It opens over the ask box while the textarea keeps the focus.
+// name. It opens over the ask box, typing "/" or choosing Commands in its Add
+// menu, while the textarea keeps the focus.
 
 type SlashCommand = {
   id: string
@@ -20,8 +21,6 @@ type SlashCommandsLabels = {
   list: string
   /** "COMMANDS". */
   title: string
-  /** "@ adds context". */
-  hint?: string
   navigate: string
   choose: string
   close: string
@@ -56,10 +55,6 @@ function SlashCommands({ id, commands, active, onActiveChange, onChoose, labels 
     >
       <Box display="flex" alignItems="center" gap={8} paddingVertical={8} paddingHorizontal={12} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
         <Text {...LABEL}>{labels.title}</Text>
-        <Box flexGrow={1} />
-        <Text font="mono" fontSize={10.5} color={tokens['text.tertiary']}>
-          {labels.hint}
-        </Text>
       </Box>
       <Box id={id} role="listbox" aria-label={labels.list} display="flex" flexDirection="column" gap={1} padding={5}>
         {commands.map((command, index) => (

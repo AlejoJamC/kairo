@@ -121,12 +121,12 @@ describe("AssistantPanel with a selected ticket", () => {
     expect(screen.getByText("Retry the export")).toBeTruthy();
   });
 
-  it("names the ticket and the sender as context, and the ticket in the header", async () => {
+  it("names the ticket in the header and keeps the context chips out of the ask box", async () => {
     selectTicket();
     renderWithProviders(<AssistantPanel />);
     expect(screen.getByText("ai.assistantContextLabel")).toBeTruthy();
-    expect(screen.getAllByText("ACM-8")).toHaveLength(2);
-    expect(screen.getByText("Dana")).toBeTruthy();
+    expect(screen.getAllByText("ACM-8")).toHaveLength(1);
+    expect(screen.queryByText("Dana")).toBeNull();
     expect(screen.queryByRole("button", { name: /ai\.assistantContextLabel/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "ai.assistantHistory" })).toBeNull();
   });

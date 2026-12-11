@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Command menu of the assistant: opens when / is typed at the start of ask-box. Distinct from command-palette (⌘K, the whole app): it only holds the answer types of the assistant.
+Command menu of the assistant: opens when / is typed at the start of ask-box or when Commands is chosen in its + menu. Distinct from command-palette (⌘K, the whole app): it only holds the answer types of the assistant.
 
 ## Variants
 
-- Menu: popover 12px from each edge of the panel, opening upward over ask-box.
-  - Header (`.mmenu-head`): "COMMANDS" in `label` · flexible space · "@ adds context" in mono 10.5px `text.tertiary`.
+- Menu: popover 12px from each edge of the panel, opening upward just above ask-box.
+  - Header (`.mmenu-head`): "COMMANDS" in `label`, with no help text.
   - List (padding 5px, 1px gap): 38px menu items with a 10px gap: 22px icon (6px radius, `accent.ink` on `accent.soft`) · the command in mono 12px `text.primary` with its description in 12px `text.tertiary` and ellipsis below. The highlighted item carries `.hl`.
   - Footer (`.mmenu-foot`): kbd ↑ ↓ "navigate" · kbd ↵ "choose" · kbd esc "close".
 - Commands, in this order:

@@ -45,7 +45,7 @@ const ProposalSchema = z.object({ suggestion: z.string(), proposalId: z.string()
 // ── Panel ────────────────────────────────────────────────────────────────────
 export function AssistantPanel() {
   const { t } = useTranslation("dashboard");
-  const { selectedTicketId, tickets, clientProfile, setSuggestedReply } = useTriageStore();
+  const { selectedTicketId, tickets, setSuggestedReply } = useTriageStore();
   const selectedTicket = tickets.find((tk) => tk.id === selectedTicketId) ?? null;
   // Without a ticket the chat exists only while the open-chat flag is on.
   const accountMode = !selectedTicket && ASSISTANT_OPEN_CHAT_ENABLED;
@@ -167,7 +167,6 @@ export function AssistantPanel() {
 
   const ticketLabel = selectedTicket ? formatId(selectedTicket.ticket_number) : "";
   const senderName = selectedTicket ? selectedTicket.from_name ?? selectedTicket.from_email ?? t("ai.assistantUnknownSender") : "";
-  const clientName = selectedTicket ? clientProfile?.organization ?? clientProfile?.name ?? senderName : "";
   const readOnly = selectedTicket ? isTicketReadOnly(selectedTicket.status) : false;
   const empty = turns.length === 0 && !busy && !failed;
   const questions = accountMode ? ACCOUNT_QUESTIONS : TICKET_QUESTIONS;
@@ -237,10 +236,6 @@ export function AssistantPanel() {
           onFocused={clearFocus}
           answering={busy}
           model={modelName}
-          contexts={selectedTicket ? [
-            { id: "ticket", icon: "ticket", label: ticketLabel },
-            { id: "client", icon: "user", label: clientName },
-          ] : undefined}
           commands={selectedTicket ? {
             items: TICKET_QUESTIONS.map((entry) => ({ id: entry.id, icon: entry.icon, command: `/${t(entry.command)}`, description: t(entry.help) })),
             onChoose: (id) => {
@@ -255,10 +250,8 @@ export function AssistantPanel() {
               close: t("ai.assistantCommandsClose"),
             },
           } : undefined}
-          hint={accountMode ? t("ai.assistantAccountContext") : t("ai.assistantModelContext")}
-          hintFilled={t("ai.assistantNewLineHint")}
           labels={{
-            placeholder: accountMode ? t("ai.assistantAccountPlaceholder") : t("ai.assistantComposerPlaceholder"),
+            placeholder: accountMode ? t("ai.assistantAccountPlaceholder") : t("ai.assistantComposerPlaceholder", { ticket: ticketLabel }),
             answeringPlaceholder: t("ai.assistantAnswering"),
             textarea: t("ai.assistantQuestionLabel"),
             resize: t("ai.assistantResize"),
@@ -266,6 +259,12 @@ export function AssistantPanel() {
             stop: t("ai.assistantStop"),
             retry: t("ai.assistantRetry"),
             error: t("ai.assistantRequestFailed"),
+            add: t("ai.assistantAdd"),
+            addMenu: t("ai.assistantAddMenu"),
+            mention: t("ai.assistantMention"),
+            commands: t("ai.assistantCommandsTitle"),
+            attach: t("ai.assistantAttach"),
+            model: t("ai.assistantModelRow"),
           }}
         />
       </Box>

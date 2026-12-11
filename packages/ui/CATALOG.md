@@ -100,7 +100,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `shortcuts-dialog` | implemented | `ShortcutsDialog` | Replaced by command-palette in its Commands scope. Not used on any screen. |
 | `sidebar` | implemented | `Sidebar`, `SidebarBell` | First column of the app shell: brand, notifications, search, navigation, language and account. |
 | `sla-policy-card` | implemented | `SlaPolicyCard`, `SlaScale`, `formatSlaMinutes`, `isSlaOrderValid` | SLA policy of one priority in Settings › SLA by priority. |
-| `slash-commands` | implemented | `SlashCommands`, `slashOptionId` | Command menu of the assistant: opens when / is typed at the start of ask-box. Distinct from command-palette (⌘K, the whole app): it only holds the answer types of the assistant. |
+| `slash-commands` | implemented | `SlashCommands`, `slashOptionId` | Command menu of the assistant: opens when / is typed at the start of ask-box or when Commands is chosen in its + menu. Distinct from command-palette (⌘K, the whole app): it only holds the answer types of the assistant. |
 | `status-bar` | implemented | `StatusBar` | Fixed bar at the bottom of the app: the shortcuts of the current view and the engine status. |
 | `status-panel` | implemented | `StatusPanel` | Single-action status card. |
 | `system-notification` | implemented | `buildSystemNotification`, `clampExcerpt`, `sendSystemNotification`, `shouldSendSystemNotification` | Native operating-system notification that the desktop app sends when something needs the agent outside the window. |

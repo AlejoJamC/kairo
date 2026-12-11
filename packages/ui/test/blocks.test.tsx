@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import {
   AiProposal,
@@ -229,27 +229,41 @@ describe('AiProposal', () => {
 })
 
 describe('AskBox', () => {
-  const labels = { placeholder: 'Ask about this ticket', textarea: 'Question', send: 'Send', stop: 'Stop', retry: 'Retry', error: 'Not sent' }
+  const labels = {
+    placeholder: 'Ask about this ticket',
+    answeringPlaceholder: 'Type the next question…',
+    textarea: 'Question',
+    send: 'Send',
+    stop: 'Stop',
+    retry: 'Retry',
+    error: 'Not sent',
+    add: 'Add context, commands or model',
+    addMenu: 'Add',
+    mention: 'Mention ticket or article',
+    commands: 'Commands',
+    attach: 'Attach file',
+    model: 'Model',
+  }
   const base = { value: '', onChange: vi.fn(), onSend: vi.fn(), labels }
 
   it('lets the agent set the height of the textarea and go back to growing with the text', () => {
     renderUi(<AskBox {...base} labels={{ ...labels, resize: 'Resize the question box' }} />)
     const handle = screen.getByRole('separator', { name: 'Resize the question box' })
     const field = screen.getByLabelText('Question')
-    expect(handle.getAttribute('aria-valuemin')).toBe('32')
-    expect(handle.getAttribute('aria-valuemax')).toBe('297')
+    expect(handle.getAttribute('aria-valuemin')).toBe('30')
+    expect(handle.getAttribute('aria-valuemax')).toBe('366')
     fireEvent.pointerDown(handle, { clientY: 600 })
     fireEvent.pointerMove(handle, { clientY: 500 })
     fireEvent.pointerUp(handle)
-    expect(handle.getAttribute('aria-valuenow')).toBe('132')
-    expect(getComputedStyle(field).height).toBe('132px')
+    expect(handle.getAttribute('aria-valuenow')).toBe('130')
+    expect(getComputedStyle(field).height).toBe('130px')
     fireEvent.keyDown(handle, { key: 'End' })
-    expect(getComputedStyle(field).height).toBe('297px')
+    expect(getComputedStyle(field).height).toBe('366px')
     fireEvent.keyDown(handle, { key: 'ArrowDown', shiftKey: true })
-    expect(getComputedStyle(field).height).toBe('233px')
+    expect(getComputedStyle(field).height).toBe('302px')
     fireEvent.doubleClick(handle)
-    expect(getComputedStyle(field).height).not.toBe('233px')
-    expect(handle.getAttribute('aria-valuenow')).toBe('32')
+    expect(getComputedStyle(field).height).not.toBe('302px')
+    expect(handle.getAttribute('aria-valuenow')).toBe('30')
   })
 
   it('has no height handle without its label', () => {
@@ -273,14 +287,51 @@ describe('AskBox', () => {
     expect(onSend).toHaveBeenCalledTimes(1)
   })
 
-  it('turns send into Stop while answering and blocks Enter', () => {
+  it('keeps the field editable while answering, turns send into Stop and stops with Escape', () => {
     const onSend = vi.fn()
     const onStop = vi.fn()
     renderUi(<AskBox {...base} value="again" onSend={onSend} onStop={onStop} answering />)
-    fireEvent.keyDown(screen.getByLabelText('Question'), { key: 'Enter' })
+    const field = screen.getByLabelText('Question') as HTMLTextAreaElement
+    expect(field.disabled).toBe(false)
+    expect(field.getAttribute('placeholder')).toBe('Type the next question…')
+    fireEvent.keyDown(field, { key: 'Enter' })
     expect(onSend).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Stop' }).getAttribute('title')).toBe('Stop · esc')
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
-    expect(onStop).toHaveBeenCalled()
+    expect(onStop).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(onStop).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens the Add menu from + with its rows and leaves out the chips, the model chip and the hint', () => {
+    renderUi(<AskBox {...base} model="kairo-1" onMention={vi.fn()} onAttach={vi.fn()} commands={{ items: [{ id: 'a', command: '/a', description: 'A', icon: 'summary' }], onChoose: vi.fn(), labels: { list: 'Commands list', title: 'COMMANDS', navigate: 'navigate', choose: 'choose', close: 'close' } }} />)
+    const plus = screen.getByRole('button', { name: 'Add context, commands or model' })
+    expect(plus.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(plus)
+    expect(plus.getAttribute('aria-expanded')).toBe('true')
+    const menu = screen.getByRole('menu', { name: 'Add' })
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Mention ticket or article@', 'Commands/', 'Attach file', 'Modelkairo-1'])
+  })
+
+  it('opens the commands from the Add menu and chooses one', () => {
+    const onChoose = vi.fn()
+    const commandLabels = { list: 'Commands list', title: 'COMMANDS', navigate: 'navigate', choose: 'choose', close: 'close' }
+    renderUi(<AskBox {...base} commands={{ items: [{ id: 'a', command: '/a', description: 'A', icon: 'summary' }, { id: 'b', command: '/b', description: 'B', icon: 'draft' }], onChoose, labels: commandLabels }} />)
+    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Add context, commands or model' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Commands/ }))
+    expect(screen.getByRole('listbox', { name: 'Commands list' })).toBeTruthy()
+    fireEvent.keyDown(screen.getByLabelText('Question'), { key: 'ArrowDown' })
+    fireEvent.keyDown(screen.getByLabelText('Question'), { key: 'Enter' })
+    expect(onChoose).toHaveBeenCalledWith('b')
+  })
+
+  it('disables the rows that have no action', () => {
+    renderUi(<AskBox {...base} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add context, commands or model' }))
+    for (const name of [/Mention/, /Commands/, /Attach/, /Model/]) {
+      expect(screen.getByRole('menuitem', { name }).getAttribute('aria-disabled')).toBe('true')
+    }
   })
 
   it('announces a failed send with Retry and keeps the text', () => {
