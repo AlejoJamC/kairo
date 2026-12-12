@@ -57,12 +57,12 @@ architecture rationale.
 All schema changes use the Supabase CLI workflow (see `supabase/SKILL.md`):
 
 ```bash
-# From repo root — apply pending migrations
-supabase db push
+# From repo root — apply pending migrations to the linked project
+supabase db push --remote
 
-# Regenerate types after migration
-supabase db dump --schema public > supabase/schema.sql 2>/dev/null
-supabase gen types typescript --schema public > packages/types/src/database.ts 2>/dev/null
+# Refresh the schema snapshot and types after migration
+supabase db dump --remote --schema public -f supabase/schema.sql
+supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts
 ```
 
 Kelan-specific migrations:

@@ -219,20 +219,21 @@ migration, that is the moment the remote steps are allowed, as part of
 processing that commit — not before.
 
 Before ANY migration task:
-1. `supabase db diff --linked --schema public 2>/dev/null` — drift check, read-only
+1. `supabase db diff --remote --schema public 2>/dev/null` — drift check, read-only
 2. `supabase migration new <descriptive_name>`
 3. Write SQL into the generated file
 4. Wire the code, write the tests, typecheck. **Stop here and report.**
 
 Once the user says "commit", and only then:
-5. `supabase db push --linked`
-6. `supabase db dump --linked --schema public > supabase/schema.sql 2>/dev/null`
-7. `supabase gen types typescript --linked --schema public > packages/types/src/database.ts 2>/dev/null`
+5. `supabase db push --remote`
+6. `supabase db dump --remote --schema public -f supabase/schema.sql`
+7. `supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts`
 8. Commit `schema.sql` + `database.ts` + migration file together
 
-`--linked` on every command: without it they target the local stack on 54322.
-`2>/dev/null` on every redirect: with a bare `>` the CLI's logs land inside the
-file and `gen types` truncates it to 0 bytes.
+`--remote` on every command: without it they target the local stack on 54322.
+`gen types` has no file flag: it writes to a temporary file and replaces
+`database.ts` only on success, because a failed run behind a bare `>` leaves the
+file empty. `db diff` and `db dump` need Docker running.
 
 ### Additional gate: validate locally before the approved remote stage
 
