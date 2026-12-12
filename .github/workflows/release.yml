@@ -1,0 +1,78 @@
+name: Release
+
+# Publishes a version: tags a commit on main with the next vX.Y.Z and creates its
+# GitHub Release. The commit defaults to the latest one on main; the tag is what
+# production is deployed from.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version part to increase
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      commit:
+        description: Commit on main to release (empty = latest commit on main)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: contains(format(',{0},', vars.MAIN_PROMOTION_AUTHORS), format(',{0},', github.actor))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+
+          if [ -n "$COMMIT" ] && ! [[ "$COMMIT" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::The commit must be a hexadecimal SHA."
+            exit 1
+          fi
+          sha=$(git rev-parse "${COMMIT:-origin/main}^{commit}")
+
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$sha is not on main."
+            exit 1
+          fi
+          if git tag --points-at "$sha" --list 'v*' | grep -q .; then
+            echo "::error::$sha is already released as $(git tag --points-at "$sha" --list 'v*' | head -1)."
+            exit 1
+          fi
+
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          if [ -n "$last" ] && ! git merge-base --is-ancestor "$last" "$sha"; then
+            echo "::error::$sha is older than the latest release $last."
+            exit 1
+          fi
+
+          IFS=. read -r major minor patch <<< "${last#v}"
+          major=${major:-0}; minor=${minor:-0}; patch=${patch:-0}
+          case "$BUMP" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          tag="v$major.$minor.$patch"
+
+          gh release create "$tag" --target "$sha" --title "$tag" --generate-notes
+          echo "Released $tag at $sha." | tee -a "$GITHUB_STEP_SUMMARY"

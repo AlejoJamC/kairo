@@ -137,7 +137,8 @@ Webapp translation files: `apps/dashboard/src/i18n/resources/{en,es}/*.json`
 
 ## Branch Strategy
 - `develop` — default branch; all work is integrated here and every pull request targets it
-- `main` — stable versions only, through promotion pull requests from `develop` opened by a maintainer
+- `main` — stable versions only, through promotion pull requests from `develop` opened by a maintainer (Promote workflow)
+- `vX.Y.Z` tags on `main` — released versions, created by the Release workflow; production is deployed from them
 - `feature/[spec-name]` — one branch per spec, created from `develop`
 
 ## Common Commands
