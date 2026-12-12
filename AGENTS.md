@@ -98,6 +98,7 @@ Kairo puts a company's support email in order, learns the business, and helps th
 - `develop` is the default branch and the base of all work. `main` only receives promotion pull requests from `develop`, opened by a maintainer.
 - An agent bases its work on `develop` and opens pull requests only against `develop`. It never opens a pull request against `main`, never merges a pull request, and never pushes to `develop` or `main`.
 - An agent never changes repository settings, rulesets, `.github/CODEOWNERS` or the workflows under `.github/workflows/` without an explicit instruction in that message.
+- An agent never runs the Promote or Release workflows and never creates, moves or deletes `v*` tags.
 
 ## ⛔ A prompt version moves once per change, counted against `develop`
 

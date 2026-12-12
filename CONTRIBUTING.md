@@ -29,6 +29,14 @@ Nobody pushes directly to `develop` or `main`, rewrites their history or deletes
 - A maintainer must approve the pull request. A new push after the approval needs a new approval.
 - Workflows from forks run only after a maintainer approves them.
 
+## Promotion and releases
+
+Maintainers only:
+
+- The **Promote** workflow opens the `develop` → `main` pull request, waits for the required checks and merges it.
+- The **Release** workflow tags a commit on `main` (the latest by default) with the next `vX.Y.Z` and publishes its GitHub Release. Production is deployed from these tags.
+- Release tags cannot be moved or deleted.
+
 ## Coding agents
 
 Pull requests prepared with AI coding agents follow the same rules. The person who opens the pull request is responsible for every line in it. Agents work on their own branches and open pull requests against `develop`; they never push to `develop` or `main`, never merge, and never change repository settings, `.github/CODEOWNERS` or the workflows under `.github/workflows/`.
