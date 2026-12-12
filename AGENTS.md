@@ -93,15 +93,21 @@ Kairo puts a company's support email in order, learns the business, and helps th
 - For file-based specifications, move the existing specification from `specs/pending/` to `specs/done/` and add a brief implementation summary only when the work and required validation are complete.
 - Keep long-running task progress concise and free of customer or evaluation data. Do not introduce a separate agent instruction file to persist progress.
 
-## ⛔ A prompt version moves once per change, counted against `main`
+## ⛔ Branches and pull requests
 
-The version in a prompt heading (`# Name — v1.Y.Z` in `packages/intelligence/prompts/<id>/{en,es}.md`) records what reached `main`, not how many edits it took to get there. The meaning of `Y` and `Z` is in `packages/intelligence/prompts/README.md`.
+- `develop` is the default branch and the base of all work. `main` only receives promotion pull requests from `develop`, opened by a maintainer.
+- An agent bases its work on `develop` and opens pull requests only against `develop`. It never opens a pull request against `main`, never merges a pull request, and never pushes to `develop` or `main`.
+- An agent never changes repository settings, rulesets, `.github/CODEOWNERS` or the workflows under `.github/workflows/` without an explicit instruction in that message.
 
-- Before editing a prompt, read its version on `main` (`git show main:<path>`). The whole change moves it **at most one step** from that value: `Z` for rules, thresholds, definitions, wording or ordering; `Y` (resetting `Z`) only for a block replaced whole or a model output field or class removed. `X` stays 1.
+## ⛔ A prompt version moves once per change, counted against `develop`
+
+The version in a prompt heading (`# Name — v1.Y.Z` in `packages/intelligence/prompts/<id>/{en,es}.md`) records what reached `develop`, not how many edits it took to get there. The meaning of `Y` and `Z` is in `packages/intelligence/prompts/README.md`.
+
+- Before editing a prompt, read its version on `develop` (`git show develop:<path>`). The whole change moves it **at most one step** from that value: `Z` for rules, thresholds, definitions, wording or ordering; `Y` (resetting `Z`) only for a block replaced whole or a model output field or class removed. `X` stays 1.
 - Editing a prompt again in a change that is not merged never bumps it again. The step for the change is already taken: edit the text and leave the number.
-- A prompt that does not exist on `main` is new, and its version is `1.0.0` for the whole change however many times it is edited before the merge.
+- A prompt that does not exist on `develop` is new, and its version is `1.0.0` for the whole change however many times it is edited before the merge.
 - EN and ES always show the same version.
-- Before finishing a change that touches a prompt, run `git diff main -- packages/intelligence/prompts | grep '^[-+]# '` and confirm each prompt moved at most one step from `main`.
+- Before finishing a change that touches a prompt, run `git diff develop -- packages/intelligence/prompts | grep '^[-+]# '` and confirm each prompt moved at most one step from `develop`.
 
 ## ⛔ Nothing is published that was not asked for
 

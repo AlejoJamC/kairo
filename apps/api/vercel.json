@@ -3,6 +3,6 @@
   "framework": "hono",
   "bunVersion": "1.x",
   "installCommand": "cd ../.. && bun install",
-  "ignoreCommand": "npx turbo-ignore --fallback=HEAD^1",
+  "ignoreCommand": "bash ../../scripts/vercel/ignore-build.sh",
   "buildCommand": "cd ../.. && bun run --filter=@kairo/intelligence build && bun run --filter=@kairo/identity build"
 }
