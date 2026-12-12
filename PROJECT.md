@@ -151,11 +151,11 @@ Webapp translation files: `apps/dashboard/src/i18n/resources/{en,es}/*.json`
 | `bun run eval:pipeline` | Run 50 .eml files through classification pipeline → `scripts/eval/data/output/pipeline_output_50.csv` |
 | `bun run eval:pipeline-jev` | Run the same corpus through `classifyEmailWithJev` → `scripts/eval/data/output/jev/pipeline_output.csv`, read by `eval:metrics jev` |
 | `bun run eval:metrics` | Join ground truth + pipeline output → `eval_report.json` + `eval_report.md` (requires both input files) |
-| `supabase db diff --schema public` | Check for uncommitted schema changes |
+| `supabase db diff --remote --schema public` | Check the linked project for schema drift |
 | `supabase migration new <name>` | Create a new migration file |
-| `supabase db push` | Apply migrations to the local/remote DB |
-| `supabase db dump --schema public > supabase/schema.sql 2>/dev/null` | Snapshot current schema |
-| `supabase gen types typescript --schema public > packages/types/src/database.ts 2>/dev/null` | Regenerate TS types from DB |
+| `supabase db push` | Apply migrations to the local DB (`--remote` for the linked project) |
+| `supabase db dump --remote --schema public -f supabase/schema.sql` | Snapshot the linked project's schema |
+| `supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts` | Regenerate TS types from the linked project |
 
 ## How Agents Should Work on This Repo
 
