@@ -99,7 +99,7 @@ The corpora are private and are not in this repository.
 
 ## Contributing
 
-Open an issue before a large change. Commits use [Conventional Commits](https://www.conventionalcommits.org/); user-facing strings need both English and Spanish.
+Pull requests target `develop`; `main` only receives promotions of stable versions. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening one, and report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

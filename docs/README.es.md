@@ -99,7 +99,7 @@ Los corpus son privados y no están en este repositorio.
 
 ## Contribuir
 
-Abre un issue antes de un cambio grande. Los commits usan [Conventional Commits](https://www.conventionalcommits.org/); los textos de interfaz necesitan inglés y español.
+Los pull requests apuntan a `develop`; `main` solo recibe promociones de versiones estables. Las reglas están en [CONTRIBUTING.md](../CONTRIBUTING.md), y las vulnerabilidades se reportan como indica [SECURITY.md](../SECURITY.md).
 
 ## Licencia
 

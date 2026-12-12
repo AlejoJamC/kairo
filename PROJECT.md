@@ -136,8 +136,9 @@ Webapp translation files: `apps/dashboard/src/i18n/resources/{en,es}/*.json`
 - Gmail OAuth scopes — changes affect existing connected accounts
 
 ## Branch Strategy
-- `main` — production
-- `feature/[spec-name]` — one branch per spec
+- `develop` — default branch; all work is integrated here and every pull request targets it
+- `main` — stable versions only, through promotion pull requests from `develop` opened by a maintainer
+- `feature/[spec-name]` — one branch per spec, created from `develop`
 
 ## Common Commands
 
