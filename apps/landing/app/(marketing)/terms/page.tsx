@@ -73,7 +73,7 @@ export default function TermsPage() {
           </LegalItem>
           <LegalItem>
             {tr.s11.websiteLabel}{" "}
-            <LegalLink href="https://kairo.alejojamc.com">kairo.alejojamc.com</LegalLink>
+            <LegalLink href="https://dev.holakairo.com">dev.holakairo.com</LegalLink>
           </LegalItem>
         </LegalList>
       </LegalSection>

@@ -4,7 +4,7 @@
 
 **Kairo puts a company's support email in order, learns the business, and helps the team answer well.** It starts with Gmail. The AI proposes and a person decides: Kairo acts alone only where it has proven it gets things right, and no reply it drafts goes out before someone has reviewed it.
 
-[Website](https://kairo.alejojamc.com) · [What works today](docs/what-is-kairo.md) · [Español](docs/README.es.md)
+[Website](https://dev.holakairo.com) · [What works today](docs/what-is-kairo.md) · [Español](docs/README.es.md)
 
 <p align="center">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-2B5BFF?style=flat-square">

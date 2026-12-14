@@ -15,7 +15,7 @@ mock.module("../emails/registry.js", () => ({
 let resolvedUrls = {
   help_center_url: "",
   status_url: "",
-  privacy_url: "https://kairo.alejojamc.com/privacy/",
+  privacy_url: "https://dev.holakairo.com/privacy/",
   unsubscribe_url: "",
 };
 const resolveEmailUrlsMock = mock(() => Promise.resolve(resolvedUrls));
@@ -128,7 +128,7 @@ beforeEach(() => {
   resolvedUrls = {
     help_center_url: "",
     status_url: "",
-    privacy_url: "https://kairo.alejojamc.com/privacy/",
+    privacy_url: "https://dev.holakairo.com/privacy/",
     unsubscribe_url: "",
   };
   gmailEmail = "support@acme.com";

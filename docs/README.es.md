@@ -4,7 +4,7 @@
 
 **Kairo ordena el correo de soporte de una empresa, aprende de su negocio y ayuda a su equipo a responder bien.** Empieza con Gmail. La IA propone y una persona decide: Kairo solo actúa por su cuenta en lo que ha demostrado hacer bien, y ninguna respuesta que redacte sale sin que alguien la revise.
 
-[Sitio web](https://kairo.alejojamc.com) · [Qué funciona hoy](que-es-kairo.md) · [English](../README.md)
+[Sitio web](https://dev.holakairo.com) · [Qué funciona hoy](que-es-kairo.md) · [English](../README.md)
 
 <p align="center">
   <img alt="Licencia" src="https://img.shields.io/badge/license-Apache--2.0-2B5BFF?style=flat-square">

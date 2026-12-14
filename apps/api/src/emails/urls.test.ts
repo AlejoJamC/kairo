@@ -18,7 +18,7 @@ mock.module("../lib/supabase.js", () => ({
   supabase: { from: fromMock },
 }));
 
-const DEFAULT_PRIVACY_URL = "https://kairo.alejojamc.com/privacy/";
+const DEFAULT_PRIVACY_URL = "https://dev.holakairo.com/privacy/";
 
 mock.module("../env.js", () => ({
   env: { PRIVACY_URL: DEFAULT_PRIVACY_URL },
