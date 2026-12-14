@@ -91,7 +91,7 @@ export default function PrivacyPage() {
           </LegalItem>
           <LegalItem>
             {p.s9.websiteLabel}{" "}
-            <LegalLink href="https://kairo.alejojamc.com">kairo.alejojamc.com</LegalLink>
+            <LegalLink href="https://dev.holakairo.com">dev.holakairo.com</LegalLink>
           </LegalItem>
         </LegalList>
       </LegalSection>

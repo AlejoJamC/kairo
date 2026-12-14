@@ -96,13 +96,13 @@ Configure a **separate Vercel project** (not the same project as `apps/landing`)
 | Build command | `cd ../.. && turbo build --filter=@kairo/kelan` |
 | Output directory | `.next` |
 | Node version | 20.x |
-| Domain | `kelan.alejojamc.com` |
+| Domain | `kelan.dev.holakairo.com` (dev), `kelan.pruebas.holakairo.com` (staging), `kelan.holakairo.com` (production) |
 
 **Environment variables to set in Vercel dashboard:**
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `NEXT_PUBLIC_KELAN_URL` → `https://kelan.alejojamc.com`
+- `NEXT_PUBLIC_KELAN_URL` → `https://kelan.holakairo.com`
 
 > **Recommended:** Enable Vercel password protection on this project before
 > the first deploy (ADR-018 Security section).
@@ -110,7 +110,7 @@ Configure a **separate Vercel project** (not the same project as `apps/landing`)
 ## Auth Flow
 
 ```
-1. Admin visits kelan.alejojamc.com
+1. Admin visits kelan.holakairo.com
 2. Clicks "Sign in with Google"
 3. Supabase Auth handles OAuth (same project, same Google client as Kairo)
 4. Callback at /auth/callback:
