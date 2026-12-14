@@ -55,7 +55,7 @@ export class GatewayDecisionProvider implements DecisionProvider {
     try {
       await this.gateway.requireModel(this.model, 'decision');
       const request = {
-        state: input.state as EntryType,
+        state: input.state as NonNullable<EntryType>,
         questions: input.questions as Questions,
         providerOptions: gatewayProviderOptions(this.model),
       };

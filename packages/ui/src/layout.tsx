@@ -150,8 +150,8 @@ function webProps(props: WebProps): Record<string, never> {
   return domProps({ ...dom, ...attrs, ...(className ? { className } : null), ...(Object.keys(style).length ? { style } : null) })
 }
 
-type BoxProps = Omit<GetProps<typeof BoxFrame>, 'role'> & WebProps
-type TextProps = Omit<GetProps<typeof TextFrame>, 'role' | 'fontSize'> &
+type BoxProps = Omit<GetProps<typeof BoxFrame>, 'role' | keyof WebProps> & WebProps
+type TextProps = Omit<GetProps<typeof TextFrame>, 'role' | 'fontSize' | keyof WebProps> &
   WebProps & {
     /** A size token or number, or a relative size such as "0.94em". */
     fontSize?: GetProps<typeof TextFrame>['fontSize'] | `${number}em` | `${number}%`
@@ -219,7 +219,7 @@ const PressableFrame = styled(TamaguiText, {
   } as const,
 })
 
-type PressableProps = Omit<GetProps<typeof PressableFrame>, 'role' | 'fontSize' | 'type'> &
+type PressableProps = Omit<GetProps<typeof PressableFrame>, 'role' | 'fontSize' | 'type' | keyof WebProps> &
   WebProps & {
     fontSize?: GetProps<typeof TextFrame>['fontSize'] | `${number}em` | `${number}%`
     disabled?: boolean

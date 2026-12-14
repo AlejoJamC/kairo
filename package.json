@@ -1,7 +1,7 @@
 {
   "name": "kairo-monorepo",
   "devDependencies": {
-    "turbo": "^2.11.10",
+    "turbo": "^2.11.14",
     "typescript": "~6.0.3"
   },
   "engines": {
