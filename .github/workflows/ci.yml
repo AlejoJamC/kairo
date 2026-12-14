@@ -5,12 +5,69 @@ on:
   push:
     branches: [develop, main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Decides which jobs the changed files concern. A job that is not needed is
+  # skipped, and a skipped job satisfies a required status check.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      semantic: ${{ steps.pick.outputs.semantic }}
+      verify: ${{ steps.pick.outputs.verify }}
+      desktop: ${{ steps.pick.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Pick the jobs the changed files concern
+        id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No base to compare with: running every job."
+            for job in semantic verify desktop; do echo "$job=true" >> "$GITHUB_OUTPUT"; done
+            exit 0
+          fi
+          files=$(git diff --name-only "$BASE" HEAD)
+          printf 'Changed files:\n%s\n' "$files"
+
+          # Shared build inputs concern every job.
+          all='^(\.github/workflows/ci\.yml|package\.json|bun\.lock|tsconfig\.json|turbo\.json)$'
+          # The API, the packages it builds from, the evaluation contracts and the schema its SQL tests load.
+          semantic='^(apps/api|packages/(env|feature-flags|identity|intelligence|observability|types)|evals|supabase)/'
+          # Everything is checked except what no typecheck, test or lint reads.
+          not_verify='(\.md$|^docs/|^\.claude/|^\.codex/|^\.github/|^apps/desktop/src-tauri/|^apps/holding/|^supabase/|^evals/|^scripts/|^LICENSE$|^\.gitignore$|^\.env\.example$)'
+          desktop='^apps/desktop/'
+
+          code_files=$(grep -Ev '\.md$' <<< "$files" || true)
+          has() { grep -Eq "$1" <<< "$files"; }
+          code() { grep -Eq "$1" <<< "$code_files"; }
+          if has "$all"; then
+            semantic_run=true; verify_run=true; desktop_run=true
+          else
+            semantic_run=false; verify_run=false; desktop_run=false
+            if code "$semantic"; then semantic_run=true; fi
+            if grep -Evq "$not_verify" <<< "$files" || code '^scripts/ui/'; then verify_run=true; fi
+            if code "$desktop"; then desktop_run=true; fi
+          fi
+          {
+            echo "semantic=$semantic_run"
+            echo "verify=$verify_run"
+            echo "desktop=$desktop_run"
+          } | tee -a "$GITHUB_OUTPUT"
+
   semantic:
+    needs: changes
+    if: needs.changes.outputs.semantic == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,6 +93,8 @@ jobs:
           bun --no-env-file x tsc --noEmit -p evals/tsconfig.json
 
   verify:
+    needs: changes
+    if: needs.changes.outputs.verify == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,34 +132,21 @@ jobs:
         run: bun run ui:metrics
 
   desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      - name: Detect desktop changes
-        id: changes
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ] && git diff --quiet "${{ github.event.pull_request.base.sha }}" HEAD -- apps/desktop; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - if: steps.changes.outputs.changed == 'true'
-        uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@stable
 
       - name: Install Linux dependencies
-        if: steps.changes.outputs.changed == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 
       - name: Build the desktop shell
-        if: steps.changes.outputs.changed == 'true'
         run: cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml
 
       - name: Test the desktop shell
-        if: steps.changes.outputs.changed == 'true'
         run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
