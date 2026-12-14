@@ -89,6 +89,10 @@
         "@tauri-apps/cli": "^2.9.0",
       },
     },
+    "apps/holding": {
+      "name": "@kairo/holding",
+      "version": "0.0.0",
+    },
     "apps/kelan": {
       "name": "@kairo/kelan",
       "version": "0.0.0",
@@ -773,6 +777,8 @@
     "@kairo/env": ["@kairo/env@workspace:packages/env"],
 
     "@kairo/feature-flags": ["@kairo/feature-flags@workspace:packages/feature-flags"],
+
+    "@kairo/holding": ["@kairo/holding@workspace:apps/holding"],
 
     "@kairo/i18n": ["@kairo/i18n@workspace:packages/i18n"],
 
