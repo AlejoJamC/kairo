@@ -36,6 +36,13 @@ channels.get("/:accountId/channels", requireRole(["owner", "admin", "supervisor"
 //
 // Body: { channel_type, email_address, display_name?, is_primary? }
 // ---------------------------------------------------------------------------
+type ChannelBody = {
+  channel_type: string;
+  email_address: string;
+  display_name?: string;
+  is_primary?: boolean;
+};
+
 channels.post("/:accountId/channels", requireRole(["owner", "admin"]), async (c) => {
   const accountId = c.req.param("accountId");
   const headerAccountId = c.req.header("x-account-id");
@@ -44,7 +51,7 @@ channels.post("/:accountId/channels", requireRole(["owner", "admin"]), async (c)
     return c.json({ code: "FORBIDDEN" }, 403);
   }
 
-  const body = await c.req.json().catch(() => null);
+  const body = await c.req.json<Partial<ChannelBody>>().catch(() => null);
   if (!body?.email_address || !body?.channel_type) {
     return c.json({ code: "VALIDATION_ERROR", message: "email_address and channel_type are required" }, 400);
   }

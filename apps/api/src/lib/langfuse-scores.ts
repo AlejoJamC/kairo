@@ -19,7 +19,8 @@
 import { LangfuseAPIClient } from "@langfuse/core";
 
 type ScoreClient = Pick<LangfuseAPIClient, "scores">;
-type CreateScoreRequest = Parameters<ScoreClient["scores"]["create"]>[0];
+// The endpoint takes a batch; one correction is one item of it.
+type CreateScoreRequest = Parameters<ScoreClient["scores"]["create"]>[0][number];
 
 export const TYPE_CORRECTION_SCORE = "ticket_type_correction";
 
@@ -81,7 +82,12 @@ export async function sendTypeCorrectionScore(
 ): Promise<void> {
   if (!client) return;
   try {
-    await client.scores.create(typeCorrectionScore(correction), { timeoutInSeconds: 5, maxRetries: 0 });
+    const result = await client.scores.create([typeCorrectionScore(correction)], { timeoutInSeconds: 5, maxRetries: 0 });
+    // A batch can be partly accepted (HTTP 207): the rejection comes back in the body, not as an error.
+    if ("rejected" in result && result.rejected > 0) {
+      const reason = result.errors.map((error) => error.message).join("; ");
+      console.warn(`[langfuse-scores] correction score for ticket ${correction.ticketId} rejected: ${reason}`);
+    }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     console.warn(`[langfuse-scores] correction score for ticket ${correction.ticketId} not sent: ${message}`);

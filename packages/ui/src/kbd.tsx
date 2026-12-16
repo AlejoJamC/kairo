@@ -1,11 +1,12 @@
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { px } from './lib/units'
+import { styleProps } from './lib/style-props'
 
 // A keyboard shortcut. Combined keys are separate elements with a small gap.
 // Decorative when the action is also reachable by a button.
 
-const KbdFrame = styled(Stack, {
+const KbdFrame = styled(View, {
   name: 'Kbd',
   alignItems: 'center',
   justifyContent: 'center',
@@ -42,7 +43,7 @@ const KbdFrame = styled(Stack, {
 
 const KbdText = styled(Text, {
   name: 'KbdText',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   whiteSpace: 'nowrap',
   variants: {
     size: {
@@ -63,13 +64,13 @@ type KbdProps = Omit<GetProps<typeof KbdFrame>, 'children'> & {
 
 function Kbd({ children, size = 'sm', tone, ...props }: KbdProps) {
   return (
-    <KbdFrame size={size} tone={tone} tag="kbd" {...props}>
+    <KbdFrame size={size} tone={tone} render="kbd" {...styleProps(props)}>
       <KbdText size={size} tone={tone}>{children}</KbdText>
     </KbdFrame>
   )
 }
 
-const KbdGroupFrame = styled(Stack, {
+const KbdGroupFrame = styled(View, {
   name: 'KbdGroup',
   flexDirection: 'row',
   alignItems: 'center',

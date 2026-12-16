@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/dom-props'
+import { styleProps } from './lib/style-props'
 
 // The badge family: small status or count markers. Internal (team) is amber,
 // AI is accent, escalation is mood. Nothing amber is ever sent to the customer.
@@ -72,7 +73,7 @@ const STYLE: Record<BadgeVariant, BadgeStyle> = {
   },
 }
 
-const BadgeFrame = styled(Stack, {
+const BadgeFrame = styled(View, {
   name: 'Badge',
   flexDirection: 'row',
   alignItems: 'center',
@@ -104,19 +105,21 @@ function Badge({ variant = 'count', children, icon, onPress, ...props }: BadgePr
     <BadgeFrame
       height={button ? 24 : style.height}
       backgroundColor={style.background}
-      borderColor={style.border}
-      {...(button ? { tag: 'button', cursor: 'pointer', hoverStyle: { borderColor: tokens['notes.label'] }, ...domProps({ onClick: onPress }) } : null)}
-      {...props}
+      borderColor={button ? { default: style.border, hover: tokens['notes.label'] } : style.border}
+      {...(button ? { render: 'button', cursor: 'pointer', ...domProps({ onClick: onPress }) } : null)}
+      {...styleProps(props)}
     >
       {icon}
       {typeof children === 'string' || typeof children === 'number' ? (
         <BadgeText
-          color={style.text}
-          fontSize={button ? 10.5 : style.fontSize}
-          fontWeight={style.fontWeight}
-          fontFamily={style.mono ? '$mono' : undefined}
-          textTransform={style.uppercase ? 'uppercase' : undefined}
-          letterSpacing={style.uppercase ? 0.4 : undefined}
+          {...styleProps({
+            color: style.text,
+            fontSize: button ? 10.5 : style.fontSize,
+            fontWeight: style.fontWeight,
+            fontFamily: style.mono ? (tokens['font.family.mono'] as never) : undefined,
+            textTransform: style.uppercase ? ('uppercase' as const) : undefined,
+            letterSpacing: style.uppercase ? 0.4 : undefined,
+          })}
         >
           {children}
         </BadgeText>

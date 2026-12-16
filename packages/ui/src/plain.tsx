@@ -1,6 +1,7 @@
 import type { ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, Ref, SyntheticEvent } from 'react'
 import { styled, Text as TamaguiText, type GetProps } from '@tamagui/core'
 import { domProps } from './lib/dom-props'
+import { styleProps, type StateStyleProps } from './lib/style-props'
 
 // Form controls without the design chrome of Field: real <input>, <textarea> and
 // <select> elements that take the same style props as Text. They keep the DOM's
@@ -18,9 +19,9 @@ const reset = {
   display: 'inline-block' as never,
 } as const
 
-const InputFrame = styled(TamaguiText, { name: 'KairoPlainInput', tag: 'input', ...reset })
-const TextareaFrame = styled(TamaguiText, { name: 'KairoPlainTextarea', tag: 'textarea', ...reset })
-const SelectFrame = styled(TamaguiText, { name: 'KairoPlainSelect', tag: 'select', ...reset })
+const InputFrame = styled(TamaguiText, { name: 'KairoPlainInput', render: 'input', ...reset })
+const TextareaFrame = styled(TamaguiText, { name: 'KairoPlainTextarea', render: 'textarea', ...reset })
+const SelectFrame = styled(TamaguiText, { name: 'KairoPlainSelect', render: 'select', ...reset })
 
 type DomControl<E extends HTMLElement> = {
   value?: string | number
@@ -48,8 +49,11 @@ type DomControl<E extends HTMLElement> = {
 }
 
 
+type ControlStyle = Omit<GetProps<typeof InputFrame>, keyof DomControl<HTMLInputElement> | 'children'>
+
 type PlainInputProps = DomControl<HTMLInputElement> &
-  Omit<GetProps<typeof InputFrame>, keyof DomControl<HTMLInputElement> | 'children'> & {
+  Omit<GetProps<typeof InputFrame>, keyof DomControl<HTMLInputElement> | 'children'> &
+  StateStyleProps<ControlStyle> & {
     type?: string
     min?: number
     max?: number
@@ -57,12 +61,14 @@ type PlainInputProps = DomControl<HTMLInputElement> &
     autoComplete?: string
   }
 type PlainTextareaProps = DomControl<HTMLTextAreaElement> &
-  Omit<GetProps<typeof TextareaFrame>, keyof DomControl<HTMLTextAreaElement> | 'children'> & {
+  Omit<GetProps<typeof TextareaFrame>, keyof DomControl<HTMLTextAreaElement> | 'children'> &
+  StateStyleProps<ControlStyle> & {
     rows?: number
     maxLength?: number
   }
 type PlainSelectProps = DomControl<HTMLSelectElement> &
-  Omit<GetProps<typeof SelectFrame>, keyof DomControl<HTMLSelectElement>>
+  Omit<GetProps<typeof SelectFrame>, keyof DomControl<HTMLSelectElement>> &
+  StateStyleProps<ControlStyle>
 
 const DOM_KEYS = [
   'value', 'defaultValue', 'placeholder', 'disabled', 'readOnly', 'autoFocus', 'name', 'id', 'title', 'ref', 'onChange',
@@ -72,7 +78,7 @@ const DOM_KEYS = [
 function forward(props: Record<string, unknown>) {
   const dom: Record<string, unknown> = {}
   const style: Record<string, unknown> = {}
-  const rest: Record<string, unknown> = { ...props }
+  const rest: Record<string, unknown> = styleProps({ ...props })
   for (const key of DOM_KEYS) {
     if (key in rest) {
       dom[key] = rest[key]

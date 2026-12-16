@@ -1,11 +1,12 @@
 import { cloneElement, useId, type ReactElement, type ReactNode } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { Input as TamaguiInput, TextArea as TamaguiTextArea } from '@tamagui/input'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/overlay'
 import { Icon } from './icon'
 import { Spinner } from './loading'
 import { px } from './lib/units'
+import { styleProps } from './lib/style-props'
 
 // Text input, select, textarea or range with its label. The label is always a
 // real <label>; hint and error are linked with aria-describedby.
@@ -13,14 +14,13 @@ import { px } from './lib/units'
 const control = {
   backgroundColor: tokens['surface.sunken'],
   borderWidth: 1,
-  borderColor: tokens['border.default'],
+  borderColor: { default: tokens['border.default'], hover: tokens['border.strong'], focus: tokens['accent.line'] },
   borderRadius: px(tokens['radius.field']),
   color: tokens['text.primary'],
   paddingHorizontal: 11,
   width: '100%',
   outlineWidth: 0,
-  hoverStyle: { borderColor: tokens['border.strong'] },
-  focusStyle: { borderColor: tokens['accent.line'], boxShadow: `0 0 0 3px ${tokens['accent.soft']}` },
+  boxShadow: { focus: `0 0 0 3px ${tokens['accent.soft']}` },
 } as const
 
 const variants = {
@@ -34,7 +34,6 @@ const variants = {
 
 const InputFrame = styled(TamaguiInput, {
   name: 'FieldInput',
-  unstyled: true,
   ...control,
   variants,
   defaultVariants: { size: 'app' },
@@ -42,7 +41,6 @@ const InputFrame = styled(TamaguiInput, {
 
 const TextareaFrame = styled(TamaguiTextArea, {
   name: 'FieldTextarea',
-  unstyled: true,
   ...control,
   height: undefined,
   minHeight: 72,
@@ -57,9 +55,9 @@ const TextareaFrame = styled(TamaguiTextArea, {
   defaultVariants: { size: 'app' },
 })
 
-const SelectFrame = styled(Stack, {
+const SelectFrame = styled(View, {
   name: 'FieldSelect',
-  tag: 'select',
+  render: 'select',
   ...control,
   cursor: 'pointer',
   variants,
@@ -81,11 +79,13 @@ function textChange({ onChange, onChangeText }: TextChange) {
 }
 
 function FieldInput(props: GetProps<typeof InputFrame>) {
-  return <InputFrame placeholderTextColor={PLACEHOLDER} {...props} {...textChange(props)} />
+  return <InputFrame placeholderTextColor={PLACEHOLDER} {...styleProps(props)} {...textChange(props)} />
 }
 
 function FieldTextarea(props: GetProps<typeof TextareaFrame>) {
-  return <TextareaFrame placeholderTextColor={PLACEHOLDER} {...props} {...textChange(props)} />
+  // Tamagui sizes a textarea from rows times its font config's line height,
+  // which is not the line height drawn here; the browser sizes it from rows.
+  return <TextareaFrame placeholderTextColor={PLACEHOLDER} height={'auto' as never} {...styleProps(props)} {...textChange(props)} />
 }
 
 type FieldSelectProps = Omit<GetProps<typeof SelectFrame>, 'children' | 'onChange' | 'value'> & {
@@ -103,9 +103,9 @@ type FieldSelectProps = Omit<GetProps<typeof SelectFrame>, 'children' | 'onChang
  */
 function FieldSelect({ value, defaultValue, onValueChange, children, width, minWidth, maxWidth, ...props }: FieldSelectProps) {
   return (
-    <Stack position="relative" width={width ?? '100%'} minWidth={minWidth} maxWidth={maxWidth} flexShrink={0}>
+    <View {...styleProps({ position: 'relative', width: width ?? '100%', minWidth, maxWidth, flexShrink: 0 } as const)}>
       <SelectFrame
-        {...props}
+        {...styleProps(props)}
         // The text is centered by the line height, so the select takes no vertical padding at either size.
         paddingVertical={0}
         paddingRight={32}
@@ -125,22 +125,22 @@ function FieldSelect({ value, defaultValue, onValueChange, children, width, minW
       >
         {children}
       </SelectFrame>
-      <Stack position="absolute" right={11} top={0} bottom={0} alignItems="center" justifyContent="center" pointerEvents="none" aria-hidden>
+      <View position="absolute" right={11} top={0} bottom={0} alignItems="center" justifyContent="center" pointerEvents="none" aria-hidden>
         <Icon name="down" size={12} color={tokens['text.tertiary']} />
-      </Stack>
-    </Stack>
+      </View>
+    </View>
   )
 }
 
-const Wrapper = styled(Stack, { name: 'Field', gap: 6 })
+const Wrapper = styled(View, { name: 'Field', gap: 6 })
 
 const FieldLabel = styled(Text, {
   name: 'FieldLabel',
-  tag: 'label',
+  render: 'label',
   variants: {
     size: {
       app: {
-        fontFamily: '$mono',
+        fontFamily: tokens['font.family.mono'] as never,
         fontSize: 10.5,
         letterSpacing: 0.63,
         textTransform: 'uppercase',
@@ -161,7 +161,7 @@ const FieldLabel = styled(Text, {
   defaultVariants: { size: 'app' },
 })
 
-const Adornment = styled(Stack, {
+const Adornment = styled(View, {
   name: 'FieldAdornment',
   position: 'absolute',
   right: 11,
@@ -173,7 +173,7 @@ const Adornment = styled(Stack, {
 
 const Unit = styled(Text, {
   name: 'FieldUnit',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 12,
   color: tokens['text.tertiary'],
 })
@@ -181,7 +181,7 @@ const Unit = styled(Text, {
 const Message = styled(Text, {
   name: 'FieldMessage',
   fontSize: 12,
-  lineHeight: 17,
+  lineHeight: '17px',
   variants: {
     tone: {
       hint: { color: tokens['text.tertiary'] },
@@ -228,12 +228,12 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', chi
       <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
         {label}
       </FieldLabel>
-      <Stack position="relative">
+      <View position="relative">
         {decorated}
         {(unit || loading) && (
           <Adornment>{loading ? <Spinner /> : <Unit>{unit}</Unit>}</Adornment>
         )}
-      </Stack>
+      </View>
       {error && (
         <Message id={errorId} tone="error">
           {error}
@@ -250,16 +250,16 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', chi
 
 // ─── range ───────────────────────────────────────────────────────────────────
 
-const RangeRow = styled(Stack, { name: 'FieldRange', gap: 6 })
+const RangeRow = styled(View, { name: 'FieldRange', gap: 6 })
 
 const RangeValue = styled(Text, {
   name: 'FieldRangeValue',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 18,
   color: tokens['accent.ink'],
 })
 
-const RangeEnds = styled(Stack, {
+const RangeEnds = styled(View, {
   name: 'FieldRangeEnds',
   flexDirection: 'row',
   justifyContent: 'space-between',
@@ -267,14 +267,14 @@ const RangeEnds = styled(Stack, {
 
 const RangeEnd = styled(Text, {
   name: 'FieldRangeEnd',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 11,
   color: tokens['text.tertiary'],
 })
 
-const RangeInput = styled(Stack, {
+const RangeInput = styled(View, {
   name: 'FieldRangeInput',
-  tag: 'input',
+  render: 'input',
   width: '100%',
   cursor: 'pointer',
 })

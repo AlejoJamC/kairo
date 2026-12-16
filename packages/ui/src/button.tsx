@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/dom-props'
+import { styleProps, type StateStyleProps } from './lib/style-props'
 import { px } from './lib/units'
 import { Kbd } from './kbd'
 import { Box } from './layout'
@@ -11,16 +12,10 @@ import { Spinner } from './loading'
 // outlined button. Failures never recolor a button: it returns to default and
 // the caller shows a message next to it.
 
-const focusRing = {
-  outlineWidth: 2,
-  outlineStyle: 'solid',
-  outlineColor: tokens['border.focus'],
-  outlineOffset: 1,
-} as const
 
-const ButtonFrame = styled(Stack, {
+const ButtonFrame = styled(View, {
   name: 'Button',
-  tag: 'button',
+  render: 'button',
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'center',
@@ -31,30 +26,27 @@ const ButtonFrame = styled(Stack, {
   borderRadius: px(tokens['radius.control']),
   cursor: 'pointer',
   userSelect: 'none',
-  outlineWidth: 0,
-  focusVisibleStyle: focusRing,
+  outlineWidth: { default: 0, 'focus-visible': 2 },
+  outlineStyle: { 'focus-visible': 'solid' },
+  outlineColor: { 'focus-visible': tokens['border.focus'] },
+  outlineOffset: { 'focus-visible': 1 },
 
   variants: {
     variant: {
       secondary: {
-        backgroundColor: tokens['surface.panel'],
-        borderColor: tokens['border.default'],
+        backgroundColor: { default: tokens['surface.panel'], hover: tokens['surface.hover'], press: tokens['surface.sunken'] },
+        borderColor: { default: tokens['border.default'], hover: tokens['border.strong'], press: tokens['border.strong'] },
         boxShadow: tokens['shadow.xs'],
-        hoverStyle: { backgroundColor: tokens['surface.hover'], borderColor: tokens['border.strong'] },
-        pressStyle: { backgroundColor: tokens['surface.sunken'], borderColor: tokens['border.strong'] },
       },
       primary: {
-        backgroundColor: tokens['accent.default'],
-        hoverStyle: { backgroundColor: tokens['accent.hover'] },
-        pressStyle: { backgroundColor: tokens['accent.hover'], opacity: 0.92 },
+        backgroundColor: { default: tokens['accent.default'], hover: tokens['accent.hover'], press: tokens['accent.hover'] },
+        opacity: { press: 0.92 },
       },
       done: {
         backgroundColor: tokens['color.ok-solid'],
       },
       ghost: {
-        backgroundColor: 'transparent',
-        hoverStyle: { backgroundColor: tokens['surface.hover'] },
-        pressStyle: { backgroundColor: tokens['border.strong'] },
+        backgroundColor: { default: 'transparent', hover: tokens['surface.hover'], press: tokens['border.strong'] },
       },
       link: {
         backgroundColor: 'transparent',
@@ -103,8 +95,9 @@ type Variant = 'secondary' | 'primary' | 'done' | 'ghost' | 'link'
 /** xs: actions inside rows and headers; sm: 28px; md: 30px; lg: form footers and page toolbars. */
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'web' | 'webLg'
 
-type ButtonProps = Omit<GetProps<typeof ButtonFrame>, 'variant' | 'size' | 'children' | 'onPress'> & {
+type ButtonProps = Omit<GetProps<typeof ButtonFrame>, 'variant' | 'size' | 'children' | 'onPress' | 'disabled'> & {
   variant?: Variant
+  disabled?: boolean
   size?: Size
   children: string
   onPress?: () => void
@@ -156,7 +149,7 @@ function Button({
         ...(keys ? { 'aria-keyshortcuts': keys } : null),
         ...(type ? { type } : null),
       })}
-      {...props}
+      {...styleProps(props)}
     >
       {loading ? <Spinner onAccent={variant === 'primary'} /> : icon}
       <LabelText variant={variant} size={size}>
@@ -172,20 +165,20 @@ function Button({
   )
 }
 
-const IconFrame = styled(Stack, {
+const IconFrame = styled(View, {
   name: 'IconButton',
-  tag: 'button',
+  render: 'button',
   alignItems: 'center',
   justifyContent: 'center',
   flexShrink: 0,
   borderWidth: 0,
   borderRadius: px(tokens['radius.control']),
-  backgroundColor: 'transparent',
+  backgroundColor: { default: 'transparent', hover: tokens['surface.hover'], press: tokens['border.strong'] },
   cursor: 'pointer',
-  outlineWidth: 0,
-  focusVisibleStyle: focusRing,
-  hoverStyle: { backgroundColor: tokens['surface.hover'] },
-  pressStyle: { backgroundColor: tokens['border.strong'] },
+  outlineWidth: { default: 0, 'focus-visible': 2 },
+  outlineStyle: { 'focus-visible': 'solid' },
+  outlineColor: { 'focus-visible': tokens['border.focus'] },
+  outlineOffset: { 'focus-visible': 1 },
   variants: {
     // sm: inside an AI turn (the footer of an answer, regenerate of the brief); lg: the public web mobile menu.
     size: {
@@ -198,7 +191,11 @@ const IconFrame = styled(Stack, {
   defaultVariants: { size: 'md' },
 })
 
-type IconButtonProps = Omit<GetProps<typeof IconFrame>, 'children' | 'onPress'> & {
+type IconButtonStyle = Omit<GetProps<typeof IconFrame>, 'children' | 'onPress' | 'disabled' | 'size'>
+
+type IconButtonProps = Omit<GetProps<typeof IconFrame>, 'children' | 'onPress' | 'disabled'> &
+  StateStyleProps<IconButtonStyle> & {
+  disabled?: boolean
   /** Required: an icon-only button needs an accessible name. */
   label: string
   children: ReactNode
@@ -214,7 +211,7 @@ function IconButton({ label, children, shortcut, title, disabled, ...props }: Ic
       aria-disabled={disabled || undefined}
       disabled={disabled}
       {...domProps({ title: title ?? (shortcut ? `${label} (${shortcut})` : undefined) })}
-      {...props}
+      {...(styleProps(props) as object)}
     >
       {children}
     </IconFrame>

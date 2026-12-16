@@ -1,17 +1,18 @@
 import { useEffect } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { ensureMotionStyles } from './lib/motion-css'
 import { Spinner } from './loading'
+import { styleProps } from './lib/style-props'
 
 // Turns a setting on or off with immediate effect. Off: border.strong track;
 // on: accent track with the knob moved 16px. While saving the control is
 // disabled and a spinner sits beside it; on a failed save the caller returns
 // `checked` to its previous value and passes `error`.
 
-const Track = styled(Stack, {
+const Track = styled(View, {
   name: 'Switch',
-  tag: 'button',
+  render: 'button',
   width: 36,
   height: 20,
   borderRadius: 999,
@@ -20,12 +21,14 @@ const Track = styled(Stack, {
   justifyContent: 'center',
   cursor: 'pointer',
   flexShrink: 0,
-  backgroundColor: tokens['border.strong'],
-  hoverStyle: { backgroundColor: tokens['color.faint'] },
-  focusVisibleStyle: { outlineWidth: 2, outlineStyle: 'solid', outlineColor: tokens['border.focus'], outlineOffset: 2 },
+  backgroundColor: { default: tokens['border.strong'], hover: tokens['color.faint'] },
+  outlineWidth: { 'focus-visible': 2 },
+  outlineStyle: { 'focus-visible': 'solid' },
+  outlineColor: { 'focus-visible': tokens['border.focus'] },
+  outlineOffset: { 'focus-visible': 2 },
   variants: {
     checked: {
-      true: { backgroundColor: tokens['accent.default'], hoverStyle: { backgroundColor: tokens['accent.hover'] } },
+      true: { backgroundColor: { default: tokens['accent.default'], hover: tokens['accent.hover'] },  },
     },
     disabled: {
       true: { opacity: 0.6, cursor: 'not-allowed', pointerEvents: 'none' },
@@ -33,7 +36,7 @@ const Track = styled(Stack, {
   } as const,
 })
 
-const Knob = styled(Stack, {
+const Knob = styled(View, {
   name: 'SwitchKnob',
   width: 16,
   height: 16,
@@ -42,7 +45,7 @@ const Knob = styled(Stack, {
   boxShadow: tokens['shadow.knob'],
 })
 
-const Row = styled(Stack, {
+const Row = styled(View, {
   name: 'SwitchRow',
   flexDirection: 'row',
   alignItems: 'center',
@@ -76,7 +79,7 @@ function Switch({ checked, onCheckedChange, label, loading, error, disabled, ...
         checked={checked}
         disabled={disabled || loading}
         onPress={() => onCheckedChange(!checked)}
-        {...props}
+        {...styleProps(props)}
       >
         <Knob className="kairo-ui-knob" x={checked ? 16 : 0} />
       </Track>
