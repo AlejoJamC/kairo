@@ -12,10 +12,11 @@ import {
   type Ref,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { styled, Stack, type GetProps } from '@tamagui/core'
+import { styled, View, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { px } from './lib/units'
 import { useAnchoredPosition, useEscape, useFocusScope, useOutsidePress, type Align, type Side } from './lib/overlay'
+import { styleProps } from './lib/style-props'
 
 // Floating surface for menus and small dialogs, anchored to its trigger.
 // Closes with esc and on a press outside; focus moves in on open and returns
@@ -86,7 +87,7 @@ function PopoverTrigger({ children }: TriggerProps) {
   })
 }
 
-const Surface = styled(Stack, {
+const Surface = styled(View, {
   name: 'Popover',
   position: 'fixed' as never,
   zIndex: 90,
@@ -110,7 +111,7 @@ function PopoverContent({ role = 'dialog', label, side = 'bottom', align = 'star
   const { open } = usePopover()
   if (!open) return null
   return (
-    <FloatingContent role={role} label={label} side={side} align={align} {...props}>
+    <FloatingContent role={role} label={label} side={side} align={align} {...styleProps(props)}>
       {children}
     </FloatingContent>
   )
@@ -135,7 +136,7 @@ function FloatingContent({ role, label, side, align, children, ...props }: Popov
       aria-label={role === 'menu' ? undefined : label}
       tabIndex={-1}
       style={position ?? { top: 0, left: 0, visibility: 'hidden' }}
-      {...props}
+      {...styleProps(props)}
     >
       {children}
     </Surface>,

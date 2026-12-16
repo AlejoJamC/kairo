@@ -1,15 +1,16 @@
 import type { FocusEvent, FormEvent, KeyboardEvent, MouseEvent, PointerEvent, Ref, SyntheticEvent } from 'react'
-import { styled, Stack, Text as TamaguiText, type GetProps } from '@tamagui/core'
+import { styled, View, Text as TamaguiText, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/dom-props'
 import { ensureMotionStyles } from './lib/motion-css'
+import { styleProps, type StateStyleProps } from './lib/style-props'
 
 // Layout primitives. They behave like the plain HTML elements they replace
 // (block by default, in the normal flow, no min-size clamp) so a screen can
 // describe its layout with typed, token-aware props instead of an inline style.
 // Set `tag` to keep the semantic element (ul, li, section, h2, ...).
 
-const BoxFrame = styled(Stack, {
+const BoxFrame = styled(View, {
   name: 'KairoBox',
   display: 'block' as never,
   position: 'static' as never,
@@ -65,6 +66,8 @@ type Handler<E> = (event: E) => void
 
 /** Web-only extras: ARIA role, tooltip, DOM events, ref and a few CSS properties Tamagui has no prop for. */
 type WebProps = {
+  /** Semantic HTML element to render (ul, li, section, h2, ...). */
+  tag?: string
   /** Native tooltip text. */
   title?: string
   /** Any ARIA role (the typed list omits several). */
@@ -126,7 +129,7 @@ type WebProps = {
 // object; the library is the one place allowed to build inline styles.
 function webProps(props: WebProps): Record<string, never> {
   const { gridTemplateColumns, transition, transform, listStyle, fontStyle, wordBreak, textDecoration, backgroundImage, textUnderlineOffset, boxSizing, backdropFilter, cssAnimation, fadeIn, pulse, lineClamp, overflowX, overflowY, lineHeightRatio, dragRegion, ...dom } = props
-  const style: Record<string, string> = {}
+  const style: Record<string, string | number> = {}
   if (gridTemplateColumns) style.gridTemplateColumns = gridTemplateColumns
   if (transition) style.transition = transition
   if (transform) style.transform = transform
@@ -141,7 +144,8 @@ function webProps(props: WebProps): Record<string, never> {
   if (lineClamp) Object.assign(style, { display: '-webkit-box', WebkitLineClamp: String(lineClamp), WebkitBoxOrient: 'vertical', overflow: 'hidden' })
   if (overflowX) style.overflowX = overflowX
   if (overflowY) style.overflowY = overflowY
-  if (lineHeightRatio !== undefined) style.lineHeight = String(lineHeightRatio)
+  // A number: Tamagui reads a numeric string such as "1" as a font line-height token.
+  if (lineHeightRatio !== undefined) style.lineHeight = lineHeightRatio
   if (textUnderlineOffset !== undefined) style.textUnderlineOffset = `${textUnderlineOffset}px`
   if (fadeIn || pulse) ensureMotionStyles()
   const className = [fadeIn ? 'kairo-ui-fade' : '', pulse ? 'kairo-ui-pulse' : ''].filter(Boolean).join(' ')
@@ -150,9 +154,13 @@ function webProps(props: WebProps): Record<string, never> {
   return domProps({ ...dom, ...attrs, ...(className ? { className } : null), ...(Object.keys(style).length ? { style } : null) })
 }
 
-type BoxProps = Omit<GetProps<typeof BoxFrame>, 'role' | keyof WebProps> & WebProps
+type BoxStyle = Omit<GetProps<typeof BoxFrame>, 'role' | 'children' | keyof WebProps>
+type TextStyle = Omit<GetProps<typeof TextFrame>, 'role' | 'children' | keyof WebProps>
+
+type BoxProps = Omit<GetProps<typeof BoxFrame>, 'role' | keyof WebProps> & WebProps & StateStyleProps<BoxStyle>
 type TextProps = Omit<GetProps<typeof TextFrame>, 'role' | 'fontSize' | keyof WebProps> &
-  WebProps & {
+  WebProps &
+  StateStyleProps<TextStyle> & {
     /** A size token or number, or a relative size such as "0.94em". */
     fontSize?: GetProps<typeof TextFrame>['fontSize'] | `${number}em` | `${number}%`
   }
@@ -165,12 +173,16 @@ const WEB_KEYS = [
 
 function split<P extends object>(props: P): [Record<string, unknown>, Record<string, unknown>] {
   const web: Record<string, unknown> = {}
-  const rest = { ...props } as Record<string, unknown>
+  const rest = styleProps({ ...props } as Record<string, unknown>)
   for (const key of WEB_KEYS) {
     if (key in rest) {
       web[key] = rest[key]
       delete rest[key]
     }
+  }
+  if ('tag' in rest) {
+    rest.render = rest.tag
+    delete rest.tag
   }
   return [web, rest]
 }
@@ -189,7 +201,7 @@ function Text(props: TextProps) {
 // props as Text and inherits the surrounding font and color.
 const PressableFrame = styled(TamaguiText, {
   name: 'KairoPressable',
-  tag: 'button',
+  render: 'button',
   color: 'inherit' as never,
   fontFamily: 'inherit' as never,
   fontSize: 'inherit' as never,
@@ -220,7 +232,8 @@ const PressableFrame = styled(TamaguiText, {
 })
 
 type PressableProps = Omit<GetProps<typeof PressableFrame>, 'role' | 'fontSize' | 'type' | keyof WebProps> &
-  WebProps & {
+  WebProps &
+  StateStyleProps<Omit<GetProps<typeof PressableFrame>, 'role' | 'children' | 'type' | keyof WebProps>> & {
     fontSize?: GetProps<typeof TextFrame>['fontSize'] | `${number}em` | `${number}%`
     disabled?: boolean
   }

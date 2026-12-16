@@ -1,8 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { ensureMotionStyles } from './lib/motion-css'
 import { px } from './lib/units'
+import { styleProps } from './lib/style-props'
 
 // Progress indicators: skeleton bar, pulse dot, spinner, writing caret and the
 // status line that announces them. Animations are CSS classes (see
@@ -12,7 +13,7 @@ function useMotion() {
   useEffect(ensureMotionStyles, [])
 }
 
-const SkeletonBar = styled(Stack, {
+const SkeletonBar = styled(View, {
   name: 'Skeleton',
   height: 10,
   borderRadius: px(tokens['radius.xs']),
@@ -23,10 +24,10 @@ type SkeletonProps = Omit<GetProps<typeof SkeletonBar>, 'children'>
 
 function Skeleton(props: SkeletonProps) {
   useMotion()
-  return <SkeletonBar className="kairo-ui-shim" aria-hidden {...props} />
+  return <SkeletonBar className="kairo-ui-shim" aria-hidden {...styleProps(props)} />
 }
 
-const PulseFrame = styled(Stack, {
+const PulseFrame = styled(View, {
   name: 'PulseDot',
   width: 6,
   height: 6,
@@ -36,10 +37,10 @@ const PulseFrame = styled(Stack, {
 
 function PulseDot(props: Omit<GetProps<typeof PulseFrame>, 'children'>) {
   useMotion()
-  return <PulseFrame className="kairo-ui-pulse" aria-hidden {...props} />
+  return <PulseFrame className="kairo-ui-pulse" aria-hidden {...styleProps(props)} />
 }
 
-const SpinnerFrame = styled(Stack, {
+const SpinnerFrame = styled(View, {
   name: 'Spinner',
   borderRadius: 999,
   borderColor: tokens['border.strong'],
@@ -71,12 +72,12 @@ function Spinner({ label, ...props }: SpinnerProps) {
       role={label ? 'status' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      {...props}
+      {...styleProps(props)}
     />
   )
 }
 
-const CaretFrame = styled(Stack, {
+const CaretFrame = styled(View, {
   name: 'Caret',
   width: 7,
   height: 14,
@@ -85,10 +86,10 @@ const CaretFrame = styled(Stack, {
 
 function Caret(props: Omit<GetProps<typeof CaretFrame>, 'children'>) {
   useMotion()
-  return <CaretFrame className="kairo-ui-caret" aria-hidden {...props} />
+  return <CaretFrame className="kairo-ui-caret" aria-hidden {...styleProps(props)} />
 }
 
-const StatusFrame = styled(Stack, {
+const StatusFrame = styled(View, {
   name: 'LoadingStatus',
   flexDirection: 'row',
   alignItems: 'center',
@@ -97,7 +98,7 @@ const StatusFrame = styled(Stack, {
 
 const StatusText = styled(Text, {
   name: 'LoadingStatusText',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 11,
   color: tokens['text.tertiary'],
 })

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { styled, Stack } from '@tamagui/core'
+import { styled, View } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/overlay'
 
@@ -8,7 +8,7 @@ import { domProps } from './lib/overlay'
 // focusable separator: arrow keys step the size (shift = larger step),
 // home/end jump to the limits and a double press resets.
 
-const Handle = styled(Stack, {
+const Handle = styled(View, {
   name: 'Resizer',
   width: 6,
   marginHorizontal: -3,
@@ -16,26 +16,26 @@ const Handle = styled(Stack, {
   cursor: 'col-resize',
   zIndex: 5,
   alignItems: 'center',
-  hoverStyle: { backgroundColor: tokens['accent.soft'] },
-  focusStyle: { backgroundColor: tokens['accent.line'], outlineWidth: 0 },
+  backgroundColor: { hover: tokens['accent.soft'], focus: tokens['accent.line'] },
+  outlineWidth: { focus: 0 },
 })
 
-const Bar = styled(Stack, {
+const Bar = styled(View, {
   name: 'ResizerBar',
   alignSelf: 'stretch',
   height: 14,
   cursor: 'ns-resize',
   alignItems: 'center',
   justifyContent: 'center',
-  focusStyle: { outlineWidth: 0 },
+  outlineWidth: { focus: 0 },
 })
 
-const Grip = styled(Stack, {
+const Grip = styled(View, {
   name: 'ResizerGrip',
   width: 32,
   height: 4,
   borderRadius: 999,
-  transition: 'background 0.15s ease',
+  transition: 'background-color 0.15s ease',
 })
 
 type ResizerProps = {
@@ -75,7 +75,11 @@ function Resizer({ label, value, min, max, onValueChange, onCommit, onReset, ori
   const point = (event: { clientX: number; clientY: number }) => (horizontal ? event.clientY : event.clientX)
   const onPointerDown = (event: { clientX: number; clientY: number; currentTarget: Element; pointerId: number; preventDefault: () => void }) => {
     event.preventDefault()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    } catch {
+      // The pointer is no longer active, so it cannot be captured; the drag still follows the moves the handle receives.
+    }
     drag.current = { from: point(event), start: latest.current }
     document.body.style.cursor = horizontal ? 'ns-resize' : 'col-resize'
     document.body.style.userSelect = 'none'

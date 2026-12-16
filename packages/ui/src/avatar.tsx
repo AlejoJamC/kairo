@@ -1,5 +1,6 @@
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
+import { styleProps } from './lib/style-props'
 
 // Initials on a solid avatar color from the design palette. The color is
 // derived from the identity string, so the same person keeps the same color
@@ -35,7 +36,7 @@ export function avatarColor(seed: string): string {
   return PALETTE[Math.abs(hash) % PALETTE.length]!
 }
 
-const AvatarFrame = styled(Stack, {
+const AvatarFrame = styled(View, {
   name: 'Avatar',
   alignItems: 'center',
   justifyContent: 'center',
@@ -49,7 +50,7 @@ const Initials = styled(Text, {
   letterSpacing: -0.2,
 })
 
-const Presence = styled(Stack, {
+const Presence = styled(View, {
   name: 'AvatarPresence',
   position: 'absolute',
   right: -1,
@@ -65,7 +66,7 @@ const PRESENCE_COLOR = {
   invisible: tokens['color.p3'],
 } as const
 
-type AvatarProps = Omit<GetProps<typeof AvatarFrame>, 'size'> & {
+type AvatarProps = Omit<GetProps<typeof AvatarFrame>, 'size' | 'name'> & {
   name?: string | null
   email?: string | null
   /** Identity used to pick the color. Defaults to email, then name. */
@@ -89,7 +90,7 @@ function Avatar({ name, email, seed, size = 28, soft, ring, presence, ...props }
       borderWidth={ring || soft ? 2 : 0}
       borderColor={ring ? tokens['accent.default'] : tokens['accent.line']}
       aria-hidden
-      {...props}
+      {...styleProps(props)}
     >
       <Initials fontSize={Math.max(9, Math.round(size * 0.4))} color={soft ? tokens['accent.ink'] : tokens['text.onAccent']}>
         {getInitials(name, email)}

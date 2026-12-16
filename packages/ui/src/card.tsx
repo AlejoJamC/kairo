@@ -1,8 +1,8 @@
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 
 // ─── Card ────────────────────────────────────────────────────────────────────
 
-const Card = styled(Stack, {
+const Card = styled(View, {
   name: 'Card',
   flexDirection: 'column',
   backgroundColor: '$background',
@@ -22,7 +22,7 @@ const Card = styled(Stack, {
 // Original used CSS Container Query (@container/card-header) for the
 // action-column layout. That's web-only; on RN we use XStack with flex.
 
-const CardHeader = styled(Stack, {
+const CardHeader = styled(View, {
   name: 'CardHeader',
   flexDirection: 'row',
   alignItems: 'flex-start',
@@ -37,7 +37,7 @@ const CardTitle = styled(Text, {
   name: 'CardTitle',
   fontSize: '$5',          // 20px (card h3 in type scale)
   fontWeight: '600',
-  lineHeight: 20,
+  lineHeight: '20px',
   color: '$color',
   flexShrink: 1,
 })
@@ -48,7 +48,7 @@ const CardDescription = styled(Text, {
   name: 'CardDescription',
   fontSize: '$3',          // 14px
   color: '$colorSecondary',
-  lineHeight: 20,
+  lineHeight: '20px',
   flexShrink: 1,
 })
 
@@ -56,7 +56,7 @@ const CardDescription = styled(Text, {
 // Positioned to the trailing end of CardHeader. On web the original used
 // CSS grid; here we use marginLeft: 'auto' which works on both platforms.
 
-const CardAction = styled(Stack, {
+const CardAction = styled(View, {
   name: 'CardAction',
   flexDirection: 'column',
   marginLeft: 'auto',
@@ -65,7 +65,7 @@ const CardAction = styled(Stack, {
 
 // ─── CardContent ─────────────────────────────────────────────────────────────
 
-const CardContent = styled(Stack, {
+const CardContent = styled(View, {
   name: 'CardContent',
   flexDirection: 'column',
   paddingHorizontal: '$5', // 24px
@@ -73,7 +73,7 @@ const CardContent = styled(Stack, {
 
 // ─── CardFooter ──────────────────────────────────────────────────────────────
 
-const CardFooter = styled(Stack, {
+const CardFooter = styled(View, {
   name: 'CardFooter',
   flexDirection: 'row',
   alignItems: 'center',

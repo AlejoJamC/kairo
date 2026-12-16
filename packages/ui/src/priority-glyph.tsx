@@ -1,5 +1,6 @@
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
+import { styleProps } from './lib/style-props'
 
 // Three ascending bars for the ticket priority, optionally followed by the
 // mono label. P1 lights three bars, P2 two, P3 one; the rest use the track
@@ -15,7 +16,7 @@ const COLOR: Record<PriorityLevel, string> = {
 }
 const BAR_HEIGHT = [5, 9, 13] as const
 
-const GlyphFrame = styled(Stack, {
+const GlyphFrame = styled(View, {
   name: 'PriorityGlyph',
   flexDirection: 'row',
   alignItems: 'center',
@@ -23,20 +24,20 @@ const GlyphFrame = styled(Stack, {
   flexShrink: 0,
 })
 
-const Bars = styled(Stack, {
+const Bars = styled(View, {
   name: 'PriorityBars',
   flexDirection: 'row',
   alignItems: 'flex-end',
 })
 
-const Bar = styled(Stack, {
+const Bar = styled(View, {
   name: 'PriorityBar',
   borderRadius: 1,
 })
 
 const Label = styled(Text, {
   name: 'PriorityLabel',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 11,
   fontWeight: '600',
   color: tokens['text.secondary'],
@@ -60,7 +61,7 @@ function PriorityGlyph({ priority, size = 14, label = true, ...props }: Priority
   const unit = size / 14
 
   return (
-    <GlyphFrame role="img" aria-label={level} {...props}>
+    <GlyphFrame role="img" aria-label={level} {...styleProps(props)}>
       <Bars height={size} gap={unit}>
         {BAR_HEIGHT.map((height, index) => (
           <Bar

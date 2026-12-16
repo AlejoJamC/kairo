@@ -40,11 +40,19 @@ describe("sendTypeCorrectionScore", () => {
 
   it("sends the score", async () => {
     const sent: unknown[] = [];
-    const client = { scores: { create: async (req: unknown) => { sent.push(req); return { id: "s" }; } } };
+    const client = { scores: { create: async (req: unknown) => { sent.push(req); return { message: "Accepted" }; } } };
 
     await sendTypeCorrectionScore(correction, client as never);
 
-    expect(sent).toEqual([typeCorrectionScore(correction)]);
+    expect(sent).toEqual([[typeCorrectionScore(correction)]]);
+  });
+
+  it("never rejects when Langfuse rejects the score", async () => {
+    const client = {
+      scores: { create: async () => ({ accepted: 0, rejected: 1, errors: [{ message: "invalid value" }] }) },
+    };
+
+    await expect(sendTypeCorrectionScore(correction, client as never)).resolves.toBeUndefined();
   });
 
   // The correction is already saved; telemetry failing must not surface.

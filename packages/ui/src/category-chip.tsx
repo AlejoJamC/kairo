@@ -1,4 +1,4 @@
-import { styled, Stack } from '@tamagui/core'
+import { styled, View } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { Text } from './layout'
 import { Chip, type ChipProps } from './chip'
@@ -8,7 +8,7 @@ import { Chip, type ChipProps } from './chip'
 
 export type CategoryScale = 'ticketType' | 'category'
 
-const Dot = styled(Stack, {
+const Dot = styled(View, {
   name: 'CategoryDot',
   width: 7,
   height: 7,
@@ -40,7 +40,7 @@ function CategoryChip({ scale, value, label, count, ...props }: CategoryChipProp
           <Text fontSize={12} fontWeight="500" color={tokens['text.secondary']}>
             {label}
           </Text>
-          <Text fontFamily="$mono" fontSize={11} color={tokens['text.tertiary']}>
+          <Text fontFamily={tokens['font.family.mono'] as never} fontSize={11} color={tokens['text.tertiary']}>
             {count}
           </Text>
         </>

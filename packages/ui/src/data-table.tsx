@@ -136,7 +136,7 @@ function DataTable<Row>({ columns, rows, rowKey, onRowClick, isNewRow, label, lo
                 borderTopColor={tokens['border.default']}
                 cursor={onRowClick ? 'pointer' : 'default'}
                 backgroundColor={hovered && onRowClick ? tokens['surface.hover'] : fresh ? tokens['accent.soft'] : 'transparent'}
-                transition="background 0.1s"
+                transition="background-color 0.1s"
                 fadeIn={fresh}
               >
                 {columns.map((column) => (

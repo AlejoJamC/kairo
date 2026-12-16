@@ -2,30 +2,25 @@ import { styled, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/dom-props'
 import { px } from './lib/units'
+import { styleProps } from './lib/style-props'
 
 // Inline reference inside an AI answer: where the statement it closes comes
 // from. It says the short ID of the source, never a phrase; the title gives the
 // detail.
 
-const focusRing = {
-  outlineWidth: 2,
-  outlineStyle: 'solid',
-  outlineColor: tokens['border.focus'],
-  outlineOffset: 1,
-} as const
 
 const CitationFrame = styled(Text, {
   name: 'Citation',
-  tag: 'a',
+  render: 'a',
   display: 'inline-flex',
   alignItems: 'center',
   height: 17,
   paddingHorizontal: 5,
   marginHorizontal: 1,
   borderRadius: px(tokens['radius.xs']),
-  backgroundColor: tokens['surface.hover'],
-  color: tokens['text.secondary'],
-  fontFamily: '$mono',
+  backgroundColor: { default: tokens['surface.hover'], hover: tokens['accent.soft'] },
+  color: { default: tokens['text.secondary'], hover: tokens['accent.ink'] },
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 10.5,
   textDecorationLine: 'none',
   whiteSpace: 'nowrap',
@@ -33,8 +28,10 @@ const CitationFrame = styled(Text, {
   // Raised 1px from the baseline.
   position: 'relative',
   top: -1,
-  focusVisibleStyle: focusRing,
-  hoverStyle: { backgroundColor: tokens['accent.soft'], color: tokens['accent.ink'] },
+  outlineWidth: { 'focus-visible': 2 },
+  outlineStyle: { 'focus-visible': 'solid' },
+  outlineColor: { 'focus-visible': tokens['border.focus'] },
+  outlineOffset: { 'focus-visible': 1 },
 })
 
 type CitationProps = Omit<GetProps<typeof CitationFrame>, 'children' | 'onPress' | 'href'> & {
@@ -62,7 +59,7 @@ function Citation({ source, title, label, href = '#', onPress, ...props }: Citat
           onPress?.()
         },
       })}
-      {...props}
+      {...styleProps(props)}
     >
       {source}
     </CitationFrame>

@@ -17,7 +17,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^25.6.0",
-    "typescript": "~6.0.3"
+    "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@~7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

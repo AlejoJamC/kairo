@@ -1,6 +1,6 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { styled, Stack, Text } from '@tamagui/core'
+import { styled, View, Text } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { Icon } from './icon'
 import { Box } from './layout'
@@ -13,7 +13,7 @@ import { useWindowChrome } from './window-chrome'
 // and the close button close it, and a scrim press closes it only when there
 // are no unsaved changes.
 
-const Scrim = styled(Stack, {
+const Scrim = styled(View, {
   name: 'DialogScrim',
   position: 'fixed' as never,
   top: 0,
@@ -27,7 +27,7 @@ const Scrim = styled(Stack, {
   backgroundColor: tokens['surface.scrim'],
 })
 
-const Panel = styled(Stack, {
+const Panel = styled(View, {
   name: 'Dialog',
   width: '100%',
   maxHeight: '100%',
@@ -40,7 +40,7 @@ const Panel = styled(Stack, {
   outlineWidth: 0,
 })
 
-const Header = styled(Stack, {
+const Header = styled(View, {
   name: 'DialogHeader',
   flexDirection: 'row',
   alignItems: 'center',
@@ -55,25 +55,24 @@ const Title = styled(Text, {
   fontSize: 16,
   fontWeight: '600',
   letterSpacing: -0.16,
-  lineHeight: 21,
+  lineHeight: '21px',
   color: tokens['text.primary'],
 })
 
-const CloseButton = styled(Stack, {
+const CloseButton = styled(View, {
   name: 'DialogClose',
-  tag: 'button',
+  render: 'button',
   alignItems: 'center',
   justifyContent: 'center',
   width: 28,
   height: 28,
   borderRadius: px(tokens['radius.control']),
   borderWidth: 0,
-  backgroundColor: 'transparent',
+  backgroundColor: { default: 'transparent', hover: tokens['surface.hover'] },
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: tokens['surface.hover'] },
 })
 
-const Body = styled(Stack, {
+const Body = styled(View, {
   name: 'DialogBody',
   paddingHorizontal: 20,
   paddingBottom: 20,
@@ -81,7 +80,7 @@ const Body = styled(Stack, {
   overflow: 'scroll' as never,
 })
 
-const Footer = styled(Stack, {
+const Footer = styled(View, {
   name: 'DialogFooter',
   flexDirection: 'row',
   alignItems: 'center',
@@ -151,7 +150,7 @@ function DialogLayer({ onClose, title, footer, dirty, closeLabel, maxWidth, chil
         maxWidth={maxWidth}
       >
         <Header>
-          <Title id={titleId} tag="h2">
+          <Title id={titleId} render="h2">
             {title}
           </Title>
           <CloseButton aria-label={closeLabel} data-kairo-close="" onPress={onClose}>
