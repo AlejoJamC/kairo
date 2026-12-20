@@ -11,9 +11,9 @@ What Kairo reads to answer on this ticket, with one switch per source. Unfolds b
   - List in a `surface.panel` box with `border.default` and `radius.input`. Each row (padding 9px 12px, 10px gap, `border.default` divider): name 12.5px/500 in `text.primary` with the detail in mono 10.5px `text.tertiary` and ellipsis below · switch.
 - Sources, in this order:
   - Ticket thread: "KAI-… · N messages". On.
-  - Client: "[Client] · plan · N tickets". On.
-  - Knowledge base: "N articles". On.
-  - Similar tickets: "N resolved · ≥ 0.84". On.
+  - Client: "[Client] · plan or "sin plan" · N tickets". On.
+  - Knowledge: "N published". On.
+  - Similar tickets: "N resolved". On.
   - Internal notes: "TEAM ONLY · N notes". Off. The row sits on `notes.background` with the name in `notes.text`.
 - Internal notes notice: when Internal notes is on, an internal callout appears below the list (`notes.background`, `notes.border` inset, 13px lock in `notes.label`, 12/1.45 in `notes.text`): "Internal notes guide the reasoning, but they are never copied into a draft for the customer."
 

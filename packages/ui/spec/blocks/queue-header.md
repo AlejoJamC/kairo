@@ -18,13 +18,13 @@ Header of the queue pane: view title, count, action, filter bar and the empty te
 - Under the bar, in Triage only, the suggestion callout ("1 ticket seems to be about the same issue.") with a 10px top margin and 12px side margins.
 - List: ticket-row list, padding 8px 8px 16px, 2px gap. Line 3 of ticket-row appears only in Awaiting customer ("LAST REPLY" + when + "Follow up →").
 - Empty text per view (empty-state, list variant):
-  - Triage, no tickets yet: "No tickets yet." / "Checking your recent emails…" with the pulse dot.
+  - Triage, no tickets yet: "No tickets yet." / "Checking your recent emails…" with the fixed live dot.
   - Triage, all handled: "Inbox clear. Nice work." / "Nothing left in this view."
   - Awaiting customer: "Nothing awaiting." / "When you reply to a ticket, it stays here until the customer answers."
   - Resolved: "No resolved tickets yet." / "Tickets you resolve appear here in read-only mode."
   - Escalated: "Nothing escalated." / "Escalate a ticket from Triage (E) and it appears here."
   - AI Classification, To review: "Nothing to review." / "Every AI proposal has an answer."
-  - AI Classification, Approved: "None yet." / "No ticket reaches the auto-resolution threshold ([current threshold]). Adjust it in Settings › Triage Engine."
+  - AI Classification, Approved: "None yet." / "Kairo only approves the ticket types this company has already earned: 90% correct over at least 30 reviews, counted in the 50 most recent of that type. Every proposal you confirm or reject in To review counts." (UI copy in Spanish, formal usted.)
 - Opening a view selects the first row; in Triage, the highest priority. After resolving or replying, the selection moves to the next row.
 
 ## States
@@ -33,7 +33,7 @@ Header of the queue pane: view title, count, action, filter bar and the empty te
 - **hover**: Only the bar controls and the action (see segmented, filter-pill, button).
 - **active**: The current filter carries `.on`. Changing the filter selects the first row again.
 - **disabled**: "Classify" is disabled while classifying.
-- **loading**: While classifying, "Classify" shows `.spin` instead of the spark, a toast says "Triage is reading incoming emails…", and the loading skeleton with "Tier 2 classifying…" appears at the end of the list.
+- **loading**: While classifying, "Classify" is disabled (opacity .6) with its spark, a toast says "Triage is reading incoming emails…", and the loading skeleton with "Classifying…" appears at the end of the list.
 - **error**: If classification fails, a toast says so and the button is available again. The count shows — when it could not be computed.
 
 ## Accessibility

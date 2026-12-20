@@ -2,21 +2,23 @@
 
 ## Purpose
 
-The logotype: the symbol next to the word "Kairo".
+The logotype: the symbol next to the word "Kairo". Source: web v0.5.4 and `packages/ui` (`kairo-logo`).
 
 ## Variants
 
-- Horizontal: symbol on the left, word on the right. The word is 72% of the symbol height and the gap 21%.
-- Stacked: symbol above, word below. The word is 60% of the symbol height and the gap 11.5%.
-- On accent: the word in `text.onAccent` on `accent.default`; the symbol keeps its colors.
-- The word is live text: "Kairo" with a capital K, Inter 600, letter-spacing −0.045em, line height 1, `text.primary`. It needs the product's font. The name is written "Kairo" everywhere, in the logotype too; it is never set in lowercase.
-- The symbol follows kairo-mark: five layers from 32px tall, the cut below.
-- Minimum size and clear space: Not defined in the approved design.
+- Measures (`.logo`): five-layer symbol (kairo-mark) 24px tall, the word "Kairo" at 20px and an 8px gap. The symbol is ≈ 1.65 times the cap height (Inter 20px ≈ 14.5px).
+- The same measures in top-nav, footer, the access panel (auth-card) and the wizard header.
+- The word is live text: "Kairo" with a capital K, Inter 600, tracking −0.04em, line height 1, in `text.primary`. Never lowercase.
+- Horizontal: the one above; it is the web one.
+- Stacked: symbol on top, word below. The word is 60% of the symbol height and the gap 11.5%.
+- On accent: the word in white (`text.onAccent`); the symbol keeps its colors. Used on the access panel and the access handoff.
+- There is no variant of the word with a colored dot.
+- Minimum size: with the word, the logo never goes below 24/20 (symbol 24px, word 20px). The symbol alone never goes below 16px (favicon; see kairo-mark).
 
 ## States
 
 - **default**: As described in Variants.
-- **hover**: Not applicable.
+- **hover**: Not applicable. As a link it takes the link hover and focus.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
 - **loading**: Not applicable.
@@ -24,14 +26,14 @@ The logotype: the symbol next to the word "Kairo".
 
 ## Accessibility
 
-- The word is the accessible name; the symbol is decorative. A link around the logotype takes its name from "Kairo".
+- The word is the accessible name; the symbol is decorative (`aria-hidden`). A link around the logo takes its name from "Kairo".
 
 ## Domain value
 
-Brand in the public site header, footer, auth and wizard headers.
+The brand in the public web header and footer, the access pages and the wizard.
 
 ## Platforms
 
-- **web**: Public web.
-- **desktop**: Not used: the app shows the symbol and the product name in the sidebar.
-- **mobile**: Public web: designed, below 720px.
+- **web**: Public web, also below 720px. In the app, the sidebar shows the 24px symbol and the name at its size.
+- **desktop**: Sidebar and window chrome show the 24px symbol.
+- **mobile**: Public web: designed. App: not designed.

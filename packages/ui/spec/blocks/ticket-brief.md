@@ -8,7 +8,7 @@ Summary Kairo prepares when the ticket opens: who writes, what is happening and 
 
 - Full (ticket opened, no conversation yet): an AI turn of assistant-turn (24px avatar + column, 10px gap).
   - Header (20px): "Ticket summary" 13px/600 · when it was made in mono 10.5px `text.tertiary` ("on open · 09:42") · `.ibtn.sm` Regenerate.
-  - Paragraph in rich-text (13/1.6, `text.secondary`): who the customer is, their role and plan, and the problem, with bold on the key facts and code on IDs.
+  - Paragraph in rich-text (13/1.6, `text.secondary`): who the customer is (their plan, if they have one: it can be a person without a plan) and the problem, with bold on the key facts and code on IDs.
   - Bullets of rich-text (4px gap), each with a bold label and its citation at the end: Urgency · Policy · Precedent. Only the bullets that have a source.
 - Collapsed (`.pin`, once there is conversation): 36px row at the top of the conversation, `surface.sunken`, `border.default`, `radius.field`, padding 0 10px, 8px gap, 12.5px `text.secondary`: 11px spark · "Summary" 500 in `text.primary` · one line with the essentials and ellipsis ("Duplicate $199 charge · accounting close tomorrow") · chevron. Opening it shows the full summary in place.
 

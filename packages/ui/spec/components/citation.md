@@ -24,7 +24,7 @@ Inline reference inside an AI answer: where the statement it closes comes from.
 
 ## Domain value
 
-The source goes in the text where it is used, and the footer of the answer only counts the sources ("2 sources · [model]"). It replaces the sources block under the AI turn.
+The source goes in the text where it is used, and the footer of the answer only counts the sources ("2 sources"), with no model name. It replaces the sources block under the AI turn.
 
 ## Platforms
 

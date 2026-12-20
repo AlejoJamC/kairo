@@ -10,7 +10,7 @@ Head of the ticket content: subject, editable classification and SLA.
 - Subject: `<h2 class="ttitle">` in `typography.ticket-title`, `text-wrap: pretty`.
 - Classification (flex with wrap, 6px gap):
   - Priority chip: `button.chip` in `text.primary` with a 12px priority-glyph, mono 11.5px/500 label ("P1") and an 11px chevron in `text.tertiary`. Opens the priority menu: 170px popover, padding 6px, 30px under the chip, with menu items (12px glyph + mono label) and `.on` on the current one.
-  - One category-chip per type or category, in classification order.
+  - Type and category: two category-chip items, first the type ("soporte") and then the category ("facturación"). They are two different dimensions; a ticket has one value of each.
   - "Wrong classification?": ghost button `.qbtn.xs` in `text.tertiary` with a 12px flag. Opens reclassify-popover.
 - SLA (when the SLA is known): sla-indicator, full variant.
 - Editable: as above.
@@ -29,7 +29,7 @@ Head of the ticket content: subject, editable classification and SLA.
 
 - The subject is the `<h2>` of the ticket.
 - Priority chip: `aria-haspopup="menu"`, `aria-expanded` and `aria-label` "Priority P1, change". The menu is `role="menu"` with `role="menuitemradio"` and `aria-checked`; arrows move, ↵ chooses, esc closes.
-- Category chips are text; the color dot is decorative.
+- Type and category chips are text; the color dot is decorative.
 
 ## Domain value
 

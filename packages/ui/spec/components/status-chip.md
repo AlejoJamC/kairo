@@ -15,7 +15,7 @@ Shows and changes the ticket status.
 - **hover**: Chip hover.
 - **active**: Menu open; current option marked `.on`.
 - **disabled**: Read-only variant.
-- **loading**: Updating: the glyph is replaced by an 11px spinner and the chip is disabled.
+- **loading**: Updating: the chip is disabled (opacity .6) with `aria-busy`; no spinner.
 - **error**: Update failed: the chip returns to the previous status and an error toast explains it.
 
 ## Accessibility

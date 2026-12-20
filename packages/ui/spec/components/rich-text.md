@@ -18,7 +18,7 @@ Inline marks shared by the assistant, thread, notes and notifications.
 - **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: Writing: text appears progressively with the caret at the end of the last visible block.
+- **loading**: Writing: AI text appears word by word (`.gw`, 260ms per word, one every 40ms), without a caret. When it stops or ends, the text is complete. With `prefers-reduced-motion: reduce` it appears whole.
 - **error**: Not applicable.
 
 ## Accessibility

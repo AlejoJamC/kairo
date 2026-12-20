@@ -2,31 +2,33 @@
 
 ## Purpose
 
-Transition from sign-in to the app.
+Session handoff from the public web to the app. Source: web v0.5.3, AuthHandoff.
 
 ## Variants
 
-- Progress steps, wait variant: verifying your session, preparing your workspace, opening Triage or the desktop app. Destinations: web and desktop.
+- Full-page `accent.default` with white text: 72px header with the white logo and ES / EN; centered 420px column, 32px gap: 220px mascot, title and subtitle (live region), progress-steps wait variant in a white card.
+- Steps: "Verificando su sesión", "Preparando su espacio de trabajo", "Abriendo Triage" (web) or "Abriendo la app de escritorio" (desktop destination).
+- Finished: "Todo listo" (or "Kairo se abrió en su escritorio"), white button "Ir a Triage" / "Abrir Kairo" (`.pbtn.lg.white`) and the fallback "¿No avanza? Continúe en el navegador".
 
 ## States
 
-- **default**: Done: CTA Go to Triage or Open Kairo.
+- **default**: As described in Variants.
 - **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: Steps in progress.
-- **error**: A step fails: progress steps error state, title "We could not open your session", Try again (primary) and Back to sign in (secondary).
+- **loading**: The active step is a 14px round skeleton dot; no spinner.
+- **error**: If it does not move on, the fallback link continues in the browser.
 
 ## Accessibility
 
-- Progress in a polite live region.
+- Title and subtitle in `aria-live="polite"`; the steps are an `<ol>`.
 
 ## Domain value
 
-Hands the session to the browser app or the desktop app.
+Takes the person from sign-in into their Triage.
 
 ## Platforms
 
 - **web**: Public web (no session).
-- **desktop**: Opens the desktop app when the destination is desktop.
-- **mobile**: Designed. Below 720px the page margin is 16px, grids collapse to one column and hide-sm elements are hidden.
+- **desktop**: Destination: opens the desktop app.
+- **mobile**: Designed. Full width with 16px margins.

@@ -6,28 +6,28 @@ Row of key figures.
 
 ## Variants
 
-- App: card grid, cells 16×18 with a right divider; key in `label` style, value in the kpi style (24px/600).
-- Web count variant, onboarding wizard only: three cells in a card, separated by a left border `border.default`, padding 20×22; key in `label` style and count in mono 30px/500 with −0.03em tracking. An urgent count uses `color.bad-ink`. During the scan the counts rise with the progress.
+- App: card grid, cells 16×18 with a right divider; key in `label` style, value in the kpi style (24px/600, −0.02em). No icons, trend arrows or color. On Clients: total clients and open tickets; there is no MRR or CSAT in the data model.
+- Web (wizard step 2, Detect only; source web v0.5.3) `.wz-stats`: three blocks in a grid with an 8px gap, each on `surface.sidebar` with `radius.card` and padding 20×24, no border or shadow: label in 15px `text.secondary` ("Correos leídos", "Tickets creados", "Urgentes") and figure `.wz-kpi` in sans 56px/600, line height 1, tracking −0.04em, tabular figures. The urgent figure uses `color.bad-ink`. During the scan the figures rise with the progress.
 
 ## States
 
-- **default**: Missing values shown as —; never sample numbers.
+- **default**: As described in Variants.
 - **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: App: each value is replaced by a skeleton bar 60px wide at the value height. Web count variant: counts rise from 0 with the scan progress.
-- **error**: Values show — and one 12px `color.bad-ink` line with Retry appears under the strip.
+- **loading**: App: `.shim` in the values. Web: the figures count up with the scan.
+- **error**: Not applicable.
 
 ## Accessibility
 
-- Each value is preceded by its visible label.
+- Each figure is preceded by its label in text; color is never the only cue.
 
 ## Domain value
 
-Clients totals; onboarding emails read, tickets created and urgent.
+Key counts of a page or of the first scan.
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web.
+- **web**: Triage app in the browser and the public web wizard. Web below 720px: figures at 36px and padding 16px.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Mobile companion app: metric cards in a two-column grid with a 12px gap; each card on `surface.panel` with `border.default`, radius card and 14px padding, label in the `label` style and value in mono 22px/500. An urgent value uses `color.bad-ink`.
+- **mobile**: Public web: designed. App: not designed.

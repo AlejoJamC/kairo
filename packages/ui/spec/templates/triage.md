@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Main cockpit where the support agent works the queue.
+Triage, the main view where the operator works the queue all day.
 
 ## Variants
 
@@ -27,7 +27,7 @@ Main cockpit where the support agent works the queue.
 - **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Resolved tickets are read only.
-- **loading**: Tier 2 classifying: skeleton rows at the end of the queue.
+- **loading**: Classifying: skeleton rows at the end of the queue, with "Clasificando…".
 - **error**: Inbox disconnected: the queue shows the empty-state error variant with Reconnect Gmail (primary), and the status bar dot turns `color.bad`.
 
 ## Accessibility

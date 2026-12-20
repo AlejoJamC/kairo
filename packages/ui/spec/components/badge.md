@@ -11,7 +11,7 @@ Small status or count marker. The badge family.
 - AI (`.aibadge`): mono 9.5px/500 uppercase on `accent.soft` in `accent.ink` with the spark (DRAFT, NEW).
 - Draft client (`.tag.draft`): "draft" in lowercase, mono 10.5px, `notes.label` on `notes.background` with `notes.border` inset.
 - Outline (`.tag.outline`), sent reply (`.tag.sent`), beta (`.tag.beta`).
-- Mentioned you: 16px, `accent.default` solid, mono 9px/600.
+- Mention: 16px, `accent.default` solid, mono 9px/600.
 - Escalated (`.esc`): 20px pill, mono 9.5px/500 uppercase, text and 9px arrow in `escalation.text`, 1px inset ring in `escalation.border`, no fill: "ESCALATED".
 
 ## States

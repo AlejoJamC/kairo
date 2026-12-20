@@ -10,7 +10,7 @@ Header and frame of the app page views (Clients, Knowledge and every Settings se
 - Frame `.page.narrow` (Settings and the article editor): max width `layout.settings`, padding 36px 44px 56px, 20px gap. In Settings it sits to the right of the sub-navigation: nav-item `.snav` entries in a `layout.settings-nav` column on `surface.panel` with a `border.default` right border, padding 24px 12px and the `label` header "SETTINGS".
 - Header (`.pghead`): `<h1>` in `typography.page-title`.
   - With count: `.cnt` 13px on the same line, baseline aligned ("Clients 6").
-  - With description: below, in `text.tertiary` with line height 1.5, 6px gap ("Connect the channels your support arrives through.").
+  - With description: below, in `text.tertiary` with line height 1.5, 6px gap ("Conecte los canales por donde le escriben sus clientes.").
   - With action: on the right, a single primary button of `size.control-lg` ("Invite", "Add article").
 - Toolbar (under the header, optional; flex with wrap, 8px gap): filter-pill groups with `.pill-div` between groups · search (`.search`: `size.control-lg`, `radius.field`, `border.default`, `surface.panel`, 240 to 420px; 13px magnifier in `text.tertiary` + borderless 12.5px input; on focus the border and halo of field) · flexible space · secondary buttons of `size.control-lg` ("Export") and the primary action when it is not in the header.
 - Form footer (`.formfoot`): `border.default` top border, 14px top padding, right aligned: Discard (secondary, `size.control-lg`, padding 0 14px) and Save changes (primary, `size.control-lg`, padding 0 16px).
@@ -22,7 +22,7 @@ Header and frame of the app page views (Clients, Knowledge and every Settings se
 - **hover**: Only the controls it contains.
 - **active**: Search focused; the current filter `.on`.
 - **disabled**: Save changes is disabled while there are no changes.
-- **loading**: The count shows — until there is data. On save, Save changes shows `.spin`.
+- **loading**: The count shows — until there is data. On save, Save changes is disabled (opacity .6) with `aria-busy="true"`, keeping its size.
 - **error**: If saving fails, a bad callout with `role="alert"` above the footer explains it. On success, a toast says "Changes saved".
 
 ## Accessibility

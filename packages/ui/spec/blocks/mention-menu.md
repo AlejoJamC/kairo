@@ -20,7 +20,7 @@ Mentions inside an internal note: the menu that opens when typing @ in the compo
 - **hover**: Item takes `surface.hover` with `text.primary` (as menu).
 - **active**: The highlighted item carries `.hl`; ↑ ↓ move it. ↵ or a click inserts it: the text becomes "@Name " and its chip is added (once per person). esc closes without inserting. The chip × removes the chip and the mention from the text; on hover the × takes `mentions.chipBackground`.
 - **disabled**: Not applicable: the menu does not exist in Reply mode.
-- **loading**: While the team list loads, one item with `.spin` and "Searching…" in `text.tertiary`.
+- **loading**: While the team list loads, skeleton rows (20px round `.shim` + 10px `.shim` bar).
 - **error**: If the list does not load, "The team could not be loaded." replaces the items; @ stays as plain text.
 
 ## Accessibility

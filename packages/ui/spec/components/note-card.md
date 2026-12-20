@@ -7,7 +7,7 @@ One internal note.
 ## Variants
 
 - Card on `notes.background` with `notes.border` inset: 20px avatar, author in `notes.text`, mono time in `notes.label`, body 12.5/1.55 with mention marks.
-- Unread mention (`.unread`): `notes.label` ring and a 3px accent inset on the left; "Mentioned you" badge.
+- Unread mention (`.unread`): `notes.label` ring and a 3px accent inset on the left; "Mention" badge.
 
 ## States
 

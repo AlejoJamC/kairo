@@ -11,6 +11,12 @@ try {
 }
 
 const nextConfig: NextConfig = {
+  // next dev writes managed agent instructions to AGENTS.md by default; the
+  // root AGENTS.md is the repository's only agent instruction file.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   trailingSlash: true,
   // The UI packages ship TypeScript source.
   transpilePackages: ["@kairo/ui", "@kairo/tokens"],

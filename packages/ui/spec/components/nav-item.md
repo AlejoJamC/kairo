@@ -6,7 +6,7 @@ Navigation entry in the app sidebar and the settings sub-navigation.
 
 ## Variants
 
-- Sidebar (`.nav`): 30px, 16px icon, label, mono count; live dot (5px pulse in accent) before the count when the current view has tickets and the engine is classifying. Count in `text.tertiary`; in the current view, `accent.ink`; no tickets, no count. The full sidebar is in sidebar.
+- Sidebar (`.nav`): 30px, 16px icon, label, mono count; live dot (fixed 5px `accent.default` dot, `.live`, it does not pulse) before the count when the current view has tickets and the engine is classifying. Count in `text.tertiary`; in the current view, `accent.ink`; no tickets, no count. The full sidebar is in sidebar.
 - Collapsed sidebar: icon only; the tooltip carries the name and the count ("Triage · 6"). On Triage, when it has tickets, a rail dot (`.rail-dot`): 6px in `accent.default`, 2px ring in `surface.sidebar`, top right of the icon.
 - Settings (`.snav`): 32px, 15px icon, no count.
 
@@ -27,7 +27,7 @@ Navigation entry in the app sidebar and the settings sub-navigation.
 
 ## Domain value
 
-Sidebar order: Triage, Awaiting customer, Resolved, Escalated, AI Classification, Knowledge, then Clients and Settings. Settings order: Workspace, Team, Integrations, Triage Engine, SLA by priority, Billing, Security, API & Webhooks. Knowledge base articles are managed in the Knowledge view, not in Settings.
+Sidebar order: Triage, Awaiting customer, Resolved, Escalated, AI Classification, Knowledge, then Clients and Settings. Settings order: Workspace, Team, Integrations, Triage Engine, SLA by priority, Billing, Security, API & Webhooks. Knowledge base articles are managed in the Knowledge view, not in Settings. Triage Engine, Billing and API & Webhooks show the pending marker of empty-state.
 
 ## Platforms
 

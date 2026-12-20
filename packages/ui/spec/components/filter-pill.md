@@ -8,7 +8,7 @@ Filters a data page and the AI Classification view.
 
 - Pill (`.pill`): `size.control`, `radius.pill`, `border.default`, 12.5px `text.secondary` on `surface.panel`, padding 0 12px, 6px gap.
 - Tab with count (mutually exclusive, one always active): Clients › All · Drafts · Confirmed · Rejected; Knowledge › All · Published · Drafts · To review; AI Classification › To review · Approved by the AI. The `.cnt` count goes inside, after the label: `text.tertiary` on inactive pills; on the active pill, the text color at 70%.
-- Toggle (no count; one click turns it on, another turns it off; at most one on per group): Clients › Enterprise · Pro · Starter · Churn risk.
+- Toggle (no count; one click turns it on, another turns it off; at most one on per group): Clients › Enterprise · Pro · Starter · Without plan (the client plans of the directory).
 - Select (`select.pill`): the same pill around a native select with a chevron drawn in `text.tertiary` 11px from the right edge ("All organizations").
 - Divider (`.pill-div`): 1×20px in `border.default`, 4px margin, between groups.
 

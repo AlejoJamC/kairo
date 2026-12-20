@@ -12,11 +12,11 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `button` | implemented | `Button`, `IconButton` | Triggers an action. One primary action per area; secondary actions use the outlined button. |
 | `callout` | implemented | `Callout` | Inline notice inside a page or panel. |
 | `card` | implemented | `Card`, `CardAction`, `CardContent`, `CardDescription`, `CardFooter`, `CardHeader`, `CardTitle` | Groups related content on a surface. |
-| `category-chip` | implemented | `CategoryChip` | Shows the ticket type or category. |
+| `category-chip` | implemented | `CategoryChip` | Shows the ticket type or the ticket category. Two dimensions, two scales: type and category are different and are never mixed in one list (`packages/types/src/classification.ts`). |
 | `chip` | implemented | `Chip` | Compact label for a value, a filter or a selection. |
 | `choice-card` | implemented | `ChoiceCard`, `ChoiceGroup` | Selects one option among two or more available options of equal weight, each with a name, an icon and an availability state. |
 | `citation` | implemented | `Citation` | Inline reference inside an AI answer: where the statement it closes comes from. |
-| `confidence-ring` | implemented | `ConfidenceRing` | Shows the AI confidence for a decision. |
+| `confidence-ring` | implemented | `ConfidenceRing` | Shows the confidence the AI declares for a classification, as data. It does not approve, reject or send to review: what decides is the precision measured against people's reviews (90% over at least 30 reviews, in the 50 most recent of that type). No text next to the ring may suggest otherwise. |
 | `dialog` | implemented | `Dialog` | Modal surface for a focused task that blocks the page until it is completed or cancelled. Ships as the classification correction dialog and the client form. |
 | `dock-badge` | implemented | `dockBadgeCount`, `dockBadgeLabel`, `dockBadgeWindowsOverlay`, `syncDockBadge` | Counter on the desktop app icon: the same number as the bell count of the sidebar, unread notifications plus mentions. |
 | `draft-card` | implemented | `DraftCard` | AI-generated reply draft. The AI never sends. |
@@ -25,21 +25,21 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `field` | implemented | `Field`, `FieldInput`, `FieldLabel`, `FieldRange`, `FieldSelect`, `FieldTextarea` | Text input, select or textarea with its label. |
 | `filter-pill` | implemented | `FilterPill`, `FilterPillDivider`, `FilterPillGroup`, `FilterPillSelect` | Filters a data page and the AI Classification view. |
 | `icon` | implemented | `Icon` | Line icons of the system. |
-| `kairo-character` | implemented | `KairoCharacter` | The symbol with a face: the Kairo assistant. It is the illustration of empty states, onboarding and pages with a message, and the assistant's avatar. |
-| `kairo-logo` | implemented | `KairoLogo` | The logotype: the symbol next to the word "Kairo". |
-| `kairo-mark` | implemented | `KairoMark`, `kairoMarkLayers` | The Kairo symbol: five flat layers, one per letter of KAIRO, always stacked in the same order. It is the brand in the interface, the favicon and the app icon. |
+| `kairo-character` | implemented | `KairoCharacter` | The symbol with a face: the Kairo assistant. It is the illustration of empty states, onboarding, access pages and pages with a message, and the assistant's avatar. Source: `packages/ui` (`kairo-character`). |
+| `kairo-logo` | implemented | `KairoLogo` | The logotype: the symbol next to the word "Kairo". Source: web v0.5.4 and `packages/ui` (`kairo-logo`). |
+| `kairo-mark` | implemented | `KairoMark`, `kairoMarkLayers` | The Kairo symbol: five flat layers, one per letter of KAIRO, always stacked in the same order. It is the brand in the interface, the favicon and the app icon. Source: `packages/ui` (`kairo-mark`). |
 | `kbd` | implemented | `Kbd`, `KbdGroup` | Shows a keyboard shortcut. |
 | `kpi-strip` | implemented | `KpiStrip` | Row of key figures. |
-| `loading` | implemented | `Caret`, `LoadingStatus`, `PulseDot`, `Skeleton`, `Spinner` | Shows that something is in progress. Includes the skeleton. |
+| `loading` | implemented | `Caret`, `LoadingStatus`, `PulseDot`, `Skeleton`, `Spinner` | Shows that something is in progress. Loading in Kairo is one thing: the gray skeleton with the system shimmer. Never a spinner, a pulsing dot, a blinking caret or the word "Loading…". |
 | `menu` | implemented | `Menu`, `MenuItem`, `MenuLabel`, `MenuSeparator` | List of options inside a popover. |
 | `nav-item` | implemented | `NavItem` | Navigation entry in the app sidebar and the settings sub-navigation. |
 | `note-card` | implemented | `NoteCard` | One internal note. |
 | `notification-row` | implemented | `NotificationRow` | One entry in the activity popover. |
-| `password-strength` | implemented | `PasswordStrength` | Shows password strength and requirements. |
+| `password-strength` | implemented | `PasswordStrength` | Shows password strength and requirements, under the Password field inside the access card. Source: web v0.5.3, SetPassword. |
 | `popover` | implemented | `Popover`, `PopoverContent`, `PopoverTrigger` | Floating surface for menus and small anchored dialogs; the base of every menu of the app. |
 | `priority-glyph` | implemented | `PriorityGlyph` | Shows ticket priority as three ascending bars. |
-| `progress-bar` | implemented | `ProgressBar` | Shows the progress of the initial inbox scan. |
-| `progress-steps` | implemented | `ProgressSteps`, `ReasoningSteps` | List of steps of a process that runs on its own. |
+| `progress-bar` | implemented | `ProgressBar` | Progress bar of the initial scan (wizard, step 2). Source: web v0.5.3. |
+| `progress-steps` | implemented | `ProgressSteps`, `ReasoningSteps` | Shows the steps of a process in progress: the session handoff of the public web and the reasoning steps of the assistant. |
 | `prompt-suggestions` | implemented | `FollowUps`, `PromptStarters` | Suggests what to ask the AI. |
 | `prop-row` | implemented | `PropRow` | Key–value row for entity properties. |
 | `read-only-bar` | implemented | `ReadOnlyBar` | Takes the place of the composer at the foot of a ticket in a final status and says why nothing can be written. |
@@ -52,8 +52,8 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `sla-indicator` | implemented | `SlaIndicator` | Shows the first-response SLA of a ticket: how much time is left or how long since it was breached. |
 | `source-list` | implemented | `SourceList` | Lists where an answer comes from or which tickets are related. |
 | `status-chip` | implemented | `StatusChip` | Shows and changes the ticket status. |
-| `stepper` | implemented | `Stepper` | Shows where the person is in the onboarding wizard and which steps they have completed. It is a progress indicator, not navigation. |
-| `switch` | implemented | `Switch` | Turns a setting on or off with immediate effect. |
+| `stepper` | implemented | `Stepper` | Step indicator of the wizard, centered in its 72px header. Source: web v0.5.3, Wizard. |
+| `switch` | implemented | `Switch` | Turns something on or off in a list: the sources of context-sources and the initial rules of the wizard (permission-list). |
 | `tabs` | implemented | `Tab`, `Tabs` | Switches panels inside the context panel of a ticket. |
 | `thread-message` | implemented | `ThreadMessage` | One message in the ticket thread. |
 | `ticket-row` | implemented | `TicketRow` | One ticket in a queue list. The full variant is the queue row of the app; the compact variant is the only queue row of the public web, used in the onboarding wizard. |
@@ -61,73 +61,75 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `tooltip` | implemented | `Tooltip` | Short floating label that names a control with no visible label and shows its shortcut. |
 | `window-chrome` | implemented | `WINDOW_CONTROLS_SLOT`, `WindowChromeProvider`, `WindowControlsSlot`, `WindowDragArea`, `useWindowChrome` | Window frame of the desktop app: the corner reserved for the system window controls and the areas that drag the window. |
 
-## Blocks (43 of 43 implemented)
+## Blocks (43 of 45 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
 | `account-menu` | implemented | `AccountMenu` | Account popover: presence, appearance and session actions. |
-| `action-card` | implemented | `ActionCard` | Action Kairo prepares in another system (a refund in Stripe) for the agent to review and confirm. Kairo executes nothing on its own. |
-| `ai-proposal` | implemented | `AiProposal` | AI proposal to confirm or reject. |
+| `action-card` | implemented | `ActionCard` | Action that Kairo would prepare in another system for a person to review and confirm. |
+| `ai-proposal` | implemented | `AiProposal` | Proposal of the AI for one ticket, to confirm or reject. Every answer is a review: with them Kairo measures its precision on that ticket type for that company, and stops asking only once it has earned it (90% correct over at least 30 reviews, counted in the 50 most recent of that type). |
 | `app-menu` | implemented | `buildAppMenu` | Native menu bar of the desktop app: which menus exist, what each contains, its separators, submenus and keys. |
-| `article-editor` | implemented | `ArticleEditor` | Writes or edits one knowledge base article. |
+| `article-editor` | implemented | `ArticleEditor` | Editor of one knowledge item: review a Kairo proposal (draft), edit what is published or, as the secondary path, write a new article. A `.page.narrow` view opened from knowledge-list. |
 | `ask-box` | implemented | `AskBox` | Input to ask the AI, fixed at the bottom of the assistant panel. |
 | `assistant-header` | implemented | `AssistantHeader` | Bar of the Assistant tab, between tabs and the conversation: says which context Kairo answers with and opens the conversations of the ticket. |
 | `assistant-turn` | implemented | `AnswerFooter`, `AssistantEmpty`, `AssistantMark`, `AssistantTurn`, `UserTurn` | Kairo Assistant conversation in the context panel. |
-| `auth-card` | implemented | `AuthCard`, `AuthLayout`, `GoogleMark`, `InvitationSummary` | Centered card for sign-in, invitation and password pages. |
-| `client-panel` | implemented | `ClientPanel` | Client tab of the context panel: who wrote, their account and their other tickets. |
+| `auth-card` | implemented | `AuthCard`, `AuthLayout`, `GoogleMark`, `InvitationSummary` | Access shell and card for sign-in, invitation, password and error pages, plus the session handoff. Source: web v0.5.3 (Login, Invite, SetPassword, AuthError, AuthHandoff). |
+| `client-panel` | implemented | `ClientPanel` | "Client" tab of the context panel: who writes, what the client directory holds about them and their other tickets. Whoever writes can be a company or a person without a plan: the panel works in both cases. |
 | `command-palette` | implemented | `CommandPalette` | Search tickets, run actions, navigate, and list every command of the app with its keys. Opens with ⌘K (All scope) or ⌘/ (Commands scope; also ⌘?, and ? outside text fields). Uses the dialog overlay pattern; see dialog for task dialogs. |
 | `composer` | implemented | `Composer` | Reply and internal-note composer of a ticket. |
 | `context-sources` | implemented | `ContextSources` | What Kairo reads to answer on this ticket, with one switch per source. Unfolds below assistant-header when Context opens. |
 | `data-table` | implemented | `DataTable`, `DataTableMainCell` | Data table of a page. |
 | `escalate-panel` | implemented | `EscalatePanel` | Escalate tab of the context panel: the signals that justify escalating the ticket and the form to do it. |
-| `evidence-panel` | implemented | `EvidencePanel` | Decisions and evidence: the typed trace of the AI classification. |
-| `faq` | implemented | `Faq` | Frequently asked questions. |
+| `evidence-panel` | implemented | `EvidencePanel` | Decisions and evidence: the trace of why the AI classified the ticket. |
+| `faq` | implemented | `Faq` | Frequently asked questions: native `<details class="faq">`, no script. Source: web v0.5.3, Pricing. |
 | `feature-card` | implemented | `BenefitCard`, `BentoCard`, `TierCard` | Content card on the public web. |
-| `footer` | implemented | `AuthFooter`, `SiteFooter` | Public web footer. |
-| `integration-card` | implemented | `IntegrationCard` | Connected or available channel in settings. |
-| `knowledge-list` | implemented | `KnowledgeList` | List of the knowledge base articles that the assistant can cite in its answers and drafts. |
+| `footer` | implemented | `AuthFooter`, `SiteFooter` | Public web footer on `surface.sidebar`, with no borders or divider lines. Source: web v0.5.4. |
+| `integration-card` | implemented | `IntegrationCard` | One integration in Settings › Integrations. |
+| `knowledge-list` | implemented | `KnowledgeList` | The Knowledge view: what Kairo proposes to keep from support and what the company already published. The heart of the view is that Kairo proposes knowledge from support; a person writing an article from scratch is the secondary path. |
 | `member-row` | implemented | `MemberRow`, `MemberTable`, `SeatsBar` | One person of the team in Settings › Team. |
 | `mention-menu` | implemented | `MentionChip`, `MentionMenu` | Mentions inside an internal note: the menu that opens when typing @ in the composer, and the chip of each mentioned person. |
 | `next-step` | implemented | `NextStep` | The action Kairo recommends for the ticket, below ticket-brief when the ticket opens. |
 | `page-header` | implemented | `PageFormFooter`, `PageFrame`, `PageHeader`, `PageSearch`, `PageToolbar`, `SettingsNav` | Header and frame of the app page views (Clients, Knowledge and every Settings section), the counterpart of queue-header for views that are not queues. |
-| `permission-list` | implemented | `PermissionList` | Lists what the product will do with the connected email account, as rows with a switch, before the person accepts. The same block holds the initial rules on the last wizard step. |
-| `plan-card` | implemented | `PlanCard` | One pricing plan. |
-| `pricing-table` | implemented | `PricingTable` | Plan comparison table. |
-| `product-frame` | implemented | `ProductFrame` | Shows the real app inside a frame on the public web, with invented data. Never an illustration. |
+| `permission-list` | implemented | `PermissionList` | List of permissions or rules with a switch per row, on a block on `surface.sidebar` (`radius.card`, no border, no shadow). Source: web v0.5.3, Wizard. |
+| `persona-card` | specified | - | Card for one role that uses Kairo, with its facts in pairs. Source: web v0.5.4, "Para quién" section. |
+| `plan-card` | implemented | `PlanCard` | One pricing plan: `.card.pcard` in a `.plans` grid. Source of the shape: web v0.5.3, Pricing. |
+| `pricing-table` | implemented | `PricingTable` | Plan comparison table (`.ptab`): a real `<table>` inside `.ptab-wrap`. Source of the shape: web v0.5.3, Pricing. |
+| `problem-list` | specified | - | Numbered list of the problems Kairo solves on the public web, one problem per row. |
+| `product-frame` | implemented | `ProductFrame` | Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never carries illustrations. Source: web v0.5.4; wizard variant from web v0.5.3. |
 | `queue-header` | implemented | `PriorityFilterTabs`, `QueueHeader` | Header of the queue pane: view title, count, action, filter bar and the empty text of each view. |
-| `reclassify-popover` | implemented | `ReclassifyPopover` | Correction of the AI classification; every correction teaches Triage. |
-| `section` | implemented | `GridBackground`, `Section`, `SectionHeader` | Anatomy of a public web section. |
+| `reclassify-popover` | implemented | `ReclassifyPopover` | Correct the classification of a ticket. The correction is saved next to what the AI said, the ticket is marked "Corregido" and it counts as a review to measure Kairo's precision for that company. |
+| `section` | implemented | `GridBackground`, `Section`, `SectionHeader` | Anatomy of a public web section and of its color fields (brand stages). Source: web v0.5.4 (`Landing-Definitiva`); the organic pattern comes from web v0.5.2. |
 | `shortcuts-dialog` | implemented | `ShortcutsDialog` | Replaced by command-palette in its Commands scope. Not used on any screen. |
 | `sidebar` | implemented | `Sidebar`, `SidebarBell` | First column of the app shell: brand, notifications, search, navigation, language and account. |
 | `sla-policy-card` | implemented | `SlaPolicyCard`, `SlaScale`, `formatSlaMinutes`, `isSlaOrderValid` | SLA policy of one priority in Settings › SLA by priority. |
 | `slash-commands` | implemented | `SlashCommands`, `slashOptionId` | Command menu of the assistant: opens when / is typed at the start of ask-box or when Commands is chosen in its + menu. Distinct from command-palette (⌘K, the whole app): it only holds the answer types of the assistant. |
 | `status-bar` | implemented | `StatusBar` | Fixed bar at the bottom of the app: the shortcuts of the current view and the engine status. |
-| `status-panel` | implemented | `StatusPanel` | Single-action status card. |
+| `status-panel` | implemented | `StatusPanel` | Single-action status card: access error (AuthError) or expired invitation. It sits in the right column of the access shell (auth-card). Source: web v0.5.3. |
 | `system-notification` | implemented | `buildSystemNotification`, `clampExcerpt`, `sendSystemNotification`, `shouldSendSystemNotification` | Native operating-system notification that the desktop app sends when something needs the agent outside the window. |
 | `ticket-bar` | implemented | `TicketBar` | Top bar of the ticket: where the agent is, the position in the queue and the ticket status. |
 | `ticket-brief` | implemented | `TicketBrief` | Summary Kairo prepares when the ticket opens: who writes, what is happening and why it matters, with the source of each fact. |
 | `ticket-heading` | implemented | `TicketHeading` | Head of the ticket content: subject, editable classification and SLA. |
-| `top-nav` | implemented | `AuthHeader`, `TopNav`, `WizardHeader` | Public web navigation bar. |
+| `top-nav` | implemented | `AuthHeader`, `TopNav`, `WizardHeader` | Public web navigation bar (`.topnav`). Source: web v0.5.4. |
 
 ## Templates (0 of 15 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
-| `auth-error` | specified | - | Authentication error. |
-| `auth-handoff` | specified | - | Transition from sign-in to the app. |
+| `auth-error` | specified | - | Access error page. Source: web v0.5.3, AuthError. |
+| `auth-handoff` | specified | - | Session handoff from the public web to the app. Source: web v0.5.3, AuthHandoff. |
 | `clients` | specified | - | List of customers detected from the inbox. |
-| `invite` | specified | - | Accept an invitation to a workspace. |
-| `knowledge` | specified | - | Knowledge base of the workspace: the articles the assistant can cite. |
-| `landing` | specified | - | Public home page. |
-| `legal` | specified | - | Privacy policy and terms of service. |
-| `login` | specified | - | Sign in. |
-| `pricing` | specified | - | Pricing page. |
-| `set-password` | specified | - | Create or reset a password. |
+| `invite` | specified | - | Invitation to join a workspace. Source: web v0.5.3, Invite. |
+| `knowledge` | specified | - | Knowledge of the workspace: what Kairo proposes to keep from support (business facts, policies, exceptions and articles) and what the company already published. |
+| `landing` | specified | - | Public landing page. Source: web v0.5.4 (`Landing-Definitiva`); organic pattern from web v0.5.2. |
+| `legal` | specified | - | Privacy and Terms pages. Source: web v0.5.3, Privacy and Terms. |
+| `login` | specified | - | Sign-in page of the public web. Source: web v0.5.3, Login. |
+| `pricing` | specified | - | Pricing page. Source of the shape: web v0.5.3, Pricing. |
+| `set-password` | specified | - | Create or reset a password. Source: web v0.5.3, SetPassword. |
 | `settings` | specified | - | Workspace configuration. |
-| `triage` | specified | - | Main cockpit where the support agent works the queue. |
-| `wizard-complete` | specified | - | Onboarding step 3: the queue is ready; open it. |
-| `wizard-connect` | specified | - | Onboarding step 1: connect the support inbox with one action. |
-| `wizard-detect` | specified | - | Onboarding step 2: scan the connected inbox and show what was found. |
+| `triage` | specified | - | Triage, the main view where the operator works the queue all day. |
+| `wizard-complete` | specified | - | Wizard step 3, Personalizar (optional). Source: web v0.5.3, WizardComplete. |
+| `wizard-connect` | specified | - | Wizard step 1, Conectar. Source: web v0.5.3, Wizard. |
+| `wizard-detect` | specified | - | Wizard step 2, Detectar: the first scan. Source: web v0.5.3, WizardDetect. |
 
 ## Exports without a specification
 

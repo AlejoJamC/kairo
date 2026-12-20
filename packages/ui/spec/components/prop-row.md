@@ -24,7 +24,7 @@ Key–value row for entity properties.
 
 ## Domain value
 
-Client account: Plan, MRR, Since, Tickets, CSAT, NPS. Invite: Workspace, Role, Expires.
+Client account: Identification, Phone, Plan ("Sin plan" when none), Contract SLA level, Authorized emails, Contacts, Tickets, Out of SLA. MRR, CSAT, NPS and "Since" do not exist in the data model. Invite: Workspace, Role, Expires.
 
 ## Platforms
 
