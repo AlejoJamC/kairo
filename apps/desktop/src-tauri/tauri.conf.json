@@ -4,7 +4,6 @@
   "version": "0.1.0",
   "identifier": "com.kairo.desktop",
   "build": {
-    "beforeDevCommand": "bun run --filter @kairo/dashboard dev",
     "devUrl": "http://127.0.0.1:5173/dashboard/",
     "beforeBuildCommand": "DASHBOARD_BASE_PATH=/ bun run --filter @kairo/dashboard build",
     "frontendDist": "../../dashboard/dist"
