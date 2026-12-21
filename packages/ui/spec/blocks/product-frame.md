@@ -2,40 +2,37 @@
 
 ## Purpose
 
-Shows the real app inside a frame on the public web, with invented data. Never an illustration.
+Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never carries illustrations. Source: web v0.5.4; wizard variant from web v0.5.3.
 
 ## Variants
 
-- Frame: radius frame, `border.default`, `surface.panel`, `shadow.frame`, overflow hidden.
-- With top bar (landing and pricing): top bar 40px on `surface.sidebar` with three 10px dots in `border.strong` and the route in a mono 11px pill on `surface.panel`. Content: real app components at 1:1 (nav-item, full ticket-row, evidence-panel, prop-row, note-card, status-bar).
-- Without top bar (wizard): no top bar, 8px padding, and inside only a list of compact ticket-row items. Nothing else.
-- Usage rules for the variant without top bar:
-  - Only in the onboarding wizard, inside an aside on `surface.sidebar` that is hidden below 980px.
-  - It holds compact ticket-row items only: three at most, from most to least urgent. No titles, notes or shortcuts inside the frame; if the aside carries them, they go outside it.
-  - The rows are examples or the first rows of the classified queue; they are never drawn with their own markup.
-  - The list of recently classified rows that fills while the scan runs does not go in this frame: it goes in a card.
+- Frame: `radius.frame` (14px), `border.default`, `surface.panel`, `overflow: hidden`, no shadow.
+- Section (landing): no browser bar. Inside, a `.mock` grid with real app components: queue (queue-header, ticket-row, segmented) and open ticket (ticket-heading, thread-message, ai-proposal with prop-row and app buttons), or ticket with context (client-panel, source-list of similar cases). Below 980px the grid becomes one column and the side panels hide (`.hide-sm`).
+  - It can stand alone in the section or sit on a lilac field (`.cfield.lilac`, padding 32 / 32 / 180). On the field, one or two floating cards (note-card, draft-card) sit at the bottom, 20–28px from the edges, with `shadow.pop`.
+  - The mascot note (`.mascot-note`, see section) can sit next to the frame.
+- Wizard (`.frame.bare`): inside the accent side panel of the wizard, the frame is a white card (`surface.page`, no border, `radius.card`) that sticks out 28px past the left edge of the panel (`margin-left: -68px`) with `shadow.pop`. Padding 8px and, inside, only a `.rows-c` list of compact ticket-row: at most three, from most to least urgent (step 1 "Así llegará su bandeja", step 3 "Lo primero en su cola"); in step 2 the rows that enter while scanning ("Recién clasificados", min height 196px, rows enter with `fade`).
+- Inside the frame the app rules apply: 13px density, monospace for data, 28px controls with `radius.control`, `shadow.xs` on the AI proposal. The web layer rules (pills, no monospace, no shadows) do not apply to what is inside.
 
 ## States
 
-- **default**: As described in Variants.
-- **hover**: Not applicable: neither the frame nor the compact rows are interactive.
+- **default**: As described in Variants. The content animates once when it enters the viewport: rows enter, the proposal opens and fills field by field, similar cases come out of the skeleton, the draft writes word by word, buttons go from .6 to 1. The frame itself does not move. With `prefers-reduced-motion: reduce` everything appears in its final state.
+- **hover**: Not applicable: the frame is not interactive.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: Not applicable: the content is an example or comes from the classified queue.
+- **loading**: Not applicable.
 - **error**: Not applicable.
 
 ## Accessibility
 
-- With top bar: `<figure role="img">` with an `aria-label` describing the view.
-- Without top bar: a plain container with no role; the `aria-label` of the row list and of the aside name it, and the rows read as text.
-- The top bar dots and the grid background are `aria-hidden`.
+- Section: `<figure role="img">` with an `aria-label` that describes what is shown.
+- Wizard: `<div>` without role; it is named by the `aria-label` of the `.rows-c` list and of the `<aside>`.
 
 ## Domain value
 
-The product is shown as it is: real components, invented data.
+Shows the real product on the landing and in the wizard, so what people see before signing in is what they get.
 
 ## Platforms
 
 - **web**: Public web (no session).
 - **desktop**: Not part of the desktop app design.
-- **mobile**: Designed. Below 980px the mock grid of the variant with top bar collapses to one column and side panels hide; in the wizard the aside holding the variant without top bar is hidden.
+- **mobile**: Designed for the public web: below 980px one column without side panels, and the wizard side panel hides.

@@ -7,8 +7,8 @@ List of customers detected from the inbox.
 ## Variants
 
 - Shell: sidebar · page view (`.page`) · status-bar.
-- Page, top to bottom: page-header with count ("Clients 6") · kpi-strip · toolbar: filter-pill tabs (All, Drafts, Confirmed, Rejected) · divider · organization select pill · plan toggle pills (Enterprise, Pro, Starter, Churn risk) · second line: search (max 420px) · flexible space · Export (secondary, `size.control-lg`) and Add client (primary, `size.control-lg`) · data-table.
-- data-table rows: 32px avatar, name 500 with the draft-client badge, mono sub-line (support@acme.com), plan, MRR, ticket count as a link, CSAT, last contact; unknown values as —.
+- Page, top to bottom: page-header with count ("Clients 6") · kpi-strip · toolbar: filter-pill tabs (All, Drafts, Confirmed, Rejected) · divider · organization select pill · plan toggle pills (Enterprise, Pro, Starter, Without plan) · second line: search (max 420px) · flexible space · Export (secondary, `size.control-lg`) and Add client (primary, `size.control-lg`) · data-table.
+- data-table rows: 32px avatar, name 500 with the draft-client badge, mono sub-line (support@acme.com), plan ("Sin plan" when none), contract SLA level, ticket count as a link, out of SLA (earlier tickets past their SLA), last contact; unknown values as —. MRR and CSAT do not exist in the data model. The client can be a company or a person without a plan.
 - No results: data-table empty row "No client matches these filters."
 
 ## States

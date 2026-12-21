@@ -25,7 +25,7 @@ Floating surface for menus and small anchored dialogs; the base of every menu of
 - **hover**: Menu item takes `surface.hover` with `text.primary`.
 - **active**: Open; the current option `.on` and the keyboard-highlighted one `.hl`.
 - **disabled**: An unavailable option in `text.tertiary` at opacity 0.6, no hover, `aria-disabled="true"`.
-- **loading**: When the content comes from the server, one row with a spinner and "Loading…" in `text.tertiary`.
+- **loading**: When the content comes from the server, `.shim` skeleton rows in place of the real rows (see loading). Never "Loading…".
 - **error**: One row in 12.5px `text.tertiary` with the problem ("Could not be loaded."); the popover does not close by itself.
 
 ## Accessibility

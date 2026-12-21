@@ -28,7 +28,7 @@ Search tickets, run actions, navigate, and list every command of the app with it
 - **hover**: Row hover.
 - **active**: Keyboard-highlighted row; ↵ runs the first or highlighted row and closes the palette.
 - **disabled**: In Commands, commands that do not apply are shown disabled in `text.tertiary`; Ticket commands with no ticket open (except Ask Kairo Assistant) also carry "only in a ticket" in mono 10.5px. Send and Send and resolve are disabled with an empty composer; Show or hide the ticket list, outside queue views.
-- **loading**: While tickets are searched, an 11px spinner sits at the right of the input and the Tickets section shows three skeleton rows.
+- **loading**: While tickets are searched, the Tickets section shows three skeleton rows; no spinner.
 - **error**: No match: one centered `text.tertiary` line "Nothing matches "…"". Search failed: the Tickets section shows one 12.5px `color.bad-ink` row with Retry; Actions and Go to stay available.
 
 ## Accessibility

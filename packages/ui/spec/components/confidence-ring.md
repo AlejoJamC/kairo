@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shows the AI confidence for a decision.
+Shows the confidence the AI declares for a classification, as data. It does not approve, reject or send to review: what decides is the precision measured against people's reviews (90% over at least 30 reviews, in the 50 most recent of that type). No text next to the ring may suggest otherwise.
 
 ## Variants
 

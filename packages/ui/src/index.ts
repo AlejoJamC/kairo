@@ -85,7 +85,6 @@ export * from "./status-bar";
 export * from "./status-panel";
 export * from "./auth-card";
 export * from "./faq";
-export * from "./feature-card";
 export * from "./footer";
 export * from "./plan-card";
 export * from "./pricing-table";

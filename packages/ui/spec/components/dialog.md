@@ -17,7 +17,7 @@ Modal surface for a focused task that blocks the page until it is completed or c
 - **hover**: Button and chip hovers as in their components.
 - **active**: Focused field: `accent.line` border and `accent.soft` halo. Chosen chip: chip `.on`.
 - **disabled**: Save is disabled until the form is valid or the selection changed.
-- **loading**: Save shows a 12px spinner and is disabled; fields become read-only.
+- **loading**: Save is disabled (opacity .6) with `aria-busy`, no spinner; fields become read-only.
 - **error**: A bad callout at the top of the body with `role="alert"`; a field error is 12px `color.bad-ink` text under the field, linked with `aria-describedby`.
 
 ## Accessibility

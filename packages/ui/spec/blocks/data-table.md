@@ -24,7 +24,7 @@ Data table of a page.
 
 ## Domain value
 
-Clients: Plan, MRR, Tickets, CSAT, Last contact. Empty: "No clients match these filters."
+Clients: Client · Plan ("Sin plan" when none) · Contract SLA level · Tickets · Out of SLA · Last contact. Empty: "No clients match these filters."
 
 ## Platforms
 

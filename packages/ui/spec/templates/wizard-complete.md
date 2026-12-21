@@ -2,41 +2,36 @@
 
 ## Purpose
 
-Onboarding step 3: the queue is ready; open it.
+Wizard step 3, Personalizar (optional). Source: web v0.5.3, WizardComplete.
 
 ## Variants
 
-- Header: top-nav wizard header with the stepper on step 3 of 3 (Connect and Detect completed). No Exit: there is nothing left to leave.
-- Main column, 480px max, centered, 28px gap, top to bottom:
-  - Mono eyebrow "Step 3 of 3", title "Your Triage is ready.", body text with the ticket total and the urgent count, and that the product learns from every confirmation and correction.
-  - Open Triage: primary button, large, with an arrow icon. It is the only action.
-  - permission-list, collapsed and closed, in rules mode, below the button: settings icon, summary "Initial rules · N of 4 on". Open, four rules with switches that can be changed.
-- Summary aside, 600px max, on `surface.sidebar` with a left border `border.default`:
-  - "First in your queue": product-frame without the top bar holding the first three compact ticket-row items of the queue, in queue order.
-  - "Shortcuts to start": large kbd keys with their verbs: J K navigate, A acknowledge, ⌘K commands.
-- There are no counts in the aside and no secondary action.
+- Header `.wz-head`: 72px, `surface.page`, no border, padding 0×32, three-column grid: logo (24/20/8) · stepper centered · "Salir" (`.qbtn.wz-exit`, 40px, 15px, pill, `text.secondary`). Stepper on step 3 of 3 (Conectar and Detectar completed). "Salir" stays.
+- Body: main column `.wz-main` (padding 72×48) → `.wz-col` max 600px, 32px gap, always aligned to the top; title `.wz-h1` 56px/600 (line height 1.02, tracking −0.04em) + body 17px `text.primary`; notes `.wz-note` 15px `text.secondary`. Side panel `.wz-aside` (padding 24, 24, 24, 0): `.wz-aside-in` is an `accent.default` panel with `radius.stage` (28px), padding 48×40, white texts; section title `.wz-sec` 17px/600; the preview is product-frame (wizard variant) sticking out 28px past its left edge with `shadow.pop`; the 200px mascot sits bottom right.
+- Content: title "Personalice su Triage.", form `.wz-form` (20px gap): industry select (48px, starts empty: "Elija una industria (opcional)"; options from `packages/types` `industry.ts`) with help, context textarea with help and counter "{count} / 2500"; actions "Guardar y abrir Triage" (`.pbtn.lg`) + `.lnk` "Omitir por ahora"; permission-list collapsed in rules mode: "Reglas iniciales · N de 3 activas" (Clasificar cada ticket nuevo, Archivar spam por heurística, Redactar borradores).
+- Side panel: "Lo primero en su cola" (product-frame with three compact ticket-row items) and "Atajos para empezar" (15px list in white with large kbd: J K Navegar, A Reconocer, ⌘K Comandos).
+- What is saved today: organization name, industry and company description. [Guardado de las reglas iniciales — pendiente de referencia]: the product does not store the initial rules yet.
 
 ## States
 
-- **default**: Rules summary closed, 2 of 4 on.
-- **hover**: As in button and permission-list.
-- **active**: Rules summary open; a rule switch toggled updates N in the summary.
+- **default**: As described in Variants.
+- **hover**: Not applicable.
+- **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: Not applicable: the queue is ready when this step opens.
-- **error**: Turning on draft replies and declining the provider permission returns that switch to off, with an error callout below the card.
+- **loading**: Save disabled at .6 with `aria-busy`.
+- **error**: Callout `.bad.lg` above the actions if saving fails.
 
 ## Accessibility
 
-- One `<h1>`: the step title. The stepper marks this step with `aria-current="step"` and the other two as done.
-- Rules summary: disclosure button with `aria-expanded` and `aria-controls`; each switch uses `aria-pressed` and the rule name as its label.
-- The summary aside has `aria-label="Summary"`; the row list has its own label.
+- `<main>` with the content and `<aside aria-label>` with the preview (`data-ui`); the side panel repeats information and has no actions of its own. The mascot is decorative.
+- Monospace only inside the `data-ui` pieces of the side panel: confidence and age of ticket rows, kbd and category counts.
 
 ## Domain value
 
-Initial rules: classify every incoming ticket (on), archive spam by heuristic (on), prioritize paying clients (off), draft replies (off; the provider asks for that permission separately). Nothing runs on its own beyond these rules; the product learns from what the person confirms or corrects.
+Lets the account owner tell Kairo what the company does, so the classification reads each email the way that business would.
 
 ## Platforms
 
 - **web**: Public web (no session).
 - **desktop**: Not part of the desktop app design.
-- **mobile**: Designed. Below 980px the summary aside is hidden; below 720px the page margin is 16px and stepper labels are hidden visually.
+- **mobile**: Designed. Below 980px the side panel hides; below 720px the header padding is 16px, the content padding 40×16, title and figures 36px, and the stepper shows only dots.

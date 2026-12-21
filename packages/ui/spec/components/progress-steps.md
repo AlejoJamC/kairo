@@ -2,32 +2,35 @@
 
 ## Purpose
 
-List of steps of a process that runs on its own.
+Shows the steps of a process in progress: the session handoff of the public web and the reasoning steps of the assistant.
 
 ## Variants
 
-- Wait (public web): 48px brand tile with a pulsing ring; title and subtitle in an `aria-live` region; card list of 42px rows. Done: ok check and "ready"; active: spinner; pending: 6px dot and `text.tertiary`. A primary CTA fades in at the end, with a fallback link below.
-- Reasoning (app assistant): compact trigger in mono 11.5px (indicator, label, chevron) and an indented list of steps with a 5px dot, 12px label and mono detail.
+- Wait (public web, AuthHandoff): on full-page `accent.default` (see auth-card, handoff): 220px mascot · title `.a-h1` + subtitle `.a-sub` in white, in an `aria-live="polite"` region · `<ol class="card acard">`: white card, no border or shadow, radius 24px, padding 12×20, rows min 52px at 15px, no dividers.
+- Wait step state: done = `color.ok` check and "listo" in sans 13px `text.secondary`; active = 14px round skeleton dot (`.shim.round`); pending = 6px dot in `border.strong` with the text in `text.secondary`. Steps: "Verificando su sesión", "Preparando su espacio de trabajo", "Abriendo Triage" (or "Abriendo la app de escritorio").
+- Wait, finished: title "Todo listo" (or "Kairo se abrió en su escritorio"), the white button `.pbtn.lg.white` (text `color.on-field`, min width 220px; "Ir a Triage" or "Abrir Kairo") and the fallback below in a white `.a-note` with an underlined link ("¿No avanza? Continúe en el navegador").
+- Reasoning (app assistant): compact trigger in mono 11.5px (indicator, label, chevron) and an indented list of steps with a 5px dot, 12px label and mono detail. Dots in `accent.default` while thinking and `color.ok` once writing starts. Open while running, closed when done.
 
 ## States
 
 - **default**: As described in Variants.
-- **hover**: Reasoning trigger: label and chevron turn `text.primary`.
-- **active**: Reasoning list open.
+- **hover**: Not applicable.
+- **active**: One active step at a time.
 - **disabled**: Not applicable.
-- **loading**: Reasoning: Thinking… with spinner and accent dots; Writing… with spinner and ok dots; the list stays open while running.
-- **error**: Failed step: a `color.bad` dot (reasoning) or a `color.bad-ink` alert icon (wait), label in `color.bad-ink`; later steps stay pending. The wait variant shows Try again (primary).
+- **loading**: The active step is a skeleton; no spinner and no looping animation.
+- **error**: Not applicable.
 
 ## Accessibility
 
-- The trigger is a `<button aria-expanded>`; progress text is in a polite live region.
+- The wait title and subtitle are an `aria-live="polite"` region; the list is an `<ol>`.
+- Step states are written in text; dots and checks are decorative.
 
 ## Domain value
 
-Session handoff to the app; AI reasoning steps (reading the thread, checking similar tickets, writing in brand tone, and others per answer type).
+Session handoff to the app; AI reasoning steps (reading the thread, checking similar tickets, writing in the company tone, and others per answer type).
 
 ## Platforms
 
 - **web**: Triage app in the browser and the public web.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Public web: designed, below 720px. App: not designed; below 980px the panes stack.
+- **mobile**: Public web: designed. App: not designed.

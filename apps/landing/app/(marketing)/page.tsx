@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
-  BenefitCard,
   Box,
   Button,
   Callout,
@@ -13,13 +12,13 @@ import {
   NoteCard,
   PermissionList,
   Section,
+  SectionBenefits,
   SectionHeader,
+  SectionSteps,
   SlaIndicator,
   SourceList,
   Text,
   TicketRow,
-  TierCard,
-  type IconName,
 } from "@kairo/ui";
 import { useTranslation } from "@/lib/i18n";
 import { AppLink } from "@/components/app-link";
@@ -53,15 +52,10 @@ function Label({ children }: { children: ReactNode }) {
   );
 }
 
-type Card = { title: string; text: string };
-
-function Cards({ items, icons }: { items: readonly Card[]; icons: readonly IconName[] }) {
-  const tablet = useMinWidth(720, true);
+function Cards({ items }: { items: readonly { title: string; text: string }[] }) {
   return (
-    <Box grid gridTemplateColumns={tablet ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)"} gap={tablet ? 32 : 24} marginBottom={32}>
-      {items.map((item, index) => (
-        <BenefitCard key={item.title} icon={icons[index]} title={item.title} text={item.text} />
-      ))}
+    <Box marginBottom={32}>
+      <SectionBenefits items={items} />
     </Box>
   );
 }
@@ -138,24 +132,19 @@ export default function HomePage() {
       {/* ── 01 How it works ──────────────────────────────────────────────── */}
       <Section id="como">
         <SectionHeader eyebrow={l.howEyebrow} title={l.howTitle} body={l.howBody} />
-        <Box grid gridTemplateColumns={desktop ? "repeat(4, minmax(0, 1fr))" : tablet ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"} gap={12}>
-          {l.howSteps.map((step, index) => (
-            <TierCard
-              key={step.title}
-              color={index === 3 ? "var(--kairo-color-ok)" : "var(--kairo-color-accent)"}
-              tier={`0${index + 1}`}
-              title={step.title}
-              text={step.text}
-              metricValue={index === 3 ? l.howWhoYou : l.howWhoKairo}
-            />
-          ))}
-        </Box>
+        <SectionSteps
+          items={l.howSteps.map((step, index) => ({
+            title: step.title,
+            text: step.text,
+            chip: index === 3 ? l.howWhoYou : l.howWhoKairo,
+          }))}
+        />
       </Section>
 
       {/* ── 02 Sort ──────────────────────────────────────────────────────── */}
       <Section surface="sidebar">
         <SectionHeader eyebrow={l.sortEyebrow} title={l.sortTitle} body={l.sortBody} />
-        <Cards items={l.sortCards} icons={["flag", "clock", "clients"]} />
+        <Cards items={l.sortCards} />
         <Box maxWidth={720} marginBottom={24}>
           <Panel>
             <QueueList label={d.sortList}>
@@ -189,7 +178,7 @@ export default function HomePage() {
       {/* ── 03 Knows your business ───────────────────────────────────────── */}
       <Section>
         <SectionHeader eyebrow={l.knowEyebrow} title={l.knowTitle} body={l.knowBody} />
-        <Cards items={l.knowCards} icons={["knowledge", "link", "check"]} />
+        <Cards items={l.knowCards} />
         <Box grid gridTemplateColumns={desktop ? "1fr 1fr" : "minmax(0, 1fr)"} gap={16} marginBottom={16}>
           <Panel>
             <Label>{d.knowledgeTitle}</Label>
@@ -275,7 +264,7 @@ export default function HomePage() {
       {/* ── 05 Your team ─────────────────────────────────────────────────── */}
       <Section>
         <SectionHeader eyebrow={l.teamEyebrow} title={l.teamTitle} body={l.teamBody} />
-        <Cards items={l.teamCards} icons={["user", "clients", "escalate"]} />
+        <Cards items={l.teamCards} />
         <Box maxWidth={520}>
           <Text tag="div" display="block" font="mono" fontSize={11} color="var(--kairo-color-faint)" textTransform="uppercase" letterSpacing={0.5} marginBottom={8}>
             {l.teamNoteCaption}

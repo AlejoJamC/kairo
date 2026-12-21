@@ -13,7 +13,7 @@ Escalate tab of the context panel: the signals that justify escalating the ticke
   - SLA: "overdue 153d", "at risk · 40m", "escalating · 12m", "on time · 2h 10m" or —; dot `sla.overdueBar`, `sla.atRisk`, `sla.escalation`, `sla.onTime`; with no SLA, `border.strong`.
   - Sentiment: frustrated / neutral / positive; dot `sentiment.frustrated` when frustrated, otherwise `border.strong`.
   - Confidence: 0.73 or —; dot in the confidence-ring band (`color.ok`, `color.warn`, `color.bad`); no value `color.p3`.
-- Form (6px gap per field): "Escalate to" (`label` style) + select field with the people who can receive escalations (Owner and Admin), as "[Name] · Admin" · "Reason" (`label` style) + 3-row textarea field with the placeholder "What does the next person need to know?" · full-width secondary button, `size.control-lg`, centered: escalate arrow in `status.escalated` + "Escalate [ID]" · mono 11px note in `text.tertiary`: "Alerts the on-call senior by SMS."
+- Form (6px gap per field): "Escalate to" (`label` style) + select field with the people who can receive escalations ([who receives escalations — pendiente de referencia]), as "[Name] · [Role]" · "Reason" (`label` style) + 3-row textarea field with the placeholder "What does the next person need to know?" · full-width secondary button, `size.control-lg`, centered: escalate arrow in `status.escalated` + "Escalate [ID]" · mono 11px note in `text.tertiary`: "Alerts the on-call senior by SMS."
 - Not escalated: summary, signals and form.
 - Escalated: summary and signals; in place of the form, a box with `border.default`, `radius.row`, padding 10px 12px: 13px arrow in `status.escalated` + "This ticket is escalated." in 12.5px `text.secondary`.
 - Read only (final status): summary and signals; no form and no box.
@@ -23,8 +23,8 @@ Escalate tab of the context panel: the signals that justify escalating the ticke
 - **default**: "Escalate to" holds the first available person; "Reason" is empty.
 - **hover**: The button as the secondary button; fields do not change on hover.
 - **active**: Focused fields take the `accent.line` border and `accent.soft` halo (see field). E from anywhere in the ticket opens this tab with focus on "Escalate to".
-- **disabled**: If nobody can receive escalations, the select is disabled with "Nobody available", the button is disabled and the note reads "Add an Owner or Admin in Settings › Team."
-- **loading**: On escalate, the button shows `.spin` and is disabled; on confirmation the tab switches to the escalated variant, ticket-bar shows "ESCALATED" and a toast says "[ID] escalated".
+- **disabled**: If nobody can receive escalations, the select is disabled with "Nobody available", the button is disabled and the note reads "Invite someone in Settings › Team."
+- **loading**: On escalate, the button is disabled (opacity .6) with `aria-busy`; on confirmation the tab switches to the escalated variant, ticket-bar shows "ESCALATED" and a toast says "[ID] escalated".
 - **error**: If it fails, the form stays and a bad callout with `role="alert"` appears above the button ("The ticket could not be escalated. Try again.").
 
 ## Accessibility
@@ -36,7 +36,7 @@ Escalate tab of the context panel: the signals that justify escalating the ticke
 
 ## Domain value
 
-A frustrated P1 from support@acme.com with an overdue SLA shows its three signals at the top, and the agent escalates it to an Admin with the reason in one step.
+A frustrated P1 from support@acme.com with an overdue SLA shows its three signals at the top, and the agent escalates it with the reason in one step.
 
 ## Platforms
 

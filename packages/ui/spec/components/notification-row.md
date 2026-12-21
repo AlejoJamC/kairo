@@ -7,7 +7,7 @@ One entry in the activity popover.
 ## Variants
 
 - Activity: 7px event dot, who 500 + what + mono target in `accent.ink`, mono time, unread dot.
-- Mention: 26px avatar, "[name] mentioned you in [target]", excerpt on `notes.background`.
+- Mention: 26px avatar, "Mention from [name] in [target]", excerpt on `notes.background`.
 
 ## States
 

@@ -24,7 +24,7 @@ Reply and internal-note composer of a ticket.
 - **hover**: As in segmented, button and icon buttons.
 - **active**: Internal note mode. Focused textarea: `accent.line` border in Reply, `notes.label` in Internal note.
 - **disabled**: Send and Add note disabled (0.55) while empty.
-- **loading**: Sending: Send shows a white spinner and is disabled; the textarea becomes read-only and the mode switch is disabled. On success the textarea empties and a toast confirms ("Reply sent to Acme", "Note added · [name] notified").
+- **loading**: Sending: Send is disabled (opacity .6) with `aria-busy="true"`, keeping its size, no spinner; the textarea becomes read-only and the mode switch is disabled. On success the textarea empties and a toast confirms ("Reply sent to Acme", "Note added · [name] notified").
 - **error**: Send failed: a bad callout with Retry appears above the textarea; the text is kept.
 
 ## Accessibility
