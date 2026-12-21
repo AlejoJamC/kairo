@@ -1,5 +1,5 @@
 {
-  "$description": "Kairo design system core tokens. Light theme values; a token that changes in the dark theme carries its dark value in $extensions['kairo.dark']. Source: Kairo Triage v0.5 (app) and Kairo public web v0.5.",
+  "$description": "Kairo design system core tokens. Light theme values; a token that changes in the dark theme carries its dark value in $extensions['kairo.dark']. Source: the Kairo design system (app and public web).",
   "color": {
     "bg": {
       "$type": "color",
@@ -102,7 +102,7 @@
     },
     "focus-ring": {
       "$type": "color",
-      "$value": "rgba(43,91,255,0.45)"
+      "$value": "{color.accent}"
     },
     "accent-indigo": {
       "$type": "color",
@@ -290,13 +290,6 @@
       "$type": "color",
       "$value": "#1E48E5"
     },
-    "glass": {
-      "$type": "color",
-      "$value": "rgba(255,255,255,0.82)",
-      "$extensions": {
-        "kairo.dark": "rgba(12,12,14,0.78)"
-      }
-    },
     "bad-soft": {
       "$type": "color",
       "$value": "rgba(239,68,68,0.07)"
@@ -304,6 +297,50 @@
     "bad-line": {
       "$type": "color",
       "$value": "rgba(239,68,68,0.24)"
+    },
+    "field-blue": {
+      "$type": "color",
+      "$value": "{color.accent}"
+    },
+    "field-violet": {
+      "$type": "color",
+      "$value": "{color.accent-indigo}"
+    },
+    "field-orange": {
+      "$type": "color",
+      "$value": "#F97316"
+    },
+    "field-lilac": {
+      "$type": "color",
+      "$value": "#B09DFF"
+    },
+    "field-yellow": {
+      "$type": "color",
+      "$value": "#FFCE2B"
+    },
+    "on-field": {
+      "$type": "color",
+      "$value": "#09090B"
+    },
+    "pattern-blue": {
+      "$type": "color",
+      "$value": "#0F2FB8"
+    },
+    "pattern-violet": {
+      "$type": "color",
+      "$value": "#3A2BC9"
+    },
+    "pattern-orange": {
+      "$type": "color",
+      "$value": "#C2410C"
+    },
+    "pattern-lilac": {
+      "$type": "color",
+      "$value": "#7C63F0"
+    },
+    "pattern-light": {
+      "$type": "color",
+      "$value": "#FFFFFF"
     }
   },
   "font": {
@@ -490,11 +527,21 @@
         "letterSpacing": "0.04em"
       }
     },
+    "big": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "112px",
+        "fontWeight": 600,
+        "lineHeight": 0.95,
+        "letterSpacing": "-0.05em"
+      }
+    },
     "d1": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "80px",
+        "fontSize": "56px",
         "fontWeight": 600,
         "lineHeight": 1.0,
         "letterSpacing": "-0.042em"
@@ -504,7 +551,7 @@
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "54px",
+        "fontSize": "56px",
         "fontWeight": 600,
         "lineHeight": 1.05,
         "letterSpacing": "-0.034em"
@@ -514,17 +561,27 @@
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "36px",
+        "fontSize": "24px",
         "fontWeight": 600,
-        "lineHeight": 1.12,
-        "letterSpacing": "-0.026em"
+        "lineHeight": 1.1,
+        "letterSpacing": "-0.02em"
+      }
+    },
+    "res": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "24px",
+        "fontWeight": 400,
+        "lineHeight": 1.35,
+        "letterSpacing": "-0.015em"
       }
     },
     "h3w": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "17px",
+        "fontSize": "20px",
         "fontWeight": 600,
         "lineHeight": 1.3,
         "letterSpacing": "-0.012em"
@@ -534,7 +591,7 @@
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "19px",
+        "fontSize": "20px",
         "fontWeight": 400,
         "lineHeight": 1.55
       }
@@ -543,9 +600,18 @@
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "15px",
+        "fontSize": "17px",
         "fontWeight": 400,
         "lineHeight": 1.6
+      }
+    },
+    "web-text": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "15px",
+        "fontWeight": 400,
+        "lineHeight": 1.55
       }
     },
     "web-small": {
@@ -555,16 +621,6 @@
         "fontSize": "13px",
         "fontWeight": 400,
         "lineHeight": 1.5
-      }
-    },
-    "eyebrow": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.mono}",
-        "fontSize": "11.5px",
-        "fontWeight": 400,
-        "lineHeight": 1.3,
-        "letterSpacing": "0.06em"
       }
     }
   },
@@ -645,13 +701,9 @@
       "$type": "dimension",
       "$value": "72px"
     },
-    "88": {
+    "96": {
       "$type": "dimension",
-      "$value": "88px"
-    },
-    "120": {
-      "$type": "dimension",
-      "$value": "120px"
+      "$value": "96px"
     }
   },
   "radius": {
@@ -694,6 +746,26 @@
     "frame": {
       "$type": "dimension",
       "$value": "14px"
+    },
+    "field-lg": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "block": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "tile": {
+      "$type": "dimension",
+      "$value": "22px"
+    },
+    "sheet": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "stage": {
+      "$type": "dimension",
+      "$value": "28px"
     },
     "pill": {
       "$type": "dimension",
@@ -762,36 +834,6 @@
         "offsetY": "4px",
         "blur": "12px",
         "spread": "0px"
-      }
-    },
-    "frame": {
-      "$type": "shadow",
-      "$value": [
-        {
-          "color": "rgba(9,9,11,0.22)",
-          "offsetX": "0px",
-          "offsetY": "32px",
-          "blur": "80px",
-          "spread": "-32px"
-        },
-        {
-          "color": "rgba(9,9,11,0.04)",
-          "offsetX": "0px",
-          "offsetY": "2px",
-          "blur": "6px",
-          "spread": "0px"
-        }
-      ],
-      "$extensions": {
-        "kairo.dark": [
-          {
-            "color": "rgba(0,0,0,0.7)",
-            "offsetX": "0px",
-            "offsetY": "32px",
-            "blur": "80px",
-            "spread": "-32px"
-          }
-        ]
       }
     }
   },
@@ -873,8 +915,13 @@
     },
     "auth-header": {
       "$type": "dimension",
-      "$value": "64px",
-      "$description": "Header of the auth pages."
+      "$value": "56px",
+      "$description": "Header of the access column."
+    },
+    "web-xl": {
+      "$type": "dimension",
+      "$value": "48px",
+      "$description": "Web fields and plan, access and wizard buttons."
     }
   },
   "layout": {
@@ -935,8 +982,8 @@
     },
     "auth": {
       "$type": "dimension",
-      "$value": "400px",
-      "$description": "Auth card column max width."
+      "$value": "420px",
+      "$description": "Access column width (440px on the invitation)."
     },
     "web-lg": {
       "$type": "dimension",

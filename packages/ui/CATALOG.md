@@ -61,7 +61,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `tooltip` | implemented | `Tooltip` | Short floating label that names a control with no visible label and shows its shortcut. |
 | `window-chrome` | implemented | `WINDOW_CONTROLS_SLOT`, `WindowChromeProvider`, `WindowControlsSlot`, `WindowDragArea`, `useWindowChrome` | Window frame of the desktop app: the corner reserved for the system window controls and the areas that drag the window. |
 
-## Blocks (43 of 45 implemented)
+## Blocks (42 of 43 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
@@ -82,7 +82,6 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `escalate-panel` | implemented | `EscalatePanel` | Escalate tab of the context panel: the signals that justify escalating the ticket and the form to do it. |
 | `evidence-panel` | implemented | `EvidencePanel` | Decisions and evidence: the trace of why the AI classified the ticket. |
 | `faq` | implemented | `Faq` | Frequently asked questions: native `<details class="faq">`, no script. Source: web v0.5.3, Pricing. |
-| `feature-card` | implemented | `BenefitCard`, `BentoCard`, `TierCard` | Content card on the public web. |
 | `footer` | implemented | `AuthFooter`, `SiteFooter` | Public web footer on `surface.sidebar`, with no borders or divider lines. Source: web v0.5.4. |
 | `integration-card` | implemented | `IntegrationCard` | One integration in Settings › Integrations. |
 | `knowledge-list` | implemented | `KnowledgeList` | The Knowledge view: what Kairo proposes to keep from support and what the company already published. The heart of the view is that Kairo proposes knowledge from support; a person writing an article from scratch is the secondary path. |
@@ -94,11 +93,10 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `persona-card` | specified | - | Card for one role that uses Kairo, with its facts in pairs. Source: web v0.5.4, "Para quién" section. |
 | `plan-card` | implemented | `PlanCard` | One pricing plan: `.card.pcard` in a `.plans` grid. Source of the shape: web v0.5.3, Pricing. |
 | `pricing-table` | implemented | `PricingTable` | Plan comparison table (`.ptab`): a real `<table>` inside `.ptab-wrap`. Source of the shape: web v0.5.3, Pricing. |
-| `problem-list` | specified | - | Numbered list of the problems Kairo solves on the public web, one problem per row. |
 | `product-frame` | implemented | `ProductFrame` | Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never carries illustrations. Source: web v0.5.4; wizard variant from web v0.5.3. |
 | `queue-header` | implemented | `PriorityFilterTabs`, `QueueHeader` | Header of the queue pane: view title, count, action, filter bar and the empty text of each view. |
 | `reclassify-popover` | implemented | `ReclassifyPopover` | Correct the classification of a ticket. The correction is saved next to what the AI said, the ticket is marked "Corregido" and it counts as a review to measure Kairo's precision for that company. |
-| `section` | implemented | `GridBackground`, `Section`, `SectionHeader` | Anatomy of a public web section and of its color fields (brand stages). Source: web v0.5.4 (`Landing-Definitiva`); the organic pattern comes from web v0.5.2. |
+| `section` | implemented | `GridBackground`, `Section`, `SectionBenefits`, `SectionHeader`, `SectionSteps` | Anatomy of a public web section and of its color fields (brand stages). Source: web v0.5.4 (`Landing-Definitiva`); the organic pattern comes from web v0.5.2. |
 | `shortcuts-dialog` | implemented | `ShortcutsDialog` | Replaced by command-palette in its Commands scope. Not used on any screen. |
 | `sidebar` | implemented | `Sidebar`, `SidebarBell` | First column of the app shell: brand, notifications, search, navigation, language and account. |
 | `sla-policy-card` | implemented | `SlaPolicyCard`, `SlaScale`, `formatSlaMinutes`, `isSlaOrderValid` | SLA policy of one priority in Settings › SLA by priority. |

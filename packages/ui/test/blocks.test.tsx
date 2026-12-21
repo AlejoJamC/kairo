@@ -10,8 +10,6 @@ import {
   AuthCard,
   AuthFooter,
   AuthHeader,
-  BenefitCard,
-  BentoCard,
   ChoiceCard,
   ChoiceGroup,
   CommandPalette,
@@ -29,12 +27,13 @@ import {
   ProgressSteps,
   ReasoningSteps,
   Section,
+  SectionBenefits,
   SectionHeader,
+  SectionSteps,
   SiteFooter,
   StatusBar,
   StatusPanel,
   Stepper,
-  TierCard,
   TopNav,
   UiProvider,
   UserTurn,
@@ -885,19 +884,17 @@ describe('Public web pieces', () => {
     expect(container.querySelectorAll('summary').length).toBe(2)
   })
 
-  it('feature cards render their content', () => {
+  it('landing steps and benefits render their content', () => {
     renderUi(
       <>
-        <BentoCard title="Accountable AI" text="Every decision is typed." span={4}>
-          <span>piece</span>
-        </BentoCard>
-        <TierCard color="#000000" tier="Tier 1" title="Static rules" text="Free." metricLabel="Cost" metricValue="$0" />
-        <BenefitCard icon="zap" title="Fast" text="Seconds." />
+        <SectionSteps items={[{ title: 'Connect', text: 'One click.', chip: 'You' }, { title: 'Triage', text: 'Seconds.' }]} />
+        <SectionBenefits items={[{ title: 'Fast', text: 'Seconds.' }]} />
       </>,
     )
-    expect(screen.getByRole('heading', { name: 'Accountable AI' })).toBeTruthy()
-    expect(screen.getByText('$0')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Connect' })).toBeTruthy()
+    expect(screen.getByText('You')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Fast' })).toBeTruthy()
+    expect(screen.getAllByRole('listitem').length).toBe(3)
   })
 
   it('SiteFooter has one navigation landmark per column', () => {

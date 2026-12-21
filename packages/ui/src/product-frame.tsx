@@ -31,7 +31,6 @@ const frame = {
   borderColor: tokens['border.default'],
   borderRadius: px(tokens['radius.frame']),
   backgroundColor: tokens['surface.panel'],
-  boxShadow: tokens['shadow.frame'],
 } as const
 
 function ProductFrame(props: ProductFrameProps) {

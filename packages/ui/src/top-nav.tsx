@@ -38,11 +38,7 @@ function TopNav({ brand, links, current, language, signIn, cta, label, menu }: T
       top={0}
       zIndex={40}
       minHeight={60}
-      backgroundColor={tokens['surface.glass']}
-      backdropFilter="blur(12px)"
-      borderBottomWidth={1}
-      borderStyle="solid"
-      borderBottomColor={tokens['border.default']}
+      backgroundColor={tokens['surface.page']}
     >
       <Box display="flex" alignItems="center" gap={collapsed ? 8 : 24} height={60} maxWidth={1200} marginHorizontal="auto" paddingHorizontal={wide ? 32 : 16}>
         {brand}

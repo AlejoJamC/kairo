@@ -35,7 +35,6 @@ function PlanCard({ name, description, price, period, recommended, custom, recom
       borderColor={recommended ? tokens['accent.default'] : tokens['border.default']}
       borderRadius={px(tokens['radius.card'])}
       backgroundColor={custom ? tokens['surface.sidebar'] : tokens['surface.panel']}
-      boxShadow={recommended ? tokens['shadow.frame'] : undefined}
     >
       <Box>
         <Box display="flex" alignItems="center" justifyContent="space-between" gap={8}>

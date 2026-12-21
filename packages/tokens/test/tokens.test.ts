@@ -61,7 +61,6 @@ describe("design tokens", () => {
       expect(dark["color.accent-ink"]).toBe("#7BA4FF");
       expect(dark["color.accent-soft"]).toBe("rgba(43,91,255,0.17)");
       expect(dark["color.note-soft"]).toBe("#1F1A10");
-      expect(dark["color.glass"]).toBe("rgba(12,12,14,0.78)");
     });
 
     it("carries the overrides through the semantic tokens that reference them", () => {
@@ -73,7 +72,6 @@ describe("design tokens", () => {
     it("overrides the shadows", () => {
       expect(dark["shadow.xs"]).toBe("none");
       expect(dark["shadow.pop"]).toBe("0px 12px 32px 0px rgba(0,0,0,0.5)");
-      expect(dark["shadow.frame"]).toBe("0px 32px 80px -32px rgba(0,0,0,0.7)");
     });
 
     it("lists only what changes: the accent and the status colors keep their light value", () => {
@@ -115,6 +113,27 @@ describe("design tokens", () => {
         const bgValue = String(dark[bg] ?? resolved[bg]);
         expect(contrast(fgValue, bgValue), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
+    });
+  });
+
+  describe("web color fields", () => {
+    it.each([
+      ["color.on-field", "color.field-orange"],
+      ["color.on-field", "color.field-lilac"],
+      ["color.on-field", "color.field-yellow"],
+      ["color.on-accent", "color.field-blue"],
+      ["color.on-accent", "color.field-violet"],
+    ])("keeps %s readable on %s (4.5:1)", (fg, bg) => {
+      expect(contrast(String(resolved[fg]), String(resolved[bg]))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("exposes a semantic alias for every field and pattern tone", () => {
+      for (const tone of ["blue", "violet", "orange", "lilac"]) {
+        expect(Object.keys(resolved), `field.${tone}`).toContain(`field.${tone}`);
+        expect(Object.keys(resolved), `pattern.${tone}`).toContain(`pattern.${tone}`);
+      }
+      expect(Object.keys(resolved)).toContain("field.yellow");
+      expect(Object.keys(resolved)).toContain("pattern.light");
     });
   });
 });
