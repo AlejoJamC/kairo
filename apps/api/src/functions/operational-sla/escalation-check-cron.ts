@@ -18,6 +18,7 @@ import { supabase } from "../../lib/supabase.js";
 import { getFlag, getNumericFlag } from "@kairo/feature-flags";
 import { emitTicketActivity } from "../../lib/ticket-events.js";
 import { buildIntervalCronExpression } from "../../lib/cron-interval.js";
+import { isDisabledScheduledRun } from "../../lib/periodic-executions.js";
 import {
   computeOperationalSlaTiming,
   buildConfigByPriority,
@@ -82,7 +83,8 @@ export const operationalSlaEscalationCron = inngest.createFunction(
     retries: 0,
     triggers: [{ cron: CRON_EXPRESSION }],
   },
-  async ({ step, logger }) => {
+  async ({ event, step, logger }) => {
+    if (isDisabledScheduledRun(event)) return { escalated: 0 };
     if (!getFlag("enable_operational_sla_escalation")) {
       logger.info("[operational-sla-escalation-cron] flag disabled — skipping tick");
       return { escalated: 0 };

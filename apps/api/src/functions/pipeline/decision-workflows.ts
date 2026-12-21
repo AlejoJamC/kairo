@@ -1,4 +1,5 @@
 import { getFlag } from '@kairo/feature-flags';
+import { isDisabledScheduledRun, periodicTriggers } from '../../lib/periodic-executions.js';
 import { inngest } from '../../lib/inngest.js';
 import { supabase } from '../../lib/supabase.js';
 import { processDecisionWork, recordWorkflowFailure } from '../../lib/decision-workflow.js';
@@ -6,8 +7,9 @@ import { MAX_DECISION_ATTEMPTS, processClaim, type BreakerState, type ClaimedDec
 
 export const decisionWorkflows = inngest.createFunction({
   id: 'decision-workflows', retries: 2, concurrency: { limit: 1 },
-  triggers: [{ cron: '* * * * *' }, { event: 'decisions/work.requested' }],
-}, async ({ step }) => {
+  triggers: [...periodicTriggers('* * * * *'), { event: 'decisions/work.requested' }],
+}, async ({ event, step }) => {
+  if (isDisabledScheduledRun(event)) return { status: 'periodic-disabled' };
   if (!getFlag('enable_email_knowledge')) return { status: 'disabled' };
   const jobs = await step.run('claim-work', async () => {
     const { data, error } = await supabase.rpc('claim_decision_work', { p_limit: 10, p_max_attempts: MAX_DECISION_ATTEMPTS });

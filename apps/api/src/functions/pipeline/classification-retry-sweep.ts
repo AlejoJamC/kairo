@@ -10,9 +10,11 @@
 // change) not even enough content saved to reclassify it later.
 //
 // Runs on a schedule (default every 30 minutes, configurable via
-// FEATURE_FLAG_CLASSIFICATION_RETRY_SWEEP_CRON_INTERVAL_MINUTES), and on
+// FEATURE_FLAG_CLASSIFICATION_RETRY_SWEEP_CRON_INTERVAL_MINUTES; the schedule
+// exists only while FEATURE_FLAG_ENABLE_PERIODIC_EXECUTIONS is true), and on
 // `classification/retry.requested`: each pass asks for a retry when it ends,
-// and the API asks once at startup with a valid model — so a fixed
+// and the API asks once at startup with a valid model while periodic
+// executions are enabled — so a fixed
 // configuration recovers its failed messages without waiting for the
 // schedule or anyone acting by hand. It re-runs
 // classification for every message still in classification_status: 'failed'
@@ -27,6 +29,7 @@ import { supabase } from "../../lib/supabase.js";
 import { env } from "../../env.js";
 import { getNumericFlag } from "@kairo/feature-flags";
 import { buildIntervalCronExpression } from "../../lib/cron-interval.js";
+import { isDisabledScheduledRun, periodicTriggers } from "../../lib/periodic-executions.js";
 import { classifyEmailWithMeta } from "@kairo/intelligence";
 import {
   buildClassifierBody,
@@ -77,10 +80,11 @@ export const classificationRetrySweep = inngest.createFunction(
     retries: 0,
     // One sweep at a time: overlapping runs would list and retry the same rows.
     concurrency: { limit: 1 },
-    triggers: [{ cron: CRON_EXPRESSION }, { event: "classification/retry.requested" }],
+    triggers: [...periodicTriggers(CRON_EXPRESSION), { event: "classification/retry.requested" }],
   },
   async ({ event, step, logger }) => {
-    const delaySeconds = event.name === "classification/retry.requested"
+    if (isDisabledScheduledRun(event)) return { status: "periodic-disabled" };
+    const delaySeconds = (event.name as string) === "classification/retry.requested"
       ? Number((event.data as { delaySeconds?: number } | undefined)?.delaySeconds ?? 0)
       : 0;
     if (delaySeconds > 0) await step.sleep("wait-before-retry", `${delaySeconds}s`);
