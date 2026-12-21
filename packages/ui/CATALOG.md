@@ -61,7 +61,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `tooltip` | implemented | `Tooltip` | Short floating label that names a control with no visible label and shows its shortcut. |
 | `window-chrome` | implemented | `WINDOW_CONTROLS_SLOT`, `WindowChromeProvider`, `WindowControlsSlot`, `WindowDragArea`, `useWindowChrome` | Window frame of the desktop app: the corner reserved for the system window controls and the areas that drag the window. |
 
-## Blocks (42 of 43 implemented)
+## Blocks (43 of 43 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
@@ -90,13 +90,13 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `next-step` | implemented | `NextStep` | The action Kairo recommends for the ticket, below ticket-brief when the ticket opens. |
 | `page-header` | implemented | `PageFormFooter`, `PageFrame`, `PageHeader`, `PageSearch`, `PageToolbar`, `SettingsNav` | Header and frame of the app page views (Clients, Knowledge and every Settings section), the counterpart of queue-header for views that are not queues. |
 | `permission-list` | implemented | `PermissionList` | List of permissions or rules with a switch per row, on a block on `surface.sidebar` (`radius.card`, no border, no shadow). Source: web v0.5.3, Wizard. |
-| `persona-card` | specified | - | Card for one role that uses Kairo, with its facts in pairs. Source: web v0.5.4, "Para quién" section. |
+| `persona-card` | implemented | `PersonaCard` | Card for one role that uses Kairo, with its facts in pairs. Source: web v0.5.4, "Para quién" section. |
 | `plan-card` | implemented | `PlanCard` | One pricing plan: `.card.pcard` in a `.plans` grid. Source of the shape: web v0.5.3, Pricing. |
 | `pricing-table` | implemented | `PricingTable` | Plan comparison table (`.ptab`): a real `<table>` inside `.ptab-wrap`. Source of the shape: web v0.5.3, Pricing. |
 | `product-frame` | implemented | `ProductFrame` | Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never carries illustrations. Source: web v0.5.4; wizard variant from web v0.5.3. |
 | `queue-header` | implemented | `PriorityFilterTabs`, `QueueHeader` | Header of the queue pane: view title, count, action, filter bar and the empty text of each view. |
 | `reclassify-popover` | implemented | `ReclassifyPopover` | Correct the classification of a ticket. The correction is saved next to what the AI said, the ticket is marked "Corregido" and it counts as a review to measure Kairo's precision for that company. |
-| `section` | implemented | `GridBackground`, `Section`, `SectionBenefits`, `SectionHeader`, `SectionSteps` | Anatomy of a public web section and of its color fields (brand stages). Source: web v0.5.4 (`Landing-Definitiva`); the organic pattern comes from web v0.5.2. |
+| `section` | implemented | `ClosingButton`, `ColorField`, `GridBackground`, `Highlight`, `MascotNote`, `Section`, `SectionBenefits`, `SectionDots`, `SectionFeatures`, `SectionHeader`, `SectionResult`, `SectionSteps`, `SectionTiles` | Anatomy of a public web section and of its color fields (brand stages). Source: web v0.5.4 (`Landing-Definitiva`); the organic pattern comes from web v0.5.2. |
 | `shortcuts-dialog` | implemented | `ShortcutsDialog` | Replaced by command-palette in its Commands scope. Not used on any screen. |
 | `sidebar` | implemented | `Sidebar`, `SidebarBell` | First column of the app shell: brand, notifications, search, navigation, language and account. |
 | `sla-policy-card` | implemented | `SlaPolicyCard`, `SlaScale`, `formatSlaMinutes`, `isSlaOrderValid` | SLA policy of one priority in Settings › SLA by priority. |

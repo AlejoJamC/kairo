@@ -90,6 +90,7 @@ export * from "./plan-card";
 export * from "./pricing-table";
 export * from "./product-frame";
 export * from "./section";
+export * from "./persona-card";
 export * from "./top-nav";
 export * from "./window-chrome";
 export * from "./dock-badge";

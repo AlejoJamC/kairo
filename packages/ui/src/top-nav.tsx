@@ -52,7 +52,7 @@ function TopNav({ brand, links, current, language, signIn, cta, label, menu }: T
               paddingVertical={6}
               paddingHorizontal={10}
               borderRadius={6}
-              fontSize={14}
+              fontSize={15}
               textDecoration="none"
               color={link.id === current ? tokens['text.primary'] : tokens['text.secondary']}
               hoverStyle={{ backgroundColor: tokens['surface.hover'], color: tokens['text.primary'] }}
@@ -63,7 +63,7 @@ function TopNav({ brand, links, current, language, signIn, cta, label, menu }: T
         </Box>
         {!collapsed && language}
         {!collapsed && (
-          <Text tag="a" href={signIn.href} fontSize={14} textDecoration="none" color={tokens['text.secondary']} hoverStyle={{ color: tokens['text.primary'] }}>
+          <Text tag="a" href={signIn.href} fontSize={15} textDecoration="none" color={tokens['text.secondary']} hoverStyle={{ color: tokens['text.primary'] }}>
             {signIn.label}
           </Text>
         )}
