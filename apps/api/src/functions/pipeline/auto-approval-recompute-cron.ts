@@ -19,6 +19,7 @@ import { inngest } from "../../lib/inngest.js";
 import { supabase } from "../../lib/supabase.js";
 import { getFlag, getNumericFlag } from "@kairo/feature-flags";
 import { buildIntervalCronExpression } from "../../lib/cron-interval.js";
+import { isDisabledScheduledRun } from "../../lib/periodic-executions.js";
 import { computeTrustStatsByType, resolveAutoApprovalEnabled } from "@kairo/intelligence";
 import { TICKET_TYPES } from "@kairo/types";
 
@@ -66,7 +67,8 @@ export const autoApprovalRecomputeCron = inngest.createFunction(
     retries: 0,
     triggers: [{ cron: CRON_EXPRESSION }],
   },
-  async ({ step, logger }) => {
+  async ({ event, step, logger }) => {
+    if (isDisabledScheduledRun(event)) return { accountsUpdated: 0 };
     if (!getFlag("enable_auto_approval_recompute")) {
       logger.info("[auto-approval-recompute-cron] flag disabled — skipping tick");
       return { accountsUpdated: 0 };
