@@ -620,7 +620,7 @@ export const es: Translations = {
     noticeAfter: ".",
     tocLabel: "En esta página",
     tocNav: "Contenido",
-    summaryTitle: "EN POCAS PALABRAS",
+    summaryTitle: "En pocas palabras",
     summaryPoints: [
       "Kairo lee su bandeja para clasificar los tickets.",
       "Solo envía las respuestas que su equipo aprueba y los avisos automáticos que la empresa activa.",

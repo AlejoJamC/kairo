@@ -21,6 +21,12 @@ import {
   MentionChip,
   MentionMenu,
   PermissionList,
+  LegalItem,
+  LegalList,
+  LegalNotice,
+  LegalPage,
+  LegalSection,
+  LegalSummary,
   PlanCard,
   PricingTable,
   ProductFrame,
@@ -947,6 +953,37 @@ describe('Public web pieces', () => {
     expect(screen.getByRole('navigation', { name: 'Product' })).toBeTruthy()
     expect(screen.getByRole('navigation', { name: 'Legal' })).toBeTruthy()
     expect(screen.getByText('web 1.0')).toBeTruthy()
+  })
+
+  it('legal page names the current tab and links the table of contents to its sections', () => {
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+    const { container } = renderUi(
+      <LegalPage
+        tabs={[{ id: 'privacy', label: 'Privacy', href: '/privacy' }, { id: 'terms', label: 'Terms', href: '/terms' }]}
+        current="terms"
+        tabsLabel="Legal documents"
+        title="Terms"
+        updated="Last updated"
+        tocLabel="On this page"
+        tocNav="Contents"
+        toc={[{ id: 'a', title: 'First' }]}
+        lead={<LegalNotice>Accepted together.</LegalNotice>}
+      >
+        <LegalSection id="a" title="First">
+          <LegalList><LegalItem>One</LegalItem></LegalList>
+        </LegalSection>
+      </LegalPage>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Terms' })).toBeTruthy()
+    expect(container.querySelector('a[aria-current="page"]')?.textContent).toBe('Terms')
+    expect(container.querySelector('nav[aria-label="Contents"] a')?.getAttribute('href')).toBe('#a')
+    expect(container.querySelector('section#a')).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('LegalSummary lists its points', () => {
+    renderUi(<LegalSummary title="In short" points={['One', 'Two']} note="Not the full text." />)
+    expect(screen.getAllByRole('listitem').length).toBe(2)
   })
 
   it('PlanCard marks the recommended plan and lists inclusions', () => {

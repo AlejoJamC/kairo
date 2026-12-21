@@ -109,7 +109,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `ticket-heading` | implemented | `TicketHeading` | Head of the ticket content: subject, editable classification and SLA. |
 | `top-nav` | implemented | `AuthHeader`, `TopNav`, `WizardHeader` | Public web navigation bar (`.topnav`). Source: web v0.5.4. |
 
-## Templates (0 of 15 implemented)
+## Templates (1 of 15 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `invite` | specified | - | Invitation to join a workspace. Source: web v0.5.3, Invite. |
 | `knowledge` | specified | - | Knowledge of the workspace: what Kairo proposes to keep from support (business facts, policies, exceptions and articles) and what the company already published. |
 | `landing` | specified | - | Public landing page. Source: web v0.5.4 (`Landing-Definitiva`); organic pattern from web v0.5.2. |
-| `legal` | specified | - | Privacy and Terms pages. Source: web v0.5.3, Privacy and Terms. |
+| `legal` | implemented | `LegalItem`, `LegalLink`, `LegalList`, `LegalNotice`, `LegalPage`, `LegalParagraph`, `LegalSection`, `LegalSummary` | Privacy and Terms pages. Source: web v0.5.3, Privacy and Terms. |
 | `login` | specified | - | Sign-in page of the public web. Source: web v0.5.3, Login. |
 | `pricing` | specified | - | Pricing page. Source of the shape: web v0.5.3, Pricing. |
 | `set-password` | specified | - | Create or reset a password. Source: web v0.5.3, SetPassword. |
@@ -131,4 +131,4 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 
 ## Exports without a specification
 
-None.
+- `legal`

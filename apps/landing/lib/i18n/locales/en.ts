@@ -618,7 +618,7 @@ export const en = {
     noticeAfter: ".",
     tocLabel: "On this page",
     tocNav: "Contents",
-    summaryTitle: "IN SHORT",
+    summaryTitle: "In short",
     summaryPoints: [
       "Kairo reads your inbox to classify tickets.",
       "It only sends the replies your team approves and the automatic notices the company turns on.",

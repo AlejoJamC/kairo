@@ -25,6 +25,8 @@ type SectionProps = {
   paddingTop?: number
   paddingBottom?: number
   id?: string
+  /** Lets content such as a sticky column cross the section edge; a section clips by default. */
+  unclipped?: boolean
   children: ReactNode
 }
 
@@ -59,7 +61,7 @@ function GridBackground() {
   )
 }
 
-function Section({ surface = 'page', flat, narrow, first, grid, paddingTop, paddingBottom, id, children }: SectionProps) {
+function Section({ surface = 'page', flat, narrow, first, grid, paddingTop, paddingBottom, id, unclipped, children }: SectionProps) {
   const tablet = useMinWidth(720)
   return (
     <Box
@@ -72,7 +74,7 @@ function Section({ surface = 'page', flat, narrow, first, grid, paddingTop, padd
       borderTopWidth={first || flat ? 0 : 1}
       borderStyle="solid"
       borderTopColor={tokens['border.default']}
-      overflow="hidden"
+      overflow={unclipped ? 'visible' : 'hidden'}
       color={surface === 'orange' || surface === 'violet' || surface === 'blue' ? INK[surface] : undefined}
     >
       {grid && <GridBackground />}
