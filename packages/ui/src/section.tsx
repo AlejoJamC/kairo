@@ -5,6 +5,7 @@ import { Icon } from './icon'
 import { KairoCharacter } from './kairo-character'
 import { Box, Pressable, Text } from './layout'
 import { useMinWidth } from './lib/use-min-width'
+import { useFluidSize } from './lib/use-viewport-width'
 
 // Anatomy of a public web section: container, vertical rhythm, header and
 // alternating backgrounds. The grid background is decorative.
@@ -96,7 +97,8 @@ type SectionHeaderProps = {
 
 function SectionHeader({ eyebrow, title, body, level = 'h2', inverse, ink }: SectionHeaderProps) {
   const tablet = useMinWidth(720)
-  const desktop = useMinWidth(980)
+  const fluid = useFluidSize(32, 4, 56)
+  const size = tablet ? fluid : 29
   const color = ink ?? (inverse ? tokens['color.inverse-text'] : tokens['text.primary'])
   return (
     <Box display="flex" flexDirection="column" gap={20} marginBottom={tablet ? 32 : 24}>
@@ -105,7 +107,7 @@ function SectionHeader({ eyebrow, title, body, level = 'h2', inverse, ink }: Sec
           {eyebrow}
         </Text>
       )}
-      <Text tag={level} display="block" margin={0} fontSize={desktop ? 56 : tablet ? 40 : 32} fontWeight={600} letterSpacing={desktop ? -1.9 : -1.2} lineHeightRatio={1.05} color={color}>
+      <Text tag={level} display="block" margin={0} fontSize={size} fontWeight={600} letterSpacing={-size * 0.034} lineHeightRatio={tablet ? 1.05 : 1.08} color={color}>
         {title}
       </Text>
       {body && (
@@ -168,8 +170,7 @@ type SectionStepsProps = {
 /** Landing steps: one column per step, accent rule on top, title and text, no numbers. */
 function SectionSteps({ items }: SectionStepsProps) {
   const desktop = useMinWidth(980)
-  const tablet = useMinWidth(720)
-  const columns = desktop ? Math.min(items.length, 5) : tablet ? 2 : 1
+  const columns = desktop ? Math.min(items.length, 5) : 1
   return (
     <Box tag="ol" margin={0} padding={0} listStyle="none" grid gridTemplateColumns={`repeat(${columns}, minmax(0, 1fr))`} columnGap={32} rowGap={24}>
       {items.map((item) => (
@@ -249,6 +250,7 @@ type SectionFeaturesProps = { items: readonly { title: string; text: string; mar
 
 /** Feature list: a colored square marker, a 20px title and a body. */
 function SectionFeatures({ items }: SectionFeaturesProps) {
+  const tablet = useMinWidth(720)
   return (
     <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexDirection="column">
       {items.map((item) => (
@@ -256,7 +258,7 @@ function SectionFeatures({ items }: SectionFeaturesProps) {
           <Box aria-hidden width={16} height={16} borderRadius={4} flexShrink={0} marginTop={4} backgroundColor={MARKER[item.marker]} />
           <Box display="flex" flexDirection="column" gap={4}>
             <Text fontSize={20} fontWeight={600} letterSpacing={-0.24} color={tokens['text.primary']}>{item.title}</Text>
-            <Text fontSize={17} lineHeightRatio={1.6} color={tokens['text.primary']}>{item.text}</Text>
+            <Text fontSize={tablet ? 17 : 16} lineHeightRatio={1.6} color={tokens['text.primary']}>{item.text}</Text>
           </Box>
         </Box>
       ))}
@@ -269,9 +271,8 @@ type SectionTilesProps = { items: readonly { title: string; text: string; tone: 
 /** Implementation tiles: the first, wide one in blue; the optional ones in white. */
 function SectionTiles({ items }: SectionTilesProps) {
   const desktop = useMinWidth(980)
-  const tablet = useMinWidth(720)
   return (
-    <Box tag="ol" margin={0} padding={0} listStyle="none" grid gridTemplateColumns={desktop ? 'minmax(0, 2fr) repeat(4, minmax(0, 1fr))' : tablet ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)'} gap={12}>
+    <Box tag="ol" margin={0} padding={0} listStyle="none" grid gridTemplateColumns={desktop ? 'minmax(0, 2fr) repeat(4, minmax(0, 1fr))' : 'minmax(0, 1fr)'} gap={12}>
       {items.map((item, index) => {
         const first = index === 0
         const ink = item.tone === 'white' ? tokens['color.on-field'] : tokens['text.onAccent']
@@ -297,10 +298,15 @@ type SectionResultProps = {
 
 /** The result line: "El resultado:" in 600 followed by the sentence. */
 function SectionResult({ lead, children, mascot, maxWidth = 960 }: SectionResultProps) {
+  const tablet = useMinWidth(720)
   return (
     <Box display="flex" alignItems="center" gap={20} maxWidth={maxWidth}>
-      {mascot && <KairoCharacter size={64} />}
-      <Text tag="p" display="block" margin={0} fontSize={24} lineHeightRatio={1.35} letterSpacing={-0.36} color={tokens['text.primary']}>
+      {mascot && (
+        <Box flexShrink={0}>
+          <KairoCharacter size={64} />
+        </Box>
+      )}
+      <Text tag="p" display="block" margin={0} fontSize={tablet ? 24 : 19} lineHeightRatio={1.35} letterSpacing={-0.015 * (tablet ? 24 : 19)} color={tokens['text.primary']}>
         <Text fontWeight={600}>{lead}</Text> {children}
       </Text>
     </Box>
@@ -311,7 +317,9 @@ function SectionResult({ lead, children, mascot, maxWidth = 960 }: SectionResult
 function MascotNote({ lead, children }: { lead: string; children: string }) {
   return (
     <Box display="flex" alignItems="center" gap={18} paddingVertical={20} paddingHorizontal={24} borderRadius={22} backgroundColor={tokens['surface.page']} color={tokens['color.on-field']}>
-      <KairoCharacter size={68} />
+      <Box flexShrink={0}>
+        <KairoCharacter size={68} />
+      </Box>
       <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.5}>
         <Text fontWeight={600}>{lead}</Text> {children}
       </Text>
@@ -321,10 +329,29 @@ function MascotNote({ lead, children }: { lead: string; children: string }) {
 
 /** Closing button (`.ctab`): a 64px white pill with a violet circle and an arrow. */
 function ClosingButton({ children, onPress }: { children: string; onPress: () => void }) {
+  const tablet = useMinWidth(720)
   return (
-    <Pressable display="inline-flex" alignItems="center" gap={18} height={64} paddingLeft={28} paddingRight={10} borderRadius={999} backgroundColor={tokens['surface.page']} color={tokens['color.on-field']} fontSize={17} fontWeight={600} whiteSpace="nowrap" onPress={onPress}>
+    <Pressable
+      display="inline-flex"
+      alignItems="center"
+      justifyContent="space-between"
+      gap={tablet ? 18 : 12}
+      height={tablet ? 64 : undefined}
+      minHeight={tablet ? undefined : 60}
+      paddingVertical={tablet ? 0 : 8}
+      paddingLeft={tablet ? 28 : 22}
+      paddingRight={tablet ? 10 : 8}
+      borderRadius={999}
+      backgroundColor={tokens['surface.page']}
+      color={tokens['color.on-field']}
+      fontSize={tablet ? 17 : 16}
+      fontWeight={600}
+      whiteSpace={tablet ? 'nowrap' : 'normal'}
+      textAlign="left"
+      onPress={onPress}
+    >
       {children}
-      <Box aria-hidden display="inline-flex" alignItems="center" justifyContent="center" width={44} height={44} circle backgroundColor={tokens['color.accent-indigo']}>
+      <Box aria-hidden display="inline-flex" alignItems="center" justifyContent="center" width={44} height={44} circle flexShrink={0} backgroundColor={tokens['color.accent-indigo']}>
         <Icon name="arrow" size={16} color={tokens['text.onAccent']} />
       </Box>
     </Pressable>
