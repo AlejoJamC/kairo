@@ -8,7 +8,7 @@ import { UiRoot } from "./ui-root";
 export const metadata: Metadata = {
   title: "Kairo — Responder bien, no responder más",
   description:
-    "Kairo ordena el correo de soporte de tu empresa, aprende de tu negocio y te ayuda a responder bien. Empieza con Gmail.",
+    "Kairo ordena los canales por donde le escriben sus clientes, aprende de su negocio y le ayuda a responder bien. Empieza con Gmail.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

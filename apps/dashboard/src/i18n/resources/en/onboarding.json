@@ -10,7 +10,7 @@
   "industryPlaceholder": "Select an industry (optional)",
   "industryOther": "Other",
   "industryHint": "Kairo uses it to read your tickets the way your business does. If none fits, leave it empty or pick Other.",
-  "contextLabel": "What does your company do? (optional)",
+  "contextLabel": "What does your business do? (optional)",
   "contextPlaceholder": "A sentence or two about your products or services",
   "contextHint": "You can refine this later, and Kairo also learns about your business from your connected channels.",
   "skip": "Skip",

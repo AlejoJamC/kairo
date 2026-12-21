@@ -1,8 +1,9 @@
 # Kairo
 
 ## What is Kairo
-Kairo puts a company's support email in order, learns the business, and helps
-the team answer well. It connects to Gmail, classifies incoming emails, orders
+Kairo puts in order the channels through which customers write to a company,
+learns the business, and helps the team answer well. Today it connects to Gmail
+(WhatsApp is in development), classifies incoming emails, orders
 the inbox and keeps what the company learns while serving its customers. The
 AI proposes and a person decides.
 

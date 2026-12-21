@@ -49,7 +49,7 @@ bare id and strip it.
 - When a spec or task says "create X file" — verify it doesn't already exist first.
 
 ## Project
-Kairo puts a company's support email in order, learns the business, and helps the team answer well. Monorepo: dashboard (Vite+React19), landing (Next.js 15), api (Bun+Hono), mobile (Expo). See `PROJECT.md` for full architecture, conventions, and boundaries.
+Kairo puts in order the channels through which customers write to a company, learns the business, and helps the team answer well. Monorepo: dashboard (Vite+React19), landing (Next.js 15), api (Bun+Hono), mobile (Expo). See `PROJECT.md` for full architecture, conventions, and boundaries.
 
 ## ⛔ Environment files
 
@@ -65,6 +65,9 @@ Kairo puts a company's support email in order, learns the business, and helps th
 
 - **Kairo is not a CRM, a helpdesk add-on or a complement to Zendesk-style platforms.** Its customers have neither the time nor the interest to configure tools or pay someone to configure them: value must appear from the connected inbox with zero setup.
 - **The differentiator is unlocking each company's own business knowledge from its support.** Triage is the entry point, not the product.
+- **Kairo is multichannel.** Gmail is the channel built today and WhatsApp is in development. Describe Kairo by the customer channels it attends, never as a single support inbox and never as all of a company's communications.
+- **B2B first, one qualifier.** A customer is anyone with a channel through which their customers write that needs at least one person attending it constantly. Industry and company size never qualify or disqualify; the size that matters is the team attending the channel, and it has no ceiling. Custom corporate contracts and independent individuals (B2C) enter by the same rule. Never write copy, docs or defaults that tie Kairo to a company size, an industry or a seat ceiling.
+- **Two moments: buyer and operator.** The account owner buys and spends minutes in Kairo; the team attending the channel operates it all day. They are roles, not necessarily different people. The product and its palette are designed for the operator.
 - **BYOK is an optional per-account switch, off by default.** Kairo's own keys are the default; when an account turns BYOK on, its model costs reach it directly. Kairo only offers models from its evaluated pool. Never make BYOK mandatory or require per-account manual setup.
 - **The Vercel AI SDK is the agent framework that orchestrates the intelligence pipelines.** Each workflow runs as an SDK agent with shared tools (conversation and knowledge retrieval, typed judgments, embeddings, proposal writes); deterministic code resolves lookups, SLA, permissions, eligibility and transitions; Inngest provides durability and retries. Never propose demoting the SDK to a side role or replacing it.
 - **Onboarding is the first value premise.** When an inbox is connected, Tier 1 processes the most recent `FAST_PATH_SCAN_SIZE` emails, newest first, one after another. It is never a random sample.

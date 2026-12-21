@@ -2,7 +2,7 @@
   <img src="docs/assets/banner.png" alt="Kairo — answer well, not more" width="100%">
 </p>
 
-**Kairo puts a company's support email in order, learns the business, and helps the team answer well.** It starts with Gmail. The AI proposes and a person decides: Kairo acts alone only where it has proven it gets things right, and no reply it drafts goes out before someone has reviewed it.
+**Kairo puts in order the channels through which customers write to a company, learns the business, and helps the team answer well.** It starts with Gmail; WhatsApp is in development. It is built first for companies with a channel that needs constant human attention, whatever their industry or size. The AI proposes and a person decides: Kairo acts alone only where it has proven it gets things right, and no reply it drafts goes out before someone has reviewed it.
 
 [Website](https://dev.holakairo.com) · [What works today](docs/what-is-kairo.md) · [Español](docs/README.es.md)
 

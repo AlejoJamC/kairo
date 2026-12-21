@@ -216,7 +216,7 @@
     "error": "The review could not be saved.",
     "filters": "Proposals",
     "emptyPendingHint": "Every AI proposal has an answer.",
-    "emptyAutoApprovedHint": "No ticket reaches the auto-resolution threshold. Adjust it in Settings › Triage Engine."
+    "emptyAutoApprovedHint": "Kairo approves a ticket type on its own only once it has proven it gets that type right against your team's reviews."
   },
   "knowledgeView": {
     "title": "Knowledge",
@@ -284,7 +284,7 @@
     "add": "Add article",
     "loadError": "The articles could not be loaded.",
     "emptyTitle": "No articles yet",
-    "emptyDescription": "Kairo cites published articles when they pass the relevance threshold (0.80). Proposals appear here as it learns from your tickets.",
+    "emptyDescription": "Kairo cites published articles when they are relevant to the ticket. Proposals appear here as it learns from your tickets.",
     "noResults": "No article matches these filters."
   },
   "escalatedView": {
@@ -304,8 +304,8 @@
     "emailLabel": "Email",
     "phoneLabel": "Phone",
     "phonePlaceholder": "Enter your phone number",
-    "companyLabel": "Company Name",
-    "companyPlaceholder": "Enter your company name",
+    "companyLabel": "Organization",
+    "companyPlaceholder": "Name of your company or business",
     "saveButton": "Save Changes",
     "saving": "Saving...",
     "saveSuccess": "Profile updated successfully",
@@ -351,7 +351,7 @@
       "industryUnselected": "No industry selected",
       "industryOther": "Other",
       "businessContextLabel": "Business context (optional)",
-      "businessContextPlaceholder": "Describe what your company does",
+      "businessContextPlaceholder": "Describe what your business does",
       "ticketPrefixLabel": "Ticket prefix",
       "ticketPrefixPlaceholder": "ABC",
       "ticketPrefixMissing": "Please complete the ticket prefix. Until you do, tickets show only their number and outgoing emails carry no reference to match replies.",
@@ -388,7 +388,7 @@
     },
     "integrations": {
       "title": "Integrations",
-      "subtitle": "Connect the channels where your support arrives.",
+      "subtitle": "Connect the channels through which your customers write.",
       "configure": "Configure",
       "connect": "Connect",
       "requestAccess": "Request access",

@@ -30,7 +30,7 @@
     "editTitle": "Edit Client",
     "internalIdLabel": "Internal ID",
     "internalIdPlaceholder": "CLI-001",
-    "nameLabel": "Company Name",
+    "nameLabel": "Name",
     "namePlaceholder": "ACME Corp",
     "legalIdLabel": "Legal ID",
     "legalIdPlaceholder": "TAX-123456",
@@ -49,7 +49,7 @@
     "saveButton": "Save",
     "savingButton": "Saving...",
     "cancelButton": "Cancel",
-    "requiredError": "Internal ID and Company Name are required",
+    "requiredError": "Internal ID and Name are required",
     "saveError": "Failed to save client. Please try again.",
     "duplicateIdError": "A client with this Internal ID already exists",
     "removePerson": "Remove contact person"
