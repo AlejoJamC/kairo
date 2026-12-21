@@ -26,8 +26,17 @@ import {
   ProductFrame,
   ProgressSteps,
   ReasoningSteps,
+  ClosingButton,
+  ColorField,
+  Highlight,
+  MascotNote,
+  PersonaCard,
   Section,
   SectionBenefits,
+  SectionDots,
+  SectionFeatures,
+  SectionResult,
+  SectionTiles,
   SectionHeader,
   SectionSteps,
   SiteFooter,
@@ -895,6 +904,31 @@ describe('Public web pieces', () => {
     expect(screen.getByText('You')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Fast' })).toBeTruthy()
     expect(screen.getAllByRole('listitem').length).toBe(3)
+  })
+
+  it('landing blocks render their content and name the product pieces', () => {
+    const press = vi.fn()
+    renderUi(
+      <>
+        <Highlight>understands</Highlight>
+        <ColorField field="lilac" label="Inbox on a phone" />
+        <SectionDots items={['One', 'Two']} />
+        <SectionFeatures items={[{ title: 'Triage', text: 'P1 to P3.', marker: 'orange' }]} />
+        <SectionTiles items={[{ title: 'Connect', text: 'Starts here.', tone: 'blue' }, { title: 'Settings', text: 'Optional.', tone: 'white' }]} />
+        <SectionResult lead="The result:">more control.</SectionResult>
+        <MascotNote lead="More than email.">Useful information.</MascotNote>
+        <ClosingButton onPress={press}>Request a demo</ClosingButton>
+        <PersonaCard title="The buyer" items={[{ term: 'What they do', detail: 'Signs up.' }]} />
+      </>,
+    )
+    expect(screen.getByText('understands')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Inbox on a phone' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'The buyer' })).toBeTruthy()
+    expect(screen.getByText('What they do').tagName).toBe('DT')
+    expect(screen.getByText('Signs up.').tagName).toBe('DD')
+    fireEvent.click(screen.getByText('Request a demo'))
+    expect(press).toHaveBeenCalled()
+    expect(screen.getAllByRole('listitem').length).toBe(5)
   })
 
   it('SiteFooter has one navigation landmark per column', () => {

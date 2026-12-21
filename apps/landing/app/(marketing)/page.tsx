@@ -1,333 +1,255 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   Box,
   Button,
-  Callout,
-  Chip,
-  DraftCard,
+  ClosingButton,
+  Highlight,
   Icon,
-  NoteCard,
-  PermissionList,
+  KairoCharacter,
+  MascotNote,
+  PersonaCard,
   Section,
   SectionBenefits,
+  SectionDots,
+  SectionFeatures,
   SectionHeader,
+  SectionResult,
   SectionSteps,
-  SlaIndicator,
-  SourceList,
+  SectionTiles,
   Text,
-  TicketRow,
+  Avatar,
 } from "@kairo/ui";
 import { useTranslation } from "@/lib/i18n";
 import { AppLink } from "@/components/app-link";
-import { HeroCockpit } from "@/components/hero-cockpit";
+import { HeroStage } from "@/components/home/hero-stage";
+import { InboxPhone } from "@/components/home/inbox-phone";
+import { TicketField, TriageFrame } from "@/components/home/product-frames";
 import { useMinWidth } from "@/lib/hooks/useMinWidth";
-import { QueueList } from "@/components/queue-list";
 
-const noop = () => {};
+const FEATURE_MARKERS = ["orange", "yellow", "violet", "blue", "yellow", "ink"] as const;
+const TEAM_AVATARS = ["LM", "JR", "AC", "SP"] as const;
 
-function Para({ children, strong, marginBottom = 16 }: { children: ReactNode; strong?: boolean; marginBottom?: number }) {
+/** A title with one highlighted run, as the landing writes every heading. */
+function Title({ before, highlight, after, tone }: { before: string; highlight: string; after?: string; tone?: "accent" | "white" | "orange" }) {
   return (
-    <Text tag="p" display="block" fontSize={16} fontWeight={strong ? 600 : 400} color={strong ? "var(--kairo-color-text)" : "var(--kairo-color-muted)"} lineHeightRatio={1.65} marginTop={0} marginHorizontal={0} marginBottom={marginBottom} maxWidth={640}>
-      {children}
-    </Text>
+    <>
+      {before} <Highlight tone={tone}>{highlight}</Highlight>
+      {after ? ` ${after}` : ""}
+    </>
   );
 }
-
-function Panel({ children }: { children: ReactNode }) {
-  return (
-    <Box backgroundColor="var(--kairo-color-surface)" borderWidth={1} borderStyle="solid" borderColor="var(--kairo-color-line)" borderRadius={12} padding={16}>
-      {children}
-    </Box>
-  );
-}
-
-function Label({ children }: { children: ReactNode }) {
-  return (
-    <Text font="mono" fontSize={10} color="var(--kairo-color-faint)" textTransform="uppercase" letterSpacing={0.5}>
-      {children}
-    </Text>
-  );
-}
-
-function Cards({ items }: { items: readonly { title: string; text: string }[] }) {
-  return (
-    <Box marginBottom={32}>
-      <SectionBenefits items={items} />
-    </Box>
-  );
-}
-
-const PRIORITIES = ["P1", "P1", "P2", "P3"] as const;
-const SLA_STATUS = ["overdue", "escalating", "atRisk", "onTime"] as const;
 
 export default function HomePage() {
   const { t } = useTranslation();
   const router = useRouter();
-  const l = t.landing;
-  const d = l.demo;
-  const tablet = useMinWidth(720, true);
+  const h = t.home;
   const desktop = useMinWidth(980, true);
-  const goToWizard = () => router.push("/wizard");
+  const goToDemo = () => router.push("/wizard");
   const goToHow = () => document.getElementById("como")?.scrollIntoView({ behavior: "smooth" });
-
-  const channels = ["Gmail", "WhatsApp", "Instagram", "Telegram", "Slack"];
+  const columns = (wide: string) => (desktop ? wide : "minmax(0, 1fr)");
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <Section first grid>
-        <Text tag="h1" display="block" fontSize={desktop ? 76 : tablet ? 56 : 38} lineHeightRatio={1.06} letterSpacing={desktop ? -2.66 : tablet ? -1.8 : -1.1} fontWeight={600} marginTop={0} marginHorizontal={0} marginBottom={22} maxWidth={1000} font="display" color="var(--kairo-color-text)">
-          {l.heroTitle}
-        </Text>
-        <Text tag="p" display="block" fontSize={tablet ? 19 : 17} color="var(--kairo-color-muted)" maxWidth={640} lineHeightRatio={1.55} marginTop={0} marginHorizontal={0} marginBottom={28}>
-          {l.heroSubtitle}
-        </Text>
-        <Box display="flex" flexDirection={tablet ? "row" : "column"} alignItems={tablet ? "center" : "stretch"} gap={12} marginBottom={24}>
-          <Button variant="primary" size="webLg" iconEnd={<Icon name="right" size={16} color="var(--kairo-color-on-accent)" />} onPress={goToWizard}>
-            {l.heroCta}
-          </Button>
-          <Button variant="ghost" size="webLg" iconEnd={<Icon name="right" size={14} />} onPress={goToHow}>
-            {l.heroCtaSecondary}
-          </Button>
-        </Box>
-        <Text tag="div" display="flex" flexDirection={tablet ? "row" : "column"} flexWrap="wrap" gap={tablet ? 24 : 8} font="mono" fontSize={11} color="var(--kairo-color-faint)">
-          <span>✓ {l.heroTrust1}</span>
-          <span>✓ {l.heroTrust2}</span>
-          <span>✓ {l.heroTrust3}</span>
-        </Text>
-        <Box marginTop={tablet ? 64 : 40}>
-          <HeroCockpit />
+      {/* Hero */}
+      <Section surface="sidebar" flat paddingTop={40} paddingBottom={48}>
+        <Box grid gridTemplateColumns={columns("minmax(0, 1.5fr) minmax(0, 1fr)")} gap={56} alignItems="center">
+          <Box display="flex" flexDirection="column" alignItems="flex-start" gap={20}>
+            <Text tag="h1" display="block" margin={0} fontSize={desktop ? 56 : 40} fontWeight={600} lineHeightRatio={1} letterSpacing={desktop ? -2.4 : -1.6}>
+              {h.heroTitleBefore} <Highlight>{h.heroTitleHighlight}</Highlight> {h.heroTitleAfter}
+            </Text>
+            <Text tag="p" display="block" margin={0} maxWidth={560} fontSize={20} lineHeightRatio={1.5}>{h.heroLead}</Text>
+            <Text tag="p" display="block" margin={0} fontSize={20} fontWeight={600} lineHeightRatio={1.4} letterSpacing={-0.24}>{h.heroTagline}</Text>
+            <Box display="flex" flexWrap="wrap" alignItems="center" gap={10}>
+              <Button variant="primary" size="webLg" iconEnd={<Icon name="arrow" size={14} color="var(--kairo-color-on-accent)" />} onPress={goToDemo}>
+                {h.heroCta}
+              </Button>
+              <Button variant="white" size="webLg" onPress={goToHow}>{h.heroCtaSecondary}</Button>
+            </Box>
+          </Box>
+          <HeroStage />
         </Box>
       </Section>
 
-      {/* ── Channels ─────────────────────────────────────────────────────── */}
-      <Box tag="section" id="canales" paddingVertical={tablet ? 40 : 32} borderTopWidth={1} borderStyle="solid" borderTopColor="var(--kairo-color-line)">
-        <Box maxWidth={1200} marginHorizontal="auto" paddingHorizontal={tablet ? 32 : 16}>
-          <Text tag="p" display="block" fontSize={16} fontWeight={600} marginTop={0} marginHorizontal={0} marginBottom={16}>
-            {l.channelsLead}
-          </Text>
-          <Box tag="ul" display="flex" gap={8} flexWrap="wrap" margin={0} padding={0} listStyle="none">
-            {channels.map((name, index) => (
-              <Box tag="li" key={name}>
-                <Chip mono tone={index === 0 ? "accent" : "neutral"}>
-                  {`${name} · ${index === 0 ? l.channelAvailable : l.channelSoon}`}
-                </Chip>
+      {/* Channels */}
+      <Section surface="sidebar" flat paddingTop={8} paddingBottom={40}>
+        <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={16}>
+          <Text tag="p" display="block" margin={0} flexGrow={1} flexBasis={420} fontSize={17} lineHeightRatio={1.5}>{h.channelsLead}</Text>
+          <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexWrap="wrap" gap={8}>
+            {[
+              { name: h.channelEmail, state: h.channelAvailable, dot: "var(--kairo-color-ok)", ink: "var(--kairo-color-ok-ink)" },
+              { name: h.channelWhatsApp, state: h.channelSoon, dot: "var(--kairo-color-line-strong)", ink: "var(--kairo-color-muted)" },
+            ].map((channel) => (
+              <Box tag="li" key={channel.name} display="flex" alignItems="center" gap={8} height={32} paddingHorizontal={14} borderRadius={999} backgroundColor="var(--kairo-surface-page)" fontSize={15}>
+                <Box aria-hidden width={8} height={8} circle backgroundColor={channel.dot} />
+                <Text>{channel.name} · <Text color={channel.ink}>{channel.state}</Text></Text>
               </Box>
             ))}
           </Box>
         </Box>
-      </Box>
-
-      {/* ── The problem ──────────────────────────────────────────────────── */}
-      <Section surface="sidebar" narrow>
-        <SectionHeader eyebrow={l.problemEyebrow} title={l.problemTitle} />
-        <Para>{l.problemP1}</Para>
-        <Para>{l.problemP2}</Para>
-        <Para marginBottom={0}>{l.problemP3}</Para>
       </Section>
 
-      {/* ── 01 How it works ──────────────────────────────────────────────── */}
-      <Section id="como">
-        <SectionHeader eyebrow={l.howEyebrow} title={l.howTitle} body={l.howBody} />
-        <SectionSteps
-          items={l.howSteps.map((step, index) => ({
-            title: step.title,
-            text: step.text,
-            chip: index === 3 ? l.howWhoYou : l.howWhoKairo,
-          }))}
+      {/* The problem */}
+      <Section id="problema" flat>
+        <Box display="flex" flexDirection="column" gap={32}>
+          <SectionHeader title={<Title before={h.problemTitleBefore} highlight={h.problemTitleHighlight} />} body={h.problemBody} />
+          <Box grid gridTemplateColumns={columns("minmax(0, 0.8fr) minmax(0, 1.2fr)")} gap={48} alignItems="center">
+            <InboxPhone />
+            <Box display="flex" flexDirection="column" gap={20}>
+              <Text tag="h3" display="block" margin={0} fontSize={20} fontWeight={600} letterSpacing={-0.24} lineHeightRatio={1.3}>{h.problemQuestion}</Text>
+              <SectionDots items={h.problemList} />
+            </Box>
+          </Box>
+          <SectionResult lead={h.resultLead}>{h.problemResult}</SectionResult>
+        </Box>
+      </Section>
+
+      {/* Meet Kairo */}
+      <Section id="producto" surface="orange" flat>
+        <Box grid gridTemplateColumns={columns("minmax(0, 0.9fr) minmax(0, 1.1fr)")} gap={56} alignItems="center">
+          <Box display="flex" flexDirection="column" gap={22}>
+            <Text tag="h2" display="block" margin={0} fontSize={desktop ? 112 : 64} fontWeight={600} lineHeightRatio={0.95} letterSpacing={desktop ? -5.6 : -3.2}>{h.productTitle}</Text>
+            <Text tag="p" display="block" margin={0} maxWidth={520} fontSize={24} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.43}>{h.productSubtitle}</Text>
+            <Text tag="p" display="block" margin={0} maxWidth={540} fontSize={17} lineHeightRatio={1.6}>{h.productBody}</Text>
+            <Text tag="h3" display="block" margin={0} marginTop={8} fontSize={20} fontWeight={600} letterSpacing={-0.2}>{h.productListTitle}</Text>
+            <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexDirection="column" gap={10}>
+              {h.productList.map((item) => (
+                <Text key={item} tag="li" display="block" fontSize={17} fontWeight={600} lineHeightRatio={1.4}>{item}</Text>
+              ))}
+            </Box>
+          </Box>
+          <Box display="flex" flexDirection="column" gap={24} minWidth={0}>
+            <TriageFrame />
+            <MascotNote lead={h.productNoteLead}>{h.productNote}</MascotNote>
+          </Box>
+        </Box>
+      </Section>
+
+      {/* How it works */}
+      <Section id="como" surface="sidebar" flat>
+        <Box display="flex" flexDirection="column" gap={28}>
+          <SectionHeader title={<Title before={h.howTitleBefore} highlight={h.howTitleHighlight} />} />
+          <SectionSteps
+            items={h.howSteps.map((step) => ({ title: step.title, text: step.text }))}
+          />
+          <SectionResult lead={h.resultLead} mascot maxWidth={1000}>{h.howResult}</SectionResult>
+        </Box>
+      </Section>
+
+      {/* Features */}
+      <Section id="funciones" flat>
+        <Box display="flex" flexDirection="column" gap={28}>
+          <SectionHeader title={<Title before={h.featuresTitleBefore} highlight={h.featuresTitleHighlight} />} />
+          <Box grid gridTemplateColumns={columns("minmax(0, 1.45fr) minmax(0, 1fr)")} gap={48} alignItems="center">
+            <TicketField />
+            <SectionFeatures items={h.features.map((item, index) => ({ ...item, marker: FEATURE_MARKERS[index] }))} />
+          </Box>
+        </Box>
+      </Section>
+
+      {/* Benefits */}
+      <Section id="beneficios" surface="violet" flat>
+        <SectionHeader
+          ink="var(--kairo-color-on-accent)"
+          title={<Title before={h.benefitsTitleBefore} highlight={h.benefitsTitleHighlight} after={h.benefitsTitleAfter} tone="orange" />}
+          body={h.benefitsBody}
         />
-      </Section>
-
-      {/* ── 02 Sort ──────────────────────────────────────────────────────── */}
-      <Section surface="sidebar">
-        <SectionHeader eyebrow={l.sortEyebrow} title={l.sortTitle} body={l.sortBody} />
-        <Cards items={l.sortCards} />
-        <Box maxWidth={720} marginBottom={24}>
-          <Panel>
-            <QueueList label={d.sortList}>
-              {d.sortRows.map((row, index) => (
-                <TicketRow
-                  key={row.subject}
-                  code={`KAI-0${921 - index}`}
-                  subject={row.subject}
-                  priority={PRIORITIES[index]}
-                  escalated={index === 1}
-                  age={["2m", "4m", "11m", "23m"][index]}
-                  sentiment={index < 2 ? "frustrated" : index === 2 ? "neutral" : "positive"}
-                  sentimentLabel={d.sentiment[index < 2 ? "frustrated" : index === 2 ? "neutral" : "positive"]}
-                  sender={row.sender}
-                  sla={<SlaIndicator variant="compact" time={row.sla} title={row.slaTitle} status={SLA_STATUS[index]} />}
-                  footer={
-                    <Text font="mono" fontSize={10.5} color="var(--kairo-color-faint)">
-                      {d.ownerLabel} · {row.owner}
-                    </Text>
-                  }
-                  onPress={noop}
-                  ariaLabel={row.subject}
-                />
-              ))}
-            </QueueList>
-          </Panel>
-        </Box>
-        <Para marginBottom={0}>{l.sortClosing}</Para>
-      </Section>
-
-      {/* ── 03 Knows your business ───────────────────────────────────────── */}
-      <Section>
-        <SectionHeader eyebrow={l.knowEyebrow} title={l.knowTitle} body={l.knowBody} />
-        <Cards items={l.knowCards} />
-        <Box grid gridTemplateColumns={desktop ? "1fr 1fr" : "minmax(0, 1fr)"} gap={16} marginBottom={16}>
-          <Panel>
-            <Label>{d.knowledgeTitle}</Label>
-            <Box marginTop={12} display="flex" flexDirection="column" gap={14}>
-              {d.knowledgeDrafts.map((draft) => (
-                <Box key={draft.title}>
-                  <Text tag="div" display="block" fontSize={14} fontWeight={600}>{draft.title}</Text>
-                  <Text tag="div" display="block" font="mono" fontSize={11} color="var(--kairo-color-faint)" marginTop={2}>{draft.origin}</Text>
-                  <Box display="flex" gap={8} marginTop={8}>
-                    <Button size="sm" variant="primary" onPress={noop}>{d.knowledgePublish}</Button>
-                    <Button size="sm" onPress={noop}>{d.knowledgeEdit}</Button>
-                    <Button size="sm" variant="ghost" onPress={noop}>{d.knowledgeDiscard}</Button>
-                  </Box>
-                </Box>
-              ))}
-            </Box>
-          </Panel>
-          <Panel>
-            <SourceList
-              stacked={!tablet}
-              title={d.similarOnlyTitle}
-              items={d.similar.map((item, index) => ({ id: String(index), kind: "similar" as const, code: ["KAI-0892", "KAI-0814", "KAI-0701"][index], title: item.title, meta: item.outcome, metaTone: "ok" as const }))}
-            />
-          </Panel>
-        </Box>
-        <Box maxWidth={720} marginBottom={24}>
-          <Panel>
-            <Box display="flex" justifyContent="space-between" alignItems="center" marginBottom={8}>
-              <Label>{d.historyTitle}</Label>
-              <Chip mono>{d.historySample}</Chip>
-            </Box>
-            <Box grid gridTemplateColumns="1fr 1fr 1.4fr" gap={12} paddingVertical={8}>
-              <Label>{d.historyCols.type}</Label>
-              <Label>{d.historyCols.hits}</Label>
-              <Label>{d.historyCols.mode}</Label>
-            </Box>
-            {d.historyRows.map((row) => (
-              <Box key={row.type} grid gridTemplateColumns="1fr 1fr 1.4fr" gap={12} paddingVertical={10} borderTopWidth={1} borderStyle="solid" borderTopColor="var(--kairo-color-line)">
-                <Text fontSize={14} fontWeight={500}>{row.type}</Text>
-                <Text font="mono" fontSize={13}>{row.hits}</Text>
-                <Text fontSize={13} color={row.auto ? "var(--kairo-color-ok-ink)" : "var(--kairo-color-muted)"}>{row.auto ? d.modeAuto : d.modeAsk}</Text>
-              </Box>
-            ))}
-          </Panel>
-        </Box>
-        <Para marginBottom={0}>{l.knowClosing}</Para>
-      </Section>
-
-      {/* ── 04 Replies ───────────────────────────────────────────────────── */}
-      <Section surface="sidebar">
-        <SectionHeader eyebrow={l.replyEyebrow} title={l.replyTitle} />
-        <Para>{l.replyP1}</Para>
-        <Para>{l.replyP2}</Para>
-        <Para strong>{l.replyP3}</Para>
-        <Para marginBottom={32}>{l.replyP4}</Para>
-        <Box grid gridTemplateColumns={desktop ? "3fr 2fr" : "minmax(0, 1fr)"} gap={16}>
-          <DraftCard
-            variant="web"
-            badge={d.draftBadge}
-            heading={d.draftSource}
-            body={d.draftBody}
-            actions={
-              <>
-                <Button size="sm" variant="ghost" icon={<Icon name="refresh" size={11} />} onPress={noop}>{d.draftRegen}</Button>
-                <Button size="sm" icon={<Icon name="pen" size={12} />} onPress={noop}>{d.draftEdit}</Button>
-                <Button size="sm" variant="primary" iconEnd={<Icon name="send" size={12} color="var(--kairo-color-on-accent)" />} onPress={noop}>{d.draftSend}</Button>
-              </>
-            }
-          />
-          <Box display="flex" flexDirection="column" gap={10}>
-            <Callout tone="note" icon={<Icon name="info" size={12} />}>{d.missingNotice}</Callout>
-            <DraftCard
-              variant="web"
-              badge={d.draftBadge}
-              heading={d.missingHeading}
-              body={d.missingBody}
-              actions={<Button size="sm" icon={<Icon name="pen" size={12} />} onPress={noop}>{d.draftEdit}</Button>}
-            />
-          </Box>
+        <Box marginTop={16}>
+          <SectionBenefits inverse items={h.benefits} />
         </Box>
       </Section>
 
-      {/* ── 05 Your team ─────────────────────────────────────────────────── */}
-      <Section>
-        <SectionHeader eyebrow={l.teamEyebrow} title={l.teamTitle} body={l.teamBody} />
-        <Cards items={l.teamCards} />
-        <Box maxWidth={520}>
-          <Text tag="div" display="block" font="mono" fontSize={11} color="var(--kairo-color-faint)" textTransform="uppercase" letterSpacing={0.5} marginBottom={8}>
-            {l.teamNoteCaption}
-          </Text>
-          <NoteCard
-            author={d.teamNoteAuthor}
-            authorName={d.teamNoteAuthor}
-            seed="valentina"
-            time={d.teamNoteTime}
-            badge={<Text font="mono" fontSize={9.5}>{l.teamNoteBadge}</Text>}
-          >
-            {d.teamNoteText}
-          </NoteCard>
-          <Para marginBottom={0}>
-            <Text tag="span" fontSize={13} color="var(--kairo-color-faint)">{l.teamNoteRule}</Text>
-          </Para>
+      {/* Who it is for */}
+      <Section id="para-quien" flat>
+        <SectionHeader title={<Title before={h.audienceTitleBefore} highlight={h.audienceTitleHighlight} />} body={h.audienceBody} />
+        <Box grid gridTemplateColumns={columns("repeat(2, minmax(0, 1fr))")} gap={16} marginBottom={28}>
+          {h.personas.map((persona, index) => (
+            <PersonaCard key={persona.title} title={persona.title} items={persona.items} inverted={index === 1} />
+          ))}
         </Box>
-      </Section>
-
-      {/* ── 06 Your data ─────────────────────────────────────────────────── */}
-      <Section id="datos" surface="sidebar">
-        <SectionHeader eyebrow={l.dataEyebrow} title={l.dataTitle} body={l.dataBody} />
-        <Box grid gridTemplateColumns={desktop ? "3fr 2fr" : "minmax(0, 1fr)"} gap={32}>
-          <Box>
-            {l.dataRows.map((row, index) => (
-              <Box key={row.title} grid gridTemplateColumns={tablet ? "200px 1fr" : "minmax(0, 1fr)"} gap={tablet ? 16 : 4} paddingVertical={12} borderTopWidth={index === 0 ? 1 : 0} borderBottomWidth={1} borderStyle="solid" borderTopColor="var(--kairo-color-line)" borderBottomColor="var(--kairo-color-line)">
-                <Text fontSize={14} fontWeight={600}>{row.title}</Text>
-                <Text fontSize={14} color="var(--kairo-color-muted)">{row.text}</Text>
-              </Box>
-            ))}
-            <Box marginTop={20}>
-              <AppLink href="/privacy" fontSize={14} color="var(--kairo-color-accent-ink)">
-                {l.dataPrivacyLink}
-              </AppLink>
-            </Box>
-          </Box>
-          <PermissionList
-            label={l.dataPermsTitle}
-            provider="Gmail"
-            requirementLabels={{ required: t.wizard.ruleRequired, optional: t.wizard.ruleOptional }}
-            onChange={noop}
-            items={[
-              { id: "read", name: t.wizard.permReadName, required: true, checked: true },
-              { id: "send", name: l.dataPermSend, required: true, checked: true },
-            ]}
-          />
-        </Box>
-      </Section>
-
-      {/* ── Closing ──────────────────────────────────────────────────────── */}
-      <Section surface="inverse" grid>
-        <SectionHeader level="h2" title={l.ctaTitle} body={l.ctaBody} inverse />
-        <Box display="flex" flexDirection={tablet ? "row" : "column"} gap={12} marginBottom={20}>
-          <Button variant="primary" size="webLg" iconEnd={<Icon name="right" size={16} color="var(--kairo-color-on-accent)" />} onPress={goToWizard}>
-            {l.ctaPrimary}
-          </Button>
-          <Button size="webLg" onPress={() => router.push("/pricing")}>
-            {l.ctaSecondary}
-          </Button>
-        </Box>
-        <Text tag="p" display="block" margin={0} fontSize={14} color="var(--kairo-color-inverse-faint)">
-          {l.ctaNote}
+        <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.6}>
+          {h.audienceChannels}{" "}
+          {h.audienceAddresses.map((address, index) => (
+            <Text key={address} fontWeight={600}>{address}{index < h.audienceAddresses.length - 1 ? ", " : " "}</Text>
+          ))}
+          <Text color="var(--kairo-color-muted)">{h.audienceExamples}</Text>
         </Text>
+      </Section>
+
+      {/* Rollout */}
+      <Section id="implementacion" surface="sidebar" flat>
+        <Box display="flex" flexDirection="column" gap={32}>
+          <SectionHeader title={<Title before={h.rolloutTitleBefore} highlight={h.rolloutTitleHighlight} after={h.rolloutTitleAfter} />} body={h.rolloutBody} />
+          <Text tag="h3" display="block" margin={0} fontSize={20} fontWeight={600} letterSpacing={-0.24}>{h.rolloutQuestion}</Text>
+          <SectionTiles items={h.rolloutTiles.map((tile) => ({ ...tile, tone: tile.tone as "blue" | "violet" | "white" }))} />
+          <Box grid gridTemplateColumns={columns("minmax(0, 1fr) minmax(0, 1.15fr)")} columnGap={56} rowGap={32} alignItems="center">
+            <Box display="flex" flexDirection="column" gap={12}>
+              <Text tag="h3" display="block" margin={0} fontSize={24} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.43}>{h.growthTitle}</Text>
+              <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.6}>{h.growthBody}</Text>
+            </Box>
+            <Box role="img" aria-label={h.growthLabel} display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-around" gap={24} paddingVertical={40} paddingHorizontal={32} borderRadius={28} backgroundColor="var(--kairo-surface-hover)">
+              <Box display="flex" flexDirection="column" alignItems="center" gap={14}>
+                <Avatar name="LM" seed="LM" size={60} />
+                <Text fontSize={17} fontWeight={600}>{h.growthOne}</Text>
+              </Box>
+              <Box aria-hidden display="inline-flex" alignItems="center" justifyContent="center" width={46} height={46} circle backgroundColor="var(--kairo-color-text)">
+                <Icon name="arrow" size={16} color="var(--kairo-surface-page)" />
+              </Box>
+              <Box display="flex" flexDirection="column" alignItems="center" gap={14}>
+                <Box display="flex">
+                  {TEAM_AVATARS.map((initials, index) => (
+                    <Box key={initials} marginLeft={index === 0 ? 0 : -12} borderRadius={999} borderWidth={3} borderStyle="solid" borderColor="var(--kairo-surface-hover)">
+                      <Avatar name={initials} seed={initials} size={60} />
+                    </Box>
+                  ))}
+                </Box>
+                <Text fontSize={17} fontWeight={600}>{h.growthTeam}</Text>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
+      </Section>
+
+      {/* Security */}
+      <Section id="seguridad" flat>
+        <Box grid gridTemplateColumns={columns("minmax(0, 1.15fr) minmax(0, 1fr)")} gap={56}>
+          <Box display="flex" flexDirection="column" gap={18}>
+            <Text tag="h2" display="block" margin={0} fontSize={desktop ? 56 : 36} fontWeight={600} lineHeightRatio={1.05} letterSpacing={desktop ? -1.9 : -1.2}>{h.securityTitle}</Text>
+            <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.6}>{h.securityBody}</Text>
+            <AppLink href="/privacy" fontSize={17} color="var(--kairo-color-accent-ink)">{h.securityLink}</AppLink>
+          </Box>
+          <Box tag="ul" margin={0} padding={0} paddingTop={12} listStyle="none" grid gridTemplateColumns="repeat(2, minmax(0, 1fr))" columnGap={40} rowGap={32} alignContent="start">
+            {h.security.map((item) => (
+              <Box tag="li" key={item.title} display="flex" flexDirection="column" gap={6}>
+                <Text fontSize={20} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.24}>{item.title}</Text>
+                <Text fontSize={17} lineHeightRatio={1.55}>{item.text}</Text>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </Section>
+
+      {/* Closing */}
+      <Section id="contacto" surface="blue" flat>
+        <Box grid gridTemplateColumns={columns("minmax(0, 1.8fr) minmax(0, 1fr)")} gap={48} alignItems="center">
+          <Box display="flex" flexDirection="column" alignItems="flex-start" gap={18}>
+            <Text tag="h2" display="block" margin={0} fontSize={desktop ? 56 : 40} fontWeight={600} lineHeightRatio={1} letterSpacing={desktop ? -2.4 : -1.6}>
+              <Title before={h.ctaTitleBefore} highlight={h.ctaTitleHighlight} tone="white" />
+            </Text>
+            <Text tag="p" display="block" margin={0} maxWidth={600} fontSize={20} lineHeightRatio={1.5}>{h.ctaLead}</Text>
+            <Text tag="p" display="block" margin={0} fontSize={17} fontWeight={600}>{h.ctaSentence}</Text>
+            <Box display="flex" flexWrap="wrap" alignItems="center" gap={24}>
+              <ClosingButton onPress={goToDemo}>{h.ctaButton}</ClosingButton>
+              <Text maxWidth={340} fontSize={15} lineHeightRatio={1.5}>{h.ctaNote}</Text>
+            </Box>
+          </Box>
+          {desktop && (
+            <Box display="flex" justifyContent="center">
+              <KairoCharacter size={400} />
+            </Box>
+          )}
+        </Box>
       </Section>
     </>
   );
