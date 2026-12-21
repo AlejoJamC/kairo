@@ -8,7 +8,7 @@
 
 ## In short
 
-Kairo puts a company's support email in order, learns the business, and helps the team answer well.
+Kairo puts in order the channels through which customers write to a company, learns the business, and helps the team answer well. Today the channel is Gmail email; WhatsApp is in development and the product is built for several channels.
 
 The company connects its Gmail inbox. Kairo reads every email that arrives, sets aside what is not a matter to attend to, and turns the rest into **tickets**. For each ticket it says what kind of matter it is, how serious it is, how much time there is to act, and what mood the customer is writing in. With that it orders the inbox, so whoever opens it knows where to start.
 
@@ -33,11 +33,23 @@ Kairo puts that work in one place, gives it an order, and keeps what was learned
 
 ## Who it is for
 
-Small and medium companies that serve their customers by email, starting in Colombia. It works the same at three moments in the life of one company:
+Kairo is first of all a product for companies (B2B), starting in Colombia. One rule decides who is a customer: there is a channel through which their customers write (support, warranties, complaints, contact) and that channel needs at least one person attending it constantly.
 
-- **The owner who answers alone.** Every ticket comes to them, already in order.
-- **The small team.** Each person signs in with their own user, and tickets are shared out in turns.
-- **The team with a support lead.** Whoever answers for the service sees what is on time and what is slipping.
+- **Industry and company size do not matter.** Kairo classifies by what the sender asks for, not by sector. A company of ten employees and one of ten thousand count the same if they have that channel.
+- **The size that matters is the team attending the channel**, and it has no ceiling: one person, ten, a hundred or more.
+- **The other doors follow the same rule.** A custom corporate contract, when the implementation calls for it, and an independent individual (B2C), such as a service provider attending their channel alone or with a relative, if that channel needs constant attention.
+- **With no channel that someone has to attend, there is no customer.** Kairo would have no one to work for.
+
+A company that sells to individuals does not make Kairo a B2C product: Kairo's customer is the company, and the people who write to it never enter Kairo.
+
+### Who buys and who operates
+
+Kairo is lived in two moments. They are roles, not necessarily different people:
+
+- **The buyer** is the account owner. They decide, sign up, connect the channel and pay. They spend a few minutes a month in Kairo.
+- **The operators** are the team attending the channel. They live in Kairo all day: they read, prioritise, reply and correct the AI.
+
+The product is designed for the operator. Every colour in the interface carries working information (priority, deadline, mood, what is internal), which is why the product palette is more restrained than the brand's.
 
 ---
 
@@ -174,7 +186,7 @@ Each ticket gets a score between 0 and 1 that combines four factors:
 | Factor | Default weight | Idea |
 |---|---|---|
 | Ticket type | 30% | Support scores high; internal and other score low |
-| Customer's plan | 35% | Enterprise above Pro above Starter; a customer with no plan is capped |
+| Customer's plan | 35% | The plan the customer has with the company, not Kairo's plan. Enterprise above Pro above Starter; a customer with no plan is capped |
 | Sender's mood | 20% | Aggressive and frustrated above neutral and positive |
 | Time waiting | 15% | Grows over the first 48 hours |
 
@@ -294,9 +306,9 @@ Kairo also learns from corrections. Each time someone confirms or rejects a clas
 - **Each company on its own.** One company's data is separated from every other company's in the database.
 - **Everyone with their own user.** Nobody shares the mailbox password. There are four roles: owner, admin, supervisor and agent. Today all four can perform every day-to-day action on a ticket. Only the owner and the admin change the company's description.
 - **Invitations.** A person is invited with a link. The team list is shown in Settings.
-- **Customer directory.** Companies with their ID, phone, plan, contractual response-time level, the email addresses allowed to write on their behalf, and their contact people.
+- **Customer directory.** The company's customers, whether companies or individuals, with their ID, phone, plan, contractual response-time level, the email addresses allowed to write on their behalf, and their contact people.
 - **Detected contacts.** Kairo can propose new contacts it finds in incoming email. It leaves out the company's own addresses and anyone only copied on bulk mail. Emails and phone numbers are brought to a standard format so the same person is not counted twice.
-- **Plans.** The product records Starter, Pro and Enterprise, each with a seat limit.
+- **Kairo's plans.** The product records Starter, Pro and Enterprise, with 5, 25 and 100 seats by default; each account's limit can be adjusted. These are the plans the company pays Kairo for, distinct from each customer's plan in the directory.
 
 ---
 
@@ -358,7 +370,7 @@ Sign-up and the Gmail connection · the first pass and the check every five minu
 
 ### Still being built
 
-- **Other channels.** Only Gmail exists.
+- **Other channels.** Only Gmail exists; WhatsApp is in development.
 - **Billing and payments.** There are no charges or usage limits.
 - **Automatic resolution of tickets.**
 - **Sending invitations from the dashboard.** Today a person is invited by link.
@@ -377,9 +389,7 @@ Sign-up and the Gmail connection · the first pass and the check every five minu
 The website describes where Kairo is heading. For anyone explaining the product, these are today's differences:
 
 - **Channels.** The website lists WhatsApp, Instagram, Telegram and Slack as coming soon. Only Gmail exists.
-- **Privacy.** The privacy policy and the connection screen say Kairo only reads and never sends. The product sends the team's replies and the out-of-hours notice.
-- **Automatic resolution.** The website talks about resolving tickets above a confidence threshold. Kairo keeps spam out of the inbox, but it does not resolve tickets.
-- **Plans and pricing.** The website shows Free, Pro, Scale and Enterprise with prices and limits. The product records Starter, Pro and Enterprise and does not charge.
+- **Plans and pricing.** The website shows Free, Pro, Scale and Enterprise with 1, 5 and unlimited agents. The product records Starter, Pro and Enterprise with 5, 25 and 100 seats and does not charge.
 - **Features for large companies.** Single sign-on, self-hosting, API, webhooks and Slack alerts are not built.
 - **Speed and language.** "First prioritised ticket in under 60 seconds" is a design goal. The AI's instructions exist in Spanish and English, with no regional variants.
 

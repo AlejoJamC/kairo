@@ -1,20 +1,20 @@
 {
   "title": "Antes de empezar",
-  "intro": "Kairo lee tu bandeja, agrupa cada correo en un ticket y sigue aprendiendo de lo que confirmas o corriges.",
+  "intro": "Kairo lee su bandeja, agrupa cada correo en un ticket y sigue aprendiendo de lo que usted confirma o corrige.",
   "points": [
     "Cada correo se convierte en un ticket con categoría, prioridad y tipo.",
-    "Tus correcciones le enseñan a Kairo cómo trabaja tu equipo.",
-    "Kairo construye conocimiento de tu negocio a partir de tu soporte, sin que tengas que escribirlo."
+    "Sus correcciones le enseñan a Kairo cómo trabaja su equipo.",
+    "Kairo construye conocimiento de su negocio a partir de su soporte, sin que usted tenga que escribirlo."
   ],
   "industryLabel": "Industria",
-  "industryPlaceholder": "Elige una industria (opcional)",
+  "industryPlaceholder": "Elija una industria (opcional)",
   "industryOther": "Otro",
-  "industryHint": "Kairo la usa para leer tus tickets como lo hace tu negocio. Si ninguna encaja, déjala vacía o elige Otro.",
-  "contextLabel": "¿A qué se dedica tu empresa? (opcional)",
-  "contextPlaceholder": "Una o dos frases sobre tus productos o servicios",
-  "contextHint": "Puedes afinarlo después, y Kairo también aprende de tu negocio a partir de tus canales conectados.",
+  "industryHint": "Kairo la usa para leer sus tickets como lo hace su negocio. Si ninguna encaja, déjela vacía o elija Otro.",
+  "contextLabel": "¿A qué se dedica su negocio? (opcional)",
+  "contextPlaceholder": "Una o dos frases sobre sus productos o servicios",
+  "contextHint": "Puede afinarlo después, y Kairo también aprende de su negocio a partir de sus canales conectados.",
   "skip": "Omitir",
   "continue": "Continuar",
   "saving": "Guardando…",
-  "error": "No pudimos guardar tu configuración. Inténtalo de nuevo u omítela."
+  "error": "No pudimos guardar su configuración. Inténtelo de nuevo u omítala."
 }

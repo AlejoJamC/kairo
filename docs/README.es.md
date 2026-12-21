@@ -2,7 +2,7 @@
   <img src="assets/banner.png" alt="Kairo — responder bien, no responder más" width="100%">
 </p>
 
-**Kairo ordena el correo de soporte de una empresa, aprende de su negocio y ayuda a su equipo a responder bien.** Empieza con Gmail. La IA propone y una persona decide: Kairo solo actúa por su cuenta en lo que ha demostrado hacer bien, y ninguna respuesta que redacte sale sin que alguien la revise.
+**Kairo ordena los canales por donde los clientes le escriben a una empresa, aprende de su negocio y ayuda a su equipo a responder bien.** Empieza con Gmail; WhatsApp está en desarrollo. Está hecho ante todo para empresas con un canal que exige atención humana constante, sin importar su industria ni su tamaño. La IA propone y una persona decide: Kairo solo actúa por su cuenta en lo que ha demostrado hacer bien, y ninguna respuesta que redacte sale sin que alguien la revise.
 
 [Sitio web](https://dev.holakairo.com) · [Qué funciona hoy](que-es-kairo.md) · [English](../README.md)
 

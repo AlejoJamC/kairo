@@ -30,7 +30,7 @@
     "editTitle": "Editar Cliente",
     "internalIdLabel": "ID Interno",
     "internalIdPlaceholder": "CLI-001",
-    "nameLabel": "Nombre de la Empresa",
+    "nameLabel": "Nombre",
     "namePlaceholder": "ACME Corp",
     "legalIdLabel": "ID Legal",
     "legalIdPlaceholder": "TAX-123456",
@@ -49,8 +49,8 @@
     "saveButton": "Guardar",
     "savingButton": "Guardando...",
     "cancelButton": "Cancelar",
-    "requiredError": "El ID Interno y el Nombre de la Empresa son requeridos",
-    "saveError": "Error al guardar el cliente. Inténtalo de nuevo.",
+    "requiredError": "El ID Interno y el Nombre son requeridos",
+    "saveError": "Error al guardar el cliente. Inténtelo de nuevo.",
     "duplicateIdError": "Ya existe un cliente con este ID Interno",
     "removePerson": "Quitar persona de contacto"
   },
@@ -75,7 +75,7 @@
   },
   "empty": {
     "noClients": "No se encontraron clientes",
-    "noResults": "Ningún cliente coincide con tu búsqueda",
+    "noResults": "Ningún cliente coincide con su búsqueda",
     "noConfirmed": "Sin confirmados",
     "noDrafts": "Aún no hay clientes detectados. Kairo los identifica automáticamente cuando llegan tickets nuevos.",
     "noRejected": "Sin rechazados"
@@ -102,7 +102,7 @@
     "invalidPhone": "El teléfono no es válido.",
     "noIdentity": "Debe quedar al menos un email o un teléfono.",
     "mergeCandidate": "Otro borrador ya usa este email o teléfono. La fusión llegará en una próxima actualización.",
-    "genericSave": "No se pudo guardar. Reintenta.",
+    "genericSave": "No se pudo guardar. Inténtelo de nuevo.",
     "genericAction": "No se pudo completar la acción."
   },
   "search": {

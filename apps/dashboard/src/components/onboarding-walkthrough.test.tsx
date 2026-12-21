@@ -53,7 +53,7 @@ describe("OnboardingWalkthrough", () => {
     expect(Array.from(industry.options).map((option) => option.textContent)).toEqual([
       "Select an industry (optional)", "Customer service", "Financial", "Technology", "Legal", "Accounting", "Other",
     ]);
-    expect(screen.getByLabelText("What does your company do? (optional)")).toBeTruthy();
+    expect(screen.getByLabelText("What does your business do? (optional)")).toBeTruthy();
     // The close button of the dialog is named Skip too: closing it is skipping.
     expect(screen.getAllByRole("button", { name: "Skip" })).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
@@ -61,7 +61,7 @@ describe("OnboardingWalkthrough", () => {
 
   it("skips with nothing: no industry and no business context", async () => {
     renderWithProviders(<OnboardingWalkthrough />);
-    await userEvent.type(screen.getByLabelText("What does your company do? (optional)"), "typed and then discarded");
+    await userEvent.type(screen.getByLabelText("What does your business do? (optional)"), "typed and then discarded");
     await userEvent.click(screen.getAllByRole("button", { name: "Skip" })[0]);
     await waitFor(() => expect(completeOnboarding).toHaveBeenCalledWith({ industry: null, businessContext: "" }));
   });
@@ -75,7 +75,7 @@ describe("OnboardingWalkthrough", () => {
 
   it("continues with only the business context", async () => {
     renderWithProviders(<OnboardingWalkthrough />);
-    await userEvent.type(screen.getByLabelText("What does your company do? (optional)"), "We move freight");
+    await userEvent.type(screen.getByLabelText("What does your business do? (optional)"), "We move freight");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(completeOnboarding).toHaveBeenCalledWith({ industry: null, businessContext: "We move freight" }));
   });
