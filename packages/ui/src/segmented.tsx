@@ -27,8 +27,8 @@ type SegmentedProps<V extends string> = {
   label: string
   /** tablist for composer modes; group (aria-pressed) for language and billing period; radiogroup for one choice among values. */
   semantics?: 'tablist' | 'group' | 'radiogroup'
-  /** sm: 24px, inside a draft card; md: 26px; lg: 34px on the public web. */
-  size?: 'sm' | 'md' | 'lg'
+  /** sm: 24px, inside a draft card; md: 26px; lg: 34px; web: the 40px pill of the public web, 15px, with no shadow on the active segment. */
+  size?: 'sm' | 'md' | 'lg' | 'web'
   /** track: modes on a shared track; tabs: 28px list filters without a track, with counts. */
   variant?: 'track' | 'tabs'
   /** Equal segments across the full width (the theme switch of the account menu). */
@@ -37,7 +37,8 @@ type SegmentedProps<V extends string> = {
 
 function Segmented<V extends string>({ items, value, onChange, label, semantics = 'tablist', size = 'md', variant = 'track', fullWidth }: SegmentedProps<V>) {
   const tabs = variant === 'tabs'
-  const height = tabs ? 28 : size === 'lg' ? 34 : size === 'sm' ? 24 : 26
+  const web = size === 'web' && !tabs
+  const height = tabs ? 28 : web ? 40 : size === 'lg' ? 34 : size === 'sm' ? 24 : 26
   return (
     <Box
       role={semantics}
@@ -45,7 +46,7 @@ function Segmented<V extends string>({ items, value, onChange, label, semantics 
       display={fullWidth ? 'flex' : 'inline-flex'}
       padding={tabs ? 0 : 2}
       gap={tabs ? 4 : 2}
-      borderRadius={8}
+      borderRadius={web ? 999 : 8}
       backgroundColor={tabs ? 'transparent' : tokens['surface.hover']}
     >
       {items.map((item) => {
@@ -68,9 +69,9 @@ function Segmented<V extends string>({ items, value, onChange, label, semantics 
             flexBasis={fullWidth ? '0%' : undefined}
             gap={tabs ? 6 : 5}
             height={height}
-            paddingHorizontal={size === 'lg' && !tabs ? 14 : 10}
-            borderRadius={tabs ? 7 : 6}
-            fontSize={12}
+            paddingHorizontal={web ? 18 : size === 'lg' && !tabs ? 14 : 10}
+            borderRadius={web ? 999 : tabs ? 7 : 6}
+            fontSize={web ? 15 : 12}
             fontWeight={500}
             color={active ? (note ? tokens['notes.label'] : tokens['text.primary']) : tokens['text.tertiary']}
             hoverStyle={item.disabled || active ? undefined : tabs ? { color: tokens['text.primary'], backgroundColor: tokens['surface.hover'] } : { color: tokens['text.primary'] }}
@@ -78,7 +79,7 @@ function Segmented<V extends string>({ items, value, onChange, label, semantics 
             borderWidth={1}
             borderStyle="solid"
             borderColor={active ? (note ? tokens['notes.border'] : tokens['border.default']) : 'transparent'}
-            boxShadow={active ? tokens['shadow.xs'] : 'none'}
+            boxShadow={active && !web ? tokens['shadow.xs'] : 'none'}
             opacity={item.disabled ? 0.6 : 1}
             cursor={item.disabled ? 'default' : 'pointer'}
             whiteSpace="nowrap"

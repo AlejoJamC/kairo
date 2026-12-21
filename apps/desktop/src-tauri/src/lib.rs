@@ -38,15 +38,22 @@ fn deliver_tokens(handle: &tauri::AppHandle, tokens: serde_json::Value) {
     }
 }
 
-fn loopback_page(tokens: &serde_json::Value) -> Option<String> {
-    let access = tokens.get("access_token")?.as_str()?;
-    let refresh = tokens.get("refresh_token")?.as_str()?;
-    let query = url::form_urlencoded::Serializer::new(String::new())
-        .append_pair("access_token", access)
-        .append_pair("refresh_token", refresh)
-        .finish()
-        .replace('&', "&amp;");
-    Some(format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><title>Kairo</title><body style=\"font-family:system-ui;margin:15vh auto;max-width:360px;text-align:center\"><h1>Kairo</h1><p>Return to Kairo. If it did not open, try again.</p><p>Vuelve a Kairo. Si no se abrió, inténtalo de nuevo.</p><a href=\"/auth?{query}\">Open Kairo / Abrir Kairo</a></body></html>"))
+/// The page the browser is left on once the session arrived, in the language the
+/// sign-in page asked for. Generated from the UI library; its button reloads the
+/// address, which sends the session again if the app did not open.
+fn loopback_page(spanish: bool) -> &'static str {
+    if spanish {
+        include_str!("handoff.es.html")
+    } else {
+        include_str!("handoff.en.html")
+    }
+}
+
+/// Whether the request line asks for the Spanish page (`lang=es`).
+fn wants_spanish(request: &str) -> bool {
+    let path = request.lines().next().and_then(|line| line.split_whitespace().nth(1));
+    path.and_then(|path| url::Url::parse(&format!("http://127.0.0.1{path}")).ok())
+        .is_some_and(|url| url.query_pairs().any(|(key, value)| key == "lang" && value == "es"))
 }
 
 /// Waits on 127.0.0.1 for the sign-in page of the browser to hand over the
@@ -73,7 +80,8 @@ fn start_sign_in_listener(app: tauri::AppHandle, state: tauri::State<'_, Handoff
                     let read = stream.read(&mut buffer).unwrap_or(0);
                     let request = String::from_utf8_lossy(&buffer[..read]);
                     let tokens = tokens_from_request(&request);
-                    let body = tokens.as_ref().and_then(loopback_page);
+                    let spanish = wants_spanish(&request);
+                    let body = tokens.as_ref().map(|_| loopback_page(spanish));
                     let status = if body.is_some() { "200 OK" } else { "400 Bad Request" };
                     let body = body.unwrap_or_default();
                     let _ = write!(stream, "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
@@ -268,11 +276,16 @@ mod tests {
     }
 
     #[test]
-    fn the_loopback_page_has_a_retry_link_with_encoded_tokens() {
-        let tokens = serde_json::json!({ "access_token": "a+b", "refresh_token": "c&d" });
-        let page = loopback_page(&tokens).unwrap();
-        assert!(page.contains("href=\"/auth?access_token=a%2Bb&amp;refresh_token=c%26d\""));
-        assert!(page.contains("Abrir Kairo"));
+    fn the_loopback_page_is_translated_and_carries_no_tokens() {
+        assert!(loopback_page(true).contains("Abrir Kairo"));
+        assert!(loopback_page(false).contains("Open Kairo"));
+        assert!(!loopback_page(true).contains("access_token"));
+    }
+
+    #[test]
+    fn the_loopback_request_gives_the_page_language() {
+        assert!(wants_spanish("GET /auth?access_token=a&refresh_token=b&lang=es HTTP/1.1"));
+        assert!(!wants_spanish("GET /auth?access_token=a&refresh_token=b HTTP/1.1"));
     }
 
     #[test]

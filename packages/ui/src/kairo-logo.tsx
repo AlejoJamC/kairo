@@ -14,7 +14,7 @@ type KairoLogoProps = {
 
 // Word size and gap, as a fraction of the symbol height.
 const PROPORTIONS = {
-  horizontal: { word: 0.72, gap: 0.21 },
+  horizontal: { word: 20 / 24, gap: 8 / 24 },
   stacked: { word: 0.6, gap: 0.115 },
 } as const
 
@@ -25,7 +25,7 @@ function KairoLogo({ size = 24, layout = 'horizontal', onAccent = false }: Kairo
   return (
     <Box display="inline-flex" flexDirection={layout === 'stacked' ? 'column' : 'row'} alignItems="center" gap={size * gap}>
       <KairoMark size={size} />
-      <Text font="sans" fontSize={fontSize} fontWeight={600} letterSpacing={-0.045 * fontSize} lineHeightRatio={1} color={onAccent ? tokens['text.onAccent'] : tokens['text.primary']}>
+      <Text font="sans" fontSize={fontSize} fontWeight={600} letterSpacing={-0.04 * fontSize} lineHeightRatio={1} color={onAccent ? tokens['text.onAccent'] : tokens['text.primary']}>
         Kairo
       </Text>
     </Box>

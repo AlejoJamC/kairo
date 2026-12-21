@@ -5,14 +5,12 @@ import { useRouter } from "next/navigation";
 import { apiCall, getDashboardUrl } from "@/lib/api-config";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslation } from "@/lib/i18n";
-import { WizardChrome } from "@/components/wizard-chrome";
-import { WizardSteps } from "@/components/wizard-steps";
+import { WizardTopBar } from "@/components/wizard-top-bar";
+import { categoryNames } from "@/lib/wizard-tickets";
 import { completionBody, EMPTY_SETTINGS, type OnboardingSettings } from "@/lib/onboarding-settings";
 import { DetectionStep } from "./detection-step";
 import { TriageStep } from "./triage-step";
-import { WizardHeading } from "@/components/wizard-heading";
-import { WizardSectionLabel } from "@/components/wizard-section-label";
-import { Box, Button, CategoryChip, Icon, KpiStrip, Spinner } from "@kairo/ui";
+import { Box, Spinner, WizardDetect, WizardLayout } from "@kairo/ui";
 
 interface UserData {
   id: string;
@@ -30,14 +28,7 @@ interface Props {
 const SCAN_DURATION = 1800;
 const SCAN_TARGETS = { mails: 234, tickets: 89, urgent: 2 };
 
-const STATIC_CATEGORIES = [
-  { label: "Facturación", count: 47, value: "billing" },
-  { label: "API · Bugs", count: 38, value: "technical" },
-  { label: "Configuración", count: 31, value: "account" },
-  { label: "Ventas", count: 24, value: "general" },
-  { label: "Producto · Feedback", count: 18, value: "general" },
-  { label: "Spam", count: 76, value: "not_applicable" },
-];
+const SCAN_CATEGORIES = { billing: 47, technical: 38, account: 31, general: 42, not_applicable: 76 } as const;
 
 async function redirectToDashboard() {
   const supabase = createClient();
@@ -203,11 +194,11 @@ export function CompleteProfileClient({ showDetectionStep, localReplay }: Props)
 
   if (profileLoading && (!showDetectionStep || !scanned)) {
     return (
-      <WizardChrome>
+      <WizardLayout header={<WizardTopBar current={localStep === 2 ? "triage" : "detect"} />}>
         <Box display="flex" alignItems="center" justifyContent="center" paddingTop={80}>
           <Spinner size="lg" />
         </Box>
-      </WizardChrome>
+      </WizardLayout>
     );
   }
 
@@ -216,6 +207,7 @@ export function CompleteProfileClient({ showDetectionStep, localReplay }: Props)
       <>
         <TriageStep
           onOpen={() => void finish(settings)}
+          onSkip={() => void finish(EMPTY_SETTINGS)}
           saving={saving}
           error={error}
           askName={askName}
@@ -229,56 +221,41 @@ export function CompleteProfileClient({ showDetectionStep, localReplay }: Props)
   }
 
   const w = t.wizard;
+  const dt = w.detect;
 
+  // ── Step 2: Detect (real-time) — flag ON only ────────────────────────────
+  if (showDetectionStep) {
+    return <DetectionStep onContinue={handleOpen} mailbox={user?.email} onPersonalize={() => setLocalStep(2)} />;
+  }
+
+  // ── Step 2: Detect (fake animation) — flag OFF only ──────────────────────
+  const names = categoryNames(w);
+  const progress = scanned ? 1 : detected.mails / SCAN_TARGETS.mails;
   return (
-    <>
-    <WizardChrome stepper={<WizardSteps current="detect" />} width={760}>
-      {/* ── Step 1: Detect (real-time) — flag ON only ──────────────────── */}
-      {showDetectionStep && <DetectionStep onContinue={handleOpen} mailbox={user?.email} onPersonalize={() => setLocalStep(2)} />}
-
-      {/* ── Step 1: Detect (fake animation) — flag OFF only ───────────── */}
-      {!showDetectionStep && (
-        <>
-          <WizardHeading
-            eyebrow={user?.email ? `${w.stepOf2} · ${user.email}` : w.stepOf2}
-            title={scanned ? w.detectDoneTitle : w.detectScanningTitle}
-            body={scanned ? w.detectDoneNote : w.detectScanningNote}
-          />
-
-          <Box>
-            <Button
-              variant="primary"
-              size="webLg"
-              disabled={!scanned}
-              loading={!scanned}
-              loadingLabel={w.detect.classifying}
-              iconEnd={<Icon name="right" size={14} color="var(--kairo-color-on-accent)" />}
-              onPress={handleOpen}
-            >
-              {w.detect.continue}
-            </Button>
-          </Box>
-
-          <KpiStrip
-            variant="web"
-            items={[
-              { label: w.detect.metricMails, value: detected.mails },
-              { label: w.detect.metricTickets, value: detected.tickets },
-              { label: w.detect.metricUrgent, value: detected.urgent, urgent: detected.urgent > 0 },
-            ]}
-          />
-
-          <Box display="flex" flexDirection="column" gap={10}>
-            <WizardSectionLabel>{w.detect.metricCategories}</WizardSectionLabel>
-            <Box display="flex" gap={6} flexWrap="wrap">
-              {STATIC_CATEGORIES.map((cat) => (
-                <CategoryChip key={cat.label} scale="category" value={cat.value} label={cat.label.toLowerCase()} count={cat.count} />
-              ))}
-            </Box>
-          </Box>
-        </>
-      )}
-    </WizardChrome>
-    </>
+    <WizardDetect
+      header={<WizardTopBar current="detect" />}
+      title={scanned ? w.detectDoneTitle : w.detectScanningTitle}
+      body={scanned ? w.detectDoneNote : w.detectScanningNote}
+      mailbox={user?.email ? w.mailboxConnected.replace("{mailbox}", user.email) : undefined}
+      progress={{ value: progress, label: dt.progressLabel, status: dt.progressStatus, doneStatus: dt.progressDone, done: scanned }}
+      stats={[
+        { label: dt.metricMails, value: detected.mails },
+        { label: dt.metricTickets, value: detected.tickets },
+        { label: dt.metricUrgent, value: detected.urgent, urgent: detected.urgent > 0 },
+      ]}
+      canContinue={scanned}
+      waitingLabel={dt.classifying}
+      continueLabel={dt.continue}
+      onContinue={handleOpen}
+      personalize={{ label: w.setup.personalize, onPress: () => setLocalStep(2) }}
+      aside={{
+        label: w.detectAside,
+        recentTitle: dt.recentTitle,
+        recent: [],
+        confidenceLabel: w.confidenceLabel,
+        categoriesTitle: dt.metricCategories,
+        categories: (Object.keys(SCAN_CATEGORIES) as Array<keyof typeof SCAN_CATEGORIES>).map((id) => ({ id, label: names[id], count: Math.round(SCAN_CATEGORIES[id] * progress) })),
+      }}
+    />
   );
 }

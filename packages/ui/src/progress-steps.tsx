@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import { Button } from './button'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
-import { Spinner } from './loading'
+import { Skeleton, Spinner } from './loading'
+import { KairoCharacter } from './kairo-character'
+import { LIMBS_ASPECT } from './lib/brand-artwork'
 import { px } from './lib/units'
 
 // Steps of a process that runs on its own. The wait variant is the public
@@ -28,84 +30,68 @@ type ProgressStepsProps = {
   doneLabel: string
   /** Primary call to action shown once every step is done. */
   cta?: { label: string; onPress: () => void }
-  /** Fallback link under the CTA. */
-  fallback?: { label: string; href: string }
+  /** Line under the list: the question and the underlined link. */
+  fallback?: { question?: string; label: string; href: string }
   /** Shown instead of the CTA when a step failed. */
   retryLabel?: string
   onRetry?: () => void
 }
 
+/** Drawn width of the mascot on the wait page. */
+const MASCOT_WIDTH = 220
+
 function StepGlyph({ status }: { status: StepStatus }) {
-  if (status === 'done') return <Icon name="check" size={14} color={tokens['color.ok']} />
+  if (status === 'done') return <Icon name="check" size={11} strokeWidth={3} color={tokens['color.ok']} />
   if (status === 'failed') return <Icon name="alert" size={14} color={tokens['color.bad-ink']} />
-  if (status === 'active') return <Spinner />
+  if (status === 'active') return (
+    <Box width={14} height={14} circle overflow="hidden">
+      <Skeleton width={14} height={14} />
+    </Box>
+  )
   return <Box width={6} height={6} circle backgroundColor={tokens['border.strong']} />
 }
 
+/** The wait column of the public web, drawn on the accent page: mascot, live title, the steps in a white card and what to do next. */
 function ProgressSteps({ title, subtitle, steps, doneLabel, cta, fallback, retryLabel, onRetry }: ProgressStepsProps) {
   const failed = steps.some((step) => step.status === 'failed')
   const complete = steps.every((step) => step.status === 'done')
   return (
-    <Box display="flex" flexDirection="column" alignItems="center" gap={20} width="100%">
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-        width={48}
-        height={48}
-        borderRadius={px(tokens['radius.card'])}
-        backgroundColor={tokens['accent.default']}
-        pulse={!complete && !failed}
-      >
-        <Icon name="spark" size={22} color={tokens['text.onAccent']} />
-      </Box>
-      <Box role="status" aria-live="polite" alignItems="center">
-        <Text tag="h1" display="block" margin={0} fontSize={22} fontWeight={600} color={tokens['text.primary']}>
+    <Box display="flex" flexDirection="column" alignItems="center" gap={32} width="100%">
+      <KairoCharacter limbs size={Math.round(MASCOT_WIDTH / LIMBS_ASPECT)} />
+      <Box role="status" aria-live="polite" display="flex" flexDirection="column" alignItems="center" gap={8}>
+        <Text tag="h1" display="block" margin={0} textAlign="center" fontSize={24} lineHeightRatio={1.2} letterSpacing={-0.48} fontWeight={600} color={tokens['text.onAccent']}>
           {title}
         </Text>
         {subtitle && (
-          <Text tag="p" display="block" margin={0} marginTop={6} fontSize={14} color={tokens['text.secondary']}>
+          <Text tag="p" display="block" margin={0} textAlign="center" fontSize={15} lineHeightRatio={1.5} color={tokens['text.onAccent']}>
             {subtitle}
           </Text>
         )}
       </Box>
       <Box
-        tag="ul"
+        tag="ol"
         margin={0}
-        padding={0}
+        paddingVertical={12}
+        paddingHorizontal={20}
         listStyle="none"
         width="100%"
-        maxWidth={440}
-        borderWidth={1}
-        borderStyle="solid"
-        borderColor={tokens['border.default']}
-        borderRadius={px(tokens['radius.card'])}
-        backgroundColor={tokens['surface.panel']}
-        overflow="hidden"
+        borderRadius={px(tokens['radius.sheet'])}
+        backgroundColor={tokens['surface.page']}
       >
-        {steps.map((step, index) => (
-          <Box
-            key={step.id}
-            tag="li"
-            display="flex"
-            alignItems="center"
-            gap={10}
-            height={42}
-            paddingHorizontal={14}
-            borderTopWidth={index === 0 ? 0 : 1}
-            borderStyle="solid"
-            borderTopColor={tokens['border.default']}
-          >
-            <StepGlyph status={step.status} />
+        {steps.map((step) => (
+          <Box key={step.id} tag="li" display="flex" flexDirection="row" alignItems="center" gap={12} minHeight={52}>
+            <Box width={18} display="flex" alignItems="center" justifyContent="center" flexShrink={0}>
+              <StepGlyph status={step.status} />
+            </Box>
             <Text
               flexGrow={1}
-              fontSize={13.5}
-              color={step.status === 'failed' ? tokens['color.bad-ink'] : step.status === 'pending' ? tokens['text.tertiary'] : tokens['text.primary']}
+              fontSize={15}
+              color={step.status === 'failed' ? tokens['color.bad-ink'] : step.status === 'pending' ? tokens['text.secondary'] : tokens['text.primary']}
             >
               {step.label}
             </Text>
             {step.status === 'done' && (
-              <Text font="mono" fontSize={11} color={tokens['color.ok-ink']}>
+              <Text fontSize={13} color={tokens['text.secondary']}>
                 {doneLabel}
               </Text>
             )}
@@ -113,21 +99,24 @@ function ProgressSteps({ title, subtitle, steps, doneLabel, cta, fallback, retry
         ))}
       </Box>
       {complete && cta && (
-        <Box fadeIn display="flex" flexDirection="column" alignItems="center" gap={10}>
-          <Button variant="primary" size="web" onPress={cta.onPress}>
+        <Box>
+          <Button variant="white" size="webXl" minWidth={220} iconEnd={<Icon name="arrow" size={16} />} onPress={cta.onPress}>
             {cta.label}
           </Button>
-          {fallback && (
-            <Text tag="a" href={fallback.href} fontSize={13} color={tokens['text.link']}>
-              {fallback.label}
-            </Text>
-          )}
         </Box>
       )}
       {failed && retryLabel && onRetry && (
-        <Button variant="primary" size="web" onPress={onRetry}>
+        <Button variant="white" size="webXl" minWidth={220} onPress={onRetry}>
           {retryLabel}
         </Button>
+      )}
+      {fallback && (
+        <Text tag="p" display="block" margin={0} textAlign="center" fontSize={13} lineHeightRatio={1.5} color={tokens['text.onAccent']}>
+          {fallback.question ? `${fallback.question} ` : ''}
+          <Text tag="a" href={fallback.href} fontSize={13} textDecoration="underline" color={tokens['text.onAccent']}>
+            {fallback.label}
+          </Text>
+        </Text>
       )}
     </Box>
   )

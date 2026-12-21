@@ -27,6 +27,7 @@ const variants = {
   size: {
     app: { height: px(tokens['size.field']), fontSize: 13 },
     web: { height: 40, paddingVertical: 8, fontSize: 14 },
+    webLg: { height: 48, paddingHorizontal: 16, fontSize: 15, borderRadius: px(tokens['radius.field-lg']) },
   },
   invalid: { true: { borderColor: tokens['color.bad-line'] } },
   readOnly: { true: { backgroundColor: tokens['surface.hover'], color: tokens['text.secondary'] } },
@@ -50,6 +51,7 @@ const TextareaFrame = styled(TamaguiTextArea, {
     size: {
       app: { fontSize: 13, height: undefined },
       web: { fontSize: 14, height: undefined },
+      webLg: { fontSize: 15, height: undefined, borderRadius: px(tokens['radius.field-lg']) },
     },
   },
   defaultVariants: { size: 'app' },
@@ -117,8 +119,8 @@ function FieldSelect({ value, defaultValue, onValueChange, children, width, minW
             WebkitAppearance: 'none',
             fontFamily: tokens['font.family.sans'],
             // The text sits on the middle of the control: its height minus the borders.
-            fontSize: props.size === 'web' ? 14 : 13,
-            lineHeight: props.size === 'web' ? '38px' : '34px',
+            fontSize: props.size === 'webLg' ? 15 : props.size === 'web' ? 14 : 13,
+            lineHeight: props.size === 'webLg' ? '46px' : props.size === 'web' ? '38px' : '34px',
           },
           onChange: (event: { target: { value: string } }) => onValueChange?.(event.target.value),
         })}
@@ -132,7 +134,7 @@ function FieldSelect({ value, defaultValue, onValueChange, children, width, minW
   )
 }
 
-const Wrapper = styled(View, { name: 'Field', gap: 6 })
+const Wrapper = styled(View, { name: 'Field', gap: 6, variants: { lg: { true: { gap: 8 } } } as const })
 
 const FieldLabel = styled(Text, {
   name: 'FieldLabel',
@@ -147,6 +149,7 @@ const FieldLabel = styled(Text, {
         color: tokens['text.tertiary'],
       },
       web: { fontSize: 12.5, fontWeight: '500', color: tokens['text.primary'] },
+      webLg: { fontSize: 13, fontWeight: '500', color: tokens['text.primary'] },
     },
     hidden: {
       true: {
@@ -201,12 +204,16 @@ type FieldProps = {
   unit?: string
   /** Asynchronous check in progress: spinner inside the field. */
   loading?: boolean
-  size?: 'app' | 'web'
+  size?: 'app' | 'web' | 'webLg'
+  /** Beside the label, on the right (a "forgot it?" link). */
+  labelAside?: ReactNode
+  /** Under the control, on the right of the hint: a character count such as "12 / 2500". */
+  counter?: string
   /** The single control: FieldInput, FieldTextarea, FieldSelect or a native element. */
   children: ReactElement<Record<string, unknown>>
 }
 
-function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', children }: FieldProps) {
+function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', labelAside, counter, children }: FieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -224,10 +231,19 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', chi
   })
 
   return (
-    <Wrapper>
-      <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
-        {label}
-      </FieldLabel>
+    <Wrapper lg={size === 'webLg'}>
+      {labelAside ? (
+        <View flexDirection="row" justifyContent="space-between" alignItems="baseline">
+          <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
+            {label}
+          </FieldLabel>
+          {labelAside}
+        </View>
+      ) : (
+        <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
+          {label}
+        </FieldLabel>
+      )}
       <View position="relative">
         {decorated}
         {(unit || loading) && (
@@ -239,10 +255,21 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', chi
           {error}
         </Message>
       )}
-      {hint && (
-        <Message id={hintId} tone="hint">
-          {hint}
-        </Message>
+      {(hint || counter) && (
+        <View flexDirection="row" alignItems="flex-start" gap={12}>
+          {hint ? (
+            <Message id={hintId} tone="hint" flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={size === 'webLg' ? 13 : 12}>
+              {hint}
+            </Message>
+          ) : (
+            <View flexGrow={1} />
+          )}
+          {counter && (
+            <Message tone="hint" flexShrink={0} fontSize={size === 'webLg' ? 13 : 12}>
+              {counter}
+            </Message>
+          )}
+        </View>
       )}
     </Wrapper>
   )

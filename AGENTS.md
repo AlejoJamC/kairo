@@ -133,6 +133,15 @@ One component library and one set of design values serve every client (web dashb
 - **Enforcement.** ESLint runs against a baseline (`apps/dashboard/eslint-suppressions.json`) that may only shrink: never add to it, and run `eslint --prune-suppressions` after fixing violations. An editor hook lints each dashboard file right after it is written. CI runs typecheck, tests, lint, boundaries, the catalog check and `ui:metrics`.
 - **Reference.** `bun run ui:metrics` reports the remaining gap against the specification; `bun run ui:catalog` regenerates the catalog after a piece or its spec changes.
 
+## ⛔ All UI comes from the design system
+
+Breaking any of these is a violation of the design system. Report it as that, never as an oversight.
+
+- Every screen or page a person sees, in any client, is rendered from `@kairo/ui`. This includes HTML served by code that cannot run React, such as the desktop shell: generate it from the library with a script, commit the output and add a test that fails when it is stale. Never hand-write its markup, styles, colors or artwork.
+- A logo, card, panel or form block with markup of its own is a piece, not a screen. It lives in `packages/ui` and is exported from `src/index.ts`, even when a single app uses it. An app supplies only strings, routes, data and handlers.
+- Every exported module in `packages/ui/src` has its specification in `packages/ui/spec`. A shared helper without one lives in `src/lib` and is exported by name.
+- Work is not reported as validated until every step of the `verify` job, and of the `desktop` job when `apps/desktop` changed, in `.github/workflows/ci.yml` has run locally and passed. A subset of the steps is not validation.
+
 ## Feature documentation
 
 - READMEs describe the domain and its current usage: purpose, commands, configuration and outputs. Keep them concise and understandable without conversation history.
