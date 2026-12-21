@@ -5,6 +5,11 @@ import { Callout } from './callout'
 import { Icon } from './icon'
 import { Spinner } from './loading'
 import { Box, Text } from './layout'
+import { Highlight } from './section'
+import { KairoCharacter } from './kairo-character'
+import { LIMBS_ASPECT } from './lib/brand-artwork'
+import { useMinWidth } from './lib/use-min-width'
+import { useViewportWidth } from './lib/use-viewport-width'
 import { Path, Svg } from './lib/svg'
 import { px } from './lib/units'
 
@@ -33,6 +38,107 @@ function AuthLayout({ header, footer, wide, children }: AuthLayoutProps) {
   )
 }
 
+type AuthShellProps = {
+  /** The logo, linked home, drawn on the accent panel. */
+  brand: ReactNode
+  /** The sentence on the panel: the text before the highlighted words, the highlight and the supporting line. */
+  say: { before: string; highlight: string; line: string }
+  /** Language selector, top right. */
+  language?: ReactNode
+  links: readonly { label: string; href: string }[]
+  copyright: string
+  version?: string
+  children: ReactNode
+}
+
+const PANEL_BREAKPOINT = 860
+
+/** The access page of the public web: an accent panel with the brand beside a column with the language selector, the content and the reduced footer. One column below 860px. */
+function AuthShell({ brand, say, language, links, copyright, version, children }: AuthShellProps) {
+  const split = useMinWidth(PANEL_BREAKPOINT, true)
+  const viewport = useViewportWidth()
+  const mascotWidth = split ? Math.min(380, ((viewport - 48) / 2) * 0.6) : 150
+  const mascotHeight = Math.round(mascotWidth / LIMBS_ASPECT)
+
+  return (
+    <Box
+      display="flex"
+      flexDirection={split ? 'row' : 'column'}
+      gap={16}
+      padding={16}
+      minHeight="100svh"
+      backgroundColor={tokens['surface.sidebar']}
+    >
+      <Box
+        tag="aside"
+        aria-label="Kairo"
+        position="relative"
+        overflow="hidden"
+        display="flex"
+        flexDirection="column"
+        justifyContent="space-between"
+        gap={24}
+        flexGrow={split ? 1 : 0}
+        flexShrink={0}
+        flexBasis={split ? '0%' : 'auto'}
+        minHeight={split ? 'calc(100svh - 32px)' : 200}
+        padding={split ? 40 : 24}
+        borderRadius={px(tokens['radius.stage'])}
+        backgroundColor={tokens['accent.default']}
+        color={tokens['text.onAccent']}
+      >
+        <Box position="relative" alignSelf="flex-start">
+          {brand}
+        </Box>
+        <Box
+          aria-hidden
+          position="absolute"
+          left={split ? 0 : undefined}
+          right={split ? 0 : 24}
+          top={0}
+          bottom={split ? '12%' : 0}
+          display="flex"
+          alignItems="center"
+          justifyContent={split ? 'center' : 'flex-end'}
+          pointerEvents="none"
+        >
+          <KairoCharacter limbs size={mascotHeight} />
+        </Box>
+        {split && (
+          <Box position="relative" display="flex" flexDirection="column" gap={12} maxWidth={520}>
+            <Text tag="p" display="block" margin={0} fontSize={36} fontWeight={600} lineHeightRatio={1.1} letterSpacing={-1.08} color={tokens['text.onAccent']}>
+              {say.before}
+              <Highlight tone="white">{say.highlight}</Highlight>
+            </Text>
+            <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.5} color={tokens['text.onAccent']}>
+              {say.line}
+            </Text>
+          </Box>
+        )}
+      </Box>
+      <Box display="flex" flexDirection="column" flexGrow={split ? 1 : 0} flexBasis={split ? '0%' : 'auto'} minHeight={split ? 'calc(100svh - 32px)' : 0}>
+        <Box tag="header" display="flex" alignItems="center" justifyContent="flex-end" height={56} paddingHorizontal={16}>
+          {language}
+        </Box>
+        <Box tag="main" flexGrow={1} display="flex" alignItems="center" justifyContent="center" paddingTop={16} paddingHorizontal={16} paddingBottom={24}>
+          <Box width="100%" maxWidth={420}>
+            {children}
+          </Box>
+        </Box>
+        <Box tag="footer" display="flex" flexWrap="wrap" justifyContent="center" alignItems="center" columnGap={24} rowGap={8} paddingHorizontal={16} paddingBottom={12}>
+          {links.map((link) => (
+            <Text key={link.label} tag="a" href={link.href} fontSize={13} textDecoration="none" color={tokens['text.secondary']} hoverStyle={{ color: tokens['text.primary'] }}>
+              {link.label}
+            </Text>
+          ))}
+          <Text fontSize={13} color={tokens['text.secondary']}>{copyright}</Text>
+          {version && <Text fontSize={13} color={tokens['text.secondary']}>{version}</Text>}
+        </Box>
+      </Box>
+    </Box>
+  )
+}
+
 type AuthProvider = { id: string; label: string; icon?: ReactNode; onPress: () => void }
 
 /** Desktop: the card that replaces the form while the browser confirms the sign-in. */
@@ -49,6 +155,8 @@ type AuthWait = {
 }
 
 type AuthCardProps = {
+  /** The access page of the public web: centered title, borderless card, providers on a soft fill and no divider lines. */
+  sheet?: boolean
   /** Desktop: the brand mark above a centered title. */
   mark?: ReactNode
   /** Desktop, continue in your browser: replaces the form card. */
@@ -75,17 +183,18 @@ type AuthCardProps = {
   footer?: ReactNode
 }
 
-function AuthCard({ mark, wait, title, subtitle, providers, dividerLabel, children, aside, error, submitLabel, loading, loadingLabel, submitDisabled, submitKey, onSubmit, footer }: AuthCardProps) {
+function AuthCard({ sheet, mark, wait, title, subtitle, providers, dividerLabel, children, aside, error, submitLabel, loading, loadingLabel, submitDisabled, submitKey, onSubmit, footer }: AuthCardProps) {
+  const centered = sheet || !!mark
   return (
     <Box>
-      <Box marginBottom={24} display="flex" flexDirection="column" alignItems={mark ? 'center' : 'flex-start'} gap={12}>
+      <Box marginBottom={24} display="flex" flexDirection="column" alignItems={centered ? 'center' : 'flex-start'} gap={12}>
         {mark}
         <Box>
-          <Text tag="h1" display="block" margin={0} textAlign={mark ? 'center' : 'left'} fontSize={26} fontWeight={600} color={tokens['text.primary']}>
+          <Text tag="h1" display="block" margin={0} textAlign={centered ? 'center' : 'left'} fontSize={sheet ? 24 : 26} lineHeightRatio={sheet ? 1.2 : undefined} letterSpacing={sheet ? -0.48 : undefined} fontWeight={600} color={tokens['text.primary']}>
             {title}
           </Text>
           {subtitle && (
-            <Text tag="p" display="block" margin={0} marginTop={6} textAlign={mark ? 'center' : 'left'} fontSize={14.5} color={tokens['text.secondary']}>
+            <Text tag="p" display="block" margin={0} marginTop={sheet ? 8 : 6} textAlign={centered ? 'center' : 'left'} fontSize={sheet ? 15 : 14.5} lineHeightRatio={sheet ? 1.5 : undefined} color={tokens['text.secondary']}>
               {subtitle}
             </Text>
           )}
@@ -95,22 +204,30 @@ function AuthCard({ mark, wait, title, subtitle, providers, dividerLabel, childr
         <AuthWaitCard {...wait} />
       ) : (
       <Box
-        padding={24}
-        borderWidth={1}
+        display="flex"
+        flexDirection="column"
+        gap={sheet ? 20 : 0}
+        padding={sheet ? 32 : 24}
+        borderWidth={sheet ? 0 : 1}
         borderStyle="solid"
         borderColor={tokens['border.default']}
-        borderRadius={px(tokens['radius.card'])}
-        backgroundColor={tokens['surface.panel']}
-        boxShadow={tokens['shadow.xs']}
+        borderRadius={px(tokens[sheet ? 'radius.sheet' : 'radius.card'])}
+        backgroundColor={tokens[sheet ? 'surface.page' : 'surface.panel']}
+        boxShadow={sheet ? undefined : tokens['shadow.xs']}
       >
         {providers && providers.length > 0 && (
           <Box display="flex" flexDirection="column" gap={8}>
             {providers.map((provider) => (
-              <Button key={provider.id} size="web" full disabled={loading} icon={provider.icon} onPress={provider.onPress}>
+              <Button key={provider.id} variant={sheet ? 'soft' : 'secondary'} size={sheet ? 'webXl' : 'web'} full disabled={loading} icon={provider.icon} onPress={provider.onPress}>
                 {provider.label}
               </Button>
             ))}
-            {dividerLabel && (
+            {dividerLabel && sheet && (
+              <Text tag="p" display="block" margin={0} marginTop={12} textAlign="center" fontSize={13} lineHeightRatio={1.5} color={tokens['text.secondary']}>
+                {dividerLabel}
+              </Text>
+            )}
+            {dividerLabel && !sheet && (
               <Box display="flex" alignItems="center" gap={10} marginVertical={8}>
                 <Box flexGrow={1} height={1} backgroundColor={tokens['border.default']} />
                 <Text fontSize={12} color={tokens['text.tertiary']}>
@@ -125,7 +242,7 @@ function AuthCard({ mark, wait, title, subtitle, providers, dividerLabel, childr
           tag="form"
           display="flex"
           flexDirection="column"
-          gap={14}
+          gap={sheet ? 16 : 14}
           onSubmit={(event: FormEvent<HTMLElement>) => {
             event.preventDefault()
             if (!loading && !submitDisabled) onSubmit()
@@ -133,15 +250,19 @@ function AuthCard({ mark, wait, title, subtitle, providers, dividerLabel, childr
         >
           {children}
           {aside}
-          {error && <Callout tone="error">{error}</Callout>}
-          <Button variant="primary" size="web" full loading={loading} loadingLabel={loadingLabel} disabled={submitDisabled} keyHint={submitKey} type="submit">
+          {error && (
+            <Callout tone="error" size={sheet ? 'lg' : 'md'} icon={sheet ? <Icon name="alert" size={16} /> : undefined}>
+              {error}
+            </Callout>
+          )}
+          <Button variant="primary" size={sheet ? 'webXl' : 'web'} full loading={loading} loadingLabel={loadingLabel} disabled={submitDisabled} keyHint={submitKey} type="submit">
             {submitLabel}
           </Button>
         </Box>
       </Box>
       )}
       {footer && (
-        <Text tag="div" display="block" marginTop={16} textAlign="center" fontSize={13} color={tokens['text.secondary']}>
+        <Text tag="div" display="block" marginTop={sheet ? 24 : 16} textAlign="center" fontSize={sheet ? 15 : 13} lineHeightRatio={sheet ? 1.5 : undefined} color={tokens['text.secondary']}>
           {footer}
         </Text>
       )}
@@ -254,5 +375,5 @@ function GoogleMark({ size = 16 }: { size?: number }) {
   )
 }
 
-export { AuthLayout, AuthCard, InvitationSummary, GoogleMark }
-export type { AuthLayoutProps, AuthWait, AuthCardProps, AuthProvider, InvitationSummaryProps }
+export { AuthLayout, AuthShell, AuthCard, InvitationSummary, GoogleMark }
+export type { AuthLayoutProps, AuthShellProps, AuthWait, AuthCardProps, AuthProvider, InvitationSummaryProps }

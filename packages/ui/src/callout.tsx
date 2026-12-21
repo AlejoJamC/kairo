@@ -17,6 +17,8 @@ const PALETTE: Record<Tone, { background: string; line: string; text: string }> 
 type CalloutProps = {
   tone?: Tone
   children: ReactNode
+  /** lg: the 15px notice of the access pages. */
+  size?: 'md' | 'lg'
   /** Leading icon. */
   icon?: ReactNode
   /** Link-style action label (a suggestion's "Apply"). */
@@ -26,7 +28,7 @@ type CalloutProps = {
   onDismiss?: () => void
 }
 
-function Callout({ tone = 'neutral', children, icon, actionLabel, onAction, dismissLabel, onDismiss }: CalloutProps) {
+function Callout({ tone = 'neutral', size = 'md', children, icon, actionLabel, onAction, dismissLabel, onDismiss }: CalloutProps) {
   const palette = PALETTE[tone]
   return (
     <Box
@@ -34,16 +36,16 @@ function Callout({ tone = 'neutral', children, icon, actionLabel, onAction, dism
       display="flex"
       alignItems="center"
       gap={8}
-      paddingVertical={9}
-      paddingHorizontal={12}
-      borderRadius={9}
+      paddingVertical={size === 'lg' ? 14 : 9}
+      paddingHorizontal={size === 'lg' ? 16 : 12}
+      borderRadius={size === 'lg' ? 14 : 9}
       backgroundColor={palette.background}
       borderWidth={1}
       borderStyle="solid"
       borderColor={palette.line}
     >
       {icon}
-      <Text flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={12.5} lineHeightRatio={1.5} color={palette.text}>
+      <Text flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={size === 'lg' ? 15 : 12.5} lineHeightRatio={1.5} color={palette.text}>
         {children}
       </Text>
       {actionLabel && (

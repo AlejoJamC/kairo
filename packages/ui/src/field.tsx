@@ -27,6 +27,7 @@ const variants = {
   size: {
     app: { height: px(tokens['size.field']), fontSize: 13 },
     web: { height: 40, paddingVertical: 8, fontSize: 14 },
+    webLg: { height: 48, paddingHorizontal: 16, fontSize: 15, borderRadius: px(tokens['radius.field-lg']) },
   },
   invalid: { true: { borderColor: tokens['color.bad-line'] } },
   readOnly: { true: { backgroundColor: tokens['surface.hover'], color: tokens['text.secondary'] } },
@@ -50,6 +51,7 @@ const TextareaFrame = styled(TamaguiTextArea, {
     size: {
       app: { fontSize: 13, height: undefined },
       web: { fontSize: 14, height: undefined },
+      webLg: { fontSize: 15, height: undefined, borderRadius: px(tokens['radius.field-lg']) },
     },
   },
   defaultVariants: { size: 'app' },
@@ -132,7 +134,7 @@ function FieldSelect({ value, defaultValue, onValueChange, children, width, minW
   )
 }
 
-const Wrapper = styled(View, { name: 'Field', gap: 6 })
+const Wrapper = styled(View, { name: 'Field', gap: 6, variants: { lg: { true: { gap: 8 } } } as const })
 
 const FieldLabel = styled(Text, {
   name: 'FieldLabel',
@@ -147,6 +149,7 @@ const FieldLabel = styled(Text, {
         color: tokens['text.tertiary'],
       },
       web: { fontSize: 12.5, fontWeight: '500', color: tokens['text.primary'] },
+      webLg: { fontSize: 13, fontWeight: '500', color: tokens['text.primary'] },
     },
     hidden: {
       true: {
@@ -201,12 +204,14 @@ type FieldProps = {
   unit?: string
   /** Asynchronous check in progress: spinner inside the field. */
   loading?: boolean
-  size?: 'app' | 'web'
+  size?: 'app' | 'web' | 'webLg'
+  /** Beside the label, on the right (a "forgot it?" link). */
+  labelAside?: ReactNode
   /** The single control: FieldInput, FieldTextarea, FieldSelect or a native element. */
   children: ReactElement<Record<string, unknown>>
 }
 
-function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', children }: FieldProps) {
+function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', labelAside, children }: FieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -224,10 +229,19 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', chi
   })
 
   return (
-    <Wrapper>
-      <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
-        {label}
-      </FieldLabel>
+    <Wrapper lg={size === 'webLg'}>
+      {labelAside ? (
+        <View flexDirection="row" justifyContent="space-between" alignItems="baseline">
+          <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
+            {label}
+          </FieldLabel>
+          {labelAside}
+        </View>
+      ) : (
+        <FieldLabel htmlFor={id} size={size} hidden={hideLabel}>
+          {label}
+        </FieldLabel>
+      )}
       <View position="relative">
         {decorated}
         {(unit || loading) && (

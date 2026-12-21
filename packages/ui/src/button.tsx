@@ -57,6 +57,10 @@ const ButtonFrame = styled(View, {
         backgroundColor: { default: tokens['surface.page'], hover: tokens['surface.hover'], press: tokens['surface.hover'] },
         borderWidth: 0,
       },
+      soft: {
+        backgroundColor: { default: tokens['surface.sidebar'], hover: tokens['surface.hover'], press: tokens['surface.hover'] },
+        borderWidth: 0,
+      },
     },
     size: {
       xs: { height: px(tokens['size.chip']), paddingHorizontal: 8 },
@@ -65,6 +69,7 @@ const ButtonFrame = styled(View, {
       lg: { height: px(tokens['size.control-lg']), paddingHorizontal: 16 },
       web: { height: 40, paddingHorizontal: 18, borderRadius: px(tokens['radius.pill']) },
       webLg: { height: 44, paddingHorizontal: 24, borderRadius: px(tokens['radius.pill']) },
+      webXl: { height: 48, paddingHorizontal: 24, borderRadius: px(tokens['radius.pill']) },
     },
     full: { true: { width: '100%' } },
     disabled: { true: { opacity: 0.6, cursor: 'default', pointerEvents: 'none' } },
@@ -83,6 +88,7 @@ const LabelText = styled(Text, {
       primary: { color: tokens['text.onAccent'] },
       done: { color: tokens['text.onAccent'] },
       ghost: { color: tokens['text.secondary'] },
+      soft: { color: tokens['text.primary'] },
       link: { color: tokens['accent.ink'] },
     },
     size: {
@@ -92,13 +98,14 @@ const LabelText = styled(Text, {
       lg: { fontSize: 13 },
       web: { fontSize: 15, fontWeight: '600' },
       webLg: { fontSize: 15, fontWeight: '600' },
+      webXl: { fontSize: 15, fontWeight: '600' },
     },
   } as const,
 })
 
-type Variant = 'secondary' | 'primary' | 'done' | 'ghost' | 'link' | 'white'
+type Variant = 'secondary' | 'primary' | 'done' | 'ghost' | 'link' | 'white' | 'soft'
 /** xs: actions inside rows and headers; sm: 28px; md: 30px; lg: form footers and page toolbars. */
-type Size = 'xs' | 'sm' | 'md' | 'lg' | 'web' | 'webLg'
+type Size = 'xs' | 'sm' | 'md' | 'lg' | 'web' | 'webLg' | 'webXl'
 
 type ButtonProps = Omit<GetProps<typeof ButtonFrame>, 'variant' | 'size' | 'children' | 'onPress' | 'disabled'> & {
   variant?: Variant
