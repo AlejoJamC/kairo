@@ -6,8 +6,8 @@ import { createClient } from '@/lib/supabase/client';
 import { getDashboardUrl } from '@/lib/api-config';
 import { useTranslation } from '@/lib/i18n';
 import { AppLink } from '@/components/app-link';
-import { LangToggle } from '@/components/lang-toggle';
-import { AuthCard, AuthShell, Field, FieldInput, GoogleMark, Icon, KairoMark, Text } from '@kairo/ui';
+import { AccessShell } from '@/components/access-shell';
+import { AuthCard, Field, FieldInput, GoogleMark, Icon } from '@kairo/ui';
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -56,24 +56,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell
-      brand={
-        <AppLink href="/" aria-label={t.login.homeLabel} display="inline-flex" alignItems="center" gap={8}>
-          <KairoMark size={24} />
-          <Text fontSize={20} fontWeight={600} letterSpacing={-0.8} lineHeightRatio={1} color="var(--kairo-color-on-accent)">
-            Kairo
-          </Text>
-        </AppLink>
-      }
-      say={{ before: t.login.panelBefore, highlight: t.login.panelHighlight, line: t.login.panelLine }}
-      language={<LangToggle />}
-      links={[
-        { label: t.login.terms, href: '/terms' },
-        { label: t.login.privacy, href: '/privacy' },
-      ]}
-      copyright={t.login.copyright}
-      version={t.home.footerVersion}
-    >
+    <AccessShell>
       <AuthCard
         sheet
         title={t.login.title}
@@ -113,6 +96,6 @@ export default function LoginPage() {
           <FieldInput secureTextEntry value={password} onChangeText={setPassword} placeholder="••••••••" autoComplete="current-password" readOnly={loading} />
         </Field>
       </AuthCard>
-    </AuthShell>
+    </AccessShell>
   );
 }

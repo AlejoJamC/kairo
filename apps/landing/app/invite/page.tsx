@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
 import { Suspense, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { getDashboardUrl } from '@/lib/api-config';
-import { useRouter } from 'next/navigation';
-import { AuthPage } from '@/components/auth-page';
-import { AuthCard, Avatar, Field, FieldInput, InvitationSummary, Spinner, StatusPanel, Text } from "@kairo/ui";
+import { useTranslation } from '@/lib/i18n';
+import { AccessShell } from '@/components/access-shell';
+import { NewPasswordCard } from '@/components/new-password-card';
+import { AuthCard, Box, Field, FieldInput, GoogleMark, InvitationSummary, Spinner, StatusPanel, WorkspaceTile } from '@kairo/ui';
 
 type InvitationDetails = {
   id: string;
@@ -20,199 +20,148 @@ type InvitationDetails = {
 
 type PageState =
   | { status: 'loading' }
-  | { status: 'invalid'; message: string }
-  | { status: 'ready'; invitation: InvitationDetails }
-  | { status: 'submitting' }
-  | { status: 'success'; account_id: string };
+  | { status: 'expired' }
+  | { status: 'ready'; invitation: InvitationDetails };
 
-const ROLE_LABELS: Record<string, string> = {
-  admin:      'Admin',
-  supervisor: 'Supervisor',
-  agent:      'Agent',
-};
+const DAY = 24 * 60 * 60 * 1000;
 
 // useSearchParams() requires a Suspense boundary during static build (Next.js App Router).
-function InvitePageInner() {
+function Invite() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const token = searchParams.get('token');
+  const token = useSearchParams().get('token');
+  const { t, locale } = useTranslation();
+  const i = t.invite;
 
   const [state, setState] = useState<PageState>({ status: 'loading' });
+  const [askPassword, setAskPassword] = useState(false);
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!token) {
-      setState({ status: 'invalid', message: 'No invitation token found in the URL.' });
+      setState({ status: 'expired' });
       return;
     }
-
     fetch(`/bff/invitations/${encodeURIComponent(token)}`)
       .then((r) => r.json())
-      .then((data) => {
-        if (data.error) {
-          setState({ status: 'invalid', message: data.error });
-        } else {
-          setState({ status: 'ready', invitation: data as InvitationDetails });
-        }
-      })
-      .catch(() =>
-        setState({ status: 'invalid', message: 'Could not load invitation details.' })
-      );
+      .then((data) => setState(data.error ? { status: 'expired' } : { status: 'ready', invitation: data as InvitationDetails }))
+      .catch(() => setState({ status: 'expired' }));
   }, [token]);
 
-  const handleAccept = async () => {
-    if (state.status !== 'ready') return;
+  if (state.status === 'loading') {
+    return (
+      <Box alignItems="center" paddingVertical={40} aria-busy aria-label={i.loading}>
+        <Spinner size="lg" />
+      </Box>
+    );
+  }
 
+  if (state.status === 'expired') {
+    return (
+      <StatusPanel
+        title={i.expiredTitle}
+        description={i.expiredDesc}
+        action={{ label: i.goToSignIn, onPress: () => router.push('/login') }}
+      />
+    );
+  }
+
+  const { invitation } = state;
+
+  // Sign in (existing account) or sign up, then accept through the BFF.
+  const accept = async (secret: string) => {
     setError(null);
-    setState({ status: 'submitting' });
+    setLoading(true);
+    const fail = (message: string) => {
+      setError(message);
+      setLoading(false);
+    };
 
-    const { invitation } = state as { invitation: InvitationDetails };
-    const supabase = createClient();
+    try {
+      const supabase = createClient();
+      const credentials = { email: invitation.email, password: secret };
+      const { data, error: authError } = invitation.email_exists
+        ? await supabase.auth.signInWithPassword(credentials)
+        : await supabase.auth.signUp(credentials);
+      if (authError) return fail(authError.message);
+      if (!data.session) return fail(i.errorNoSession);
 
-    // Step 1: authenticate (sign in or sign up)
-    let accessToken: string | null = null;
-
-    if (invitation.email_exists) {
-      const { data, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: invitation.email,
-        password,
+      const res = await fetch(`/bff/invitations/${encodeURIComponent(token!)}/accept`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
       });
-      if (signInErr) {
-        setError(signInErr.message);
-        setState({ status: 'ready', invitation });
-        return;
-      }
-      accessToken = data.session?.access_token ?? null;
-    } else {
-      const { data, error: signUpErr } = await supabase.auth.signUp({
-        email: invitation.email,
-        password,
-      });
-      if (signUpErr) {
-        setError(signUpErr.message);
-        setState({ status: 'ready', invitation });
-        return;
-      }
-      accessToken = data.session?.access_token ?? null;
-    }
-
-    if (!accessToken) {
-      setError('Authentication succeeded but no session was returned. Please try again.');
-      setState({ status: 'ready', invitation });
-      return;
-    }
-
-    // Step 2: accept the invitation via the BFF
-    const res = await fetch(`/bff/invitations/${encodeURIComponent(token!)}/accept`, {
-      method: 'POST',
-      headers: {
-        'Content-Type':  'application/json',
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    });
-
-    const result = await res.json();
-
-    if (!res.ok) {
-      setError(result.error ?? 'Failed to accept invitation.');
-      setState({ status: 'ready', invitation });
-      return;
-    }
-
-    setState({ status: 'success', account_id: result.account_id });
-
-    // Redirect to dashboard — pass tokens via hash (same pattern as login page)
-    const { data: sessionData } = await supabase.auth.getSession();
-    const session = sessionData.session;
-    const dashboardUrl = getDashboardUrl();
-
-    if (session?.access_token && session?.refresh_token) {
-      const hash = `#access_token=${encodeURIComponent(session.access_token)}&refresh_token=${encodeURIComponent(session.refresh_token)}`;
-      window.location.href = `${dashboardUrl}${hash}`;
-    } else {
-      window.location.href = dashboardUrl;
+      if (!res.ok) return fail(i.errorAccept);
+      router.push('/auth/handoff');
+    } catch {
+      fail(i.errorAccept);
     }
   };
 
-  // ── Loading ──────────────────────────────────────────────────────────────
-  if (state.status === 'loading') {
+  if (askPassword && !invitation.email_exists) {
     return (
-      <AuthPage>
-        <Text tag="div" display="flex" alignItems="center" justifyContent="center" gap={8} paddingVertical={40} fontSize={14} color="var(--kairo-color-faint)">
-          <Spinner /> Loading invitation…
-        </Text>
-      </AuthPage>
+      <NewPasswordCard title={t.setPassword.title} email={invitation.email} error={error ?? undefined} loading={loading} onSubmit={accept} />
     );
   }
 
-  // ── Invalid / expired ────────────────────────────────────────────────────
-  if (state.status === 'invalid') {
+  if (askPassword) {
     return (
-      <AuthPage>
-        <StatusPanel title="Invitation not found" description={state.message} icon="clock" action={{ label: 'Back to home', onPress: () => router.push('/') }} />
-      </AuthPage>
-    );
-  }
-
-  // ── Success (brief flash before redirect) ────────────────────────────────
-  if (state.status === 'success') {
-    return (
-      <AuthPage>
-        <StatusPanel title="Welcome aboard 🎉" description="Redirecting to your dashboard…" icon="check" action={{ label: 'Open dashboard', onPress: () => { window.location.href = getDashboardUrl(); } }} />
-      </AuthPage>
-    );
-  }
-
-  // ── Form (ready | submitting) ────────────────────────────────────────────
-  const invitation = (state as { invitation: InvitationDetails }).invitation;
-  const isSubmitting = state.status === 'submitting';
-  const actionLabel = invitation.email_exists ? 'Sign in to accept' : 'Create account & accept';
-
-  return (
-    <AuthPage wide>
       <AuthCard
-        title="You've been invited"
-        subtitle={`Join ${invitation.account_name} as ${ROLE_LABELS[invitation.role] ?? invitation.role}.`}
+        sheet
+        title={i.passwordTitle}
+        subtitle={invitation.email}
         error={error ?? undefined}
-        submitLabel={actionLabel}
-        loading={isSubmitting}
-        loadingLabel="Please wait…"
+        submitLabel={i.acceptSignIn}
+        loading={loading}
+        loadingLabel={i.accepting}
         submitDisabled={!password}
-        onSubmit={handleAccept}
-        footer={`Invitation expires ${new Date(invitation.expires_at).toLocaleDateString()}.`}
+        onSubmit={() => accept(password)}
       >
-        <InvitationSummary
-          workspace={invitation.account_name}
-          inviter={<Avatar name={invitation.account_name} seed={invitation.account_id} size={28} />}
-          rows={[
-            { label: 'Workspace', value: invitation.account_name },
-            { label: 'Role', value: ROLE_LABELS[invitation.role] ?? invitation.role },
-            { label: 'Expires', value: new Date(invitation.expires_at).toLocaleDateString() },
-          ]}
-        />
-        {/* Email — read-only, pre-filled from invitation */}
-        <Field label="Email" size="web">
-          <FieldInput value={invitation.email} readOnly />
-        </Field>
-        <Field label={invitation.email_exists ? 'Password' : 'Choose a password'} hint={invitation.email_exists ? undefined : 'Minimum 8 characters'} size="web">
-          <FieldInput secureTextEntry value={password} onChangeText={setPassword} placeholder="Minimum 8 characters" readOnly={isSubmitting} autoComplete={invitation.email_exists ? 'current-password' : 'new-password'} />
+        <Field label={t.setPassword.passwordLabel} size="webLg">
+          <FieldInput secureTextEntry value={password} onChangeText={setPassword} autoComplete="current-password" readOnly={loading} />
         </Field>
       </AuthCard>
-    </AuthPage>
+    );
+  }
+
+  const workspace = invitation.account_name;
+  const days = Math.max(1, Math.ceil((new Date(invitation.expires_at).getTime() - Date.now()) / DAY));
+
+  return (
+    <AuthCard
+      sheet
+      mark={<WorkspaceTile name={workspace} />}
+      title={i.title.replace('{workspace}', workspace)}
+      subtitle={i.subtitle.replace('{workspace}', workspace)}
+      submitLabel={invitation.email_exists ? i.acceptSignIn : i.acceptCreate}
+      onSubmit={() => setAskPassword(true)}
+      // The callback accepts the pending invitation of the Google account's email.
+      secondary={{ id: 'google', label: i.acceptGoogle, icon: <GoogleMark />, onPress: () => window.location.assign(`/bff/auth/google?locale=${locale}`) }}
+      footer={i.ignore}
+    >
+      <InvitationSummary
+        rows={[
+          { label: i.workspaceLabel, value: workspace },
+          { label: i.roleLabel, value: i.roles[invitation.role as keyof typeof i.roles] ?? invitation.role, chip: true },
+          { label: i.expiresLabel, value: new Intl.RelativeTimeFormat(locale, { numeric: 'always' }).format(days, 'day') },
+        ]}
+      />
+      <Field label={i.emailLabel} hint={i.emailNote} size="webLg">
+        <FieldInput value={invitation.email} readOnly />
+      </Field>
+    </AuthCard>
   );
 }
 
 export default function InvitePage() {
   return (
-    <Suspense fallback={
-      <AuthPage>
-        <Text tag="div" display="flex" alignItems="center" justifyContent="center" gap={8} paddingVertical={40} fontSize={14} color="var(--kairo-color-faint)">
-          <Spinner /> Loading invitation…
-        </Text>
-      </AuthPage>
-    }>
-      <InvitePageInner />
-    </Suspense>
+    <AccessShell maxWidth={440}>
+      <Suspense>
+        <Invite />
+      </Suspense>
+    </AccessShell>
   );
 }

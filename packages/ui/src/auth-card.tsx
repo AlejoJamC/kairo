@@ -48,13 +48,15 @@ type AuthShellProps = {
   links: readonly { label: string; href: string }[]
   copyright: string
   version?: string
+  /** Width of the content column: 420px, or wider for invitations (440) and errors (460). */
+  maxWidth?: number
   children: ReactNode
 }
 
 const PANEL_BREAKPOINT = 860
 
 /** The access page of the public web: an accent panel with the brand beside a column with the language selector, the content and the reduced footer. One column below 860px. */
-function AuthShell({ brand, say, language, links, copyright, version, children }: AuthShellProps) {
+function AuthShell({ brand, say, language, links, copyright, version, maxWidth = 420, children }: AuthShellProps) {
   const split = useMinWidth(PANEL_BREAKPOINT, true)
   const viewport = useViewportWidth()
   const mascotWidth = split ? Math.min(380, ((viewport - 48) / 2) * 0.6) : 150
@@ -121,7 +123,7 @@ function AuthShell({ brand, say, language, links, copyright, version, children }
           {language}
         </Box>
         <Box tag="main" flexGrow={1} display="flex" alignItems="center" justifyContent="center" paddingTop={16} paddingHorizontal={16} paddingBottom={24}>
-          <Box width="100%" maxWidth={420}>
+          <Box width="100%" maxWidth={maxWidth}>
             {children}
           </Box>
         </Box>
@@ -162,7 +164,9 @@ type AuthCardProps = {
   /** Desktop, continue in your browser: replaces the form card. */
   wait?: AuthWait
   title: string
-  subtitle?: string
+  subtitle?: ReactNode
+  /** Provider under the submit button (accept the invitation with Google). */
+  secondary?: AuthProvider
   providers?: readonly AuthProvider[]
   /** The "or with email" divider text. */
   dividerLabel?: string
@@ -183,7 +187,7 @@ type AuthCardProps = {
   footer?: ReactNode
 }
 
-function AuthCard({ sheet, mark, wait, title, subtitle, providers, dividerLabel, children, aside, error, submitLabel, loading, loadingLabel, submitDisabled, submitKey, onSubmit, footer }: AuthCardProps) {
+function AuthCard({ sheet, mark, wait, title, subtitle, secondary, providers, dividerLabel, children, aside, error, submitLabel, loading, loadingLabel, submitDisabled, submitKey, onSubmit, footer }: AuthCardProps) {
   const centered = sheet || !!mark
   return (
     <Box>
@@ -258,6 +262,11 @@ function AuthCard({ sheet, mark, wait, title, subtitle, providers, dividerLabel,
           <Button variant="primary" size={sheet ? 'webXl' : 'web'} full loading={loading} loadingLabel={loadingLabel} disabled={submitDisabled} keyHint={submitKey} type="submit">
             {submitLabel}
           </Button>
+          {secondary && (
+            <Button variant="soft" size="webXl" full disabled={loading} icon={secondary.icon} onPress={secondary.onPress}>
+              {secondary.label}
+            </Button>
+          )}
         </Box>
       </Box>
       )}
@@ -318,50 +327,88 @@ function AuthWaitCard({ title, body, copyLabel, copiedLabel, copied, onCopy, can
   )
 }
 
-type InvitationSummaryProps = {
-  workspace: string
-  /** Avatar of the inviter, shown beside the workspace tile. */
-  inviter?: ReactNode
-  rows: readonly { label: string; value: string }[]
+/** The workspace of an invitation: its initials on a tile, above the title. */
+function WorkspaceTile({ name }: { name: string }) {
+  return (
+    <Box aria-hidden display="flex" alignItems="center" justifyContent="center" width={48} height={48} borderRadius={14} backgroundColor={tokens['accent.default']}>
+      <Text fontSize={18} fontWeight={600} color={tokens['text.onAccent']}>
+        {name.trim().slice(0, 2).toUpperCase()}
+      </Text>
+    </Box>
+  )
 }
 
-function InvitationSummary({ workspace, inviter, rows }: InvitationSummaryProps) {
+type InvitationSummaryProps = {
+  /** chip: the value is drawn as a chip (the role). */
+  rows: readonly { label: string; value: string; chip?: boolean }[]
+}
+
+/** The facts of an invitation as a description list on a soft panel. */
+function InvitationSummary({ rows }: InvitationSummaryProps) {
   return (
-    <Box marginBottom={16}>
-      <Box display="flex" alignItems="center" gap={12} marginBottom={12}>
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          width={44}
-          height={44}
-          borderRadius={px(tokens['radius.row'])}
-          backgroundColor={tokens['accent.soft']}
-        >
-          <Text fontSize={18} fontWeight={600} color={tokens['accent.ink']}>
-            {workspace.slice(0, 1).toUpperCase()}
+    <Box tag="dl" margin={0} display="flex" flexDirection="column" gap={12} padding={20} borderRadius={16} backgroundColor={tokens['surface.sidebar']}>
+      {rows.map((row) => (
+        <Box key={row.label} display="flex" flexDirection="row" alignItems="center" gap={16}>
+          <Text tag="dt" width={88} flexShrink={0} fontSize={15} color={tokens['text.secondary']}>
+            {row.label}
           </Text>
-        </Box>
-        {inviter}
-      </Box>
-      {rows.map((row, index) => (
-        <Box
-          key={row.label}
-          display="flex"
-          justifyContent="space-between"
-          paddingVertical={8}
-          borderTopWidth={index === 0 ? 0 : 1}
-          borderStyle="solid"
-          borderTopColor={tokens['border.default']}
-        >
-          <Text fontSize={13} color={tokens['text.tertiary']}>{row.label}</Text>
-          <Text fontSize={13} color={tokens['text.primary']}>{row.value}</Text>
+          <Box tag="dd" margin={0} display="flex" flexGrow={1} flexShrink={1}>
+            <Box
+              tag="span"
+              display="flex"
+              alignItems="center"
+              flexGrow={row.chip ? 0 : 1}
+              height={row.chip ? 26 : undefined}
+              paddingHorizontal={row.chip ? 12 : 0}
+              borderRadius={999}
+              backgroundColor={row.chip ? tokens['surface.page'] : 'transparent'}
+            >
+              <Text fontSize={row.chip ? 13 : 15} fontWeight={row.chip ? 500 : 600} color={tokens['text.primary']}>
+                {row.value}
+              </Text>
+            </Box>
+          </Box>
         </Box>
       ))}
     </Box>
   )
 }
 
+type HandoffShellProps = {
+  /** The logo, linked home. */
+  brand: ReactNode
+  language?: ReactNode
+  links: readonly { label: string; href: string }[]
+  copyright: string
+  version?: string
+  children: ReactNode
+}
+
+/** The hand-off page of the public web: full accent, header, centered 420px column and footer. */
+function HandoffShell({ brand, language, links, copyright, version, children }: HandoffShellProps) {
+  return (
+    <Box display="flex" flexDirection="column" minHeight="100svh" backgroundColor={tokens['accent.default']}>
+      <Box tag="header" display="flex" flexDirection="row" alignItems="center" justifyContent="space-between" height={72} paddingHorizontal={32}>
+        {brand}
+        {language}
+      </Box>
+      <Box tag="main" flexGrow={1} display="flex" alignItems="center" justifyContent="center" paddingTop={24} paddingHorizontal={16} paddingBottom={48}>
+        <Box width="100%" maxWidth={420}>
+          {children}
+        </Box>
+      </Box>
+      <Box tag="footer" display="flex" flexDirection="row" flexWrap="wrap" justifyContent="center" alignItems="center" columnGap={24} rowGap={8} paddingHorizontal={16} paddingBottom={28}>
+        {links.map((link) => (
+          <Text key={link.label} tag="a" href={link.href} fontSize={13} textDecoration="none" color={tokens['text.onAccent']}>
+            {link.label}
+          </Text>
+        ))}
+        <Text fontSize={13} color={tokens['text.onAccent']}>{copyright}</Text>
+        {version && <Text fontSize={13} color={tokens['text.onAccent']}>{version}</Text>}
+      </Box>
+    </Box>
+  )
+}
 
 /** The Google "G" in its brand colors, for the provider button. */
 function GoogleMark({ size = 16 }: { size?: number }) {
@@ -375,5 +422,5 @@ function GoogleMark({ size = 16 }: { size?: number }) {
   )
 }
 
-export { AuthLayout, AuthShell, AuthCard, InvitationSummary, GoogleMark }
-export type { AuthLayoutProps, AuthShellProps, AuthWait, AuthCardProps, AuthProvider, InvitationSummaryProps }
+export { AuthLayout, AuthShell, HandoffShell, AuthCard, WorkspaceTile, InvitationSummary, GoogleMark }
+export type { AuthLayoutProps, AuthShellProps, HandoffShellProps, AuthWait, AuthCardProps, AuthProvider, InvitationSummaryProps }

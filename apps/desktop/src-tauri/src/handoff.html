@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{lang}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kairo</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;background:#2B5BFF;color:#FFFFFF;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:32px}
+main>svg{width:220px;height:auto}
+h1{margin:0 0 8px;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+p{margin:0}
+ol{width:100%;box-sizing:border-box;margin:0;padding:12px 20px;list-style:none;background:#FFFFFF;color:#09090B;border-radius:24px;text-align:left}
+li{display:flex;align-items:center;gap:12px;min-height:52px}
+li svg{flex:none;width:18px;color:#10B981}
+li span{flex:1}
+li small{font-size:13px;color:#52525B}
+a.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:220px;height:48px;padding:0 24px;box-sizing:border-box;border-radius:999px;background:#FFFFFF;color:#09090B;font-weight:600;text-decoration:none}
+a.button:hover{background:#F4F4F5}
+a.button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+</style>
+<main>
+{mascot}
+<div><h1>{title}</h1><p>{subtitle}</p></div>
+<ol>
+{steps}</ol>
+<a class="button" href="/auth?{query}">{cta} <span aria-hidden="true">&rarr;</span></a>
+</main>
+</html>

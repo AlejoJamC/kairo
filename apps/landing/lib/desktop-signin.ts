@@ -44,13 +44,14 @@ export function desktopHandoffUrl(session: Session): string {
 }
 
 /** The address the running desktop app listens on: it works with the app in development too. The host is always 127.0.0.1. */
-export function loopbackHandoffUrl(port: number, session: Session): string {
-  return `http://127.0.0.1:${port}/auth?${tokenQuery(session)}`;
+export function loopbackHandoffUrl(port: number, session: Session, language?: string): string {
+  const lang = language ? `&lang=${encodeURIComponent(language)}` : "";
+  return `http://127.0.0.1:${port}/auth?${tokenQuery(session)}${lang}`;
 }
 
 /** Where the hand-off page sends the session: the running app's loopback address when it gave a port, otherwise the kairo:// link. */
-export function desktopTarget(port: number | null, session: Session): string {
-  return port !== null ? loopbackHandoffUrl(port, session) : desktopHandoffUrl(session);
+export function desktopTarget(port: number | null, session: Session, language?: string): string {
+  return port !== null ? loopbackHandoffUrl(port, session, language) : desktopHandoffUrl(session);
 }
 
 /** Cookie that remembers a sign-in started from the desktop app while the person is in the browser. It does not depend on the redirect URL keeping its query. */

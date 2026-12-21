@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { getDashboardUrl } from '@/lib/api-config';
 import { useTranslation } from '@/lib/i18n';
 import { normalizeResetEmail } from '@/lib/password-reset';
-import { AuthPage } from '@/components/auth-page';
+import { AccessShell } from '@/components/access-shell';
 import { AppLink } from '@/components/app-link';
-import { AuthCard, Box, Button, Field, FieldInput, PasswordStrength, Spinner, StatusPanel } from '@kairo/ui';
+import { NewPasswordCard } from '@/components/new-password-card';
+import { AuthCard, Box, Field, FieldInput, Spinner, StatusPanel } from '@kairo/ui';
 
 type Step = 'checking' | 'request' | 'sent' | 'password';
 
@@ -16,6 +16,8 @@ export default function SetPasswordPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const [step, setStep] = useState<Step>('checking');
+  const [email, setEmail] = useState('');
+  const [recovery, setRecovery] = useState(false);
 
   // A session (Google sign-in, or the link sent by email) goes straight to the
   // password form; without one only an existing account's email moves on.
@@ -24,11 +26,16 @@ export default function SetPasswordPage() {
     let active = true;
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (active) setStep(session ? 'password' : 'request');
+      if (!active) return;
+      setEmail(session?.user?.email ?? '');
+      setStep(session ? 'password' : 'request');
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active && session) setStep('password');
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active || !session) return;
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+      setEmail(session.user?.email ?? '');
+      setStep('password');
     });
 
     return () => {
@@ -37,33 +44,24 @@ export default function SetPasswordPage() {
     };
   }, []);
 
-  if (step === 'checking') {
-    return (
-      <AuthPage>
+  return (
+    <AccessShell>
+      {step === 'checking' && (
         <Box alignItems="center" paddingVertical={40}>
           <Spinner size="lg" />
         </Box>
-      </AuthPage>
-    );
-  }
-
-  if (step === 'sent') {
-    return (
-      <AuthPage>
+      )}
+      {step === 'request' && <RequestLink onSent={() => setStep('sent')} />}
+      {step === 'sent' && (
         <StatusPanel
           title={t.setPassword.sentTitle}
           description={t.setPassword.sentSubtitle}
           icon="mail"
           action={{ label: t.setPassword.backToLogin, onPress: () => router.push('/login') }}
         />
-      </AuthPage>
-    );
-  }
-
-  return (
-    <AuthPage>
-      {step === 'request' ? <RequestLink onSent={() => setStep('sent')} /> : <NewPassword />}
-    </AuthPage>
+      )}
+      {step === 'password' && <NewPassword email={email} recovery={recovery} />}
+    </AccessShell>
   );
 }
 
@@ -122,6 +120,7 @@ function RequestLink({ onSent }: { onSent: () => void }) {
 
   return (
     <AuthCard
+      sheet
       title={t.setPassword.requestTitle}
       subtitle={t.setPassword.requestSubtitle}
       error={error ?? undefined}
@@ -136,58 +135,31 @@ function RequestLink({ onSent }: { onSent: () => void }) {
         </AppLink>
       }
     >
-      <Field label={t.setPassword.emailLabel} size="web">
+      <Field label={t.setPassword.emailLabel} size="webLg">
         <FieldInput value={email} onChangeText={setEmail} placeholder={t.setPassword.emailPlaceholder} autoComplete="email" inputMode="email" readOnly={loading} />
       </Field>
     </AuthCard>
   );
 }
 
-function NewPassword() {
+function NewPassword({ email, recovery }: { email: string; recovery: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const hasMinLength = password.length >= 8;
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
-  const passwordsMatch = password === confirmPassword && password.length > 0;
-  const isValid = hasMinLength && hasUppercase && hasNumber && passwordsMatch;
-  const score = ([hasMinLength, hasUppercase, hasNumber, passwordsMatch].filter(Boolean).length) as 0 | 1 | 2 | 3 | 4;
-
-  const handleSubmit = async () => {
-    if (!isValid) {
-      setError(t.setPassword.errorRequirements);
-      return;
-    }
-
+  const handleSubmit = async (password: string) => {
     setLoading(true);
     setError(null);
 
-    const supabase = createClient();
-
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-
+      const { error: updateError } = await createClient().auth.updateUser({ password });
       if (updateError) {
         setError(updateError.message);
         setLoading(false);
         return;
       }
-
-      // Same hash-token redirect as /wizard/complete so the dashboard's
-      // supabase-js client (localStorage) can pick up the session.
-      const { data: { session } } = await supabase.auth.getSession();
-      const dashboardUrl = getDashboardUrl();
-      if (session?.access_token && session?.refresh_token) {
-        const hash = `#access_token=${encodeURIComponent(session.access_token)}&refresh_token=${encodeURIComponent(session.refresh_token)}`;
-        window.location.href = `${dashboardUrl}${hash}`;
-      } else {
-        window.location.href = dashboardUrl;
-      }
+      router.push('/auth/handoff');
     } catch {
       setError(t.setPassword.errorFailed);
       setLoading(false);
@@ -195,37 +167,17 @@ function NewPassword() {
   };
 
   return (
-    <AuthCard
-      title={t.setPassword.title}
-      subtitle={t.setPassword.subtitle}
+    <NewPasswordCard
+      title={recovery ? t.setPassword.resetTitle : t.setPassword.title}
+      email={email}
       error={error ?? undefined}
-      submitLabel={t.setPassword.submit}
       loading={loading}
-      loadingLabel={t.setPassword.submitting}
-      submitDisabled={!isValid}
       onSubmit={handleSubmit}
       footer={
-        <Button variant="ghost" onPress={() => router.push('/dashboard')}>
-          {t.setPassword.skip}
-        </Button>
+        <AppLink href="/login" color="var(--kairo-color-accent)">
+          {t.setPassword.backToLogin}
+        </AppLink>
       }
-    >
-      <Field label={t.setPassword.newPasswordLabel} size="web">
-        <FieldInput secureTextEntry value={password} onChangeText={setPassword} placeholder="••••••••" autoComplete="new-password" readOnly={loading} />
-      </Field>
-      <Field label={t.setPassword.confirmPasswordLabel} size="web">
-        <FieldInput secureTextEntry value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" autoComplete="new-password" readOnly={loading} />
-      </Field>
-      <PasswordStrength
-        score={score}
-        scoreLabel={t.setPassword.strength[score]!}
-        requirements={[
-          { met: hasMinLength, label: t.setPassword.reqMinLength },
-          { met: hasUppercase, label: t.setPassword.reqUppercase },
-          { met: hasNumber, label: t.setPassword.reqNumber },
-          { met: passwordsMatch, label: t.setPassword.reqMatch, failed: confirmPassword.length > 0 && !passwordsMatch },
-        ]}
-      />
-    </AuthCard>
+    />
   );
 }
