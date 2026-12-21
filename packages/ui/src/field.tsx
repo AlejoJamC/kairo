@@ -119,8 +119,8 @@ function FieldSelect({ value, defaultValue, onValueChange, children, width, minW
             WebkitAppearance: 'none',
             fontFamily: tokens['font.family.sans'],
             // The text sits on the middle of the control: its height minus the borders.
-            fontSize: props.size === 'web' ? 14 : 13,
-            lineHeight: props.size === 'web' ? '38px' : '34px',
+            fontSize: props.size === 'webLg' ? 15 : props.size === 'web' ? 14 : 13,
+            lineHeight: props.size === 'webLg' ? '46px' : props.size === 'web' ? '38px' : '34px',
           },
           onChange: (event: { target: { value: string } }) => onValueChange?.(event.target.value),
         })}
@@ -207,11 +207,13 @@ type FieldProps = {
   size?: 'app' | 'web' | 'webLg'
   /** Beside the label, on the right (a "forgot it?" link). */
   labelAside?: ReactNode
+  /** Under the control, on the right of the hint: a character count such as "12 / 2500". */
+  counter?: string
   /** The single control: FieldInput, FieldTextarea, FieldSelect or a native element. */
   children: ReactElement<Record<string, unknown>>
 }
 
-function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', labelAside, children }: FieldProps) {
+function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', labelAside, counter, children }: FieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -253,10 +255,21 @@ function Field({ label, hideLabel, hint, error, unit, loading, size = 'app', lab
           {error}
         </Message>
       )}
-      {hint && (
-        <Message id={hintId} tone="hint">
-          {hint}
-        </Message>
+      {(hint || counter) && (
+        <View flexDirection="row" alignItems="flex-start" gap={12}>
+          {hint ? (
+            <Message id={hintId} tone="hint" flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={size === 'webLg' ? 13 : 12}>
+              {hint}
+            </Message>
+          ) : (
+            <View flexGrow={1} />
+          )}
+          {counter && (
+            <Message tone="hint" flexShrink={0} fontSize={size === 'webLg' ? 13 : 12}>
+              {counter}
+            </Message>
+          )}
+        </View>
       )}
     </Wrapper>
   )

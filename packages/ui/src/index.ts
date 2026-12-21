@@ -99,3 +99,7 @@ export * from "./dock-badge";
 export * from "./app-menu";
 export * from "./system-notification";
 export * from "./scroll-jump";
+export * from "./wizard-layout";
+export * from "./wizard-connect";
+export * from "./wizard-detect";
+export * from "./wizard-complete";

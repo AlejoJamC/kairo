@@ -150,8 +150,9 @@ type WizardHeaderProps = {
 }
 
 function WizardHeader({ brand, stepper, language, exit }: WizardHeaderProps) {
+  const wide = useMinWidth(720)
   return (
-    <Box tag="header" display="flex" alignItems="center" gap={16} height={60} paddingHorizontal={32} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
+    <Box tag="header" display="flex" alignItems="center" gap={16} height={72} paddingHorizontal={wide ? 32 : 16} backgroundColor={tokens['surface.page']}>
       <Box flexGrow={1} flexShrink={1} flexBasis="0%" display="flex">
         {brand}
       </Box>
@@ -159,7 +160,7 @@ function WizardHeader({ brand, stepper, language, exit }: WizardHeaderProps) {
       <Box flexGrow={1} flexShrink={1} flexBasis="0%" display="flex" alignItems="center" justifyContent="flex-end" gap={8}>
         {language}
         {exit && (
-          <Button variant="ghost" onPress={exit.onPress}>
+          <Button variant="ghost" size="web" onPress={exit.onPress}>
             {exit.label}
           </Button>
         )}

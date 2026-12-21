@@ -24,20 +24,20 @@ type StepperProps = {
 function Stepper({ steps, current, label, doneLabel, compact }: StepperProps) {
   const currentIndex = steps.findIndex((step) => step.id === current)
   return (
-    <Box tag="ol" aria-label={label} display="flex" alignItems="center" gap={10} margin={0} padding={0} listStyle="none">
+    <Box tag="ol" aria-label={label} display="flex" alignItems="center" gap={12} margin={0} padding={0} listStyle="none">
       {steps.map((step, index) => {
         const active = index === currentIndex
         const done = index < currentIndex
         const labelColor = active ? tokens['text.primary'] : done ? tokens['text.secondary'] : tokens['text.tertiary']
         return (
-          <Box key={step.id} tag="li" display="flex" alignItems="center" gap={10} aria-current={active ? 'step' : undefined}>
+          <Box key={step.id} tag="li" display="flex" alignItems="center" gap={12} aria-current={active ? 'step' : undefined}>
             <Box display="flex" alignItems="center" gap={8}>
               <Box
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                width={20}
-                height={20}
+                width={28}
+                height={28}
                 circle
                 flexShrink={0}
                 borderWidth={1}
@@ -48,7 +48,7 @@ function Stepper({ steps, current, label, doneLabel, compact }: StepperProps) {
                 {done ? (
                   <Icon name="check" size={11} strokeWidth={3} color={tokens['accent.ink']} />
                 ) : (
-                  <Text font="mono" fontSize={10.5} color={active ? tokens['text.onAccent'] : tokens['text.tertiary']}>
+                  <Text fontSize={13} fontWeight={600} color={active ? tokens['text.onAccent'] : tokens['text.tertiary']}>
                     {index + 1}
                   </Text>
                 )}
@@ -56,13 +56,13 @@ function Stepper({ steps, current, label, doneLabel, compact }: StepperProps) {
               {compact ? (
                 <VisuallyHidden>{done ? `${step.label} (${doneLabel})` : step.label}</VisuallyHidden>
               ) : (
-                <Text fontSize={12.5} fontWeight={active ? 500 : 400} color={labelColor}>
+                <Text fontSize={15} fontWeight={active ? 500 : 400} color={labelColor}>
                   {step.label}
                   {done && <VisuallyHidden> ({doneLabel})</VisuallyHidden>}
                 </Text>
               )}
             </Box>
-            {index < steps.length - 1 && <Box aria-hidden width={28} height={1} backgroundColor={done ? tokens['accent.line'] : tokens['border.strong']} />}
+            {index < steps.length - 1 && <Box aria-hidden width={32} height={2} borderRadius={999} flexShrink={0} backgroundColor={done ? tokens['accent.line'] : tokens['border.strong']} />}
           </Box>
         )
       })}

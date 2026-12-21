@@ -109,7 +109,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `ticket-heading` | implemented | `TicketHeading` | Head of the ticket content: subject, editable classification and SLA. |
 | `top-nav` | implemented | `AuthHeader`, `TopNav`, `WizardHeader` | Public web navigation bar (`.topnav`). Source: web v0.5.4. |
 
-## Templates (1 of 15 implemented)
+## Templates (4 of 15 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
@@ -125,10 +125,14 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `set-password` | specified | - | Create or reset a password. Source: web v0.5.3, SetPassword. |
 | `settings` | specified | - | Workspace configuration. |
 | `triage` | specified | - | Triage, the main view where the operator works the queue all day. |
-| `wizard-complete` | specified | - | Wizard step 3, Personalizar (optional). Source: web v0.5.3, WizardComplete. |
-| `wizard-connect` | specified | - | Wizard step 1, Conectar. Source: web v0.5.3, Wizard. |
-| `wizard-detect` | specified | - | Wizard step 2, Detectar: the first scan. Source: web v0.5.3, WizardDetect. |
+| `wizard-complete` | implemented | `WizardComplete` | Wizard step 3, Personalizar (optional). Source: web v0.5.3, WizardComplete. |
+| `wizard-connect` | implemented | `WizardConnect` | Wizard step 1, Conectar. Source: web v0.5.3, Wizard. |
+| `wizard-detect` | implemented | `WizardDetect` | Wizard step 2, Detectar: the first scan. Source: web v0.5.3, WizardDetect. |
 
 ## Exports without a specification
 
 - `legal`
+- `wizard-complete`
+- `wizard-connect`
+- `wizard-detect`
+- `wizard-layout`

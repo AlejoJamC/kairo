@@ -20,9 +20,13 @@ type ProgressBarProps = {
   hideLegend?: boolean
   /** Spoken value instead of the percentage ("3 of 5 seats"). */
   valueText?: string
+  /** web: the wizard scan, with the percentage on the left and the status on the right, in sans. */
+  variant?: 'app' | 'web'
+  /** web: the scan finished; the status takes the success ink. */
+  done?: boolean
 }
 
-function ProgressBar({ value, label, status, running, error, hideLegend, valueText }: ProgressBarProps) {
+function ProgressBar({ value, label, status, running, error, hideLegend, valueText, variant = 'app', done }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(1, value))
   const percent = Math.round(clamped * 100)
   return (
@@ -42,7 +46,17 @@ function ProgressBar({ value, label, status, running, error, hideLegend, valueTe
       >
         <Box height={6} width={`${percent}%` as never} backgroundColor={error ? tokens['color.bad'] : tokens['accent.default']} transition="width 150ms" />
       </Box>
-      {!hideLegend && <Box display="flex" alignItems="center" gap={6} marginTop={6} role="status" aria-live="polite">
+      {!hideLegend && variant === 'web' && (
+        <Box display="flex" justifyContent="space-between" gap={12} marginTop={10} role="status" aria-live="polite">
+          <Text fontSize={13} color={tokens['text.secondary']}>
+            {percent}%
+          </Text>
+          <Text fontSize={13} color={error ? tokens['color.bad-ink'] : done ? tokens['color.ok-ink'] : tokens['accent.ink']}>
+            {error ?? status}
+          </Text>
+        </Box>
+      )}
+      {!hideLegend && variant !== 'web' && <Box display="flex" alignItems="center" gap={6} marginTop={6} role="status" aria-live="polite">
         {running && !error && <PulseDot />}
         <Text font="mono" fontSize={11} color={error ? tokens['color.bad-ink'] : running ? tokens['accent.ink'] : tokens['text.tertiary']}>
           {error ?? `${percent}%${status ? ` · ${status}` : ''}`}
