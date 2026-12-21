@@ -35,7 +35,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `nav-item` | implemented | `NavItem` | Navigation entry in the app sidebar and the settings sub-navigation. |
 | `note-card` | implemented | `NoteCard` | One internal note. |
 | `notification-row` | implemented | `NotificationRow` | One entry in the activity popover. |
-| `password-strength` | implemented | `PasswordStrength` | Shows password strength and requirements, under the Password field inside the access card. Source: web v0.5.3, SetPassword. |
+| `password-strength` | implemented | `PasswordStrength`, `checkPassword` | Shows password strength and requirements, under the Password field inside the access card. Source: web v0.5.3, SetPassword. |
 | `popover` | implemented | `Popover`, `PopoverContent`, `PopoverTrigger` | Floating surface for menus and small anchored dialogs; the base of every menu of the app. |
 | `priority-glyph` | implemented | `PriorityGlyph` | Shows ticket priority as three ascending bars. |
 | `progress-bar` | implemented | `ProgressBar` | Progress bar of the initial scan (wizard, step 2). Source: web v0.5.3. |
@@ -73,7 +73,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `ask-box` | implemented | `AskBox` | Input to ask the AI, fixed at the bottom of the assistant panel. |
 | `assistant-header` | implemented | `AssistantHeader` | Bar of the Assistant tab, between tabs and the conversation: says which context Kairo answers with and opens the conversations of the ticket. |
 | `assistant-turn` | implemented | `AnswerFooter`, `AssistantEmpty`, `AssistantMark`, `AssistantTurn`, `UserTurn` | Kairo Assistant conversation in the context panel. |
-| `auth-card` | implemented | `AuthCard`, `AuthLayout`, `AuthShell`, `GoogleMark`, `HandoffShell`, `InvitationSummary`, `WorkspaceTile` | Access shell and card for sign-in, invitation, password and error pages, plus the session handoff. Source: web v0.5.3 (Login, Invite, SetPassword, AuthError, AuthHandoff). |
+| `auth-card` | implemented | `AuthCard`, `AuthLayout`, `AuthShell`, `GoogleMark`, `HandoffShell`, `InvitationSummary`, `NewPasswordCard`, `WorkspaceTile` | Access shell and card for sign-in, invitation, password and error pages, plus the session handoff. Source: web v0.5.3 (Login, Invite, SetPassword, AuthError, AuthHandoff). |
 | `client-panel` | implemented | `ClientPanel` | "Client" tab of the context panel: who writes, what the client directory holds about them and their other tickets. Whoever writes can be a company or a person without a plan: the panel works in both cases. |
 | `command-palette` | implemented | `CommandPalette` | Search tickets, run actions, navigate, and list every command of the app with its keys. Opens with ⌘K (All scope) or ⌘/ (Commands scope; also ⌘?, and ? outside text fields). Uses the dialog overlay pattern; see dialog for task dialogs. |
 | `composer` | implemented | `Composer` | Reply and internal-note composer of a ticket. |
@@ -131,8 +131,4 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 
 ## Exports without a specification
 
-- `legal`
-- `wizard-complete`
-- `wizard-connect`
-- `wizard-detect`
-- `wizard-layout`
+None.

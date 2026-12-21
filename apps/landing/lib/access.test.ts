@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import { authErrorReason } from "./auth-error";
-import { checkPassword } from "./password-rules";
 import { desktopTarget } from "./desktop-signin";
 
 describe("authErrorReason", () => {
@@ -10,16 +9,6 @@ describe("authErrorReason", () => {
     expect(authErrorReason("duplicate_email", null).reason).toBe("duplicate");
     expect(authErrorReason("session_error", "x")).toEqual({ reason: "unknown", code: "session_error" });
     expect(authErrorReason(null, null).code).toBe("unknown");
-  });
-});
-
-describe("checkPassword", () => {
-  it("needs eight characters, a letter, a number and a matching confirmation", () => {
-    expect(checkPassword("abcdefgh", "abcdefgh").ready).toBe(false);
-    expect(checkPassword("abcdefg1", "abcdefg2").ready).toBe(false);
-    expect(checkPassword("abcdefg1", "abcdefg1")).toMatchObject({ ready: true, score: 3 });
-    expect(checkPassword("abcdefghij12", "").score).toBe(4);
-    expect(checkPassword("", "").score).toBe(0);
   });
 });
 

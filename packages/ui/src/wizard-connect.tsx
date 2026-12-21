@@ -3,7 +3,7 @@ import { Box } from './layout'
 import { Button } from './button'
 import { Callout } from './callout'
 import { Icon } from './icon'
-import { WizardAsideTitle, WizardIntro, WizardLayout, WizardNote, WizardTicketList, type WizardTicket } from './wizard-layout'
+import { WizardAsideTitle, WizardIntro, WizardLayout, WizardNote, WizardTicketList, type WizardTicket } from './lib/wizard-layout'
 
 // Wizard step 1, Connect: the one action that links the mailbox, what Google
 // will be asked for and a preview of the queue the account will get.

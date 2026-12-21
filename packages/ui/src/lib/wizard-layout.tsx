@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
-import { Box, Text } from './layout'
-import { domProps } from './lib/dom-props'
-import { px } from './lib/units'
-import { useMinWidth } from './lib/use-min-width'
-import { KairoCharacter } from './kairo-character'
-import { ProductFrame } from './product-frame'
-import { TicketRow } from './ticket-row'
+import { Box, Text } from '../layout'
+import { domProps } from './dom-props'
+import { px } from './units'
+import { useMinWidth } from './use-min-width'
+import { KairoCharacter } from '../kairo-character'
+import { ProductFrame } from '../product-frame'
+import { TicketRow } from '../ticket-row'
 
 // The one template of the three onboarding steps: a 72px header, a main column
 // aligned to the top and, from 980px, an accent panel with a preview. The

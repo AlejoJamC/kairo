@@ -4,9 +4,9 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useTranslation } from '@/lib/i18n';
+import { passwordLabels } from '@/lib/password-labels';
 import { AccessShell } from '@/components/access-shell';
-import { NewPasswordCard } from '@/components/new-password-card';
-import { AuthCard, Box, Field, FieldInput, GoogleMark, InvitationSummary, Spinner, StatusPanel, WorkspaceTile } from '@kairo/ui';
+import { AuthCard, Box, Field, FieldInput, GoogleMark, InvitationSummary, Spinner, StatusPanel, WorkspaceTile, NewPasswordCard } from '@kairo/ui';
 
 type InvitationDetails = {
   id: string;
@@ -103,7 +103,7 @@ function Invite() {
 
   if (askPassword && !invitation.email_exists) {
     return (
-      <NewPasswordCard title={t.setPassword.title} email={invitation.email} error={error ?? undefined} loading={loading} onSubmit={accept} />
+      <NewPasswordCard labels={passwordLabels(t.setPassword)} title={t.setPassword.title} email={invitation.email} error={error ?? undefined} loading={loading} onSubmit={accept} />
     );
   }
 

@@ -4,11 +4,11 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useTranslation } from '@/lib/i18n';
+import { passwordLabels } from '@/lib/password-labels';
 import { normalizeResetEmail } from '@/lib/password-reset';
 import { AccessShell } from '@/components/access-shell';
 import { AppLink } from '@/components/app-link';
-import { NewPasswordCard } from '@/components/new-password-card';
-import { AuthCard, Box, Field, FieldInput, Spinner, StatusPanel } from '@kairo/ui';
+import { AuthCard, Box, Field, FieldInput, Spinner, StatusPanel, NewPasswordCard } from '@kairo/ui';
 
 type Step = 'checking' | 'request' | 'sent' | 'password';
 
@@ -167,7 +167,7 @@ function NewPassword({ email, recovery }: { email: string; recovery: boolean }) 
   };
 
   return (
-    <NewPasswordCard
+    <NewPasswordCard labels={passwordLabels(t.setPassword)}
       title={recovery ? t.setPassword.resetTitle : t.setPassword.title}
       email={email}
       error={error ?? undefined}

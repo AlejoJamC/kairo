@@ -21,9 +21,9 @@ import { createClient } from '@/lib/supabase/client';
 import { getDashboardUrl } from '@/lib/api-config';
 import { useTranslation } from '@/lib/i18n';
 import { DESKTOP_PARAM, PORT_PARAM, desktopTarget, isDesktopDestination, parsePort } from '@/lib/desktop-signin';
-import { BrandLink } from '@/components/brand-link';
+import { AppLink } from '@/components/app-link';
 import { LangToggle } from '@/components/lang-toggle';
-import { HandoffShell, ProgressSteps, type ProgressStep } from '@kairo/ui';
+import { HandoffShell, KairoLogo, ProgressSteps, type ProgressStep } from '@kairo/ui';
 
 type Stage = 'verify' | 'prepare' | 'open' | 'done' | 'failed';
 
@@ -97,7 +97,7 @@ function Handoff() {
 
   return (
     <HandoffShell
-      brand={<BrandLink />}
+      brand={<AppLink href="/" aria-label={t.login.homeLabel}><KairoLogo size={24} onAccent /></AppLink>}
       language={<LangToggle />}
       links={[
         { label: t.login.terms, href: '/terms' },

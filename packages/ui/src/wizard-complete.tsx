@@ -6,7 +6,7 @@ import { Icon } from './icon'
 import { Kbd } from './kbd'
 import { Text } from './layout'
 import { tokens } from '@kairo/tokens'
-import { WizardAsideTitle, WizardIntro, WizardLayout, WizardTicketList, type WizardTicket } from './wizard-layout'
+import { WizardAsideTitle, WizardIntro, WizardLayout, WizardTicketList, type WizardTicket } from './lib/wizard-layout'
 
 // Wizard step 3, Personalize (optional): what the company does, so the
 // classification reads each email the way that business would, and the

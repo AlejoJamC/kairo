@@ -1,7 +1,9 @@
-import { useEffect, useRef, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Button } from './button'
 import { Callout } from './callout'
+import { Field, FieldInput } from './field'
+import { PasswordStrength, checkPassword } from './password-strength'
 import { Icon } from './icon'
 import { Spinner } from './loading'
 import { Box, Text } from './layout'
@@ -327,6 +329,77 @@ function AuthWaitCard({ title, body, copyLabel, copiedLabel, copied, onCopy, can
   )
 }
 
+type NewPasswordCardProps = {
+  title: string
+  /** Shown after `labels.forEmail` under the title. */
+  email: string
+  labels: {
+    forEmail: string
+    password: string
+    placeholder: string
+    confirm: string
+    submit: string
+    submitting: string
+    /** Words for the scores 0 to 4. */
+    strength: readonly string[]
+    minLength: string
+    letterAndNumber: string
+    match: string
+  }
+  error?: string
+  loading?: boolean
+  onSubmit: (password: string) => void
+  footer?: ReactNode
+}
+
+/** Create or choose a password: the field, its strength and requirements, and the confirmation. */
+function NewPasswordCard({ title, email, labels, error, loading, onSubmit, footer }: NewPasswordCardProps) {
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const check = checkPassword(password, confirmation)
+
+  return (
+    <AuthCard
+      sheet
+      title={title}
+      subtitle={
+        <>
+          {labels.forEmail}{' '}
+          <Text fontSize={15} fontWeight={600} color={tokens['text.primary']}>
+            {email}
+          </Text>
+        </>
+      }
+      error={error}
+      submitLabel={labels.submit}
+      loading={loading}
+      loadingLabel={labels.submitting}
+      submitDisabled={!check.ready}
+      onSubmit={() => onSubmit(password)}
+      footer={footer}
+    >
+      <Box display="flex" flexDirection="column" gap={12}>
+        <Field label={labels.password} size="webLg">
+          <FieldInput secureTextEntry value={password} onChangeText={setPassword} placeholder={labels.placeholder} autoComplete="new-password" readOnly={loading} />
+        </Field>
+        <PasswordStrength
+          size="web"
+          score={check.score}
+          scoreLabel={labels.strength[check.score]!}
+          requirements={[
+            { met: check.length, label: labels.minLength },
+            { met: check.letterAndNumber, label: labels.letterAndNumber },
+            { met: check.match, label: labels.match },
+          ]}
+        />
+      </Box>
+      <Field label={labels.confirm} size="webLg">
+        <FieldInput secureTextEntry value={confirmation} onChangeText={setConfirmation} autoComplete="new-password" readOnly={loading} />
+      </Field>
+    </AuthCard>
+  )
+}
+
 /** The workspace of an invitation: its initials on a tile, above the title. */
 function WorkspaceTile({ name }: { name: string }) {
   return (
@@ -422,5 +495,5 @@ function GoogleMark({ size = 16 }: { size?: number }) {
   )
 }
 
-export { AuthLayout, AuthShell, HandoffShell, AuthCard, WorkspaceTile, InvitationSummary, GoogleMark }
-export type { AuthLayoutProps, AuthShellProps, HandoffShellProps, AuthWait, AuthCardProps, AuthProvider, InvitationSummaryProps }
+export { AuthLayout, AuthShell, HandoffShell, AuthCard, NewPasswordCard, WorkspaceTile, InvitationSummary, GoogleMark }
+export type { AuthLayoutProps, AuthShellProps, HandoffShellProps, AuthWait, AuthCardProps, NewPasswordCardProps, AuthProvider, InvitationSummaryProps }

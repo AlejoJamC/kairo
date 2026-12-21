@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { AuthShell } from '@kairo/ui';
-import { BrandLink } from '@/components/brand-link';
+import { AuthShell, KairoLogo } from '@kairo/ui';
+import { AppLink } from '@/components/app-link';
 import { LangToggle } from '@/components/lang-toggle';
 import { useTranslation } from '@/lib/i18n';
 
@@ -13,7 +13,7 @@ export function AccessShell({ children, maxWidth }: { children: ReactNode; maxWi
   return (
     <AuthShell
       maxWidth={maxWidth}
-      brand={<BrandLink />}
+      brand={<AppLink href="/" aria-label={t.login.homeLabel}><KairoLogo size={24} onAccent /></AppLink>}
       say={{ before: t.login.panelBefore, highlight: t.login.panelHighlight, line: t.login.panelLine }}
       language={<LangToggle />}
       links={[

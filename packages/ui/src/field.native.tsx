@@ -12,7 +12,7 @@ type FieldProps = {
   error?: string
   unit?: string
   loading?: boolean
-  size?: 'app' | 'web'
+  size?: 'app' | 'web' | 'webLg'
   children: ReactElement<TextInputProps & { invalid?: boolean }>
 }
 
@@ -45,13 +45,13 @@ function Field({ label, hideLabel, hint, error, unit, loading, children }: Field
   )
 }
 
-type FieldControlProps = TextInputProps & { invalid?: boolean; size?: 'app' | 'web' }
+type FieldControlProps = TextInputProps & { invalid?: boolean; size?: 'app' | 'web' | 'webLg' }
 
 function FieldInput({ invalid, size = 'app', style, ...props }: FieldControlProps) {
   return (
     <TextInput
       placeholderTextColor={tokens['text.tertiary']}
-      style={[styles.control, size === 'web' ? styles.web : styles.app, invalid && styles.invalid, style]}
+      style={[styles.control, size === 'webLg' ? styles.webLg : size === 'web' ? styles.web : styles.app, invalid && styles.invalid, style]}
       {...props}
     />
   )
@@ -82,6 +82,7 @@ const styles = StyleSheet.create({
   },
   app: { height: 36, fontSize: 13 },
   web: { height: 40, fontSize: 14 },
+  webLg: { height: 48, fontSize: 15, borderRadius: 14 },
   appText: { fontSize: 13 },
   webText: { fontSize: 14 },
   area: { minHeight: 72, paddingVertical: 8 },

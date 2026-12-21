@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { AuthCard, HandoffShell, InvitationSummary, ProgressSteps, StatusPanel, UiProvider, WorkspaceTile } from '../src'
+import { AuthCard, HandoffShell, InvitationSummary, NewPasswordCard, ProgressSteps, StatusPanel, checkPassword, UiProvider, WorkspaceTile } from '../src'
 
 const renderUi = (node: ReactElement) => render(<UiProvider>{node}</UiProvider>)
 afterEach(cleanup)
@@ -43,3 +43,14 @@ describe('access pages', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
+
+describe('checkPassword', () => {
+  it('needs eight characters, a letter, a number and a matching confirmation', () => {
+    expect(checkPassword('abcdefgh', 'abcdefgh').ready).toBe(false);
+    expect(checkPassword('abcdefg1', 'abcdefg2').ready).toBe(false);
+    expect(checkPassword('abcdefg1', 'abcdefg1')).toMatchObject({ ready: true, score: 3 });
+    expect(checkPassword('abcdefghij12', '').score).toBe(4);
+    expect(checkPassword('', '').score).toBe(0);
+  });
+});
+

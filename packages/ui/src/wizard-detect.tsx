@@ -6,7 +6,7 @@ import { CategoryChip } from './category-chip'
 import { Icon } from './icon'
 import { KpiStrip, type KpiItem } from './kpi-strip'
 import { ProgressBar } from './progress-bar'
-import { WizardAsideTitle, WizardIntro, WizardLayout, WizardTicketList, type WizardTicket } from './wizard-layout'
+import { WizardAsideTitle, WizardIntro, WizardLayout, WizardTicketList, type WizardTicket } from './lib/wizard-layout'
 
 // Wizard step 2, Detect: the first scan of the mailbox. The bar, the figures and
 // the rows grow while it runs; the action waits until Triage can be opened.
