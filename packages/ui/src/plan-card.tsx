@@ -1,13 +1,12 @@
 import { tokens } from '@kairo/tokens'
 import { Button } from './button'
-import { Chip } from './chip'
 import { Icon } from './icon'
 import { Box, Text } from './layout'
 import { px } from './lib/units'
 
-// One pricing plan. Recommended gets the accent ring and a primary CTA (only
-// one plan is recommended); custom sits on the sidebar surface with a text price.
-// Prices are placeholders in the approved design: the caller supplies them.
+// One pricing plan. The recommended plan is inverted (ink background) with a
+// primary CTA; only one plan is recommended. The custom plan shows a word
+// instead of a figure. The caller supplies names, prices and inclusions.
 
 type PlanCardProps = {
   name: string
@@ -24,47 +23,54 @@ type PlanCardProps = {
 }
 
 function PlanCard({ name, description, price, period, recommended, custom, recommendedLabel, cta, features }: PlanCardProps) {
+  const ink = recommended ? tokens['surface.page'] : tokens['text.primary']
+  const muted = recommended ? tokens['surface.page'] : tokens['text.secondary']
+  const dim = recommended ? 0.72 : 1
   return (
     <Box
-      padding={24}
+      tag="article"
+      padding={32}
       display="flex"
       flexDirection="column"
-      gap={20}
-      borderWidth={recommended ? 2 : 1}
-      borderStyle="solid"
-      borderColor={recommended ? tokens['accent.default'] : tokens['border.default']}
+      gap={24}
       borderRadius={px(tokens['radius.card'])}
-      backgroundColor={custom ? tokens['surface.sidebar'] : tokens['surface.panel']}
+      backgroundColor={recommended ? tokens['text.primary'] : tokens['surface.sidebar']}
     >
-      <Box>
+      <Box display="flex" flexDirection="column" gap={8}>
         <Box display="flex" alignItems="center" justifyContent="space-between" gap={8}>
-          <Text tag="h3" display="block" margin={0} fontSize={18} fontWeight={600} color={tokens['text.primary']}>
+          <Text tag="h2" display="block" margin={0} fontSize={24} lineHeightRatio={1.1} letterSpacing={-0.48} fontWeight={600} color={ink}>
             {name}
           </Text>
-          {recommended && recommendedLabel && <Chip tone="accent">{recommendedLabel}</Chip>}
+          {recommended && recommendedLabel && (
+            <Text display="inline-flex" alignItems="center" height={26} paddingHorizontal={12} borderRadius={999} fontSize={13} backgroundColor={tokens['accent.default']} color={tokens['text.onAccent']}>
+              {recommendedLabel}
+            </Text>
+          )}
         </Box>
-        <Text tag="p" display="block" margin={0} marginTop={6} fontSize={14} color={tokens['text.secondary']}>
+        <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.5} color={muted} opacity={dim}>
           {description}
         </Text>
       </Box>
-      <Box display="flex" alignItems="baseline" gap={6}>
-        <Text fontSize={custom ? 28 : 40} fontWeight={600} letterSpacing={-0.8} color={tokens['text.primary']}>
+      <Box display="flex" alignItems="baseline" flexWrap="wrap" gap={8}>
+        <Text fontSize={custom ? 24 : 56} lineHeight={custom ? 56 : undefined} lineHeightRatio={custom ? undefined : 1} letterSpacing={custom ? -0.48 : -2.24} fontWeight={600} color={ink}>
           {price}
         </Text>
         {period && !custom && (
-          <Text fontSize={14} color={tokens['text.tertiary']}>
+          <Text fontSize={15} color={muted} opacity={dim}>
             {period}
           </Text>
         )}
       </Box>
-      <Button variant={recommended ? 'primary' : 'secondary'} size="web" full onPress={cta.onPress}>
+      <Button variant={recommended ? 'primary' : 'white'} size="webXl" full onPress={cta.onPress}>
         {cta.label}
       </Button>
-      <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexDirection="column" gap={10}>
+      <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexDirection="column" gap={12}>
         {features.map((feature) => (
-          <Box key={feature} tag="li" display="flex" alignItems="flex-start" gap={8}>
-            <Icon name="check" size={15} color={tokens['color.ok']} />
-            <Text fontSize={14} color={tokens['text.secondary']}>{feature}</Text>
+          <Box key={feature} tag="li" display="flex" alignItems="flex-start" gap={10}>
+            <Box flexShrink={0} marginTop={3}>
+              <Icon name="check" size={16} strokeWidth={2.4} color={recommended ? tokens['accent.default'] : tokens['color.ok']} />
+            </Box>
+            <Text fontSize={15} lineHeightRatio={1.45} color={ink}>{feature}</Text>
           </Box>
         ))}
       </Box>

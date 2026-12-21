@@ -89,7 +89,9 @@ type WebProps = {
   target?: '_blank'
   rel?: string
   /** Table cell scope and span. */
-  scope?: 'col' | 'row'
+  scope?: 'col' | 'row' | 'rowgroup'
+  /** Disclosure element (`details`) state. */
+  open?: boolean
   colSpan?: number
   gridTemplateColumns?: string
   transition?: string
@@ -167,7 +169,7 @@ type TextProps = Omit<GetProps<typeof TextFrame>, 'role' | 'fontSize' | keyof We
 
 const WEB_KEYS = [
   'title', 'role', 'ref', 'fontSize', 'onClick', 'onDoubleClick', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave',
-  'onKeyDown', 'onSubmit', 'onFocus', 'onBlur', 'type', 'htmlFor', 'href', 'target', 'rel', 'scope', 'colSpan', 'gridTemplateColumns', 'transition', 'transform',
+  'onKeyDown', 'onSubmit', 'onFocus', 'onBlur', 'type', 'htmlFor', 'href', 'target', 'rel', 'scope', 'colSpan', 'open', 'gridTemplateColumns', 'transition', 'transform',
   'listStyle', 'fontStyle', 'wordBreak', 'textDecoration', 'backgroundImage', 'textUnderlineOffset', 'boxSizing', 'backdropFilter', 'cssAnimation', 'fadeIn', 'pulse', 'lineClamp', 'overflowX', 'overflowY', 'lineHeightRatio', 'onPointerDown', 'onPointerUp', 'onPointerLeave', 'onPointerCancel', 'onSelect', 'onKeyUp', 'dragRegion',
 ] as const
 

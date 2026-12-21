@@ -25,7 +25,7 @@ const CSS = `
 .kairo-ui-chev { transition: transform 150ms }
 .kairo-ui-faq > summary { list-style: none }
 .kairo-ui-faq > summary::-webkit-details-marker { display: none }
-.kairo-ui-faq > summary > svg { transition: transform 150ms }
+.kairo-ui-faq > summary > svg { flex: none; transition: transform 200ms cubic-bezier(.2, 0, 0, 1) }
 .kairo-ui-faq[open] > summary > svg { transform: rotate(45deg) }
 .kairo-ui-faq > summary:hover > svg { color: ${tokens['text.primary']} }
 @media (prefers-reduced-motion: reduce) {

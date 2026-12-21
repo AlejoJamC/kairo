@@ -3,8 +3,9 @@ import { tokens } from '@kairo/tokens'
 import { Icon } from './icon'
 import { Box, Text } from './layout'
 
-// The plan comparison table: sticky header, group rows in the label style, a
-// feature column in text.secondary and mono values. A real <table> with scope.
+// The plan comparison table: a real <table> with row lines, group rows, a
+// feature column in text.secondary and the recommended column on the sidebar
+// surface. Scrolls horizontally below 720px.
 
 type PricingCell = string | boolean
 
@@ -29,21 +30,19 @@ const cell = (display: string) => ({ display: display as never })
 
 const HIDDEN = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 } as const
 
+const LINE = { borderBottomWidth: 1, borderStyle: 'solid', borderBottomColor: tokens['border.default'] } as const
+
 function Value({ value, includedLabel, notIncludedLabel }: { value: PricingCell; includedLabel: string; notIncludedLabel: string }) {
-  if (value === true) return <Icon name="check" size={15} color={tokens['color.ok']} label={includedLabel} />
+  if (value === true) return <Icon name="check" size={16} strokeWidth={2.4} color={tokens['color.ok']} label={includedLabel} />
   if (value === false) return <Text aria-label={notIncludedLabel} color={tokens['text.tertiary']}>—</Text>
-  return (
-    <Text font="mono" fontSize={13} color={tokens['text.primary']}>
-      {value}
-    </Text>
-  )
+  return <Text fontSize={15} color={tokens['text.primary']}>{value}</Text>
 }
 
 function PricingTable({ plans, groups, recommended, featureLabel, includedLabel, notIncludedLabel, caption }: PricingTableProps) {
   const columns = plans.length + 1
   return (
     <Box overflowX="auto">
-      <Box tag="table" minWidth={760} width="100%" {...cell('table')}>
+      <Box tag="table" minWidth={720} width="100%" {...cell('table')} fontSize={15}>
         {caption && (
           <Text tag="caption" {...HIDDEN}>
             {caption}
@@ -51,7 +50,7 @@ function PricingTable({ plans, groups, recommended, featureLabel, includedLabel,
         )}
         <Box tag="thead" {...cell('table-header-group')}>
           <Box tag="tr" {...cell('table-row')}>
-            <Text tag="th" scope="col" width="32%" paddingVertical={14} paddingHorizontal={12} textAlign="left" sticky top={0} {...cell('table-cell')} backgroundColor={tokens['surface.page']}>
+            <Text tag="th" scope="col" width="32%" padding={16} textAlign="left" {...cell('table-cell')} {...LINE}>
               <Text {...HIDDEN}>{featureLabel}</Text>
             </Text>
             {plans.map((plan, index) => (
@@ -59,16 +58,14 @@ function PricingTable({ plans, groups, recommended, featureLabel, includedLabel,
                 key={plan}
                 tag="th"
                 scope="col"
-                paddingVertical={14}
-                paddingHorizontal={12}
+                padding={16}
                 textAlign="left"
-                sticky
-                top={0}
                 {...cell('table-cell')}
-                fontSize={14}
+                {...LINE}
+                fontSize={17}
                 fontWeight={600}
                 color={tokens['text.primary']}
-                backgroundColor={index === recommended ? tokens['accent.soft'] : tokens['surface.page']}
+                backgroundColor={index === recommended ? tokens['surface.sidebar'] : 'transparent'}
               >
                 {plan}
               </Text>
@@ -81,39 +78,23 @@ function PricingTable({ plans, groups, recommended, featureLabel, includedLabel,
               <Box tag="tr" {...cell('table-row')}>
                 <Text
                   tag="th"
-                  scope="row"
+                  scope="rowgroup"
                   colSpan={columns}
                   {...cell('table-cell')}
-                  paddingTop={24}
-                  paddingBottom={8}
-                  paddingHorizontal={12}
+                  paddingTop={32}
+                  paddingBottom={16}
+                  paddingHorizontal={16}
                   textAlign="left"
-                  font="mono"
-                  fontSize={10.5}
-                  fontWeight={400}
-                  letterSpacing={0.6}
-                  textTransform="uppercase"
-                  color={tokens['text.tertiary']}
+                  fontSize={17}
+                  fontWeight={600}
+                  color={tokens['text.primary']}
                 >
                   {group.title}
                 </Text>
               </Box>
               {group.rows.map((row) => (
                 <Box key={row.id} tag="tr" {...cell('table-row')}>
-                  <Text
-                    tag="th"
-                    scope="row"
-                    {...cell('table-cell')}
-                    paddingVertical={12}
-                    paddingHorizontal={12}
-                    textAlign="left"
-                    fontSize={14}
-                    fontWeight={400}
-                    color={tokens['text.secondary']}
-                    borderTopWidth={1}
-                    borderStyle="solid"
-                    borderTopColor={tokens['border.default']}
-                  >
+                  <Text tag="th" scope="row" {...cell('table-cell')} padding={16} textAlign="left" fontWeight={400} color={tokens['text.secondary']} {...LINE}>
                     {row.feature}
                   </Text>
                   {row.values.map((value, index) => (
@@ -121,12 +102,9 @@ function PricingTable({ plans, groups, recommended, featureLabel, includedLabel,
                       key={plans[index]}
                       tag="td"
                       {...cell('table-cell')}
-                      paddingVertical={12}
-                      paddingHorizontal={12}
-                      borderTopWidth={1}
-                      borderStyle="solid"
-                      borderTopColor={tokens['border.default']}
-                      backgroundColor={index === recommended ? tokens['accent.soft'] : 'transparent'}
+                      padding={16}
+                      {...LINE}
+                      backgroundColor={index === recommended ? tokens['surface.sidebar'] : 'transparent'}
                     >
                       <Value value={value} includedLabel={includedLabel} notIncludedLabel={notIncludedLabel} />
                     </Text>
