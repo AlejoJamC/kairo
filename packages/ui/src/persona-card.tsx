@@ -31,7 +31,7 @@ function PersonaCard({ title, items, inverted }: PersonaCardProps) {
       <Text tag="h3" display="block" margin={0} fontSize={24} fontWeight={600} letterSpacing={-0.48} lineHeightRatio={1.1}>
         {title}
       </Text>
-      <Box tag="dl" margin={0} grid gridTemplateColumns={tablet ? '9em minmax(0, 1fr)' : 'minmax(0, 1fr)'} columnGap={16} rowGap={tablet ? 12 : 4} fontSize={15} lineHeightRatio={1.5}>
+      <Box tag="dl" margin={0} grid gridTemplateColumns={tablet ? '9em minmax(0, 1fr)' : 'minmax(0, 1fr)'} columnGap={16} rowGap={tablet ? 12 : 2} fontSize={15} lineHeightRatio={1.5}>
         {items.map((item) => (
           <PersonaPair key={item.term} term={item.term} detail={item.detail} inverted={inverted} tablet={tablet} />
         ))}

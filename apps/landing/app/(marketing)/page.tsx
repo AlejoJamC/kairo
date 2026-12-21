@@ -20,6 +20,7 @@ import {
   SectionTiles,
   Text,
   Avatar,
+  useFluidSize,
 } from "@kairo/ui";
 import { useTranslation } from "@/lib/i18n";
 import { AppLink } from "@/components/app-link";
@@ -46,6 +47,10 @@ export default function HomePage() {
   const router = useRouter();
   const h = t.home;
   const desktop = useMinWidth(980, true);
+  const tablet = useMinWidth(720, true);
+  const title = useFluidSize(40, 4, 56);
+  const big = useFluidSize(56, 8, 112);
+  const sectionTitle = useFluidSize(32, 4, 56);
   const goToDemo = () => router.push("/wizard");
   const goToHow = () => document.getElementById("como")?.scrollIntoView({ behavior: "smooth" });
   const columns = (wide: string) => (desktop ? wide : "minmax(0, 1fr)");
@@ -56,12 +61,12 @@ export default function HomePage() {
       <Section surface="sidebar" flat paddingTop={40} paddingBottom={48}>
         <Box grid gridTemplateColumns={columns("minmax(0, 1.5fr) minmax(0, 1fr)")} gap={56} alignItems="center">
           <Box display="flex" flexDirection="column" alignItems="flex-start" gap={20}>
-            <Text tag="h1" display="block" margin={0} fontSize={desktop ? 56 : 40} fontWeight={600} lineHeightRatio={1} letterSpacing={desktop ? -2.4 : -1.6}>
+            <Text tag="h1" display="block" margin={0} fontSize={tablet ? title : 36} fontWeight={600} lineHeightRatio={1} letterSpacing={-(tablet ? title : 36) * 0.042}>
               {h.heroTitleBefore} <Highlight>{h.heroTitleHighlight}</Highlight> {h.heroTitleAfter}
             </Text>
             <Text tag="p" display="block" margin={0} maxWidth={560} fontSize={20} lineHeightRatio={1.5}>{h.heroLead}</Text>
             <Text tag="p" display="block" margin={0} fontSize={20} fontWeight={600} lineHeightRatio={1.4} letterSpacing={-0.24}>{h.heroTagline}</Text>
-            <Box display="flex" flexWrap="wrap" alignItems="center" gap={10}>
+            <Box display="flex" flexDirection={tablet ? "row" : "column"} flexWrap="wrap" alignItems={tablet ? "center" : "stretch"} alignSelf={tablet ? undefined : "stretch"} gap={10}>
               <Button variant="primary" size="webLg" iconEnd={<Icon name="arrow" size={14} color="var(--kairo-color-on-accent)" />} onPress={goToDemo}>
                 {h.heroCta}
               </Button>
@@ -74,8 +79,8 @@ export default function HomePage() {
 
       {/* Channels */}
       <Section surface="sidebar" flat paddingTop={8} paddingBottom={40}>
-        <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={16}>
-          <Text tag="p" display="block" margin={0} flexGrow={1} flexBasis={420} fontSize={17} lineHeightRatio={1.5}>{h.channelsLead}</Text>
+        <Box display="flex" flexDirection={desktop ? "row" : "column"} flexWrap="wrap" alignItems={desktop ? "center" : "stretch"} justifyContent="space-between" gap={16}>
+          <Text tag="p" display="block" margin={0} flexGrow={desktop ? 1 : 0} flexBasis={desktop ? 420 : "auto"} fontSize={17} lineHeightRatio={1.5}>{h.channelsLead}</Text>
           <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexWrap="wrap" gap={8}>
             {[
               { name: h.channelEmail, state: h.channelAvailable, dot: "var(--kairo-color-ok)", ink: "var(--kairo-color-ok-ink)" },
@@ -109,7 +114,7 @@ export default function HomePage() {
       <Section id="producto" surface="orange" flat>
         <Box grid gridTemplateColumns={columns("minmax(0, 0.9fr) minmax(0, 1.1fr)")} gap={56} alignItems="center">
           <Box display="flex" flexDirection="column" gap={22}>
-            <Text tag="h2" display="block" margin={0} fontSize={desktop ? 112 : 64} fontWeight={600} lineHeightRatio={0.95} letterSpacing={desktop ? -5.6 : -3.2}>{h.productTitle}</Text>
+            <Text tag="h2" display="block" margin={0} fontSize={tablet ? big : 48} fontWeight={600} lineHeightRatio={0.95} letterSpacing={-(tablet ? big : 48) * 0.05}>{h.productTitle}</Text>
             <Text tag="p" display="block" margin={0} maxWidth={520} fontSize={24} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.43}>{h.productSubtitle}</Text>
             <Text tag="p" display="block" margin={0} maxWidth={540} fontSize={17} lineHeightRatio={1.6}>{h.productBody}</Text>
             <Text tag="h3" display="block" margin={0} marginTop={8} fontSize={20} fontWeight={600} letterSpacing={-0.2}>{h.productListTitle}</Text>
@@ -215,11 +220,11 @@ export default function HomePage() {
       <Section id="seguridad" flat>
         <Box grid gridTemplateColumns={columns("minmax(0, 1.15fr) minmax(0, 1fr)")} gap={56}>
           <Box display="flex" flexDirection="column" gap={18}>
-            <Text tag="h2" display="block" margin={0} fontSize={desktop ? 56 : 36} fontWeight={600} lineHeightRatio={1.05} letterSpacing={desktop ? -1.9 : -1.2}>{h.securityTitle}</Text>
+            <Text tag="h2" display="block" margin={0} fontSize={tablet ? sectionTitle : 29} fontWeight={600} lineHeightRatio={tablet ? 1.05 : 1.08} letterSpacing={-(tablet ? sectionTitle : 29) * 0.034}>{h.securityTitle}</Text>
             <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.6}>{h.securityBody}</Text>
             <AppLink href="/privacy" fontSize={17} color="var(--kairo-color-accent-ink)">{h.securityLink}</AppLink>
           </Box>
-          <Box tag="ul" margin={0} padding={0} paddingTop={12} listStyle="none" grid gridTemplateColumns="repeat(2, minmax(0, 1fr))" columnGap={40} rowGap={32} alignContent="start">
+          <Box tag="ul" margin={0} padding={0} paddingTop={12} listStyle="none" grid gridTemplateColumns={tablet ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"} columnGap={40} rowGap={32} alignContent="start">
             {h.security.map((item) => (
               <Box tag="li" key={item.title} display="flex" flexDirection="column" gap={6}>
                 <Text fontSize={20} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.24}>{item.title}</Text>
@@ -234,12 +239,12 @@ export default function HomePage() {
       <Section id="contacto" surface="blue" flat>
         <Box grid gridTemplateColumns={columns("minmax(0, 1.8fr) minmax(0, 1fr)")} gap={48} alignItems="center">
           <Box display="flex" flexDirection="column" alignItems="flex-start" gap={18}>
-            <Text tag="h2" display="block" margin={0} fontSize={desktop ? 56 : 40} fontWeight={600} lineHeightRatio={1} letterSpacing={desktop ? -2.4 : -1.6}>
+            <Text tag="h2" display="block" margin={0} fontSize={tablet ? title : 34} fontWeight={600} lineHeightRatio={1} letterSpacing={-(tablet ? title : 34) * 0.042}>
               <Title before={h.ctaTitleBefore} highlight={h.ctaTitleHighlight} tone="white" />
             </Text>
             <Text tag="p" display="block" margin={0} maxWidth={600} fontSize={20} lineHeightRatio={1.5}>{h.ctaLead}</Text>
             <Text tag="p" display="block" margin={0} fontSize={17} fontWeight={600}>{h.ctaSentence}</Text>
-            <Box display="flex" flexWrap="wrap" alignItems="center" gap={24}>
+            <Box display="flex" flexDirection={tablet ? "row" : "column"} flexWrap="wrap" alignItems={tablet ? "center" : "stretch"} alignSelf={tablet ? undefined : "stretch"} gap={tablet ? 24 : 16}>
               <ClosingButton onPress={goToDemo}>{h.ctaButton}</ClosingButton>
               <Text maxWidth={340} fontSize={15} lineHeightRatio={1.5}>{h.ctaNote}</Text>
             </Box>

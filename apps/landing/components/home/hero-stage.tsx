@@ -27,7 +27,7 @@ export function HeroStage() {
     return () => observer.disconnect();
   }, []);
   // The cards are drawn for a 432px stage; on a narrower one they shrink with it so they never cover the character.
-  const scale = Math.min(1, width / 432);
+  const scale = wide ? Math.min(1, width / 432) : 1;
   const characterHeight = Math.round(Math.min(420, width * 0.66) / LIMBS_ASPECT);
 
   return (
@@ -36,7 +36,7 @@ export function HeroStage() {
 
       <Box
         position="absolute"
-        top={offset}
+        top={-28}
         left={offset}
         width={296}
         transform={`scale(${scale})`}
@@ -71,7 +71,7 @@ export function HeroStage() {
         tag="ul"
         aria-label={h.heroSignalsLabel}
         position="absolute"
-        bottom={offset}
+        bottom={-28}
         right={offset}
         width={300}
         transform={`scale(${scale})`}

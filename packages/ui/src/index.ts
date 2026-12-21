@@ -91,6 +91,7 @@ export * from "./pricing-table";
 export * from "./product-frame";
 export * from "./section";
 export * from "./persona-card";
+export { useViewportWidth, useFluidSize } from "./lib/use-viewport-width";
 export * from "./top-nav";
 export * from "./window-chrome";
 export * from "./dock-badge";

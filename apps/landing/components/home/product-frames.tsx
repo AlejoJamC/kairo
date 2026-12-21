@@ -1,7 +1,8 @@
 "use client";
 
-import { Avatar, Box, Button, Callout, Chip, ColorField, DraftCard, Icon, NoteCard, PropRow, SourceList, Text, ThreadMessage, TicketRow, ProductFrame } from "@kairo/ui";
+import { Avatar, Box, Button, Callout, Chip, ColorField, DraftCard, Icon, NoteCard, Segmented, PropRow, SourceList, Text, ThreadMessage, TicketRow, ProductFrame } from "@kairo/ui";
 import { useTranslation } from "@/lib/i18n";
+import { useMinWidth } from "@/lib/hooks/useMinWidth";
 
 const noop = () => {};
 const LINE = "var(--kairo-color-line)";
@@ -14,14 +15,27 @@ function CategoryChip({ label }: { label: string }) {
 export function TriageFrame() {
   const { t } = useTranslation();
   const h = t.home;
+  const split = useMinWidth(980, true);
+  const withTicket = useMinWidth(720, true);
 
   return (
     <ProductFrame label={h.triageFrameLabel} bare={false} route="app.acme.com/triage">
-      <Box grid gridTemplateColumns="270px minmax(0, 1fr)" height={430} backgroundColor="var(--kairo-surface-page)">
+      <Box grid gridTemplateColumns={split ? "270px minmax(0, 1fr)" : "minmax(0, 1fr)"} height={430} backgroundColor="var(--kairo-surface-page)">
         <Box borderRightWidth={1} borderStyle="solid" borderRightColor={LINE} backgroundColor="var(--kairo-color-surface)" overflow="hidden">
           <Box display="flex" alignItems="center" gap={8} height={48} paddingHorizontal={14} borderBottomWidth={1} borderStyle="solid" borderBottomColor={LINE}>
             <Text fontSize={14} fontWeight={600}>{h.triageTitle}</Text>
             <Chip size="sm" mono>23</Chip>
+            <Box flexGrow={1} />
+            <Segmented
+              label={h.triageTitle}
+              size="sm"
+              value="priority"
+              onChange={noop}
+              items={[
+                { value: "priority", label: h.triageByPriority },
+                { value: "recent", label: h.triageByRecent },
+              ]}
+            />
           </Box>
           <Box padding={6} display="flex" flexDirection="column" gap={2}>
             {h.triageQueue.map((item, index) => (
@@ -40,6 +54,7 @@ export function TriageFrame() {
             ))}
           </Box>
         </Box>
+        {withTicket && (
         <Box display="flex" flexDirection="column" minWidth={0}>
           <Box display="flex" alignItems="center" gap={8} height={48} paddingHorizontal={18} borderBottomWidth={1} borderStyle="solid" borderBottomColor={LINE}>
             <Text font="mono" fontSize={11.5} color="var(--kairo-color-faint)">{h.ticketCode}</Text>
@@ -67,6 +82,7 @@ export function TriageFrame() {
             </Box>
           </Box>
         </Box>
+        )}
       </Box>
     </ProductFrame>
   );
@@ -76,11 +92,12 @@ export function TriageFrame() {
 export function TicketField() {
   const { t } = useTranslation();
   const h = t.home;
+  const withContext = useMinWidth(720, true);
 
   return (
     <ColorField field="lilac" padding={32} paddingBottom={180}>
       <ProductFrame label={h.featuresFrameLabel} bare={false} route="app.acme.com/tickets">
-        <Box grid gridTemplateColumns="minmax(0, 1fr) 220px" height={300} backgroundColor="var(--kairo-surface-page)">
+        <Box grid gridTemplateColumns={withContext ? "minmax(0, 1fr) 220px" : "minmax(0, 1fr)"} height={300} backgroundColor="var(--kairo-surface-page)">
           <Box padding={18} paddingHorizontal={20} display="flex" flexDirection="column" gap={12} minWidth={0}>
             <Box display="flex" alignItems="center" gap={8}>
               <Text font="mono" fontSize={11.5} color="var(--kairo-color-faint)">{h.ticketCode}</Text>
@@ -92,6 +109,7 @@ export function TicketField() {
               {h.ticketMessageShort}
             </ThreadMessage>
           </Box>
+          {withContext && (
           <Box borderLeftWidth={1} borderStyle="solid" borderLeftColor={LINE} backgroundColor="var(--kairo-color-surface)" padding={14} paddingHorizontal={16} display="flex" flexDirection="column" gap={12}>
             <Text font="mono" fontSize={10} color="var(--kairo-color-faint)" textTransform="uppercase" letterSpacing={0.5}>{h.featuresClient}</Text>
             <Box display="flex" alignItems="center" gap={10}>
@@ -107,6 +125,7 @@ export function TicketField() {
               items={h.featuresSimilarList.map((item, index) => ({ id: String(index), kind: "similar" as const, code: item.code, title: item.subject, meta: item.score, metaTone: "ok" as const }))}
             />
           </Box>
+          )}
         </Box>
       </ProductFrame>
 
@@ -116,6 +135,7 @@ export function TicketField() {
         </NoteCard>
       </Box>
 
+      {withContext && (
       <Box position="absolute" right={20} bottom={20} width="min(400px, 56%)">
         <DraftCard
           variant="web"
@@ -132,6 +152,7 @@ export function TicketField() {
           }
         />
       </Box>
+      )}
     </ColorField>
   );
 }
