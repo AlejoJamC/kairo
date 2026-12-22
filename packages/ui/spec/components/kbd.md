@@ -26,10 +26,10 @@ Shows a keyboard shortcut.
 
 ## Domain value
 
-The official list is in command-palette (Commands scope): J/K navigate, A acknowledge, R resolve, E escalate, N internal note, ⌘↵ send, ⌘⇧↵ send and resolve, ⌘J ask Kairo Assistant (opens Assistant with focus in its field, with or without a ticket), ⌘K commands, ⌘, settings, ⌃⌘S sidebar, ⌘⇧F ticket list, ⌘1 to ⌘4 context tabs, P then 0 to 3 Triage priority filter, ⌘⇧L switch theme, ⌘/ all commands (also ⌘?, and ? outside text fields), esc close. Always visible: only A, R, E and N (inside their buttons), Send, J/K, ⌘K and ⌘/; every other shortcut is found in command-palette and app-menu.
+The official list is in command-palette (Commands scope): J/K navigate, A acknowledge, R resolve, E escalate, N internal note, ⌘↵ send, ⌘⇧↵ send and resolve, ⌘J ask the Kairo assistant (opens Assistant with focus in its field, with or without a ticket), ⌘K commands, ⌘, settings, ⌃⌘S sidebar, ⌘⇧F ticket list, ⌘⇧J Superpowers, ⌘1 to ⌘6 its tabs, P then 0 to 3 Triage priority filter, ⌘⇧L switch theme, ⌘/ all commands (also ⌘?, and ? outside text fields), esc close. Always visible: only A, R, E and N (inside their buttons), Send, J/K, ⌘K and ⌘/; every other shortcut is found in command-palette and app-menu.
 
 ## Platforms
 
 - **web**: Triage app in the browser and the public web.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Public web: designed, below 720px. App: not designed; below 980px the panes stack.
+- **mobile**: Public web: designed, below 720px. App: below 720px in the browser it is not shown; the shortcuts keep working with a keyboard.

@@ -6,7 +6,7 @@ One integration in Settings › Integrations.
 
 ## Variants
 
-- 84px card, padding 16px 18px, 14px gap: 40px tile (service initial on the provider color, placeholder until the official provider logo exists), name 600, connected dot (`color.ok`), BETA tag, description 12.5/1.4 in `text.tertiary`, and an action on the right.
+- Card (`.setcard`: `surface.sidebar`, no border, padding 18px 20px, 14px gap): 40px tile (service initial on the provider color, placeholder until the official provider logo exists), name 600, connected dot (`color.ok`), BETA tag, description 12.5/1.4 in `text.tertiary`, and an action on the right.
 - Grid `repeat(auto-fit, minmax(min(360px, 100%), 1fr))`, 12px gap, under the page-header "Integraciones" · "Conecte los canales por donde le escriben sus clientes." Below the grid, the "Support channels" section with a settings-row ("Email inboxes" → "Manage").
 - Today the connected channel is email (Gmail) and WhatsApp is in development ("Próximamente", description "En desarrollo"). The other states stay defined for when there are integrations in them.
 - By integration state: Connected: ok dot; action "Configure" (ghost). Available: action "Connect" (secondary). Beta, not requested: BETA; action "Request access" (secondary). Beta, requested: BETA; action "Requested" (secondary, disabled). Coming soon: no button; "PRÓXIMAMENTE" in `.soon`; the description says when, if known.

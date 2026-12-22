@@ -6,8 +6,8 @@ Suggests what to ask the AI.
 
 ## Variants
 
-- Starter (`.starter`): full-width rows with a 26px icon on `accent.soft`, text and chevron, under "Suggestions". With a ticket (below next-step): three questions specific to that ticket, each with its icon, for example "What does the refund policy say?" · "Find similar resolved cases" · "Summarize Acme's history". Without a ticket (empty state of assistant-turn): the four fixed starters: summarize the ticket and the customer's sentiment, draft a first response, find similar tickets, ask the knowledge base.
-- Follow-up (`.fu`): 28px pills with the 10px spark under a finished answer (make it shorter, back to the full version, draft a first response, group with a similar ticket). After a draft: "Make it shorter", "Offer credit only"; an action follow-up ("Group with KAI-…") opens its answer type.
+- Initial: under "Also ask" (12px `text.tertiary`), `.fu` pills with one to three questions of that ticket ("How long does the refund take?", "Has it happened to them before?"). Without a ticket: "What is due first?" · "What repeats today?". The `.starter` rows are no longer used in the assistant.
+- Follow-up (`.fu`): 28px pills under a finished answer (make it shorter, back to the full version, draft a first response, group with a similar ticket). After a draft: "Make it shorter", "Offer credit only"; an action follow-up ("Group with KAI-…") opens its answer type.
 
 ## States
 
@@ -28,6 +28,6 @@ Each suggestion routes to an answer type: summary, draft, short draft, similar t
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px the pills are 40px with 13px text. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

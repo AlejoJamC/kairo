@@ -9,6 +9,7 @@ Workspace configuration.
 - Shell: sidebar · sub-navigation (`layout.settings-nav`, nav-item `.snav` entries) · page view `.page.narrow` with page-header · status-bar.
 - Sub-navigation: Workspace, Team, Integrations, Triage Engine, SLA by priority, Billing, Security, API & Webhooks. Knowledge base articles live in the Knowledge view (see knowledge).
 - Sections, each opened by its page-header:
+  - Every card is a `.setcard` on `surface.sidebar`, no border.
   - Workspace (title only): card with the 56px workspace avatar and the name field; grid with URL (mono field) and timezone (select field); settings-row for the default workspace language; page-header form footer.
   - Team (title, description "[Asientos usados y plan — pendiente de referencia]", Invite): seats bar and member-row list in a card. Roles: owner, administrator, supervisor, agent.
   - Integrations (title, description "Conecte los canales por donde le escriben sus clientes."): integration-card grid, then "Support channels" with a settings-row ("Email inboxes" → "Manage").
@@ -37,6 +38,6 @@ Sets up the Acme workspace: its description, team, channels and SLAs.
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the sub-navigation stacks above the content.
+- **web**: Triage app in the browser. Below 980px the sub-navigation is a row of pills above the content. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

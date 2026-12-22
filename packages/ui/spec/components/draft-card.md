@@ -6,7 +6,7 @@ AI-generated reply draft. The AI never sends.
 
 ## Variants
 
-- Assistant: header on `surface.sunken` with the DRAFT AI badge and "Re: [subject]"; tone row between header and body (padding 8px 11px 0): "Tone" in 12px `text.tertiary` + 24px segmented as `radiogroup` "Draft tone": Friendly · Brief · Formal, starting on Friendly, and changing it rewrites the body at once; body 12.5/1.6, padding 10px 13px 12px, max 196px, scrolls; footer with Copy (secondary, 28px) and Insert into reply (primary sm).
+- Assistant (`.dcard`, `radius.card`, `border.default`): header on `surface.sunken` with the DRAFT AI badge and "Re: [subject]"; tone row between header and body (padding 8px 11px 0): "Tone" in 12px `text.tertiary` + 24px segmented as `radiogroup` "Draft tone": Friendly · Brief · Formal, starting on Friendly, and changing it rewrites the body at once; body 12.5/1.6, padding 10px 13px 12px, max 196px, scrolls; footer with Copy (secondary, 28px) and Insert into reply (primary sm).
 - Web (landing, floating card on the lilac panel with `shadow.pop`): header with the DRAFT badge, the source ("from 5 similar cases + knowledge") and the confidence as data; body 12.5/1.55; footer on `surface.sunken` with Regenerate (ghost), Edit (secondary) and Send and resolve (primary).
 
 ## States
@@ -30,4 +30,4 @@ Insert fills the composer in Reply mode; the agent edits and sends.
 
 - **web**: Triage app in the browser and the public web.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Public web: designed, below 720px. App: not designed; below 980px the panes stack.
+- **mobile**: Public web: designed, below 720px. App: not designed.

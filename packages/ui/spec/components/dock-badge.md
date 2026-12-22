@@ -9,7 +9,7 @@ Counter on the desktop app icon: the same number as the bell count of the sideba
 - The system draws the counter; Kairo only passes the number. No extra text and no colors of its own.
 - Zero: no counter. 1 to 99: the number. 100 or more: "99+".
 - macOS: Dock counter, in the system red.
-- Windows: 16px overlay icon on the taskbar: circle in `color.bad` with the number in `text.onAccent`, mono 9px/600 (the shape of the bell count); above 9, only the circle, and the full number in the icon description.
+- Windows: 16px overlay icon on the taskbar: circle in `color.bad` with the number in `text.onAccent`, mono 9px/600 (the bell of the app is yellow; here the red of the system is kept); above 9, only the circle, and the full number in the icon description.
 - Linux: launcher counter where the desktop supports it; otherwise nothing.
 
 ## States

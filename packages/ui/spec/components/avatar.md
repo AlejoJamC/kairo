@@ -33,4 +33,4 @@ Agents, teammates in mentions and notes, customers in the thread and clients tab
 
 - **web**: Triage app in the browser and the public web.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Public web: designed, below 720px. App: not designed; below 980px the panes stack.
+- **mobile**: Public web: designed, below 720px. App: not designed.

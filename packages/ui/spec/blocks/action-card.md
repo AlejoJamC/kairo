@@ -9,6 +9,7 @@ Action that Kairo would prepare in another system for a person to review and con
 - [Acción en un sistema externo — pendiente de referencia]. Kairo has no integration with any external system, so this piece has no defined content. It is not drawn with a provider, an amount or a sample policy.
 - What already applies, because they are product principles: Kairo never executes anything on its own, the confirm button is always pressed by a person; the AI does not send email or resolve tickets on its own.
 - When it exists, the action names what it does on its button and follows the general rules of button (disabled at .6 with `aria-busy` while confirming) and of the bad callout for errors.
+- Open decision SP-H: whether Kairo can execute actions. Until then the piece stays as a marker.
 
 ## States
 

@@ -6,7 +6,7 @@ Correct the classification of a ticket. The correction is saved next to what the
 
 ## Variants
 
-- Popover with `role="dialog"`, 320px wide, padding 12px, 10px gap. Opens from "Wrong classification?" in ticket-heading and from "Correct" on the Type row of evidence-panel (anchored to the row, aligned to the left of the value).
+- Popover with `role="dialog"`, 320px wide, padding 12px, 10px gap. Opens from "Wrong classification?" in ticket-heading and from Reject in ai-proposal.
 - Content, top to bottom: title "Corrija la clasificación" 600 · explanation 12/1.45 in `text.tertiary`: "Elija las etiquetas que correspondan. Triage aprende de cada corrección." · four groups, each with its `.lab` label and its values as `button.chip` (flex with wrap, 6px gap), one chosen value per group (`.on`) · footer aligned right, 6px gap: Cancel (`.qbtn`) and Save correction (`.pbtn.sm`).
 - Groups: Type (category-chip, type scale): soporte · prospecto · interno · otro · spam. Category (category-chip, category scale): técnica · facturación · cuenta · general · n/a. Priority: P1 · P2 · P3 with priority-glyph. Tone: agresivo · frustrado · neutral · positivo.
 - Urgency is not corrected here: it is not stored on the ticket.

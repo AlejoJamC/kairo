@@ -6,9 +6,9 @@ What Kairo reads to answer on this ticket, with one switch per source. Unfolds b
 
 ## Variants
 
-- Panel: padding 12px 14px 14px, 10px gap, `surface.sunken`, `border.default` bottom border, outside the conversation scroll.
+- Panel (`.srcs`): padding 12px 14px 14px, 10px gap, `surface.sunken`, `border.default` bottom border, outside the conversation scroll.
   - Help line 12/1.45 in `text.tertiary`: "What Kairo reads to answer on this ticket."
-  - List in a `surface.panel` box with `border.default` and `radius.input`. Each row (padding 9px 12px, 10px gap, `border.default` divider): name 12.5px/500 in `text.primary` with the detail in mono 10.5px `text.tertiary` and ellipsis below · switch.
+  - List in a `surface.panel` box with `border.default` and `radius.input`. Each row (`.srcr`, padding 9px 12px, 10px gap, `border.default` divider): name 12.5px/500 in `text.primary` with the detail in mono 10.5px `text.tertiary` and ellipsis below · switch.
 - Sources, in this order:
   - Ticket thread: "KAI-… · N messages". On.
   - Client: "[Client] · plan or "sin plan" · N tickets". On.
@@ -20,11 +20,11 @@ What Kairo reads to answer on this ticket, with one switch per source. Unfolds b
 ## States
 
 - **default**: Closed.
-- **hover**: As switch.
+- **hover**: The whole row is the click area: `surface.hover`.
 - **active**: Open.
-- **disabled**: Not designed.
-- **loading**: Not designed.
-- **error**: Not applicable.
+- **disabled**: While Kairo answers and on read-only tickets; the help line says why: "You can change these once Kairo finishes answering." A source without content turns off by itself and cannot be turned on ("nothing published yet", "none for now").
+- **loading**: The names are fixed; only the detail loads.
+- **error**: One source fails, not the panel: "could not be read · Retry". Kairo answers with the others and says so.
 
 ## Accessibility
 
@@ -33,10 +33,10 @@ What Kairo reads to answer on this ticket, with one switch per source. Unfolds b
 
 ## Domain value
 
-Internal notes start off: they guide the reasoning but never reach a draft for the customer. assistant-header counts the sources that are on. Whether switching a source off affects only the next questions or also the conversation already held is not designed.
+Internal notes start off: they guide the reasoning but never reach a draft for the customer. assistant-header counts the sources that are on. Switching a source off affects only the next questions.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px the rows are at least 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

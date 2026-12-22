@@ -33,4 +33,4 @@ AI answers, ticket-brief, customer thread, internal notes and mention excerpts.
 
 - **web**: Triage app in the browser.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

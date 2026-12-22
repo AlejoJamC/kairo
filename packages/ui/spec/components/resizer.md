@@ -6,30 +6,30 @@ Lets the agent change the size of a pane by dragging its edge.
 
 ## Variants
 
-- Vertical handle: a 6px hit area on the edge between two panes, centered on the border. Used on the left edge of the triage context panel, which grows by taking width from the reading column only.
-- Horizontal handle: a 14px bar with a centered 32×4 grip in `border.default`, resizing the height of the field below it. Used on the top edge of the composer textarea, which grows when dragged up.
+- Vertical (`.grip`), between the ticket and Superpowers: 10px strip, invisible at rest, 2px line on hover. Min 320px, initial 344px, max 520px. The width is remembered per person.
+- Horizontal (`.grip-h`), top edge of the composer textarea: 32×3px bar in `border.strong`, always visible. Min 60px, initial 87px, max 300px.
+- Horizontal, top edge of ask-box: min 30px, initial by the text, max 366px.
 
 ## States
 
-- **default**: Vertical: invisible; the pane border is the only cue. Cursor `col-resize`. Horizontal: the grip is visible. Cursor `ns-resize`.
-- **hover**: Vertical: `accent.soft` fill over the hit area. Horizontal: the grip turns `text.tertiary`.
-- **active**: While dragging, the cursor stays `col-resize` (`ns-resize` when horizontal) and text selection is off for the whole page.
-- **disabled**: Not defined in the approved design.
+- **default**: As described in Variants.
+- **hover**: `accent.line`.
+- **active**: `accent.default`, with the size in a tooltip while dragging ("412 px"). Text selection is off for the whole page.
+- **disabled**: Not shown when the panel is a drawer (below 1240px) nor below 720px.
 - **loading**: Not applicable.
 - **error**: Not applicable.
 
 ## Accessibility
 
-- `role="separator"` with `aria-orientation` (vertical or horizontal), `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and an `aria-label` naming the pane; focusable.
-- Left and right arrows resize by 16px, shift by 64px; home and end jump to the limits; a double press restores the minimum width. On the horizontal handle the keys are up and down, and a double press restores the default height.
-- Focus: vertical: `accent.line` fill over the hit area. Horizontal: the grip turns `text.tertiary`.
+- `role="separator"`, focusable, with `aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and an `aria-label` naming the pane.
+- The arrows move 16px; ↵ or a double click restore the initial size.
 
 ## Domain value
 
-The context panel keeps the reading column usable: its width has a floor, a ceiling derived from the space left for the reading column, and is remembered between sessions.
+Superpowers gives the reading column back its width in one gesture.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width, so there is nothing to resize; the composer keeps its default height.
+- **mobile**: Not designed.

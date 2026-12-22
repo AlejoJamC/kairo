@@ -6,7 +6,7 @@ One person of the team in Settings › Team.
 
 ## Variants
 
-- Row (`.setrow.member`): grid `minmax(0, 2fr) 1fr 1fr 28px`, 12px gap, padding 14px 18px, `border.default` divider between rows, inside a card.
+- Row (`.setrow.member`): grid `minmax(0, 2fr) 1fr 1fr 28px`, 12px gap, padding 14px 18px, `border.default` divider between rows, inside a `.setcard.rows` on `surface.sidebar`, no border.
   1. Person: 34px avatar with a 10px presence dot (2px border in `surface.panel`; `color.ok` online, `color.warn` away) · name 500 with ellipsis · mono 11.5px email in `text.tertiary` with ellipsis.
   2. Role: static chip: Owner (Propietario) · Administrator (Administrador) · Supervisor · Agent (Agente). The four do all the daily work on a ticket; only the owner and administrators change the company description.
   3. State (`.state`): 6px dot + mono 12px word in `text.tertiary`: "active" (`color.ok`) or "away" (`color.warn`).
@@ -27,7 +27,7 @@ One person of the team in Settings › Team.
 ## Accessibility
 
 - The list is a `role="table"` with visually hidden headers (Person, Role, State, Options).
-- The presence dot is decorative; the state is text in the third column, and below `layout.breakpoint` it moves to the avatar `title`.
+- The presence dot is decorative; the state is text in the third column, and below 720px it moves to the avatar `title`.
 - The icon button carries `aria-label` "Options for [Name]" and `aria-haspopup="menu"`.
 - The seats bar is `role="progressbar"` with `aria-valuetext` "[N] of [N] seats".
 
@@ -37,6 +37,6 @@ The owner of Acme sees owner@acme.com active and agent@acme.com away, and invite
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint`, grid `minmax(0, 1fr) auto 28px`: the state column is hidden.
+- **web**: Triage app in the browser. Below 720px, grid `minmax(0, 1fr) auto 28px`: the state column is hidden. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

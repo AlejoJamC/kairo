@@ -7,7 +7,7 @@ List of customers detected from the inbox.
 ## Variants
 
 - Shell: sidebar · page view (`.page`) · status-bar.
-- Page, top to bottom: page-header with count ("Clients 6") · kpi-strip · toolbar: filter-pill tabs (All, Drafts, Confirmed, Rejected) · divider · organization select pill · plan toggle pills (Enterprise, Pro, Starter, Without plan) · second line: search (max 420px) · flexible space · Export (secondary, `size.control-lg`) and Add client (primary, `size.control-lg`) · data-table.
+- Page, top to bottom: page-header with count ("Clients 6") · kpi-strip · toolbar: segmented (All, Out of SLA, Drafts) and a 300px pill search on the right · data-table. Choosing a row opens its record (client-panel) next to it.
 - data-table rows: 32px avatar, name 500 with the draft-client badge, mono sub-line (support@acme.com), plan ("Sin plan" when none), contract SLA level, ticket count as a link, out of SLA (earlier tickets past their SLA), last contact; unknown values as —. MRR and CSAT do not exist in the data model. The client can be a company or a person without a plan.
 - No results: data-table empty row "No client matches these filters."
 
@@ -30,6 +30,6 @@ Customers are detected automatically and start as drafts, such as Acme with supp
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the toolbar wraps and the table scrolls inside its card.
+- **web**: Triage app in the browser. From 980 to 1239px the record is a drawer; below 720px the toolbar wraps and the table keeps name and last contact. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

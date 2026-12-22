@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Bar of the Assistant tab, between tabs and the conversation: says which context Kairo answers with and opens the conversations of the ticket.
+Bar of the Assistant tab, between tabs and the conversation: says which context Kairo answers with and opens the conversations of the ticket (conversation-list).
 
 ## Variants
 
@@ -17,9 +17,9 @@ Bar of the Assistant tab, between tabs and the conversation: says which context 
 - **default**: Context closed.
 - **hover**: As button.
 - **active**: Context open: chevron rotated and context-sources below the bar.
-- **disabled**: Not designed (no ticket open).
-- **loading**: Not applicable.
-- **error**: Not applicable.
+- **disabled**: No ticket open: "no ticket" and the three controls at .6. ask-box stays active.
+- **loading**: A `.shim` bar in the source summary.
+- **error**: A source failed: the count says so, "3/4 sources". The detail is in context-sources.
 
 ## Accessibility
 
@@ -28,10 +28,10 @@ Bar of the Assistant tab, between tabs and the conversation: says which context 
 
 ## Domain value
 
-The agent sees which ticket and how many sources Kairo answers with. What Previous conversations shows when opened is not designed.
+The agent sees which ticket and how many sources Kairo answers with. Previous conversations opens conversation-list.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px, inside the Superpowers sheet with 44px controls. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

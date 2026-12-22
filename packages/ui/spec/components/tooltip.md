@@ -8,7 +8,7 @@ Short floating label that names a control with no visible label and shows its sh
 
 - Base (`.tip`): `surface.inverse` with `text.inverse` at 12px/1.45, padding 4px 8px, `radius.control`, `shadow.pop`, 8px gap, single line, max width 240px. Placed 8px to the right of the trigger in the sidebar, above the trigger elsewhere.
 - With shortcut: the key in mono 11px `color.inverse-faint` after the label ("Expand sidebar ⌃⌘S", "Assistant ⌘2").
-- Where it is used: icon buttons without a visible label (collapse and expand the sidebar, hide and show the ticket list, collapsed language), nav-item entries of the collapsed sidebar (name and count, "Triage · 6") and the tabs of the context panel (name and key). The text is the same as the `aria-label` of the control.
+- Where it is used: icon buttons without a visible label (collapse and expand the sidebar, hide and show the ticket list, collapsed language, hide and show Superpowers), nav-item entries of the collapsed sidebar (name and count, "Triage · 9") and the tabs of Superpowers (name and key). The text is the same as the `aria-label` of the control.
 
 ## States
 

@@ -14,6 +14,7 @@ The symbol with a face: the Kairo assistant. It is the illustration of empty sta
 - Assistant avatar: a circle on `accent.default` or `surface.sidebar` with the happy character at 68% of the circle height. 36, 56 and 96px in the design; the product also uses 24 and 34px.
 - No reduced cut; it only scales. Heights below 24px: [not defined in the approved design].
 - Never: change the colors, stretch or distort, add outlines or shadows, rotate, put a face on the three-layer cut.
+- Where it appears in the dashboard: assistant avatar (18 and 26px), no ticket open (56 and 64px), wide next-step (56px) and moment (148–168px, with limbs). Never in rows, tables, lists or errors, and never with bad news.
 - Where it appears on the public web: with limbs in the center of the hero panel (66% of the panel, max 420px, enters scaling from .92 to 1 in 700ms); without limbs at 64–68px next to "El resultado" and in the mascot note; large (max 440px) in the closing band, hidden below 980px. Access panel: with limbs at 60% of the panel, max 380px (150px when the panel becomes a strip below 860px). Access handoff: 220px. Wizard side panel: 200px, bottom right, 32px from the edges.
 
 ## States

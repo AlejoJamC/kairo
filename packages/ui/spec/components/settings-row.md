@@ -6,7 +6,7 @@ One setting inside a Settings card: what it is, what it does and its control.
 
 ## Variants
 
-- Row (`.setrow`): padding 18px 20px, 14px gap, `border.default` divider between consecutive rows, inside a card. Optional 18px icon in `text.tertiary` (stroke 1.6) · text (`.txt`, flex 1, min 200px, 3px gap): title 500 in `text.primary` + description 12.5/1.45 in `text.tertiary` · control on the right.
+- Row (`.setrow`): padding 18px 20px, 14px gap, `border.default` divider between consecutive rows, inside a `.setcard.rows` on `surface.sidebar`, no border. Optional 18px icon in `text.tertiary` (stroke 1.6) · text (`.txt`, flex 1, min 200px, 3px gap): title 500 in `text.primary` + description 12.5/1.45 in `text.tertiary` · control on the right.
 - Select (field, auto width): Workspace › "Default workspace language" · "Affects classification, drafts and the knowledge base." · Español (LATAM) / English (US), with the globe icon.
 - Secondary button: Security › "Password" · "No password — access by magic link only." · "Set password".
 - Link `.lnk` with an arrow: Integrations › "Email inboxes" · "Email channels connected to this account." · "Manage →".
@@ -33,6 +33,6 @@ The owner of the Acme workspace sets the default language that classification an
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the control wraps under the text and aligns left.
+- **web**: Triage app in the browser. Below 720px the control wraps under the text and aligns left. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

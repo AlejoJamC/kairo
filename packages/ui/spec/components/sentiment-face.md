@@ -31,4 +31,4 @@ TicketTone aggressive, frustrated, neutral and positive, from the `sentiment` sc
 
 - **web**: Triage app in the browser.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

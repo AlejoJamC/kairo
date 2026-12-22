@@ -13,10 +13,10 @@ Inline reference inside an AI answer: where the statement it closes comes from.
 
 - **default**: As described in Variants.
 - **hover**: `accent.soft` fill and `accent.ink` text.
-- **active**: Opens the source. The destination is not designed.
-- **disabled**: Not applicable.
-- **loading**: Not applicable.
-- **error**: Not designed.
+- **active**: Opens a preview (`.cpop`, 300px popover): ID and state, title, the cited fragment and "Open in Knowledge" (or the ticket).
+- **disabled**: No access (`.cite.off`): text, not a link, with the title "You do not have access to this source".
+- **loading**: A 46×16px `.shim` bar while the citation is verified.
+- **error**: The source was deleted or the citation does not match (`.cite.bad`): `color.bad-ink` on `color.bad-soft` and, below the paragraph, "The source is no longer available. Check this before you send it."
 
 ## Accessibility
 
@@ -30,4 +30,4 @@ The source goes in the text where it is used, and the footer of the answer only 
 
 - **web**: Triage app in the browser.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.
