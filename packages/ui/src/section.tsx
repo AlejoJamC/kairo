@@ -330,7 +330,7 @@ function MascotNote({ lead, children }: { lead: string; children: string }) {
 }
 
 /** Closing button (`.ctab`): a 64px white pill with a violet circle and an arrow. */
-function ClosingButton({ children, onPress }: { children: string; onPress: () => void }) {
+function ClosingButton({ children, onPress, compact }: { children: string; onPress: () => void; compact?: boolean }) {
   const tablet = useMinWidth(720)
   return (
     <Pressable
@@ -338,13 +338,13 @@ function ClosingButton({ children, onPress }: { children: string; onPress: () =>
       alignItems="center"
       justifyContent="space-between"
       gap={tablet ? 18 : 12}
-      height={tablet ? 64 : undefined}
+      height={tablet ? (compact ? 60 : 64) : undefined}
       minHeight={tablet ? undefined : 60}
       paddingVertical={tablet ? 0 : 8}
       paddingLeft={tablet ? 28 : 22}
       paddingRight={tablet ? 10 : 8}
       borderRadius={999}
-      backgroundColor={tokens['surface.page']}
+      backgroundColor={tokens['text.onAccent']}
       color={tokens['color.on-field']}
       fontSize={tablet ? 17 : 16}
       fontWeight={600}

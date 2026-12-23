@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { listTemplates } from "@kairo/client-core/endpoints";
@@ -108,9 +109,9 @@ export function TemplatePicker({ onSelect, children, previewVars }: TemplatePick
       <PopoverTrigger>{children}</PopoverTrigger>
       <PopoverContent label={t("templatePicker.searchPlaceholder")} side="top" align="end" width={320}>
           {/* Search bar */}
-          <Box display="flex" alignItems="center" gap={8} borderBottomWidth={1} borderBottomColor="var(--k-border-subtle)" paddingVertical={8} paddingHorizontal={12} borderStyle="solid">
-            <Icon name="search" size={13} color="var(--k-text-tertiary)" />
-            <PlainInput placeholder={t("templatePicker.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={13} color="var(--k-text-primary)" outlineWidth={0} backgroundColor="transparent" borderWidth={0} />
+          <Box display="flex" alignItems="center" gap={8} borderBottomWidth={1} borderBottomColor={tokens['color.line']} paddingVertical={8} paddingHorizontal={12} borderStyle="solid">
+            <Icon name="search" size={13} color={tokens['color.faint']} />
+            <PlainInput placeholder={t("templatePicker.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={13} color={tokens['color.text']} outlineWidth={0} backgroundColor="transparent" borderWidth={0} />
           </Box>
 
           {/* Body */}
@@ -118,7 +119,7 @@ export function TemplatePicker({ onSelect, children, previewVars }: TemplatePick
             {/* List */}
             <Box onMouseLeave={() => setHoveredId(null)} minWidth={0} flexGrow={1} flexShrink={1} flexBasis="0%" scroll paddingVertical={4} paddingHorizontal={0}>
               {loading && (
-                <Text tag="p" paddingVertical={16} paddingHorizontal={12} textAlign="center" fontSize={12} color="var(--k-text-tertiary)" display="block">
+                <Text tag="p" paddingVertical={16} paddingHorizontal={12} textAlign="center" fontSize={12} color={tokens['color.faint']} display="block">
                   {t("templatePicker.loading")}
                 </Text>
               )}
@@ -126,7 +127,7 @@ export function TemplatePicker({ onSelect, children, previewVars }: TemplatePick
                 <Text tag="p" paddingVertical={16} paddingHorizontal={12} textAlign="center" fontSize={12} color="var(--kairo-color-bad)" display="block">{error}</Text>
               )}
               {!loading && !error && Object.keys(grouped).length === 0 && (
-                <Text tag="p" paddingVertical={16} paddingHorizontal={12} textAlign="center" fontSize={12} color="var(--k-text-tertiary)" display="block">
+                <Text tag="p" paddingVertical={16} paddingHorizontal={12} textAlign="center" fontSize={12} color={tokens['color.faint']} display="block">
                   {t("templatePicker.empty")}
                 </Text>
               )}
@@ -134,14 +135,14 @@ export function TemplatePicker({ onSelect, children, previewVars }: TemplatePick
                 !error &&
                 Object.entries(grouped).map(([category, items]) => (
                   <div key={category}>
-                    <Text tag="p" paddingTop={8} paddingHorizontal={12} paddingBottom={2} fontSize={10} fontWeight={600} textTransform="uppercase" letterSpacing={0.6} color="var(--k-text-tertiary)" display="block">
+                    <Text tag="p" paddingTop={8} paddingHorizontal={12} paddingBottom={2} fontSize={10} fontWeight={600} textTransform="uppercase" letterSpacing={0.6} color={tokens['color.faint']} display="block">
                       {category}
                     </Text>
                     {items.map((tmpl) => (
                       <Pressable key={tmpl.id} type="button" onMouseEnter={() => setHoveredId(tmpl.id)} onClick={() => {
                           onSelect(tmpl.content);
                           setOpen(false);
-                        }} width="100%" paddingVertical={6} paddingHorizontal={12} textAlign="left" fontSize={13} color="var(--k-text-primary)" backgroundColor={hoveredId === tmpl.id ? "var(--k-surface)" : "none"} borderWidth={0} cursor="pointer" outlineWidth={0}>
+                        }} width="100%" paddingVertical={6} paddingHorizontal={12} textAlign="left" fontSize={13} color={tokens['color.text']} backgroundColor={hoveredId === tmpl.id ? tokens['color.sunk'] : "none"} borderWidth={0} cursor="pointer" outlineWidth={0}>
                         {tmpl.title}
                       </Pressable>
                     ))}
@@ -150,23 +151,23 @@ export function TemplatePicker({ onSelect, children, previewVars }: TemplatePick
             </Box>
 
             {/* Fixed preview panel */}
-            <Box width={176} flexShrink={0} scroll borderLeftWidth={1} borderLeftColor="var(--k-border-subtle)" backgroundColor="var(--k-surface)" padding={12} borderStyle="solid">
-              <Text tag="p" marginBottom={4} fontSize={10} fontWeight={600} textTransform="uppercase" letterSpacing={0.6} color="var(--k-text-tertiary)" display="block">
+            <Box width={176} flexShrink={0} scroll borderLeftWidth={1} borderLeftColor={tokens['color.line']} backgroundColor={tokens['color.sunk']} padding={12} borderStyle="solid">
+              <Text tag="p" marginBottom={4} fontSize={10} fontWeight={600} textTransform="uppercase" letterSpacing={0.6} color={tokens['color.faint']} display="block">
                 {t("templatePicker.preview")}
               </Text>
               {hovered ? (
                 <>
-                  <Text tag="p" whiteSpace="pre-wrap" fontSize={11} lineHeight={17.05} color="var(--k-text-secondary)" display="block">
+                  <Text tag="p" whiteSpace="pre-wrap" fontSize={11} lineHeight={17.05} color={tokens['color.muted']} display="block">
                     {applyVars(hovered.content, previewVars)}
                   </Text>
                   {hasUnresolvedVars(hovered.content, previewVars) && (
-                    <Text tag="p" marginTop={8} fontSize={10} color="var(--k-text-tertiary)" fontStyle="italic" display="block">
+                    <Text tag="p" marginTop={8} fontSize={10} color={tokens['color.faint']} fontStyle="italic" display="block">
                       {t("templatePicker.varsNote", "Variables restantes se reemplazarán al enviar")}
                     </Text>
                   )}
                 </>
               ) : (
-                <Text tag="p" fontSize={11} color="var(--k-text-tertiary)" display="block">{t("templatePicker.previewEmpty")}</Text>
+                <Text tag="p" fontSize={11} color={tokens['color.faint']} display="block">{t("templatePicker.previewEmpty")}</Text>
               )}
             </Box>
           </Box>

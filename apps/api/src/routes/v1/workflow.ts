@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase.js';
 import { resolveUserAndAccount, resolveMemberRole } from '../../lib/auth.js';
 import { isRoleAllowed } from '../../middleware/rbac-check.js';
 import { requestSemanticIndexing } from '../../lib/semantic-indexing.js';
+import { knowledgeOrigin } from '../../lib/knowledge-origin.js';
 
 export const workflow = new Hono();
 const UUID = z.string().uuid();
@@ -38,7 +39,7 @@ workflow.get('/knowledge', async c => {
       title: snapshot.title ?? evidence.title ?? snapshot.learning_type, content: snapshot.content ?? snapshot.summary,
       tags: snapshot.tags ?? [`type:${evidence.kind ?? 'business_fact'}`],
       is_published: row.status === 'approved', updated_at: row.created_at,
-      evidence: evidence.quotes ?? [], sources: evidence.versions ?? [],
+      evidence: evidence.quotes ?? [], sources: evidence.versions ?? [], ...knowledgeOrigin(snapshot),
     }];
   });
   return c.json({ articles });

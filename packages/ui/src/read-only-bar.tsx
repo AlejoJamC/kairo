@@ -1,4 +1,5 @@
 import { tokens } from '@kairo/tokens'
+import { Button } from './button'
 import { Icon } from './icon'
 import { Box, Text } from './layout'
 
@@ -8,12 +9,15 @@ import { Box, Text } from './layout'
 type ReadOnlyBarProps = {
   /** Why there is no composer ("This ticket is resolved. It is shown in read-only mode."). */
   children: string
+  /** Returns the ticket to the queue ("Reopen"). */
+  action?: { label: string; onPress: () => void; busy?: boolean }
 }
 
-function ReadOnlyBar({ children }: ReadOnlyBarProps) {
+function ReadOnlyBar({ children, action }: ReadOnlyBarProps) {
   return (
     <Box
       role="status"
+      flexWrap="wrap"
       display="flex"
       alignItems="center"
       justifyContent="center"
@@ -30,6 +34,11 @@ function ReadOnlyBar({ children }: ReadOnlyBarProps) {
       <Text fontSize={12.5} color={tokens['text.tertiary']} maxWidth={tokens['layout.reading'] as never}>
         {children}
       </Text>
+      {action && (
+        <Button loading={action.busy} onPress={action.onPress}>
+          {action.label}
+        </Button>
+      )}
     </Box>
   )
 }

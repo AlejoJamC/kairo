@@ -5,16 +5,20 @@ import { Avatar } from './avatar'
 import { Button } from './button'
 import { Box, Text } from './layout'
 import { Skeleton } from './loading'
+import { useMinWidth } from './lib/use-min-width'
 import { px } from './lib/units'
 
-// The data table of a page: a card that scrolls horizontally, a label-style
-// header and rows that open a record when a handler is given.
+// The data table of a page: a real <table> with no card around, a quiet header
+// with the only line of the table and rows that open a record when a handler is
+// given. Columns leave as the dashboard narrows; on a phone the header does too.
 
 type DataTableColumn<Row> = {
   id: string
   header: string
-  /** CSS grid track, for example "2.5fr" or "36px". */
-  width: string
+  /** CSS width of the column, for example "34%". */
+  width?: string
+  /** Narrowest dashboard that shows it: tablet from 720px, desktop from 980px. */
+  from?: 'tablet' | 'desktop'
   render: (row: Row, state: { hovered: boolean }) => ReactNode
 }
 
@@ -23,6 +27,8 @@ type DataTableProps<Row> = {
   rows: readonly Row[]
   rowKey: (row: Row) => string
   onRowClick?: (row: Row) => void
+  /** Key of the row whose record is open. */
+  selectedKey?: string | null
   /** Rows that just arrived: tinted and faded in. */
   isNewRow?: (row: Row) => boolean
   /** Accessible name of the table. */
@@ -31,86 +37,109 @@ type DataTableProps<Row> = {
   error?: { message: string; retryLabel: string; onRetry: () => void }
   /** Shown when there are no rows. */
   emptyLabel: string
-  minWidth?: number
 }
 
-const LABEL = { fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: tokens['text.tertiary'] } as const
+const display = (value: string) => ({ display: value as never })
 
-function DataTable<Row>({ columns, rows, rowKey, onRowClick, isNewRow, label, loading, error, emptyLabel, minWidth = 820 }: DataTableProps<Row>) {
-  const template = columns.map((column) => column.width).join(' ')
+const HIDDEN = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 } as const
+
+/** Padding of a cell and the rounded ends of its row. */
+function cellStyle(index: number, count: number) {
+  const radius = px(tokens['radius.row'])
+  return {
+    ...display('table-cell'),
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    verticalAlign: 'middle' as never,
+    textAlign: 'left' as const,
+    fontSize: 13,
+    borderTopLeftRadius: index === 0 ? radius : 0,
+    borderBottomLeftRadius: index === 0 ? radius : 0,
+    borderTopRightRadius: index === count - 1 ? radius : 0,
+    borderBottomRightRadius: index === count - 1 ? radius : 0,
+  }
+}
+
+function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewRow, label, loading, error, emptyLabel }: DataTableProps<Row>) {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
+  const tablet = useMinWidth(px(tokens['layout.breakpoint-mobile']))
+  const desktop = useMinWidth(px(tokens['layout.breakpoint']))
+  const shown = columns.filter((column) => (column.from === 'desktop' ? desktop : column.from === 'tablet' ? tablet : true))
+  const message = error ? (
+    <Box display="flex" flexDirection="column" alignItems="center" gap={10}>
+      <Text fontSize={13} color={tokens['color.bad-ink']}>
+        {error.message}
+      </Text>
+      <Button variant="secondary" onPress={error.onRetry}>
+        {error.retryLabel}
+      </Button>
+    </Box>
+  ) : !loading && rows.length === 0 ? (
+    <Text display="block" textAlign="center" fontSize={13} color={tokens['text.tertiary']}>
+      {emptyLabel}
+    </Text>
+  ) : null
   return (
-    <Box
-      overflowX="auto"
-      borderWidth={1}
-      borderStyle="solid"
-      borderColor={tokens['border.default']}
-      borderRadius={px(tokens['radius.card'])}
-      backgroundColor={tokens['surface.panel']}
-    >
-      <Box role="table" aria-label={label} minWidth={minWidth}>
-        <Box role="row" grid gridTemplateColumns={template} gap={12} paddingVertical={10} paddingHorizontal={18}>
-          {columns.map((column) => (
-            <Text key={column.id} role="columnheader" font="mono" {...LABEL}>
+    <Box tag="table" aria-label={label} aria-busy={loading || undefined} width="100%" {...display('table')} {...({ borderCollapse: 'collapse', tableLayout: 'fixed' } as object)}>
+      <Box tag="thead" {...(tablet ? display('table-header-group') : HIDDEN)}>
+        <Box tag="tr" {...display('table-row')}>
+          {shown.map((column) => (
+            <Text
+              key={column.id}
+              tag="th"
+              scope="col"
+              width={column.width}
+              {...display('table-cell')}
+              paddingVertical={8}
+              paddingHorizontal={12}
+              textAlign="left"
+              fontSize={12}
+              fontWeight={500}
+              color={tokens['text.tertiary']}
+              borderBottomWidth={1}
+              borderStyle="solid"
+              borderBottomColor={tokens['border.default']}
+            >
               {column.header}
             </Text>
           ))}
         </Box>
-        {error ? (
-          <Box alignItems="center" paddingVertical={32} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
-            <Text tag="div" display="block" textAlign="center" fontSize={13} color={tokens['color.bad-ink']} marginBottom={10}>
-              {error.message}
+      </Box>
+      <Box tag="tbody" {...display('table-row-group')}>
+        {message ? (
+          <Box tag="tr" {...display('table-row')}>
+            <Text tag="td" colSpan={shown.length} {...display('table-cell')} paddingVertical={32}>
+              {message}
             </Text>
-            <Button variant="secondary" onPress={error.onRetry}>
-              {error.retryLabel}
-            </Button>
           </Box>
         ) : loading ? (
-          [0, 1, 2, 3, 4, 5].map((index) => (
-            <Box
-              key={index}
-              role="row"
-              grid
-              gridTemplateColumns={template}
-              gap={12}
-              alignItems="center"
-              paddingVertical={12}
-              paddingHorizontal={18}
-              borderTopWidth={1}
-              borderStyle="solid"
-              borderTopColor={tokens['border.default']}
-            >
-              <Box display="flex" alignItems="center" gap={10}>
-                <Box circle overflow="hidden">
-                  <Skeleton width={32} height={32} />
-                </Box>
-                <Box flexGrow={1}>
-                  <Skeleton height={11} width="60%" />
-                  <Box marginTop={6}>
-                    <Skeleton height={9} width="40%" />
-                  </Box>
-                </Box>
-              </Box>
-              {columns.slice(1).map((column) => (
-                <Skeleton key={column.id} height={11} width="70%" />
+          [0, 1, 2, 3, 4, 5].map((row) => (
+            <Box tag="tr" key={row} {...display('table-row')}>
+              {shown.map((column, index) => (
+                <Text key={column.id} tag="td" {...cellStyle(index, shown.length)}>
+                  <Skeleton height={11} width={index === 0 ? '60%' : '70%'} />
+                </Text>
               ))}
             </Box>
           ))
-        ) : rows.length === 0 ? (
-          <Box paddingVertical={32} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
-            <Text tag="div" display="block" textAlign="center" fontSize={13} color={tokens['text.tertiary']}>
-              {emptyLabel}
-            </Text>
-          </Box>
         ) : (
           rows.map((row) => {
             const key = rowKey(row)
             const hovered = hoveredKey === key
-            const fresh = isNewRow?.(row) ?? false
+            const selected = selectedKey === key
+            const background = selected
+              ? tokens['accent.soft']
+              : hovered && onRowClick
+                ? tokens['surface.hover']
+                : (isNewRow?.(row) ?? false)
+                  ? tokens['accent.soft']
+                  : 'transparent'
             return (
               <Box
                 key={key}
-                role="row"
+                tag="tr"
+                {...display('table-row')}
+                aria-selected={selected || undefined}
                 tabIndex={onRowClick ? 0 : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onMouseEnter={() => setHoveredKey(key)}
@@ -125,22 +154,18 @@ function DataTable<Row>({ columns, rows, rowKey, onRowClick, isNewRow, label, lo
                       }
                     : undefined
                 }
-                grid
-                gridTemplateColumns={template}
-                gap={12}
-                alignItems="center"
-                paddingVertical={12}
-                paddingHorizontal={18}
-                borderTopWidth={1}
-                borderStyle="solid"
-                borderTopColor={tokens['border.default']}
                 cursor={onRowClick ? 'pointer' : 'default'}
-                backgroundColor={hovered && onRowClick ? tokens['surface.hover'] : fresh ? tokens['accent.soft'] : 'transparent'}
-                transition="background-color 0.1s"
-                fadeIn={fresh}
+                fadeIn={isNewRow?.(row) ?? false}
               >
-                {columns.map((column) => (
-                  <Text key={column.id} tag="div" role="cell" display="block" minWidth={0} fontSize={13}>
+                {shown.map((column, index) => (
+                  <Text
+                    key={column.id}
+                    tag={index === 0 ? 'th' : 'td'}
+                    scope={index === 0 ? 'row' : undefined}
+                    {...cellStyle(index, shown.length)}
+                    fontWeight={400}
+                    backgroundColor={background}
+                  >
                     {column.render(row, { hovered })}
                   </Text>
                 ))}

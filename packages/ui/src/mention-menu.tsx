@@ -36,7 +36,7 @@ function MentionMenu({ title, query, options, activeIndex, loading, error, onPic
       position="absolute"
       bottom="calc(100% + 6px)"
       left={0}
-      width={300}
+      width={320}
       maxWidth="100%"
       zIndex={30}
       overflowX="hidden"
@@ -110,7 +110,7 @@ function MentionMenu({ title, query, options, activeIndex, loading, error, onPic
                   <Text tag="div" display="block" fontSize={12.5} fontWeight={500} color={tokens['text.primary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
                     {highlightMatch(option.name, query)}
                   </Text>
-                  <Text tag="div" display="block" fontSize={10.5} font="mono" color={tokens['text.tertiary']}>
+                  <Text tag="div" display="block" fontSize={11.5} color={tokens['text.tertiary']}>
                     {option.role}
                   </Text>
                 </Box>

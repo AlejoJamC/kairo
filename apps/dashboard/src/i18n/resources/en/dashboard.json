@@ -54,7 +54,8 @@
     "emotionAggressive": "Aggressive",
     "emotionFrustrated": "Frustrated",
     "emotionNeutral": "Neutral",
-    "emotionPositive": "Positive"
+    "emotionPositive": "Positive",
+    "confidenceLabel": "Confidence"
   },
   "prioritySla": {
     "tooltip": "Operational SLA based on ticket priority",
@@ -107,7 +108,11 @@
     "show": "Show ticket list",
     "pin": "Pin list",
     "switcherFooter": "J K navigate · esc close",
-    "switcherLabel": "{{queue}} queue"
+    "switcherLabel": "{{queue}} queue",
+    "paneLabel": "Ticket list",
+    "clear": "Inbox clear.",
+    "clearDetail": "Nothing left in this view.",
+    "classifyProgress": "{{processed}} / {{total}} classifying..."
   },
   "tickets": {
     "title": "Open Tickets",
@@ -136,7 +141,9 @@
     "expand": "Expand sidebar",
     "ticketsCount_one": "{{count}} ticket",
     "ticketsCount_other": "{{count}} tickets",
-    "searchShort": "Search or run…"
+    "searchShort": "Search or run…",
+    "awaitingShort": "Awaiting",
+    "more": "More"
   },
   "topChrome": {
     "searchPlaceholder": "Search or run a command…",
@@ -167,12 +174,11 @@
       "searchLabel": "Search",
       "ticketsSection": "Tickets",
       "goToSection": "Go to",
-      "runFirst": "run first",
-      "close": "close",
       "notifications": "Notifications",
       "account": "Account",
       "toggleSidebar": "Toggle sidebar",
-      "actionsSection": "Actions"
+      "actionsSection": "Actions",
+      "open": "open"
     }
   },
   "awaitingView": {
@@ -216,76 +222,76 @@
     "error": "The review could not be saved.",
     "filters": "Proposals",
     "emptyPendingHint": "Every AI proposal has an answer.",
-    "emptyAutoApprovedHint": "Kairo approves a ticket type on its own only once it has proven it gets that type right against your team's reviews."
+    "emptyAutoApprovedHint": "Kairo approves a ticket type on its own only once it has proven it gets that type right against your team's reviews.",
+    "saveError": "Could not save. Try again."
   },
   "knowledgeView": {
     "title": "Knowledge",
-    "subtitle": "Articles Kairo can cite in drafts and assistant answers.",
-    "evidenceTitle": "Source and validation",
-    "validationScope": "These checks apply to the original AI proposal. Review any edits before publishing.",
-    "evidenceUnavailable": "Source evidence could not be loaded. Verify the original email before approving.",
-    "kinds": {
-      "business_fact": "Business fact proposal",
-      "policy": "Policy proposal",
-      "exception": "Exception proposal",
-      "article": "Article proposal"
-    },
-    "reasons": {
-      "human_validation_required": "Requires your approval before becoming reusable knowledge.",
-      "invalid_source_quote": "The quotation does not match the source.",
-      "unsupported_claim": "The source does not support all claims. Correct or discard this proposal.",
-      "insufficient_evidence": "There is insufficient evidence to validate the claims.",
-      "business_context_conflict": "Conflicts with the approved business context. Resolve the conflict before publishing.",
-      "business_context_missing": "Business context is missing or insufficient for validation.",
-      "source_truncated": "Only part of the source email was processed.",
-      "approved_knowledge_unavailable": "Approved knowledge retrieval was unavailable. Compatibility has not been fully checked."
-    },
-    "steps": {
-      "email_knowledge_decision": "Candidate selection",
-      "email_knowledge_extraction": "Proposal extraction",
-      "email_knowledge_validation": "Evidence and business context validation"
-    },
+    "subtitle": "What Kairo proposes to keep from support and what your company has already published.",
+    "countLabel_one": "{{count}} item",
+    "countLabel_other": "{{count}} items",
+    "add": "New article",
+    "nextStep": "Next step",
+    "preparedThisWeek_one": "Kairo prepared {{count}} draft this week",
+    "preparedThisWeek_other": "Kairo prepared {{count}} drafts this week",
+    "reviewFirst": "Review the first",
     "tabDrafts": "Drafts",
     "tabPublished": "Published",
-    "emptyDrafts": "No drafts to review.",
-    "emptyPublished": "No published articles.",
-    "aiDraft": "AI draft",
-    "manual": "Manual",
+    "search": "Search by title or content",
+    "colKnowledge": "Knowledge",
+    "colClass": "Class",
+    "colSource": "Source",
+    "colValidation": "Validation",
+    "colDate": "Date",
+    "kinds": {
+      "business_fact": "Business fact",
+      "policy": "Policy",
+      "exception": "Exception",
+      "article": "Article"
+    },
+    "sources": {
+      "email": "Email",
+      "first_review": "First review"
+    },
+    "validation": {
+      "verified": "Quote verified",
+      "quoteMismatch": "The quote does not match the source",
+      "unsupported": "The source does not support everything stated",
+      "conflict": "Contradicts something the company already approved"
+    },
+    "reasons": {
+      "business_context_missing": "Business context is missing or not enough to validate.",
+      "source_truncated": "Only part of the source email was processed.",
+      "approved_knowledge_unavailable": "Approved knowledge could not be retrieved. Compatibility was not fully checked."
+    },
+    "emptyDrafts": "No drafts",
+    "emptyDraftsDescription": "Kairo proposes knowledge from the emails and tickets your team resolves. Proposals arrive here as drafts, with their source.",
+    "emptyPublished": "Nothing published yet",
+    "emptyPublishedDescription": "Publish a draft so Kairo uses it when replying.",
+    "noResults": "Nothing matches this search.",
+    "loadError": "Knowledge could not be loaded.",
+    "editDraft": "Edit draft",
+    "editKnowledge": "Edit knowledge",
     "fieldTitle": "Title",
     "fieldContent": "Content",
-    "publish": "Publish",
+    "titlePlaceholder": "Title",
+    "contentPlaceholder": "Write the content. Kairo will use it as a source when replying.",
+    "sourceTitle": "Where it comes from",
+    "evidenceUnavailable": "The evidence could not be loaded. Check the original email before approving.",
+    "note": "Only published knowledge is used when replying, always with the reference of where it came from.",
+    "states": {
+      "draft": "draft",
+      "published": "published"
+    },
     "save": "Save",
+    "publish": "Publish",
     "discard": "Discard",
     "delete": "Delete",
-    "error": "The action could not be completed.",
-    "countLabel_one": "{{count}} article",
-    "countLabel_other": "{{count}} articles",
-    "editArticle": "Edit article",
-    "titlePlaceholder": "Article title",
-    "contentPlaceholder": "Write the content. Kairo uses it as a source when answering.",
-    "published": "Published",
-    "review": "Review",
-    "states": {
-      "published": "published",
-      "draft": "draft",
-      "review": "to review",
-      "reviewed": "reviewed"
-    },
-    "tags": "Tags",
-    "updated": "Updated",
-    "note": "Kairo cites an article only when it is published and relevant to the ticket (threshold 0.80).",
-    "discardChanges": "Discard",
+    "close": "Close",
     "discardChangesAsk": "Discard the changes?",
-    "filterAll": "All",
-    "filters": "Status",
-    "search": "Search articles",
-    "colArticle": "Article",
-    "colState": "State",
-    "add": "Add article",
-    "loadError": "The articles could not be loaded.",
-    "emptyTitle": "No articles yet",
-    "emptyDescription": "Kairo cites published articles when they are relevant to the ticket. Proposals appear here as it learns from your tickets.",
-    "noResults": "No article matches these filters."
+    "saved": "Saved",
+    "publishedToast": "Published",
+    "error": "It could not be saved. Try again."
   },
   "escalatedView": {
     "title": "Escalated",
@@ -329,19 +335,19 @@
       "api": "API & Webhooks"
     },
     "sla": {
-      "subtitle": "Configurable response times by ticket priority (P1/P2/P3). In minutes. Runs on 24/7 calendar time.",
-      "priorityP1": "P1 — Urgent",
-      "priorityP2": "P2 — High",
-      "priorityP3": "P3 — Normal",
-      "fieldMax": "Maximum response time",
-      "fieldMin": "Minimum response time",
-      "fieldRisk": "Risk alert",
-      "fieldEscalation": "Automatic escalation",
+      "subtitle": "How long a ticket can wait before it alerts, escalates or breaches.",
+      "priorityP1": "P1 · Urgent",
+      "priorityP2": "P2 · High",
+      "priorityP3": "P3 · Normal",
+      "fieldMax": "Breach",
+      "fieldMin": "Minimum",
+      "fieldRisk": "Alert",
+      "fieldEscalation": "Escalates",
       "unitMinutes": "min",
       "orderError": "The order must be minimum < alert < escalation < maximum",
       "legendMin": "min",
       "legendAlert": "alert",
-      "legendEscalation": "escalation",
+      "legendEscalation": "escalates",
       "legendBreach": "breach"
     },
     "workspace": {
@@ -363,7 +369,6 @@
       "langTitle": "Default workspace language",
       "langDesc": "Affects classification, drafts and KB.",
       "langLatam": "Español (LATAM)",
-      "langSpain": "Español (España)",
       "langEnglish": "English"
     },
     "team": {
@@ -399,40 +404,7 @@
       "emailInboxes": "Email inboxes",
       "emailInboxesDesc": "Email channels connected to this account.",
       "manage": "Manage",
-      "catalog": {
-        "slack": "Notifications and tickets from direct messages",
-        "whatsapp": "Twilio and Meta WABA",
-        "telegram": "Coming soon",
-        "instagram": "Coming soon",
-        "zendesk": "Import historical tickets"
-      }
-    },
-    "triage": {
-      "title": "Triage Engine",
-      "subtitle": "How Kairo decides what enters your inbox and what gets filtered.",
-      "tiersLabel": "Active tiers",
-      "tier0Name": "Heuristics — spam filter",
-      "tier0Desc": "Simple rules + blacklists. ~40% of volume.",
-      "tier1Name": "Urgent — top 1",
-      "tier1Desc": "Full LLM on the most urgent ticket, < 5s.",
-      "tier2Name": "Rest — classifier",
-      "tier2Desc": "Embeddings + background classifier.",
-      "tier3Name": "Long tail — clustering",
-      "tier3Desc": "Semantic clusters without SLA.",
-      "confidenceTitle": "Auto-resolution confidence threshold",
-      "confidenceDesc": "Tickets with confidence ≥ {{threshold}} are resolved automatically. Below that they go to the inbox.",
-      "confidenceLow": "0.50 conservative",
-      "confidenceHigh": "1.00 strict",
-      "categoriesLabel": "Custom categories",
-      "categoryPlaceholder": "New category",
-      "addCategory": "Add",
-      "cat_billing": "Billing",
-      "cat_apiBugs": "API · Bugs",
-      "cat_configuration": "Configuration",
-      "cat_sales": "Sales",
-      "cat_product": "Product",
-      "cat_onboarding": "Onboarding",
-      "cat_account": "Account"
+      "whatsappDescription": "In development"
     },
     "security": {
       "title": "Security",
@@ -446,7 +418,8 @@
       "twoFaLabel": "Two-factor authentication",
       "twoFaDesc": "Extra security layer with TOTP app.",
       "comingSoon": "COMING SOON"
-    }
+    },
+    "pendingReference": "{{title}} — pending reference"
   },
   "changePassword": {
     "backToSettings": "Back to Settings",
@@ -491,7 +464,7 @@
     "attach": "Attach",
     "quickReply": "Quick Reply",
     "sendHint": "⌘ + Enter to send",
-    "selectPrompt": "Select a ticket to view details",
+    "selectPrompt": "Select a ticket to see its details",
     "unknownSender": "Unknown sender",
     "noSubject": "(No subject)",
     "noBody": "No email body available.",
@@ -500,7 +473,12 @@
     "reconnectGmail": "Reconnect Gmail to retry",
     "internalNote": "Internal note",
     "statusReopened": "Reopened",
-    "readOnlyBanner": "This ticket is resolved. Showing in read-only mode."
+    "readOnlyBanner": "This ticket is resolved. Showing in read-only mode.",
+    "paneLabel": "Ticket",
+    "selectHint": "to move through the queue",
+    "agent": "Agent",
+    "originMessage": "Initial message",
+    "outbound": "Reply sent"
   },
   "ticketHeader": {
     "assignToMe": "Assign to me",
@@ -514,7 +492,8 @@
     "path": "Path",
     "position": "Ticket {{index}} of {{total}}",
     "previous": "Previous ticket",
-    "next": "Next ticket"
+    "next": "Next ticket",
+    "back": "Back to the list"
   },
   "replyBar": {
     "textareaLabel": "Message",
@@ -552,40 +531,48 @@
     "hintReply": "Sends to {{to}}",
     "hintNote": "Visible only to your team",
     "typeAt": "Type @ to mention a teammate",
-    "replyPlaceholder": "Write your reply to {{name}}…"
+    "replyPlaceholder": "Write your reply to {{name}}…",
+    "draftReady": "Kairo has a reply ready.",
+    "draftInsert": "Insert",
+    "draftDismiss": "Dismiss the draft notice"
   },
   "notes": {
     "loading": "loading notes…",
-    "count": "{{count}} note · this ticket",
-    "count_plural": "{{count}} notes · this ticket",
     "new": "New note",
     "you": "You",
     "teamOnly": "TEAM ONLY",
-    "jump": "View in thread",
+    "jump": "See in the thread",
     "jumpedFromNotes": "JUMPED FROM NOTES",
     "mentionedYou": "MENTIONED YOU",
     "mentionedYouIn": "mentioned you in",
     "openAtNote": "Open ticket and jump to note",
-    "privacy": "Internal notes are never sent to or visible by the customer.",
+    "privacy": "Internal notes are never sent to or visible to the customer.",
     "unknownMember": "member",
-    "headerCount": "{{count}} note",
-    "headerCount_plural": "{{count}} notes",
+    "headerCount_one": "{{count}} note",
+    "headerCount_other": "{{count}} notes",
     "queueChipTooltip": "Internal notes on this ticket",
     "queueMentionTooltip": "You have an unread mention here",
     "noTicket": "No ticket selected",
     "noTicketHint": "Pick a ticket from the queue to see its internal notes and mentions.",
     "empty": {
       "title": "No internal notes yet",
-      "hint": "Write the first one from the composer's «Internal note» mode. Only your team can see them."
-    }
+      "hint": "Write the first one with N. Only your team can see them."
+    },
+    "onTicket_one": "{{count}} note on this ticket",
+    "onTicket_other": "{{count}} notes on this ticket",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "loadError": "The notes could not be loaded",
+    "loadErrorHint": "They also appear inside the thread.",
+    "noteBy": "Note by {{author}}, {{time}}: {{excerpt}}. See in the thread"
   },
   "mention": {
     "header": "Mention",
     "counter": "{{shown}} of {{total}}",
     "more": "+{{count}} more · keep typing to filter",
-    "empty": "No teammates match",
-    "willNotify": "will be notified",
-    "willNotify_plural": "will be notified",
+    "empty": "Nobody on the team matches",
+    "willNotify_one": "will be notified",
+    "willNotify_other": "will be notified",
     "removeChip": "Remove mention of {{name}}",
     "keyNavigate": "navigate",
     "keyInsert": "insert",
@@ -655,10 +642,10 @@
     "confirmEscalation": "Confirm Escalation",
     "kbArticles": "Knowledge Base",
     "similarCases": "Similar Past Cases",
-    "noKbArticles": "No related articles found. Add articles in Settings.",
+    "noKbArticles": "No related articles found.",
     "noSimilarCases": "No similar past cases found.",
-    "useInReply": "Insert in reply",
-    "viewResolution": "View resolution",
+    "useInReply": "Use in reply",
+    "viewResolution": "See resolution",
     "hideResolution": "Hide",
     "similarity": "Similarity",
     "resolvedOn": "Resolved on",
@@ -698,7 +685,6 @@
     "assistantAddMenu": "Add",
     "assistantMention": "Mention ticket or article",
     "assistantAttach": "Attach file",
-    "assistantModelRow": "Model",
     "assistantDraftBadge": "DRAFT",
     "assistantCopy": "Copy",
     "assistantCopied": "Copied",
@@ -736,7 +722,6 @@
     "assistantAccountStarterRecent": "Summarize the latest tickets",
     "assistantAccountPlaceholder": "Ask about your support knowledge…",
     "assistantAccountWaiting": "Consulting the account…",
-    "contextTabs": "Context",
     "account": "Account",
     "assistantStarterKnowledge": "What does the knowledge base say about this ticket?",
     "assistantAnswering": "Type the next question…",
@@ -752,7 +737,7 @@
     "assistantReadOnly": "Ticket is read only",
     "assistantReasoned_one": "Reasoned · {{count}} step",
     "assistantReasoned_other": "Reasoned · {{count}} steps",
-    "assistantCommands": "Assistant commands",
+    "assistantCommands": "Commands",
     "assistantCommandsTitle": "Commands",
     "assistantCommandsNavigate": "navigate",
     "assistantCommandsChoose": "choose",
@@ -764,21 +749,46 @@
     "assistantCommandSimilar": "similar",
     "assistantCommandSimilarHelp": "Similar tickets, open and resolved",
     "assistantCommandPolicy": "policy",
-    "assistantCommandPolicyHelp": "Searches the knowledge base"
+    "assistantCommandPolicyHelp": "Searches Knowledge",
+    "unreadMentions_one": "{{count}} unread mention",
+    "unreadMentions_other": "{{count}} unread mentions",
+    "noTicket": {
+      "title": "No ticket open",
+      "client": "Open one to see who writes.",
+      "notes": "Open one to see what your team knows.",
+      "escalate": "Open one to escalate it.",
+      "similar": "Open one to look for similar cases.",
+      "articles": "Open one to see the related articles."
+    },
+    "usedInReply": "Added",
+    "allCases": "All cases",
+    "howResolved": "How it was resolved",
+    "published": "published",
+    "readArticle": "Read",
+    "allArticles": "All articles",
+    "openInKnowledge": "Open in Knowledge",
+    "assistantHelpful": "Helpful",
+    "assistantNotHelpful": "Not helpful",
+    "assistantWhatWentWrong": "What went wrong?",
+    "assistantCommandGroup": "group",
+    "assistantCommandGroupHelp": "Groups with a similar ticket",
+    "assistantCommandsNoMatch": "No command matches “{{command}}”",
+    "assistantCommandsNoMatchHint": "Press ↵ to send it as a question."
   },
   "relatedHistory": {
     "title": "Related history",
     "close": "Close",
     "empty": "No similar past cases were found",
     "resolvedOn": "Resolved on",
-    "ticketNumber": "Ticket #{{number}}"
+    "ticketNumber": "Ticket #{{number}}",
+    "grouped": "Grouped in this ticket",
+    "sameClient": "From the same client",
+    "similar": "Similar resolved tickets"
   },
   "decisionWorkflow": {
     "executionLabel": "Execution",
     "authorizationLabel": "Authorization",
     "retry": "Retry",
-    "engine": "Triage Intelligence",
-    "note": "typed decision · no generated reasoning text",
     "title": "Decisions and evidence",
     "error": "Could not record your view or load the history. Retrying.",
     "empty": "No decision history is available yet.",
@@ -908,7 +918,6 @@
   },
   "statusBar": {
     "commands": "commands",
-    "open": "Kairo · {{count}} open",
     "navigate": "navigate",
     "acknowledge": "acknowledge",
     "resolve": "resolve",
@@ -916,8 +925,7 @@
     "note": "internal note",
     "shortcuts": "shortcuts",
     "allCommands": "all commands",
-    "label": "Shortcuts and engine status",
-    "classifying": "Kairo · classifying…"
+    "label": "Shortcuts and engine status"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -971,20 +979,33 @@
   },
   "clientPanel": {
     "draftBadge": "draft",
-    "draftNotice": "Draft detected automatically. Confirm, reject and edit actions will be available soon.",
+    "draftNotice": "Draft detected automatically.",
     "account": "Account",
     "plan": "Plan",
-    "mrr": "MRR",
-    "since": "Since",
     "tickets": "Tickets",
-    "csat": "CSAT",
-    "nps": "NPS",
     "otherTickets": "Other tickets",
     "similarTickets": "Similar tickets",
     "unavailable": "Client data unavailable.",
     "sameIssue": "same issue",
     "awaiting": "awaiting",
-    "resolved": "resolved"
+    "resolved": "resolved",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "notAClient": "Not a client",
+    "openRecord": "Open Clients",
+    "identification": "Identification",
+    "phone": "Phone",
+    "noPlan": "No plan",
+    "slaLevel": "SLA level",
+    "authorizedEmails": "Authorized emails",
+    "contacts": "Contacts",
+    "outOfSla": "Out of SLA",
+    "outOfSlaText": "{{breached}} of {{total}} past their SLA",
+    "noData": "No data yet: {{fields}}.",
+    "newClient": "This is their first message.",
+    "error": "Client data could not be loaded.",
+    "errorDetail": "The ticket is not affected.",
+    "retry": "Retry"
   },
   "escalatePanel": {
     "priority": "Priority",
@@ -1003,13 +1024,27 @@
       "neutral": "neutral",
       "positive": "positive"
     },
-    "explanation": "Signals detected on this ticket. Consider escalating to a senior.",
     "reason": "Reason",
     "reasonPlaceholder": "What does the next person need to know?",
     "submit": "Escalate {{id}}",
-    "note": "Alerts the on-call senior by SMS.",
-    "escalated": "This ticket is escalated.",
-    "error": "The ticket could not be escalated. Try again."
+    "error": "The ticket could not be escalated. Try again.",
+    "titleUrgent": "Worth escalating",
+    "titleCalm": "No urgent signals",
+    "titleEscalated": "Escalated",
+    "titleClosed": "Ticket resolved",
+    "textCalm": "You can still escalate it if you need help.",
+    "textClosed": "These were the signals when it closed.",
+    "textEscalated": "It is in the Escalated view.",
+    "addContext": "Add context",
+    "reasonSentiment": {
+      "frustrated": "frustrated customer",
+      "aggressive": "aggressive customer"
+    },
+    "reasonSla": {
+      "atRisk": "SLA at risk",
+      "escalating": "SLA escalating",
+      "overdue": "SLA overdue"
+    }
   },
   "desktop": {
     "menu": {
@@ -1137,8 +1172,82 @@
     "seeAll": "See all commands",
     "switchScope": "switch tab",
     "note": "On Windows and Linux, ⌘ is Ctrl.",
-    "onlyInTicket": "only in a ticket",
     "noMatch": "Nothing matches “{{query}}”",
-    "placeholder": "Search tickets or type a command…"
-  }
+    "placeholder": "Search tickets or type a command…",
+    "reasons": {
+      "ticket": "only in a ticket",
+      "resolved": "resolved ticket",
+      "noText": "no text",
+      "noSimilar": "no open similar tickets"
+    },
+    "noMatchHint": "Try the client name or the ticket number.",
+    "askKairo": "Ask Kairo"
+  },
+  "page": {
+    "label": "Page"
+  },
+  "evidence": {
+    "type": "Type",
+    "category": "Category",
+    "priority": "Priority",
+    "tone": "Tone",
+    "confidence": "Confidence",
+    "unclassified": "unclassified",
+    "correct": "Correct",
+    "cancel": "Cancel",
+    "correctField": "Correct {{field}}",
+    "saveFailed": "not saved",
+    "retry": "Retry"
+  },
+  "firstEntry": {
+    "title": "Your inbox is now in order.",
+    "highlight": "order.",
+    "read_one": "Kairo read {{count}} email from {{address}}.",
+    "read_other": "Kairo read {{count}} emails from {{address}}.",
+    "found_one": "It found {{count}} ticket.",
+    "found_other": "It found {{count}} tickets.",
+    "urgent_one": "One cannot wait: start with this one.",
+    "urgent_other": "{{count}} cannot wait: start with this one.",
+    "start": "Start with this one.",
+    "open": "Open the first ticket",
+    "showList": "See the whole queue",
+    "readNoAddress_one": "Kairo read {{count}} email.",
+    "readNoAddress_other": "Kairo read {{count}} emails.",
+    "urgentTicket": "urgent",
+    "confidence": "Classification confidence"
+  },
+  "inboxClear": {
+    "title": "Your inbox is clear.",
+    "highlight": "clear.",
+    "text": "Kairo keeps reading {{address}}. What is new appears here, already classified and prioritized.",
+    "awaiting_one": "See the {{count}} awaiting",
+    "awaiting_other": "See the {{count}} awaiting"
+  },
+  "gettingStarted": {
+    "title": "Getting started",
+    "connect": "Connect {{address}}",
+    "connectInbox": "Connect your email",
+    "connectDone": "Done. Kairo reads, it does not send.",
+    "order": "Let Kairo order the inbox",
+    "orderDetail": "{{tickets}}, {{urgent}}.",
+    "tickets_one": "{{count}} ticket",
+    "tickets_other": "{{count}} tickets",
+    "urgent_one": "{{count}} urgent",
+    "urgent_other": "{{count}} urgent",
+    "answer": "Answer the first ticket",
+    "answerDetail": "With a draft you review.",
+    "confirm": "Confirm 3 AI proposals",
+    "confirmDetail": "This is how Kairo learns when it can stop asking.",
+    "invite": "Invite your team",
+    "inviteDetail": "Notes, mentions and escalations.",
+    "keysTitle": "Four keys are enough",
+    "keys": {
+      "move": "move through the queue",
+      "acknowledge": "acknowledge",
+      "ask": "ask Kairo",
+      "commands": "every command"
+    },
+    "hide": "Hide this guide"
+  },
+  "loadingApp": "Loading Kairo…"
 }

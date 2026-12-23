@@ -15,10 +15,10 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       const translations: Record<string, string> = {
-        "filters.statusAll":       "Todos",
-        "filters.statusDrafts":    "Borradores",
-        "filters.statusConfirmed": "Confirmados",
-        "filters.statusRejected":  "Rechazados",
+        "tabs.all":                "Todos",
+        "tabs.outOfSla":           "Fuera de plazo",
+        "tabs.drafts":             "Borradores",
+        "empty.filtered":          "Ningún cliente coincide con estos filtros.",
         "filters.allOrganizations": "Todas las organizaciones",
         "badges.draft":            "Borrador",
         "badges.confirmed":        "Confirmado",
@@ -233,6 +233,8 @@ const MOCK_API_CLIENTS_RESPONSE = {
     plan_type:        "Enterprise",
     sla_level:        "Critical",
     ticketCount:      10,
+    openTicketCount:  3,
+    outOfSlaCount:    1,
     csatAvg:          4.9,
     lastContactAt:    "2026-05-15T00:00:00Z",
   }],
@@ -263,15 +265,14 @@ describe("ClientDirectory", () => {
     vi.clearAllMocks();
   });
 
-  // 1. All rows visible with filter "Todos"
-  it("renders all rows (drafts + clients) when filter is Todos", async () => {
+  // The tab names carry their counts.
+  const tab = (name: string) => screen.getByRole("tab", { name: new RegExp(`^${name}`) });
+
+  // 1. Every row is listed by default
+  it("lists drafts and clients by default", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED, DRAFT_CONFIRMED, DRAFT_REJECTED] });
 
     renderWithProviders(<ClientDirectory />);
-
-    // Click "Todos" filter
-    await waitFor(() => screen.getByText("Todos"));
-    await userEvent.click(screen.getByText("Todos"));
 
     await waitFor(() => {
       expect(screen.getByText("Alice Proposed")).toBeInTheDocument();
@@ -281,56 +282,46 @@ describe("ClientDirectory", () => {
     });
   });
 
-  // 2. Filter "Borradores" shows only proposed drafts
-  it("shows only proposed drafts when filter is Borradores", async () => {
+  // 2. "Borradores" shows only proposed drafts
+  it("shows only proposed drafts in Borradores", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED, DRAFT_CONFIRMED, DRAFT_REJECTED] });
 
     renderWithProviders(<ClientDirectory />);
 
-    // "Borradores" is the default filter — just wait
-    await waitFor(() => {
-      expect(screen.getByText("Alice Proposed")).toBeInTheDocument();
-    });
+    await waitFor(() => screen.getByText("Enterprise Corp"));
+    await userEvent.click(tab("Borradores"));
 
+    expect(screen.getByText("Alice Proposed")).toBeInTheDocument();
     expect(screen.queryByText("Bob Confirmed")).not.toBeInTheDocument();
     expect(screen.queryByText("Carol Rejected")).not.toBeInTheDocument();
     expect(screen.queryByText("Enterprise Corp")).not.toBeInTheDocument();
   });
 
-  // 3. Filter "Confirmados" shows confirmed drafts + clients
-  it("shows confirmed drafts and clients when filter is Confirmados", async () => {
-    setupMocks({ drafts: [DRAFT_PROPOSED, DRAFT_CONFIRMED, DRAFT_REJECTED] });
+  // 3. "Fuera de plazo" shows the clients with tickets past their SLA
+  it("shows only clients with tickets past their SLA in Fuera de plazo", async () => {
+    setupMocks({ drafts: [DRAFT_PROPOSED] });
 
     renderWithProviders(<ClientDirectory />);
 
-    await waitFor(() => screen.getByText("Confirmados"));
-    await userEvent.click(screen.getByText("Confirmados"));
+    await waitFor(() => screen.getByText("Enterprise Corp"));
+    await userEvent.click(tab("Fuera de plazo"));
 
-    await waitFor(() => {
-      expect(screen.getByText("Bob Confirmed")).toBeInTheDocument();
-      expect(screen.getByText("Enterprise Corp")).toBeInTheDocument();
-    });
-
+    expect(screen.getByText("Enterprise Corp")).toBeInTheDocument();
     expect(screen.queryByText("Alice Proposed")).not.toBeInTheDocument();
-    expect(screen.queryByText("Carol Rejected")).not.toBeInTheDocument();
   });
 
-  // 4. Filter "Rechazados" shows only rejected drafts
-  it("shows only rejected drafts when filter is Rechazados", async () => {
-    setupMocks({ drafts: [DRAFT_PROPOSED, DRAFT_CONFIRMED, DRAFT_REJECTED] });
+  // 4. A failed client list says so and retries
+  it("shows the load error of the clients with a retry", async () => {
+    useDraftContactsMock.mockReturnValue({ drafts: [], error: null, loading: false, retry: retryDraftsMock });
+    apiCallMock.mockResolvedValue({ ok: false, json: async () => ({}) });
 
     renderWithProviders(<ClientDirectory />);
 
-    await waitFor(() => screen.getByText("Rechazados"));
-    await userEvent.click(screen.getByText("Rechazados"));
+    await waitFor(() => screen.getByText("errors.load"));
+    apiCallMock.mockResolvedValue({ ok: true, json: async () => MOCK_API_CLIENTS_RESPONSE });
+    await userEvent.click(screen.getByText("Reintentar"));
 
-    await waitFor(() => {
-      expect(screen.getByText("Carol Rejected")).toBeInTheDocument();
-    });
-
-    expect(screen.queryByText("Alice Proposed")).not.toBeInTheDocument();
-    expect(screen.queryByText("Bob Confirmed")).not.toBeInTheDocument();
-    expect(screen.queryByText("Enterprise Corp")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Enterprise Corp")).toBeInTheDocument());
   });
 
   // 5. Search by email filters to 1 row
@@ -338,10 +329,6 @@ describe("ClientDirectory", () => {
     setupMocks({ drafts: [DRAFT_PROPOSED, DRAFT_CONFIRMED, DRAFT_REJECTED] });
 
     renderWithProviders(<ClientDirectory />);
-
-    // Switch to Todos so all are visible
-    await waitFor(() => screen.getByText("Todos"));
-    await userEvent.click(screen.getByText("Todos"));
 
     await waitFor(() => {
       expect(screen.getByText("Alice Proposed")).toBeInTheDocument();
@@ -358,23 +345,17 @@ describe("ClientDirectory", () => {
     });
   });
 
-  // 6. Correct badge per status
-  it("shows correct status badge for each row", async () => {
+  // 6. Draft and rejected rows carry a badge; a client carries none
+  it("shows a badge on draft and rejected rows only", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED, DRAFT_CONFIRMED, DRAFT_REJECTED] });
 
     renderWithProviders(<ClientDirectory />);
 
-    // Switch to Todos
-    await waitFor(() => screen.getByText("Todos"));
-    await userEvent.click(screen.getByText("Todos"));
-
     await waitFor(() => {
       expect(screen.getByText("Borrador")).toBeInTheDocument();
-      // Multiple "Confirmado" badges: draft-confirmed + client
-      const confirmeds = screen.getAllByText("Confirmado");
-      expect(confirmeds.length).toBeGreaterThanOrEqual(2);
       expect(screen.getByText("Rechazado")).toBeInTheDocument();
     });
+    expect(screen.queryByText("Confirmado")).not.toBeInTheDocument();
   });
 
   // 7. externalSource badge appears for drafts with origin=external_synced
@@ -434,55 +415,44 @@ describe("ClientDirectory", () => {
 
   // ── KAI-228 tests ──
 
-  // 10. Quick-confirm button on proposed card calls confirmDraft
-  it("quick-confirm button on proposed card calls confirmDraft and does not open the drawer", async () => {
+  // 10. Confirming from the record calls confirmDraft and closes it
+  it("confirms a proposed draft from its record", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED_KAIRO] });
     renderWithProviders(<ClientDirectory />);
 
     await waitFor(() => screen.getByText("Alice Kairo"));
-
-    // Hover to make the button visible (opacity 0 → 1 on hover in real code, but in test it renders)
-    const confirmBtn = screen.getByTitle("Confirmar");
-    await userEvent.click(confirmBtn);
+    await userEvent.click(screen.getByText("Alice Kairo"));
+    await userEvent.click(screen.getByRole("button", { name: "clientPanel.confirm" }));
 
     expect(confirmDraftMock).toHaveBeenCalledWith("draft-proposed-kairo", expect.anything());
-    // Drawer should NOT have opened
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Alice Kairo" })).not.toBeInTheDocument());
   });
 
-  // 11. Drawer for proposed draft shows Confirmar, Rechazar and Editar buttons
-  it("drawer for proposed kairo_created draft shows 3 action buttons", async () => {
+  // 11. The record of a proposed draft offers confirm, edit and reject
+  it("offers three actions on a proposed draft created by Kairo", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED_KAIRO] });
     renderWithProviders(<ClientDirectory />);
 
     await waitFor(() => screen.getByText("Alice Kairo"));
     await userEvent.click(screen.getByText("Alice Kairo"));
 
-    await waitFor(() => {
-      expect(screen.getByRole("dialog", { name: "Alice Kairo" })).toBeInTheDocument();
-      // The drawer has action buttons (at least two 'Confirmar' is fine — one in card, one in drawer)
-      const confirmBtns = screen.getAllByText("Confirmar");
-      expect(confirmBtns.length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText("Rechazar")).toBeInTheDocument();
-      expect(screen.getByText("Editar")).toBeInTheDocument();
-    });
+    expect(screen.getByRole("region", { name: "Alice Kairo" })).toBeInTheDocument();
+    for (const name of ["clientPanel.confirm", "clientPanel.edit", "clientPanel.notAClient"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
   });
 
-  // 12. Drawer for proposed draft: click Editar shows inputs
-  it("drawer edit mode shows input fields for proposed draft", async () => {
+  // 12. Edit shows the fields
+  it("shows the fields of a proposed draft when editing", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED_KAIRO] });
     renderWithProviders(<ClientDirectory />);
 
     await waitFor(() => screen.getByText("Alice Kairo"));
     await userEvent.click(screen.getByText("Alice Kairo"));
+    await userEvent.click(screen.getByRole("button", { name: "clientPanel.edit" }));
 
-    await waitFor(() => screen.getByText("Editar"));
-    await userEvent.click(screen.getByText("Editar"));
-
-    await waitFor(() => {
-      expect(screen.getByText("Guardar")).toBeInTheDocument();
-      expect(screen.getByText("Cancelar")).toBeInTheDocument();
-    });
+    expect(screen.getByText("Guardar")).toBeInTheDocument();
+    expect(screen.getByText("Cancelar")).toBeInTheDocument();
   });
 
   // 13. Drawer for rejected draft shows Re-activar button
@@ -490,15 +460,11 @@ describe("ClientDirectory", () => {
     setupMocks({ drafts: [DRAFT_REJECTED_FOR_REACTIVATE] });
     renderWithProviders(<ClientDirectory />);
 
-    // Switch to Rechazados filter
-    await waitFor(() => screen.getByText("Rechazados"));
-    await userEvent.click(screen.getByText("Rechazados"));
-
     await waitFor(() => screen.getByText("Bob Rejected"));
     await userEvent.click(screen.getByText("Bob Rejected"));
 
     await waitFor(() => {
-      expect(screen.getByRole("dialog", { name: "Bob Rejected" })).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Bob Rejected" })).toBeInTheDocument();
       expect(screen.getByText("Re-activar")).toBeInTheDocument();
     });
   });
@@ -512,10 +478,10 @@ describe("ClientDirectory", () => {
     await userEvent.click(screen.getByText("Dave External"));
 
     await waitFor(() => {
-      expect(screen.getByRole("dialog", { name: "Dave External" })).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Dave External" })).toBeInTheDocument();
     });
 
-    expect(screen.queryByText("Editar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "clientPanel.edit" })).not.toBeInTheDocument();
   });
 
   // 15. Org filter dropdown appears when 2+ orgs are present
@@ -527,9 +493,8 @@ describe("ClientDirectory", () => {
     setupMocks({ drafts });
     renderWithProviders(<ClientDirectory />);
 
-    await waitFor(() => {
-      expect(screen.getByText("Org A")).toBeInTheDocument();
-    });
+    await waitFor(() => screen.getByText("Org B Person"));
+    await userEvent.click(screen.getByRole("tab", { name: /^Borradores/ }));
     // The native <select> with "Todas las organizaciones" as first option
     expect(screen.getByDisplayValue("Todas las organizaciones")).toBeInTheDocument();
   });
@@ -543,6 +508,9 @@ describe("ClientDirectory", () => {
     ];
     setupMocks({ drafts });
     renderWithProviders(<ClientDirectory />);
+
+    await waitFor(() => screen.getByText("Other Person"));
+    await userEvent.click(screen.getByRole("tab", { name: /^Borradores/ }));
 
     // Wait for org select to appear
     await waitFor(() => {
@@ -581,40 +549,22 @@ describe("ClientDirectory", () => {
     }
   });
 
-  // 9. Detail drawer opens on row click (read-only, both sources)
-  it("opens the detail drawer when a row is clicked, for both drafts and clients", async () => {
+  // 9. A row opens its record, for drafts and clients
+  it("opens the record of a row, and closes it", async () => {
     setupMocks({ drafts: [DRAFT_PROPOSED] });
 
     renderWithProviders(<ClientDirectory />);
 
-    // Open drawer for a draft row
     await waitFor(() => screen.getByText("Alice Proposed"));
     await userEvent.click(screen.getByText("Alice Proposed"));
+    expect(screen.getByRole("region", { name: "Alice Proposed" })).toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(screen.getByRole("dialog", { name: "Alice Proposed" })).toBeInTheDocument();
-      // Draft action panel shows for draft rows — action buttons visible (KAI-228 replaced read-only note)
-      const confirmBtns = screen.getAllByText("Confirmar");
-      expect(confirmBtns.length).toBeGreaterThanOrEqual(1);
-    });
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("region", { name: "Alice Proposed" })).not.toBeInTheDocument();
 
-    // Close drawer
-    await userEvent.click(screen.getByLabelText("Cerrar"));
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-
-    // Open drawer for a client row (switch to Confirmados)
-    await userEvent.click(screen.getByText("Confirmados"));
-    await waitFor(() => screen.getByText("Enterprise Corp"));
     await userEvent.click(screen.getByText("Enterprise Corp"));
-
-    await waitFor(() => {
-      expect(screen.getByRole("dialog", { name: "Enterprise Corp" })).toBeInTheDocument();
-      // CRM internal id shows for client rows
-      expect(screen.getByText("CLI-001")).toBeInTheDocument();
-      // Draft note does NOT show for client rows
-      expect(screen.queryByText(/borrador detectado autom/i)).not.toBeInTheDocument();
-    });
+    expect(screen.getByRole("region", { name: "Enterprise Corp" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "actions.delete" })).toBeInTheDocument();
   });
 });

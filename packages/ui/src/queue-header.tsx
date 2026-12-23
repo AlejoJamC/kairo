@@ -8,10 +8,11 @@ import { PriorityGlyph, type PriorityLevel } from './priority-glyph'
 import { Segmented } from './segmented'
 import { VisuallyHidden } from './lib/visually-hidden'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 import { useWindowChrome } from './window-chrome'
 
-// Header of the queue pane: view title, count, optional action, filter bar and
-// the suggestion under it. The list of ticket rows follows the header.
+// Header of the queue pane: which view it is, how much it holds, its filters and
+// at most one notice. The list of ticket rows follows the header.
 
 type QueueBarVariant = 'filters' | 'plain' | 'pills'
 
@@ -24,22 +25,25 @@ type QueueHeaderProps = {
   description?: string
   /** Secondary button of the title line ("Classify"). */
   action?: ReactNode
-  /** Content of the bottom bar: priority filters or filter-pill tabs. */
+  /** Priority filters or filter-pill tabs. */
   bar?: ReactNode
-  /** plain: an empty 14px bar; filters / pills: the bar holds `bar`. */
+  /** plain: an empty 10px bar; filters / pills: the bar holds `bar`. */
   barVariant?: QueueBarVariant
-  /** Suggestion callout under the bar (Triage only). */
-  suggestion?: ReactNode
+  /** One queue-notice under the filters. */
+  notice?: ReactNode
+  /** Opens the search; drawn on narrow screens, where there is no sidebar. */
+  search?: { label: string; onOpen: () => void }
   /** Button at the end of the title line that hides the ticket list. */
   hideList?: { label: string; shortcut: string; keyshortcuts: string; controls?: string; onHide: () => void }
 }
 
-function QueueHeader({ title, count, countLabel, description, action, bar, barVariant = 'filters', suggestion, hideList }: QueueHeaderProps) {
+function QueueHeader({ title, count, countLabel, description, action, bar, barVariant = 'filters', notice, search, hideList }: QueueHeaderProps) {
   const macosWindow = useWindowChrome()
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box display="flex" flexDirection="column" flexShrink={0}>
-      <Box dragRegion={macosWindow} display="flex" alignItems="center" gap={8} minHeight={px(tokens['size.header'])} paddingTop={14} paddingRight={12} paddingLeft={20}>
-        <Text tag="h1" margin={0} fontSize={16} fontWeight={600} letterSpacing={-0.16} color={tokens['text.primary']}>
+      <Box dragRegion={macosWindow} display="flex" alignItems="center" gap={8} minHeight={px(tokens['size.header'])} paddingTop={14} paddingRight={wide ? 10 : 8} paddingLeft={wide ? 18 : 16}>
+        <Text tag="h1" margin={0} fontSize={wide ? 20 : 24} fontWeight={600} lineHeightRatio={1.3} letterSpacing={wide ? -0.24 : -0.48} color={tokens['text.primary']}>
           {title}
         </Text>
         {count !== undefined && (
@@ -50,7 +54,12 @@ function QueueHeader({ title, count, countLabel, description, action, bar, barVa
         )}
         <Box dragRegion={macosWindow} flexGrow={1} alignSelf="stretch" />
         {action}
-        {hideList && (
+        {!wide && search && (
+          <IconButton label={search.label} size="lg" onPress={search.onOpen}>
+            <Icon name="search" size={18} color={tokens['text.secondary']} />
+          </IconButton>
+        )}
+        {wide && hideList && (
           <Tooltip label={hideList.label} shortcut={hideList.shortcut}>
             <IconButton label={hideList.label} aria-keyshortcuts={hideList.keyshortcuts} aria-controls={hideList.controls} aria-expanded onPress={hideList.onHide}>
               <Icon name="panel" size={15} color={tokens['text.tertiary']} />
@@ -59,29 +68,18 @@ function QueueHeader({ title, count, countLabel, description, action, bar, barVa
         )}
       </Box>
       {description && (
-        <Text tag="p" display="block" margin={0} marginTop={4} marginHorizontal={20} fontSize={12.5} lineHeightRatio={1.5} color={tokens['text.tertiary']}>
+        <Text tag="p" display="block" margin={0} marginTop={4} marginHorizontal={18} fontSize={12.5} lineHeightRatio={1.5} color={tokens['text.tertiary']}>
           {description}
         </Text>
       )}
-      <Box
-        display="flex"
-        alignItems="center"
-        gap={4}
-        height={barVariant === 'plain' ? 14 : undefined}
-        paddingVertical={barVariant === 'plain' ? 0 : 10}
-        paddingHorizontal={barVariant === 'pills' ? 20 : 14}
-        borderBottomWidth={1}
-        borderStyle="solid"
-        borderBottomColor={tokens['border.default']}
-        overflowX="auto"
-      >
-        {barVariant === 'plain' ? null : bar}
-      </Box>
-      {suggestion && (
-        <Box marginTop={10} marginHorizontal={12}>
-          {suggestion}
+      {barVariant === 'plain' ? (
+        <Box height={10} />
+      ) : (
+        <Box display="flex" alignItems="center" gap={4} paddingTop={8} paddingBottom={10} paddingHorizontal={14} overflowX="auto">
+          {bar}
         </Box>
       )}
+      {notice}
     </Box>
   )
 }
@@ -98,7 +96,6 @@ type PriorityFilterTabsProps = {
 function PriorityFilterTabs({ value, onChange, counts, labels }: PriorityFilterTabsProps) {
   return (
     <Segmented
-      variant="tabs"
       label={labels.priority}
       value={value}
       onChange={onChange}

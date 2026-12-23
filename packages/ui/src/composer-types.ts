@@ -20,7 +20,7 @@ export type SendOption = {
   id: string
   label: string
   disabled?: boolean
-  /** Shortcut shown at the end of the item ('⌘⇧↵'). The first option also runs on that key. */
+  /** Shortcut shown at the end of the item. The one with ⌘⇧↵ also runs from the field. */
   shortcut?: string
   onSelect: () => void
 }
@@ -46,6 +46,8 @@ export type ComposerProps = {
   noteRow?: ReactNode
   /** Replaces the textarea (the AI draft card owns its own field). */
   banner?: ReactNode
+  /** Above the mode row: that there is a draft for this ticket. */
+  notice?: ReactNode
   /** Inline panel above the actions (escalation). */
   panel?: ReactNode
   /** Ticket actions (Acknowledge, Resolve, Escalate). */
@@ -61,5 +63,7 @@ export type ComposerProps = {
   fieldRef?: Ref<HTMLTextAreaElement>
   onFieldKeyDown?: (event: { key: string; metaKey: boolean; ctrlKey: boolean; preventDefault: () => void }) => void
   onFieldSelect?: (value: string, caret: number) => void
+  /** No channel connected: the field is disabled and the placeholder says why. */
+  disabled?: boolean
   labels: ComposerLabels
 }

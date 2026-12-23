@@ -52,6 +52,11 @@ export default defineConfig({
       components: ['@tamagui/core'],
     }),
   ],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  resolve: {
+    alias: [
+      { find: /^@kairo\/tokens$/, replacement: path.resolve(__dirname, '../../packages/tokens/generated/tokens.themed.ts') },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
+  },
   server: { port: 5174 },
 })

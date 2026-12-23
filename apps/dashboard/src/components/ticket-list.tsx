@@ -3,7 +3,17 @@ import { useRef, useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore, pickPreferredGroupId } from "@kairo/client-core/stores/triage-store";
 import { TicketCard } from "@/components/ticket-card";
-import { RelatedHistoryDrawer, type RelatedHistoryItem } from "@/components/related-history-drawer";
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
+import { formatDate } from "@/lib/date-format";
+
+interface RelatedHistoryItem {
+  id:                 string;
+  subject:            string | null;
+  resolved_at:        string | null;
+  resolution_summary: string | null;
+  ticket_number:      number;
+  similarity:         number | null;
+}
 import { TICKET_GROUPING_ENABLED } from "@/lib/feature-flags";
 import { RELATED_HISTORY_DRAWER_ENABLED } from "@/lib/panel-flags";
 import { isTriageActive } from "@kairo/client-core/triage-status";
@@ -13,7 +23,7 @@ import { useAuth } from "@kairo/client-core/auth";
 import { useAppCommands } from "@/lib/app-commands";
 import { useTicketMenuRequest } from "@/hooks/use-ticket-menu-request";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
-import { Box, Button, Callout, EmptyState, Icon, IconButton, Menu, MenuItem, Popover, PopoverContent, PopoverTrigger, PriorityFilterTabs, PulseDot, QueueHeader, type PriorityLevel } from "@kairo/ui";
+import { Box, Button, Callout, EmptyState, Icon, IconButton, Menu, MenuItem, Popover, PopoverContent, PopoverTrigger, PriorityFilterTabs, PulseDot, QueueHeader, type PriorityLevel, QueueNotice, RelatedDrawer } from "@kairo/ui";
 import { TicketSkeleton, VirtualTicketList } from "@/components/ticket-list-parts";
 import { INITIAL_FILTERS, applyFilters, assignToGroupOrCreate, deriveGroupName, type BatchTicketResult, type FilterState, type SimilarTicketRow } from "@/components/ticket-list-helpers";
 
@@ -106,6 +116,41 @@ export function TicketList() {
   // Header count reflects the active triage queue (excludes awaiting/resolved),
   // so it always matches the list instead of the raw store total.
   const activeTickets = tickets.filter((t) => isTriageActive(t.status));
+
+  const formatId = useFormatTicketId();
+  const clientProfile = useTriageStore((state) => state.clientProfile);
+  const selected = tickets.find((ticket) => ticket.id === selectedTicketId) ?? null;
+  const openFromHistory = (id: string) => void handleSelectHistoricalTicket(id);
+  // Groups without rows are left out.
+  const historyGroups = [
+    {
+      id: "grouped",
+      title: t("relatedHistory.grouped"),
+      items: tickets
+        .filter((ticket) => selected?.group_id && ticket.group_id === selected.group_id && ticket.id !== selected.id)
+        .map((ticket) => ({ id: ticket.id, kind: "similar" as const, code: formatId(ticket.ticket_number), title: ticket.subject ?? t("ticketDetail.noSubject"), onOpen: () => openFromHistory(ticket.id) })),
+    },
+    {
+      id: "client",
+      title: t("relatedHistory.sameClient"),
+      items: (clientProfile?.recentTickets ?? [])
+        .filter((ticket) => ticket.id !== selectedTicketId)
+        .map((ticket) => ({ id: ticket.id, kind: "similar" as const, code: formatId(ticket.ticket_number), title: ticket.subject ?? t("ticketDetail.noSubject"), meta: t(`ticketStatus.${ticket.status}`, ticket.status), onOpen: () => openFromHistory(ticket.id) })),
+    },
+    {
+      id: "similar",
+      title: t("relatedHistory.similar"),
+      loading: relatedHistoryLoading,
+      items: relatedHistory.slice(0, 3).map((item) => ({
+        id: item.id,
+        kind: "similar" as const,
+        code: formatId(item.ticket_number),
+        title: item.subject ?? `${t("relatedHistory.resolvedOn")} ${formatDate(item.resolved_at)}`,
+        meta: item.similarity === null ? undefined : `${Math.round(item.similarity * 100)}%`,
+        onOpen: () => openFromHistory(item.id),
+      })),
+    },
+  ].filter((group) => group.items.length > 0 || group.loading);
 
   // Count how many tickets share each group_id (for "similares agrupados" label)
   const groupCounts = useMemo(() => {
@@ -394,7 +439,7 @@ export function TicketList() {
         }
 
         if (row?.processed !== undefined) {
-          setClassifyProgress(`${row.processed} / ${row.total} classifying...`);
+          setClassifyProgress(t("ticketList.classifyProgress", { processed: row.processed, total: row.total }));
         }
 
         setTimeout(tick, 2000);
@@ -410,11 +455,6 @@ export function TicketList() {
 
   const busy = classifyingAll || syncing;
   const { hideList } = useTicketListVisibility();
-  const setEngineBusy = useAppCommands((state) => state.setEngineBusy);
-  useEffect(() => {
-    setEngineBusy(busy);
-    return () => setEngineBusy(false);
-  }, [busy, setEngineBusy]);
   const setSimilarGroupAvailable = useAppCommands((state) => state.setSimilarGroupAvailable);
   const canGroupSimilar = TICKET_GROUPING_ENABLED && !!similarTickets && similarTickets.length > 0;
   useEffect(() => {
@@ -434,9 +474,10 @@ export function TicketList() {
   useTicketMenuRequest("group", () => void handleAcceptSimilar());
 
   return (
-    <Box display="flex" flexGrow={1} flexShrink={1} flexBasis="0%" flexDirection="column" overflow="hidden" backgroundColor="white">
+    <Box display="flex" flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} flexDirection="column" overflow="hidden">
       <QueueHeader
         hideList={hideList}
+        search={{ label: t("topChrome.searchPlaceholder"), onOpen: () => useAppCommands.getState().requestPalette("all") }}
         title={t("ticketList.header")}
         count={`${filtered.length}/${activeTickets.length}`}
         countLabel={t("ticketList.countLabel", { shown: filtered.length, open: activeTickets.length })}
@@ -506,27 +547,21 @@ export function TicketList() {
         </Box>
       )}
 
-      {/* KAI-24 — grouping error banner (manual selection or AI-suggested) */}
-      {groupError && (
-        <Box paddingVertical={6} paddingHorizontal={14}>
-          <Callout tone="error">{groupError}</Callout>
-        </Box>
-      )}
-
-      {/* KAI-24 — AI similarity suggestion callout (behind VITE_FF_ENABLE_TICKET_GROUPING) */}
-      {TICKET_GROUPING_ENABLED && similarTickets && similarTickets.length > 0 && (
-        <Box paddingVertical={6} paddingHorizontal={14}>
-          <Callout
-            tone="ai"
-            actionLabel={groupingSimilar ? t("ticketList.grouping", "Agrupando...") : t("ticketList.similarAccept")}
-            onAction={groupingSimilar ? undefined : handleAcceptSimilar}
-            dismissLabel={t("ticketList.similarDismiss")}
-            onDismiss={groupingSimilar ? undefined : handleDismissSimilar}
-          >
-            {t("ticketList.similarSuggestion", { count: similarTickets.length })}
-          </Callout>
-        </Box>
-      )}
+      {/* One notice at a time above the list: a failed grouping, or a suggestion to group. */}
+      {groupError ? (
+        <QueueNotice tone="bad">{groupError}</QueueNotice>
+      ) : TICKET_GROUPING_ENABLED && similarTickets && similarTickets.length > 0 ? (
+        <QueueNotice
+          actionLabel={t("ticketList.similarAccept")}
+          onAction={handleAcceptSimilar}
+          busy={groupingSimilar}
+          busyLabel={t("ticketList.grouping")}
+          dismissLabel={t("ticketList.similarDismiss")}
+          onDismiss={groupingSimilar ? undefined : handleDismissSimilar}
+        >
+          {t("ticketList.similarSuggestion", { count: similarTickets.length })}
+        </QueueNotice>
+      ) : null}
 
       {/* Sync result / error banner */}
       {syncResult && (
@@ -564,8 +599,8 @@ export function TicketList() {
       ) : filtered.length === 0 ? (
         <EmptyState
           flex={1}
-          title={tickets.length === 0 ? t("ticketList.noTickets") : t("ticketList.noMatch")}
-          description={tickets.length === 0 ? t("ticketList.checkingEmails") : undefined}
+          title={tickets.length === 0 ? t("ticketList.noTickets") : t(activeTickets.length === 0 ? "ticketList.clear" : "ticketList.noMatch")}
+          description={tickets.length === 0 ? t("ticketList.checkingEmails") : activeTickets.length === 0 ? t("ticketList.clearDetail") : undefined}
           scanning={tickets.length === 0}
         />
       ) : filtered.length > VIRTUALIZE_THRESHOLD ? (
@@ -601,12 +636,13 @@ export function TicketList() {
       )}
 
       {RELATED_HISTORY_DRAWER_ENABLED && (
-        <RelatedHistoryDrawer
+        <RelatedDrawer
           open={historyDrawerOpen}
-          loading={relatedHistoryLoading}
-          items={relatedHistory}
           onClose={() => setHistoryDrawerOpen(false)}
-          onSelectTicket={handleSelectHistoricalTicket}
+          title={t("relatedHistory.title")}
+          code={selected?.ticket_number ? formatId(selected.ticket_number) : ""}
+          closeLabel={t("relatedHistory.close")}
+          groups={historyGroups}
         />
       )}
     </Box>

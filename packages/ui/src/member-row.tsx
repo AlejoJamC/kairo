@@ -171,7 +171,7 @@ type MemberTableProps = {
 
 function MemberTable({ headers, loading, children }: MemberTableProps) {
   return (
-    <Box role="table" overflowX="hidden" overflowY="hidden" borderWidth={1} borderStyle="solid" borderColor={tokens['border.default']} borderRadius={px(tokens['radius.card'])} backgroundColor={tokens['surface.panel']}>
+    <Box role="table" overflowX="hidden" overflowY="hidden" borderRadius={px(tokens['radius.dialog'])} backgroundColor={tokens['surface.sidebar']}>
       <Box role="row" position="absolute" width={1} height={1} overflowX="hidden" overflowY="hidden" opacity={0}>
         {headers.map((header) => (
           <Box key={header} role="columnheader">

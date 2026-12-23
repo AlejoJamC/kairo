@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
+import { Button } from './button'
 import { Icon, type IconName } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { Skeleton } from './loading'
@@ -32,6 +34,8 @@ type SourceItem = {
   metaTone?: 'accent' | 'ok'
   /** Opens the referenced item; rows without it are static. */
   onOpen?: () => void
+  /** A second control of the row ("Separate"). */
+  action?: { label: string; onPress: () => void }
 }
 
 type SourceListProps = {
@@ -41,6 +45,11 @@ type SourceListProps = {
   loading?: boolean
   /** Narrow containers: the mono meta sits under the title instead of beside it, and the title wraps. */
   stacked?: boolean
+  /** Rows filled with the sunken surface and no outline, inside a drawer. */
+  sunken?: boolean
+  /** Said in place of the rows; without it an empty list draws nothing. */
+  emptyText?: string
+  error?: { message: string; retryLabel: string; onRetry: () => void }
 }
 
 const ICON: Record<'ticket' | 'client', IconName> = { ticket: 'triage', client: 'user' }
@@ -66,7 +75,7 @@ function Lead({ item }: { item: SourceItem }) {
   )
 }
 
-function Row({ item, stacked }: { item: SourceItem; stacked?: boolean }) {
+function Row({ item, stacked, sunken }: { item: SourceItem; stacked?: boolean; sunken?: boolean }) {
   const opens = item.onOpen !== undefined
   const metaColor = item.metaTone === 'ok' ? tokens['color.ok-ink'] : opens || item.kind === 'similar' ? tokens['accent.ink'] : tokens['text.tertiary']
   const content = stacked ? (
@@ -111,12 +120,25 @@ function Row({ item, stacked }: { item: SourceItem; stacked?: boolean }) {
     borderRadius: px(tokens['radius.field']),
     borderWidth: 1,
     borderStyle: 'solid',
-    borderColor: tokens['border.default'],
-    backgroundColor: tokens['surface.panel'],
+    borderColor: sunken ? 'transparent' : tokens['border.default'],
+    backgroundColor: sunken ? tokens['surface.sunken'] : tokens['surface.panel'],
   } as const
+  const withAction = (row: ReactNode) =>
+    item.action ? (
+      <Box display="flex" alignItems="center" gap={6}>
+        <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0}>
+          {row}
+        </Box>
+        <Button variant="link" size="sm" onPress={item.action.onPress}>
+          {item.action.label}
+        </Button>
+      </Box>
+    ) : (
+      row
+    )
   if (opens) {
     const name = `${[item.code, item.title].filter(Boolean).join(' ')}${item.meta ? `, ${item.meta}` : ''}`
-    return (
+    return withAction(
       <Pressable
         aria-label={name}
         onClick={item.onOpen}
@@ -126,14 +148,14 @@ function Row({ item, stacked }: { item: SourceItem; stacked?: boolean }) {
         pressStyle={{ borderColor: tokens['accent.line'], backgroundColor: tokens['accent.soft'] }}
       >
         {content}
-      </Pressable>
+      </Pressable>,
     )
   }
-  return <Box {...frame}>{content}</Box>
+  return withAction(<Box {...frame}>{content}</Box>)
 }
 
-function SourceList({ title, items, loading, stacked }: SourceListProps) {
-  if (!loading && items.length === 0) return null
+function SourceList({ title, items, loading, stacked, sunken, emptyText, error }: SourceListProps) {
+  if (!loading && !error && !emptyText && items.length === 0) return null
   return (
     <Box>
       <Text tag="div" role="heading" aria-level={3} display="block" font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']} marginBottom={6}>
@@ -146,7 +168,22 @@ function SourceList({ title, items, loading, stacked }: SourceListProps) {
                 <Skeleton height={10} width="60%" />
               </Box>
             ))
-          : items.map((item) => <Row key={item.id} item={item} stacked={stacked} />)}
+          : error ? (
+              <Box role="alert" display="flex" alignItems="center" gap={8}>
+                <Text fontSize={12.5} color={tokens['color.bad-ink']}>
+                  {error.message}
+                </Text>
+                <Button variant="link" size="sm" onPress={error.onRetry}>
+                  {error.retryLabel}
+                </Button>
+              </Box>
+            ) : items.length === 0 ? (
+              <Text fontSize={12.5} color={tokens['text.tertiary']}>
+                {emptyText}
+              </Text>
+            ) : (
+              items.map((item) => <Row key={item.id} item={item} stacked={stacked} sunken={sunken} />)
+            )}
       </Box>
     </Box>
   )

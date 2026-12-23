@@ -7,7 +7,8 @@ import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { QueueView } from "@/components/queue-view";
 import type { AppView } from "@/types";
 import type { Ticket } from "@kairo/types";
-import { AiProposal, FilterPill, FilterPillGroup } from "@kairo/ui";
+import { AiProposal, Segmented } from "@kairo/ui";
+import { normalizeTicketCategory, normalizeTicketType } from "@/lib/ticket-labels";
 
 type ProposalFilter = "pending" | "auto_approved";
 
@@ -67,6 +68,12 @@ export function AiReviewView({ onViewChange: _onViewChange }: AiReviewViewProps)
     selectTicket(ticket.id);
   };
 
+  /** The stored value stays when it is not one of the known categories. */
+  const categoryLabel = (raw: string | null) => {
+    const key = normalizeTicketCategory(raw);
+    return key ? t(`ticketCategories.${key}`) : raw;
+  };
+
   const review = async (proposal: Proposal, action: "confirm" | "reject") => {
     setBusyAction(action);
     setError(false);
@@ -91,19 +98,18 @@ export function AiReviewView({ onViewChange: _onViewChange }: AiReviewViewProps)
   const strip = selected && filter === "pending" ? (
     <AiProposal
       title={t("aiReviewView.proposalTitle")}
-      model={selected.model_version}
       fields={[
-        { label: t("aiReviewView.fieldType"), value: selected.proposed_type },
-        { label: t("aiReviewView.fieldCategory"), value: selected.proposed_category },
+        { label: t("aiReviewView.fieldType"), value: selected.proposed_type ? t(`ticketTypes.${normalizeTicketType(selected.proposed_type)}`) : null },
+        { label: t("aiReviewView.fieldCategory"), value: categoryLabel(selected.proposed_category) },
         { label: t("aiReviewView.fieldPriority"), value: selected.proposed_priority },
-        { label: t("aiReviewView.fieldTone"), value: selected.proposed_sentiment },
+        { label: t("aiReviewView.fieldTone"), value: selected.proposed_sentiment ? t(`escalatePanel.sentiment.${selected.proposed_sentiment}`, { defaultValue: selected.proposed_sentiment }) : null },
       ]}
       confidence={selected.confidence_score}
       confidenceLabel={t("aiReviewView.fieldConfidence")}
-      state={error ? "error" : busyAction === "confirm" ? "confirming" : "ready"}
+      state={busyAction === "confirm" ? "confirming" : "ready"}
+      saveError={error ? t("aiReviewView.saveError") : undefined}
       onConfirm={() => void review(selected, "confirm")}
       onReject={() => void review(selected, "reject")}
-      onRetry={() => setError(false)}
       labels={{ confirm: t("aiReviewView.confirm"), reject: t("aiReviewView.reject"), retry: t("replyBar.retry"), error: t("aiReviewView.error"), confidence: t("aiReviewView.fieldConfidence") }}
     />
   ) : undefined;
@@ -112,16 +118,17 @@ export function AiReviewView({ onViewChange: _onViewChange }: AiReviewViewProps)
     <QueueView
       title={t("aiReviewView.title")}
       description={t("aiReviewView.subtitle")}
-      barVariant="pills"
+      barVariant="filters"
       bar={
-        <FilterPillGroup label={t("aiReviewView.filters")}>
-          <FilterPill kind="tab" active={filter === "pending"} count={counts.pending} onPress={() => setFilter("pending")}>
-            {t("aiReviewView.tabPending")}
-          </FilterPill>
-          <FilterPill kind="tab" active={filter === "auto_approved"} count={counts.auto_approved} onPress={() => setFilter("auto_approved")}>
-            {t("aiReviewView.tabAutoApproved")}
-          </FilterPill>
-        </FilterPillGroup>
+        <Segmented<ProposalFilter>
+          label={t("aiReviewView.filters")}
+          value={filter}
+          onChange={setFilter}
+          items={[
+            { value: "pending", label: t("aiReviewView.tabPending"), count: counts.pending },
+            { value: "auto_approved", label: t("aiReviewView.tabAutoApproved"), count: counts.auto_approved },
+          ]}
+        />
       }
       tickets={tickets}
       loading={loading}

@@ -14,7 +14,7 @@ import { ReasoningSteps, type ProgressStep, type ReasoningPhase } from './progre
 type AssistantMarkProps = { size?: number }
 
 /** The assistant's avatar: the happy character on a flat accent circle. */
-function AssistantMark({ size = 24 }: AssistantMarkProps) {
+function AssistantMark({ size = 26 }: AssistantMarkProps) {
   return (
     <Box width={size} height={size} circle flexShrink={0} backgroundColor={tokens['accent.default']} display="flex" alignItems="center" justifyContent="center">
       <KairoCharacter size={Math.round(size * 0.68)} />
@@ -138,7 +138,7 @@ function AssistantTurn({ steps, phase, stepsLabels, children, draft, sources, fo
   return (
     // Busy while it is written, so a live conversation announces it once it is finished.
     <Box display="flex" gap={9} marginBottom={18} aria-busy={phase !== 'done' && !error}>
-      <AssistantMark size={24} />
+      <AssistantMark />
       <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} paddingTop={2}>
         {(steps.length > 0 || (phase !== 'done' && !error)) && <ReasoningSteps steps={steps} phase={phase} labels={stepsLabels} />}
         {error ? (

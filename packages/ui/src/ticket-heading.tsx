@@ -9,6 +9,7 @@ import { Skeleton } from './loading'
 import { Menu, MenuItem } from './menu'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 import { PriorityGlyph, type PriorityLevel } from './priority-glyph'
 import { ReclassifyPopover, type ReclassifyPopoverProps } from './reclassify-popover'
 
@@ -24,6 +25,8 @@ type TicketHeadingProps = {
   priority?: PriorityLevel | null
   /** Offered priorities; without onPriorityChange the chip is static. */
   priorityOptions?: readonly PriorityLevel[]
+  /** What each priority means and its deadline, shown in the menu. */
+  priorityHints?: Partial<Record<PriorityLevel, { meaning: string; deadline: string }>>
   onPriorityChange?: (priority: PriorityLevel) => void
   /** Controls the priority menu from outside (a command opens it). */
   priorityMenu?: { open: boolean; onOpenChange: (open: boolean) => void }
@@ -43,7 +46,7 @@ type TicketHeadingProps = {
   }
 }
 
-function TicketHeading({ subject, classifying, priority, priorityOptions, onPriorityChange, priorityMenu: priorityMenuState, categories, reclassify, sla, readOnly, labels }: TicketHeadingProps) {
+function TicketHeading({ subject, classifying, priority, priorityOptions, priorityHints, onPriorityChange, priorityMenu: priorityMenuState, categories, reclassify, sla, readOnly, labels }: TicketHeadingProps) {
   const editable = !readOnly && !!priorityOptions && !!onPriorityChange
   const priorityContent = priority ? (
     <>
@@ -53,9 +56,10 @@ function TicketHeading({ subject, classifying, priority, priorityOptions, onPrio
       </Text>
     </>
   ) : null
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box display="flex" flexDirection="column" gap={12}>
-      <Text tag="h2" display="block" margin={0} fontSize={22} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.33} color={tokens['text.primary']}>
+      <Text tag="h2" display="block" margin={0} fontSize={wide ? 24 : 22} fontWeight={600} lineHeightRatio={1.2} letterSpacing={wide ? -0.48 : -0.44} color={tokens['text.primary']}>
         {subject}
       </Text>
       <Box display="flex" flexWrap="wrap" alignItems="center" gap={6}>
@@ -90,12 +94,19 @@ function TicketHeading({ subject, classifying, priority, priorityOptions, onPrio
                       <Icon name="down" size={11} color={tokens['text.tertiary']} />
                     </Pressable>
                   </PopoverTrigger>
-                  <PopoverContent role="menu" label={labels.priorityMenu} width={170}>
+                  <PopoverContent role="menu" label={labels.priorityMenu} width={252}>
                     <Menu label={labels.priorityMenu}>
                       {priorityOptions.map((level) => (
                         <MenuItem
                           key={level}
-                          label={level}
+                          label={priorityHints?.[level] ? `${level} · ${priorityHints[level].meaning}` : level}
+                          shortcut={
+                            priorityHints?.[level] ? (
+                              <Text font="mono" fontSize={11} color={tokens['text.tertiary']}>
+                                {priorityHints[level].deadline}
+                              </Text>
+                            ) : undefined
+                          }
                           current={level === priority}
                           icon={<PriorityGlyph priority={level} size={12} label={false} />}
                           onSelect={() => onPriorityChange(level)}

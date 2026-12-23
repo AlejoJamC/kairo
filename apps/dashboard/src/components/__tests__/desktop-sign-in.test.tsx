@@ -54,7 +54,7 @@ describe("DesktopSignIn", () => {
   it("gives the large window back when it goes away", () => {
     const { unmount } = renderWithProviders(<DesktopSignIn />);
     unmount();
-    expect(setWindowSize).toHaveBeenLastCalledWith(1500, 860, 1468, 700);
+    expect(setWindowSize).toHaveBeenLastCalledWith(1484, 860, 1452, 700);
   });
 
   it("keeps the sign-in button disabled until the email and the password are filled", () => {

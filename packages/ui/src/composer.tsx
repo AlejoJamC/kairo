@@ -3,7 +3,6 @@ import { useId, useState } from 'react'
 import { Callout } from './callout'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
-import { Spinner } from './loading'
 import { Kbd } from './kbd'
 import { Menu, MenuItem } from './menu'
 import { PlainTextarea } from './plain'
@@ -11,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Resizer } from './resizer'
 import { Segmented } from './segmented'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 import type { ComposerProps } from './composer-types'
 
 // Reply and internal-note composer of a ticket. Internal-note mode switches the
@@ -22,8 +22,10 @@ import type { ComposerProps } from './composer-types'
 
 /** Height of the textarea in pixels: the 3-row default and the limits of its drag handle. */
 const FIELD_HEIGHT = { initial: 87, min: 60, max: 300 } as const
+/** The send option with this shortcut also runs from the field. */
+const RESOLVE_SHORTCUT = '⌘⇧↵'
 
-function SendControls({ note, canSend, sending, onSend, sendOptions, labels }: Pick<ComposerProps, 'sending' | 'onSend' | 'sendOptions' | 'labels'> & { note: boolean; canSend: boolean }) {
+function SendControls({ note, canSend, sending, onSend, sendOptions, labels, height }: Pick<ComposerProps, 'sending' | 'onSend' | 'sendOptions' | 'labels'> & { note: boolean; canSend: boolean; height: number }) {
   const text = sending ? labels.sending : labels.send
   const active = canSend || sending
   if (note) {
@@ -35,25 +37,25 @@ function SendControls({ note, canSend, sending, onSend, sendOptions, labels }: P
         display="flex"
         alignItems="center"
         gap={6}
-        height={px(tokens['size.control'])}
+        height={height}
         fontSize={12.5}
         fontWeight={500}
         paddingHorizontal={12}
         borderRadius={px(tokens['radius.control'])}
         backgroundColor={tokens['notes.sendAction']}
         color={tokens['text.onAccent']}
-        opacity={active ? 1 : 0.55}
+        opacity={active && !sending ? 1 : 0.6}
         cursor={canSend ? 'pointer' : 'default'}
         aria-busy={sending || undefined}
       >
-        {sending ? <Spinner onAccent /> : <Icon name="lock" size={12} />}
+        <Icon name="lock" size={12} />
         {text}
       </Pressable>
     )
   }
   const hasOptions = !!sendOptions && sendOptions.length > 0
   return (
-    <Box display="flex" alignItems="stretch" height={px(tokens['size.control'])} borderRadius={px(tokens['radius.control'])} overflowX="hidden" overflowY="hidden" backgroundColor={tokens['accent.default']} opacity={active ? 1 : 0.55}>
+    <Box display="flex" alignItems="stretch" height={height} borderRadius={px(tokens['radius.control'])} overflowX="hidden" overflowY="hidden" backgroundColor={tokens['accent.default']} opacity={active && !sending ? 1 : 0.6}>
       <Pressable
         type="button"
         title={`${labels.send} (⌘↵)`}
@@ -72,7 +74,7 @@ function SendControls({ note, canSend, sending, onSend, sendOptions, labels }: P
         hoverStyle={canSend ? { opacity: 0.93 } : undefined}
         cursor={canSend ? 'pointer' : 'default'}
       >
-        {sending ? <Spinner onAccent /> : <Icon name="send" size={13} />}
+        <Icon name="send" size={13} />
         {text}
       </Pressable>
       {hasOptions && (
@@ -97,7 +99,7 @@ function SendControls({ note, canSend, sending, onSend, sendOptions, labels }: P
                 <Icon name="down" size={13} />
               </Pressable>
             </PopoverTrigger>
-            <PopoverContent role="menu" label={labels.sendOptions} side="top" align="end" width={220}>
+            <PopoverContent role="menu" label={labels.sendOptions} side="top" align="end" width={264}>
               <Menu label={labels.sendOptions}>
                 {sendOptions.map((option) => (
                   <MenuItem key={option.id} label={option.label} disabled={option.disabled} shortcut={option.shortcut ? <Kbd>{option.shortcut}</Kbd> : undefined} onSelect={option.onSelect} />
@@ -125,6 +127,7 @@ function Composer({
   tools,
   noteRow,
   banner,
+  notice,
   panel,
   actions,
   sendOptions,
@@ -135,10 +138,12 @@ function Composer({
   fieldRef,
   onFieldKeyDown,
   onFieldSelect,
+  disabled,
   labels,
 }: ComposerProps) {
   const note = mode === 'note'
-  const canSend = value.trim().length > 0 && !sending
+  const canSend = value.trim().length > 0 && !sending && !disabled
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const hintId = useId()
   const [height, setHeight] = useState<number>(FIELD_HEIGHT.initial)
   const hintText = status?.tone === 'success' ? status.text : hint
@@ -158,6 +163,7 @@ function Composer({
       paddingBottom={14}
     >
       <Box display="flex" flexDirection="column" gap={8} width="100%" maxWidth={px(tokens['layout.reading'])}>
+        {notice}
         <Box display="flex" alignItems="center" gap={8} minWidth={0}>
           {onModeChange && (
             <Segmented
@@ -180,15 +186,10 @@ function Composer({
             {noteRow}
           </Box>
         )}
-        {error && (
-          <Callout tone="error" actionLabel={onRetry ? labels.retry : undefined} onAction={onRetry}>
-            {error}
-          </Callout>
-        )}
         {banner ?? (
           <Box position="relative">
             {popover}
-            {labels.resize && (
+            {wide && labels.resize && (
               <Box marginBottom={-4}>
                 <Resizer
                   orientation="horizontal"
@@ -210,6 +211,7 @@ function Composer({
               maxLength={maxLength}
               value={value}
               readOnly={sending}
+              disabled={disabled}
               rows={3}
               height={height}
               onChange={(event) => onChange(event.target.value, event.target.selectionStart ?? 0)}
@@ -221,19 +223,20 @@ function Composer({
                 onFieldKeyDown?.(event)
                 if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.key !== 'Enter' || !canSend) return
                 event.preventDefault()
-                if (event.shiftKey && !note && sendOptions?.[0]) sendOptions[0].onSelect()
+                const resolve = sendOptions?.find((option) => option.shortcut === RESOLVE_SHORTCUT && !option.disabled)
+                if (event.shiftKey && !note && resolve) resolve.onSelect()
                 else onSend()
               }}
               display="block"
               width="100%"
               resize="none"
-              borderRadius={px(tokens['radius.input'])}
+              borderRadius={px(tokens['radius.card'])}
               borderWidth={1}
               borderStyle="solid"
               borderColor={note ? tokens['notes.border'] : tokens['border.default']}
               backgroundColor={note ? tokens['surface.panel'] : tokens['surface.sunken']}
               paddingVertical={10}
-              paddingHorizontal={12}
+              paddingHorizontal={14}
               fontSize={13.5}
               lineHeight={21.6}
               color={note ? tokens['notes.text'] : tokens['text.primary']}
@@ -244,6 +247,11 @@ function Composer({
           </Box>
         )}
         {panel}
+        {error && (
+          <Callout tone="error" actionLabel={onRetry ? labels.retry : undefined} onAction={onRetry}>
+            {error}
+          </Callout>
+        )}
         <Box display="flex" flexWrap="wrap" alignItems="center" gap={6}>
           {!note && actions}
           <Box flexGrow={1} />
@@ -252,7 +260,7 @@ function Composer({
               {counter.text}
             </Text>
           )}
-          <SendControls note={note} canSend={canSend} sending={sending} onSend={onSend} sendOptions={note ? undefined : sendOptions} labels={labels} />
+          <SendControls note={note} canSend={canSend} sending={sending} onSend={onSend} sendOptions={note ? undefined : sendOptions} labels={labels} height={wide ? px(tokens['size.control']) : px(tokens['size.nav'])} />
         </Box>
       </Box>
     </Box>

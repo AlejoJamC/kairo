@@ -4,6 +4,9 @@ import { reviewDecision, markTicketViewed, getTicketDecisions } from '@kairo/cli
 import { getPlatform } from '@kairo/client-core/config';
 import { Button, EvidencePanel, type EvidenceRow } from "@kairo/ui";
 import { formatDateTime } from "@/lib/date-format";
+import { useTriageStore } from "@kairo/client-core/stores/triage-store";
+import { isTicketReadOnly } from "@kairo/client-core/triage-status";
+import { useClassificationRows } from "@/components/ticket-correction";
 
 interface Decision {
   id: string; contract: string; status: string; created_at: string; message_id: string | null;
@@ -23,6 +26,8 @@ function missingEvidence(result: Decision['result']): string[] {
 }
 export function TicketDecisions({ ticketId }: { ticketId: string }) {
   const { t } = useTranslation('dashboard');
+  const ticket = useTriageStore((state) => state.tickets.find((entry) => entry.id === ticketId) ?? null);
+  const classification = useClassificationRows(ticket, ticket ? isTicketReadOnly(ticket.status) : false);
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [failed, setFailed] = useState(false);
   const [reviewing, setReviewing] = useState<string | null>(null);
@@ -106,14 +111,14 @@ export function TicketDecisions({ ticketId }: { ticketId: string }) {
   return (
     <EvidencePanel
       title={t('decisionWorkflow.title')}
-      summary={loaded && !failed && !decisions.length ? t('decisionWorkflow.empty') : undefined}
-      confidenceLabel={t('decisionWorkflow.title')}
-      rows={rows}
+      confidence={ticket?.classified_at ? (ticket.classification_confidence ?? null) : undefined}
+      confidenceLabel={t('evidence.confidence')}
+      rows={[...classification, ...rows]}
+      emptyText={t('decisionWorkflow.empty')}
       expanded={expanded || failed}
       onToggle={() => setExpanded((value) => !value)}
       loading={!loaded}
       error={failed ? { message: t('decisionWorkflow.error'), retryLabel: t('decisionWorkflow.retry'), onRetry: () => setRefresh((value) => value + 1) } : undefined}
-      footer={{ engine: t('decisionWorkflow.engine'), note: t('decisionWorkflow.note') }}
     />
   );
 }

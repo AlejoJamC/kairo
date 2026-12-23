@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { getPlatform } from "@kairo/client-core/config";
 import type { AssistantAnswer } from "@kairo/client-core/stores/assistant-chat-store";
-import { AnswerFooter, AssistantTurn, Bold, Box, Bullet, Button, Citation, DraftCard, Icon, InlineCode, Paragraph, Text } from "@kairo/ui";
+import { AssistantTurn, Bold, Box, Bullet, Button, Citation, DraftCard, Icon, InlineCode, Paragraph, Text, AnswerActions } from "@kairo/ui";
 import { tokens } from "@kairo/tokens";
 import { isInlineSourceId, mentions, proseBlocks, type ProseBlock } from "./assistant-prose";
 
@@ -115,7 +115,6 @@ export function AnswerTurn({ answer, readOnly, onInsert, onRegenerate }: {
   const { t } = useTranslation("dashboard");
   const { copied, copy } = useCopy();
   const sources = answer.citations?.length ?? 0;
-  const provenance = [sources ? t("ai.assistantSourceCount", { count: sources }) : "", answer.model ?? ""].filter(Boolean).join(" · ");
   return (
     <AssistantTurn
       steps={answer.steps.map((step, index) => ({ id: String(index), label: step.label, detail: step.detail, status: "done" as const }))}
@@ -123,12 +122,17 @@ export function AnswerTurn({ answer, readOnly, onInsert, onRegenerate }: {
       stepsLabels={{ thinking: t("ai.assistantThinking"), writing: t("ai.assistantWriting"), done: t("ai.assistantReasoned", { count: answer.steps.length }) }}
       draft={answer.draft && <AnswerDraft draft={answer.draft} readOnly={readOnly} onInsert={onInsert} />}
       footer={
-        <AnswerFooter
-          copyLabel={copied ? t("ai.assistantCopied") : t("ai.assistantCopyAnswer")}
+        <AnswerActions
           onCopy={() => copy(plainText(answer.prose))}
-          regenerateLabel={t("ai.assistantRegenerate")}
           onRegenerate={onRegenerate}
-          provenance={provenance}
+          sources={sources ? t("ai.assistantSourceCount", { count: sources }) : undefined}
+          labels={{
+            copy: copied ? t("ai.assistantCopied") : t("ai.assistantCopyAnswer"),
+            helpful: t("ai.assistantHelpful"),
+            notHelpful: t("ai.assistantNotHelpful"),
+            regenerate: t("ai.assistantRegenerate"),
+            whatWentWrong: t("ai.assistantWhatWentWrong"),
+          }}
         />
       }
     >

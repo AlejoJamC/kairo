@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { IconButton } from './button'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { px } from './lib/units'
+import { Skeleton } from './loading'
 
 // Bar of the Assistant tab, between the tabs and the conversation: it says
 // which context Kairo answers with and opens the conversations of the ticket.
@@ -22,6 +24,12 @@ type AssistantHeaderProps = {
   onHistory?: () => void
   newLabel: string
   onNew?: () => void
+  /** conversation-list with its own trigger, in place of the plain history button. */
+  history?: ReactNode
+  /** No ticket open: the three controls are off. */
+  disabled?: boolean
+  /** The sources are loading: a bar in place of the summary. */
+  loading?: boolean
 }
 
 const CONTEXT = {
@@ -36,13 +44,17 @@ const CONTEXT = {
   fontSize: 12.5,
 } as const
 
-function AssistantHeader({ contextLabel, summary, open = false, onOpenChange, controlsId, historyLabel, onHistory, newLabel, onNew }: AssistantHeaderProps) {
+function AssistantHeader({ contextLabel, summary, open = false, onOpenChange, controlsId, historyLabel, onHistory, newLabel, onNew, history, disabled, loading }: AssistantHeaderProps) {
   const text = (
     <>
       <Text color={tokens['text.primary']}>{contextLabel}</Text>
-      <Text flexShrink={1} minWidth={0} font="mono" fontSize={11} color={tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
-        {summary}
-      </Text>
+      {loading ? (
+        <Skeleton width={120} height={10} />
+      ) : (
+        <Text flexShrink={1} minWidth={0} font="mono" fontSize={11} color={tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+          {summary}
+        </Text>
+      )}
     </>
   )
   return (
@@ -51,6 +63,8 @@ function AssistantHeader({ contextLabel, summary, open = false, onOpenChange, co
         <Pressable
           type="button"
           aria-expanded={open}
+          disabled={disabled}
+          opacity={disabled ? 0.6 : 1}
           aria-controls={controlsId}
           onClick={() => onOpenChange(!open)}
           {...CONTEXT}
@@ -65,13 +79,13 @@ function AssistantHeader({ contextLabel, summary, open = false, onOpenChange, co
         <Box {...CONTEXT}>{text}</Box>
       )}
       <Box flexGrow={1} />
-      {onHistory && (
-        <IconButton label={historyLabel} title={historyLabel} onPress={onHistory}>
+      {history ?? (onHistory && (
+        <IconButton label={historyLabel} title={historyLabel} disabled={disabled} onPress={onHistory}>
           <Icon name="history" size={15} />
         </IconButton>
-      )}
+      ))}
       {onNew && (
-        <IconButton label={newLabel} title={newLabel} onPress={onNew}>
+        <IconButton label={newLabel} title={newLabel} disabled={disabled} onPress={onNew}>
           <Icon name="plus" size={15} />
         </IconButton>
       )}

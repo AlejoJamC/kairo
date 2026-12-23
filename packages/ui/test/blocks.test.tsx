@@ -200,7 +200,6 @@ describe('ReasoningSteps', () => {
 describe('AiProposal', () => {
   const props = {
     title: 'AI proposal',
-    model: 'model-x',
     fields: [
       { label: 'Type', value: 'Support' },
       { label: 'Category', value: null },
@@ -256,7 +255,6 @@ describe('AskBox', () => {
     mention: 'Mention ticket or article',
     commands: 'Commands',
     attach: 'Attach file',
-    model: 'Model',
   }
   const base = { value: '', onChange: vi.fn(), onSend: vi.fn(), labels }
 
@@ -317,14 +315,14 @@ describe('AskBox', () => {
     expect(onStop).toHaveBeenCalledTimes(2)
   })
 
-  it('opens the Add menu from + with its rows and leaves out the chips, the model chip and the hint', () => {
-    renderUi(<AskBox {...base} model="kairo-1" onMention={vi.fn()} onAttach={vi.fn()} commands={{ items: [{ id: 'a', command: '/a', description: 'A', icon: 'summary' }], onChoose: vi.fn(), labels: { list: 'Commands list', title: 'COMMANDS', navigate: 'navigate', choose: 'choose', close: 'close' } }} />)
+  it('opens the Add menu from + with its three rows', () => {
+    renderUi(<AskBox {...base} onMention={vi.fn()} onAttach={vi.fn()} commands={{ items: [{ id: 'a', command: '/a', description: 'A', icon: 'summary' }], onChoose: vi.fn(), labels: { list: 'Commands list', title: 'COMMANDS', navigate: 'navigate', choose: 'choose', close: 'close' } }} />)
     const plus = screen.getByRole('button', { name: 'Add context, commands or model' })
     expect(plus.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(plus)
     expect(plus.getAttribute('aria-expanded')).toBe('true')
     const menu = screen.getByRole('menu', { name: 'Add' })
-    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Mention ticket or article@', 'Commands/', 'Attach file', 'Modelkairo-1'])
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Mention ticket or article@', 'Commands/', 'Attach file'])
   })
 
   it('opens the commands from the Add menu and chooses one', () => {
@@ -343,7 +341,7 @@ describe('AskBox', () => {
   it('disables the rows that have no action', () => {
     renderUi(<AskBox {...base} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add context, commands or model' }))
-    for (const name of [/Mention/, /Commands/, /Attach/, /Model/]) {
+    for (const name of [/Mention/, /Commands/, /Attach/]) {
       expect(screen.getByRole('menuitem', { name }).getAttribute('aria-disabled')).toBe('true')
     }
   })
@@ -615,13 +613,13 @@ describe('EvidencePanel', () => {
     title: 'Decisions and evidence',
     confidence: 0.94,
     confidenceLabel: 'Confidence',
+    summary: 'To review',
     rows: [
-      { id: 'type', key: 'Classified', value: 'Support', sub: 'billing question' },
+      { id: 'type', key: 'Type', value: 'Support', sub: 'billing question' },
       { id: 'route', key: 'Decision', value: 'Route to billing', routing: true },
     ],
     expanded: true,
     onToggle: vi.fn(),
-    footer: { engine: 'Triage Intelligence', note: 'typed decision · no generated reasoning text' },
   }
 
   it('toggles through the header button and lists typed rows', () => {
@@ -633,10 +631,27 @@ describe('EvidencePanel', () => {
     expect(onToggle).toHaveBeenCalled()
   })
 
-  it('hides the rows when collapsed and keeps the footer', () => {
+  it('hides the rows when collapsed and keeps the decision in the header', () => {
     renderUi(<EvidencePanel {...base} expanded={false} />)
     expect(screen.queryByText('Route to billing')).toBeNull()
-    expect(screen.getByText('Triage Intelligence')).toBeTruthy()
+    expect(screen.getByText('To review')).toBeTruthy()
+  })
+
+  it('replaces the value with its options and saves the chosen one at once', () => {
+    const onOpenChange = vi.fn()
+    const onChoose = vi.fn()
+    const correct = { label: 'Correct', cancelLabel: 'Cancel', ariaLabel: 'Correct classification', options: [{ value: 'lead', label: 'Prospect' }], onOpenChange, onChoose }
+    const { rerender } = renderUi(<EvidencePanel {...base} rows={[{ id: 'type', key: 'Type', value: 'Support', correct: { ...correct, open: false } }]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Correct classification' }))
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    rerender(
+      <UiProvider>
+        <EvidencePanel {...base} rows={[{ id: 'type', key: 'Type', value: 'Support', correct: { ...correct, open: true } }]} />
+      </UiProvider>,
+    )
+    expect(screen.queryByText('Support')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Prospect' }))
+    expect(onChoose).toHaveBeenCalledWith('lead')
   })
 
   it('replaces the rows with an alert and Retry when the trace is unavailable', () => {
@@ -650,7 +665,7 @@ describe('EvidencePanel', () => {
 })
 
 describe('CommandPalette', () => {
-  const labels = { dialog: 'Command palette', input: 'Search', placeholder: 'Type a command', runFirst: 'run first', close: 'close' }
+  const labels = { dialog: 'Command palette', input: 'Search', placeholder: 'Type a command', open: 'open' }
   const sections = [
     { id: 'tickets', title: 'Tickets', items: [{ id: 't1', label: 'Refund request', meta: 'KAI-1' }] },
     { id: 'actions', title: 'Actions', items: [{ id: 'resolve', label: 'Resolve', shortcut: ['R'] as const }] },

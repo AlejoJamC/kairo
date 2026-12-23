@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { getClientProfile } from "@kairo/client-core/endpoints";
@@ -16,12 +16,30 @@ import { CONTEXT_TAB_ORDER, parseTabOrder, sortTabs, type ContextTabId } from "@
 import { SUPERPOWERS_ENABLED, NOTES_TAB_ENABLED } from "@/lib/panel-flags";
 import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 import { tokens } from "@kairo/tokens";
-import { Box, Icon, IconButton, Resizer, Tab, Tabs, Tooltip } from "@kairo/ui";
+import { Box, Icon, IconButton, KairoCharacter, Pane, Resizer, Tab, Tabs, Tooltip, EmptyState } from "@kairo/ui";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
+import { useBreakpoints } from "@/hooks/use-breakpoints";
 
-// The sizes of the neighbours come from the layout tokens, so the panel and the window floor agree.
-const RESIZE_MIN = Number.parseFloat(tokens["layout.context"]);
-const QUEUE_WIDTH = Number.parseFloat(tokens["layout.queue"]);
+// The sizes come from the layout tokens, so the panel, its neighbours and the window floor agree.
+const px = (value: string): number => Number.parseFloat(value);
+const RESIZE_MIN = px(tokens["layout.context-min"]);
+const RESIZE_MAX = px(tokens["layout.context-max"]);
+const INITIAL_WIDTH = px(tokens["layout.context"]);
+const QUEUE_WIDTH = px(tokens["layout.queue"]);
+// The gaps between the panes and at both ends of their row.
+const PANE_GAPS = 32;
+// What the ticket keeps at the narrowest full width, with every column shown.
+const TICKET_MIN =
+  px(tokens["layout.breakpoint-wide"]) - px(tokens["layout.sidebar-collapsed"]) - QUEUE_WIDTH - INITIAL_WIDTH - PANE_GAPS;
+
+const TAB_ICONS: Record<ContextTabId, ReactNode> = {
+  client: <Icon name="user" size={18} />,
+  assistant: <KairoCharacter size={18} />,
+  notes: <Icon name="noteSheet" size={18} />,
+  escalate: <Icon name="arrowUpRight" size={18} />,
+  similar: <Icon name="layers" size={18} />,
+  articles: <Icon name="knowledge" size={18} />,
+};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Dashboard > Right Panel — Feature Flags (VITE_FF_*)
@@ -51,21 +69,22 @@ type TabId = ContextTabId;
 // Owns the client-profile fetch so it runs regardless of active tab.
 // ---------------------------------------------------------------------------
 
-export function AiAssistant() {
-  return SUPERPOWERS_ENABLED ? <SuperpowersPanel /> : null;
+export function AiAssistant({ intro }: { /** Takes the whole panel, without tabs. */ intro?: ReactNode }) {
+  return SUPERPOWERS_ENABLED ? <SuperpowersPanel intro={intro} /> : null;
 }
 
-function SuperpowersPanel() {
-  const { hidden, show, hidePanel } = useSuperpowersVisibility();
+function SuperpowersPanel({ intro }: { intro?: ReactNode }) {
+  const { hidden, show, hide, hidePanel } = useSuperpowersVisibility();
+  const { contextDrawer } = useBreakpoints();
   const { t } = useTranslation("dashboard");
   const { selectedTicketId, tickets, setClientProfile } = useTriageStore();
   const selectedTicket = tickets.find((tk) => tk.id === selectedTicketId) ?? null;
 
   // A disabled flag only removes its tab; VITE_FF_RIGHT_PANEL_TAB_ORDER sets the order.
   const tabs = useMemo(
-    () => sortTabs<{ id: TabId; label: string; ai?: boolean }>([
+    () => sortTabs<{ id: TabId; label: string }>([
       ...(clientTabEnabled ? [{ id: "client" as TabId, label: t("ai.tabClient") }] : []),
-      ...(assistantTabEnabled ? [{ id: "assistant" as TabId, label: t("ai.tabAssistant"), ai: true }] : []),
+      ...(assistantTabEnabled ? [{ id: "assistant" as TabId, label: t("ai.tabAssistant") }] : []),
       // KAI-232 — gated by the shared internal-notes flag, not a tab-specific
       // one: the whole internal-notes surface lives or dies together.
       ...(INTERNAL_NOTES_ENABLED && NOTES_TAB_ENABLED ? [{ id: "notes" as TabId, label: t("ai.tabNotes") }] : []),
@@ -102,19 +121,26 @@ function SuperpowersPanel() {
   const notesTotal = selectedTicketId ? (noteCounts[selectedTicketId]?.notes ?? 0) : 0;
 
   // Single fetch owned here — runs on ticket change regardless of active tab.
-  // The client tab reads the profile from the store.
+  // The client tab reads the profile from the store. No profile (404) is not a failure.
+  const [profileFailed, setProfileFailed] = useState(false);
+  const [profileAttempt, setProfileAttempt] = useState(0);
   useEffect(() => {
-    if (!selectedTicketId) { setClientProfile(null); return; }
     setClientProfile(null);
+    setProfileFailed(false);
+    if (!selectedTicketId) return;
+    let cancelled = false;
     setProfileLoading(true);
     getClientProfile(selectedTicketId)
       .then(async (res) => {
-        if (!res.ok) return;
-        setClientProfile(await res.json() as ClientProfile);
+        if (res.status === 404) return;
+        if (!res.ok) throw new Error("Client profile failed");
+        const profile = await res.json() as ClientProfile;
+        if (!cancelled) setClientProfile(profile);
       })
-      .catch(() => {})
-      .finally(() => setProfileLoading(false));
-  }, [selectedTicketId]);
+      .catch(() => { if (!cancelled) setProfileFailed(true); })
+      .finally(() => { if (!cancelled) setProfileLoading(false); });
+    return () => { cancelled = true; };
+  }, [selectedTicketId, profileAttempt, setClientProfile]);
 
   // E and the notes badge of the ticket bar ask for a specific tab.
   useEffect(() => {
@@ -125,60 +151,62 @@ function SuperpowersPanel() {
     if (tabs.some((entry) => entry.id === requested)) setActiveTab(requested);
   }, [panelTabRequest, clearPanelTabRequest, tabs, show]);
 
-  // Drag-to-resize. Floor = the current fixed width (340). Ceiling is computed
-  // so the center column keeps a usable width; the left rail + ticket list
-  // (reserveLeft) are never touched — only the center yields. See the hook.
+  // Drag-to-resize, only where the panel has a column of its own.
   const { panelRef, width, max, setWidth, commit, reset } = useResizablePanel({
-    min: RESIZE_MIN,   // current fixed design width — the minimum
-    cap: 720,          // absolute ceiling (optimal reading/chat line length)
-    reserveLeft: QUEUE_WIDTH,  // fixed ticket-list column to the panel's left
-    centerMin: 520,    // smallest comfortable width for the email/composer column
+    min: RESIZE_MIN,
+    initial: INITIAL_WIDTH,
+    cap: RESIZE_MAX,
+    reserveLeft: QUEUE_WIDTH + PANE_GAPS,
+    centerMin: TICKET_MIN,
   });
 
   return (
-    <Box ref={panelRef} id="superpowers" position="relative" width={width} flexShrink={0} display={hidden ? "none" : "flex"} flexDirection="column" height="100%" borderLeftWidth={1} borderLeftColor="var(--k-border)" borderStyle="solid" backgroundColor="white">
-
-      {/* Resize handle — drag the left edge to widen (steals from center only);
-          double-click to reset to the minimum width. */}
-      <Box position="absolute" left={0} top={0} bottom={0} zIndex={5} display="flex">
-        <Resizer
-          label={t("ai.resizeHint")}
-          value={width}
-          min={RESIZE_MIN}
-          max={max}
-          invert
-          onValueChange={setWidth}
-          onCommit={commit}
-          onReset={reset}
-        />
-      </Box>
-
-      {/* Tab bar */}
-      <Box paddingTop={12} paddingHorizontal={14} paddingBottom={0} flexShrink={0} display="flex" alignItems="center" gap={8}>
-        <Box flexGrow={1} minWidth={0}>
-        <Tabs label={t("ai.contextTabs", "Context")}>
-          {tabs.map(({ id, label, ai }) => (
-            <Tab
-              key={id}
-              selected={activeTab === id}
-              ai={ai}
-              shortcut={`⌘${CONTEXT_TAB_ORDER.indexOf(id) + 1}`}
-              keyshortcuts={`Meta+${CONTEXT_TAB_ORDER.indexOf(id) + 1}`}
-              onPress={() => setActiveTab(id)}
-              count={id === "notes" ? (notesBadge > 0 ? notesBadge : notesTotal > 0 ? notesTotal : undefined) : undefined}
-              unread={id === "notes" && notesBadge > 0}
-            >
-              {label}
-            </Tab>
-          ))}
-        </Tabs>
+    <Pane kind="context" id="superpowers" label="Superpowers" width={width} hidden={hidden} open={!hidden} onClose={hide}>
+      <Box ref={panelRef} position="relative" flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} display="flex" flexDirection="column">
+      {!contextDrawer && (
+        // Drag the left edge to widen (the ticket gives the space); double-click to reset.
+        <Box position="absolute" left={0} top={0} bottom={0} zIndex={5} display="flex">
+          <Resizer
+            label={t("ai.resizeHint")}
+            value={width}
+            min={RESIZE_MIN}
+            max={max}
+            invert
+            onValueChange={setWidth}
+            onCommit={commit}
+            onReset={reset}
+          />
         </Box>
-        <Tooltip label={hidePanel.label} shortcut={hidePanel.shortcut}>
-          <IconButton label={hidePanel.label} aria-keyshortcuts={hidePanel.keyshortcuts} aria-controls={hidePanel.controls} aria-expanded onPress={hidePanel.onHide}>
-            <Icon name="panel" size={15} />
-          </IconButton>
-        </Tooltip>
-      </Box>
+      )}
+
+      {intro ?? (
+      <>
+      <Tabs
+        label="Superpowers"
+        action={
+          <Tooltip label={hidePanel.label} shortcut={hidePanel.shortcut}>
+            <IconButton label={hidePanel.label} aria-keyshortcuts={hidePanel.keyshortcuts} aria-controls={hidePanel.controls} aria-expanded onPress={hidePanel.onHide}>
+              <Icon name="panel" size={15} />
+            </IconButton>
+          </Tooltip>
+        }
+      >
+        {tabs.map(({ id, label }) => (
+          <Tab
+            key={id}
+            selected={activeTab === id}
+            icon={TAB_ICONS[id]}
+            shortcut={`⌘${CONTEXT_TAB_ORDER.indexOf(id) + 1}`}
+            keyshortcuts={`Meta+${CONTEXT_TAB_ORDER.indexOf(id) + 1}`}
+            onPress={() => setActiveTab(id)}
+            count={id === "notes" ? (notesBadge > 0 ? notesBadge : notesTotal > 0 ? notesTotal : undefined) : undefined}
+            unread={id === "notes" && notesBadge > 0}
+            countLabel={id === "notes" && notesBadge > 0 ? t("ai.unreadMentions", { count: notesBadge }) : undefined}
+          >
+            {label}
+          </Tab>
+        ))}
+      </Tabs>
 
       {/* Tab content — the Assistant chat owns full height (internal scroll +
           pinned composer); the other tabs use a padded, scrollable container. */}
@@ -186,10 +214,12 @@ function SuperpowersPanel() {
         <Box flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} display="flex" flexDirection="column">
           <AssistantPanel />
         </Box>
+      ) : selectedTicketId === null ? (
+        <EmptyState flex={1} title={t("ai.noTicket.title")} description={activeTab === "assistant" ? undefined : t(`ai.noTicket.${activeTab}`)} />
       ) : (
-      <Box flexGrow={1} flexShrink={1} flexBasis="0%" scroll padding={14}>
+      <Box flexGrow={1} flexShrink={1} flexBasis="0%" scroll padding={activeTab === "client" || activeTab === "escalate" ? 0 : 14}>
         {clientTabEnabled && activeTab === "client" && (
-          <ClientTabContainer loading={profileLoading} />
+          <ClientTabContainer loading={profileLoading} failed={profileFailed} onRetry={() => setProfileAttempt((value) => value + 1)} />
         )}
         {escalateTabEnabled && activeTab === "escalate" && (
           selectedTicket && <EscalateTabContainer key={selectedTicket.id} ticket={selectedTicket} readOnly={isTicketReadOnly(selectedTicket.status)} />
@@ -205,6 +235,9 @@ function SuperpowersPanel() {
         )}
       </Box>
       )}
-    </Box>
+      </>
+      )}
+      </Box>
+    </Pane>
   );
 }

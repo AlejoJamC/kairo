@@ -68,7 +68,7 @@ const STYLE: Record<BadgeVariant, BadgeStyle> = {
     height: 20, mono: true, uppercase: true, fontSize: 9.5, fontWeight: '500',
   },
   bell: {
-    background: tokens['color.bad'], border: tokens['color.bad'], text: tokens['text.onAccent'],
+    background: tokens['field.yellow'], border: tokens['field.yellow'], text: tokens['color.on-field'],
     height: 15, mono: true, uppercase: false, fontSize: 9, fontWeight: '600',
   },
 }

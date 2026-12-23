@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Ticket, TicketPriority, PrioritySlaConfig } from "@kairo/types";
 import { DEFAULT_PRIORITY_SLA_SECONDS } from "@kairo/types";
+import { isTriageActive } from "../triage-status";
 
 const PRIORITY_RANK: Record<string, number> = { P1: 3, P2: 2, P3: 1 };
 
@@ -55,6 +56,11 @@ export interface ClientProfile {
   name:             string | null;
   email:            string | null;
   phone:            string | null;
+  /** Legal id, contract SLA level, addresses and people of a client record; a draft contact has none. */
+  identification?:  string | null;
+  slaLevel?:        string | null;
+  authorizedEmails?: string[];
+  contacts?:        { name: string; role: string | null }[];
   clientType:       "enterprise" | "pro" | "starter" | "unknown";
   activePlan:       string | null;
   planScore:        number;
@@ -209,7 +215,8 @@ export const useTriageStore = create<TriageStore>((set) => ({
       const sorted = sortTickets(tickets);
       return {
         tickets: sorted,
-        selectedTicketId: state.selectedTicketId ?? sorted[0]?.id ?? null,
+        // Only a ticket waiting in the triage queue opens by itself.
+        selectedTicketId: state.selectedTicketId ?? sorted.find((t) => isTriageActive(t.status))?.id ?? null,
         classifiedCount: sorted.filter((t) => t.classified_at !== null).length,
       };
     }),
@@ -221,7 +228,7 @@ export const useTriageStore = create<TriageStore>((set) => ({
       return {
         tickets: sorted,
         // First arrival auto-selects; subsequent arrivals don't change selection
-        selectedTicketId: state.selectedTicketId ?? ticket.id,
+        selectedTicketId: state.selectedTicketId ?? (isTriageActive(ticket.status) ? ticket.id : null),
         classifiedCount: sorted.filter((t) => t.classified_at !== null).length,
       };
     }),

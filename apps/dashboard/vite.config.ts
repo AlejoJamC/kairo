@@ -48,9 +48,11 @@ export default defineConfig(() => {
     }),
   ],
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
+    alias: [
+      // Colors come from CSS variables, so the theme can change while the app runs.
+      { find: /^@kairo\/tokens$/, replacement: path.resolve(__dirname, '../../packages/tokens/generated/tokens.themed.ts') },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
   },
   server: {
     port: 5173,

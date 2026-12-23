@@ -52,7 +52,7 @@ describe("NotesPanel", () => {
 
     await waitFor(() => expect(screen.getByText("Second note")).toBeInTheDocument());
     expect(getTicketMessages).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText("loading notes…")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("loading notes…")).not.toBeInTheDocument();
   });
 
   it("clears the unread counter of the ticket and reads the counters again once a mention counts as read", async () => {

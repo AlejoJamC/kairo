@@ -66,6 +66,8 @@ export const reviewDecision = (ticketId: string, decisionId: string, accept: boo
 export const getKnowledgeDrafts = () => apiCall("/api/v1/workflow/knowledge");
 export const reviewKnowledge = (articleId: string, body: unknown) =>
   apiCall(`/api/v1/workflow/knowledge/${articleId}/review`, post(body));
+export const createKbArticle = (body: { title: string; content: string; tags: string[]; is_published: boolean }) =>
+  apiCall("/api/v1/kb-articles", post(body));
 export const getKbEvidence = (articleId: string) =>
   apiCall(`/api/v1/kb-articles/${articleId}/evidence`);
 

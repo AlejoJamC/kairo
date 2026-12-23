@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useTranslation } from "react-i18next";
@@ -185,17 +186,17 @@ export function TicketCard({
               <Chip size="sm" tone="note">{t("correction.correctedBadge")}</Chip>
             )}
             {TICKET_GROUPING_ENABLED && ticket.group_id && groupCount > 1 && (
-              <Text title={t("ticketCard.groupedTooltip", { count: groupCount - 1 })} display="flex" alignItems="center" gap={4} fontSize={10} color="var(--k-text-tertiary)">
+              <Text title={t("ticketCard.groupedTooltip", { count: groupCount - 1 })} display="flex" alignItems="center" gap={4} fontSize={10} color={tokens['color.faint']}>
                 <Icon name="clients" size={10} />+ {groupCount - 1}
               </Text>
             )}
             {TICKET_GROUPING_ENABLED && ticket.group_id && groupCount <= 1 && (
               <Text title={t("ticketCard.groupedAloneTooltip", "Este ticket pertenece a un grupo")} display="inline-flex" flexShrink={0}>
-                <Icon name="clients" size={12} color="var(--k-text-tertiary)" />
+                <Icon name="clients" size={12} color={tokens['color.faint']} />
               </Text>
             )}
             {ticket.priority_score !== null && ticket.priority_score !== undefined && (
-              <Text title={t("ticketCard.priorityScoreTooltip", "Peso de prioridad")} font="mono" fontSize={10} fontWeight={600} color="var(--k-text-tertiary)">
+              <Text title={t("ticketCard.priorityScoreTooltip", "Peso de prioridad")} font="mono" fontSize={10} fontWeight={600} color={tokens['color.faint']}>
                 {Math.round(ticket.priority_score)}
               </Text>
             )}
@@ -227,7 +228,7 @@ export function TicketCard({
           <Pressable onClick={(e) => {
               e.stopPropagation();
               onOpenHistory(ticket.id);
-            }} fontSize={11} fontWeight={500} color="var(--k-accent)" textDecoration="underline" textUnderlineOffset={2}>
+            }} fontSize={11} fontWeight={500} color={tokens['color.accent']} textDecoration="underline" textUnderlineOffset={2}>
             {t("ticketCard.viewRelatedHistory")}
           </Pressable>
         </Box>
@@ -262,7 +263,7 @@ export function TicketCard({
 //   sentiment="urgent"/"aggressive"/"frustrated" → RED stripe
 //   priority="P1" → red badge
 //   ticket_type="support" → SOPORTE badge (blue)
-//   selected = true → var(--k-surface-2) bg + 2px solid var(--k-accent) left border
+//   selected = true → hover-surface bg + 2px solid accent left border
 //
 // State 2 — neutral sentiment
 //   sentiment="neutral" → AMBER stripe

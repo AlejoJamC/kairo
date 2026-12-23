@@ -1,29 +1,18 @@
 {
   "title": "Clients",
-  "searchPlaceholder": "Search by name or ID...",
   "addClient": "Add Client",
-  "loading": "Loading clients...",
   "table": {
-    "name": "Name",
-    "planType": "Plan Type",
-    "slaLevel": "SLA Level"
+    "client": "Client",
+    "plan": "Plan",
+    "slaLevel": "Contract SLA",
+    "tickets": "Tickets",
+    "outOfSla": "Overdue",
+    "lastContact": "Last contact"
   },
   "detail": {
-    "title": "Client Details",
-    "internalId": "Internal ID",
-    "legalId": "Legal ID",
-    "telephone": "Telephone",
-    "phone": "Phone",
     "email": "Email",
-    "organization": "Organization",
-    "authorizedEmails": "Authorized Emails",
-    "contactPersons": "Contact Persons",
-    "plan": "Plan",
-    "sla": "SLA Level",
-    "tickets": "Tickets",
-    "csat": "CSAT",
-    "lastSeen": "Last contact",
-    "draftReadOnlyNote": "This is an auto-detected draft. Confirm, reject and edit actions will be available shortly."
+    "phone": "Phone",
+    "organization": "Organization"
   },
   "form": {
     "createTitle": "New Client",
@@ -60,39 +49,27 @@
     "delete": "Delete Client",
     "confirmDelete": "Delete \"{{name}}\"? This cannot be undone.",
     "confirm": "Confirm",
-    "reject": "Reject",
     "save": "Save",
     "cancel": "Cancel",
     "reactivate": "Re-activate",
-    "confirmedOn": "Confirmed on {{date}}",
     "bulkConfirmButton": "Confirm all from {{org}}",
     "bulkConfirmModalTitle": "Confirm drafts from {{org}}",
     "bulkConfirmModalBody": "{{count}} drafts will be confirmed. This action cannot be undone from the regular UI.",
     "bulkConfirmSuccess": "{{count}} drafts confirmed",
     "externalReadOnly": "Data synced from {{source}}. Editing not available.",
-    "close": "Close",
-    "export": "Export"
+    "close": "Close"
   },
   "empty": {
     "noClients": "No clients found",
-    "noResults": "No clients match your search",
-    "noConfirmed": "No confirmed contacts",
     "noDrafts": "No customers detected yet. Kairo identifies them automatically when new tickets arrive.",
-    "noRejected": "No rejected contacts"
+    "filtered": "No client matches these filters."
   },
   "filters": {
-    "statusAll": "All",
-    "statusDrafts": "Drafts",
-    "statusConfirmed": "Confirmed",
-    "statusRejected": "Rejected",
-    "status": "Status",
     "organization": "Organization",
-    "allOrganizations": "All organizations",
-    "plan": "Plan"
+    "allOrganizations": "All organizations"
   },
   "badges": {
     "draft": "Draft",
-    "confirmed": "Confirmed",
     "rejected": "Rejected"
   },
   "evidenceCount_one": "{{count}} ticket",
@@ -103,14 +80,34 @@
     "noIdentity": "At least an email or phone must remain.",
     "mergeCandidate": "Another draft already uses this email or phone. Merging will be available in a future update.",
     "genericSave": "Could not save. Retry.",
-    "genericAction": "Action could not be completed."
+    "genericAction": "Action could not be completed.",
+    "load": "The clients could not be loaded."
   },
   "search": {
-    "placeholder": "Search by name, email, phone...",
+    "placeholder": "Search by name or email",
     "label": "Search clients"
   },
   "errorMessage": "Failed to load drafts.",
   "retry": "Retry",
   "countLabel_one": "{{count}} client",
-  "countLabel_other": "{{count}} clients"
+  "countLabel_other": "{{count}} clients",
+  "description": "Who writes to your company and how each one is doing.",
+  "kpi": {
+    "clients": "Clients",
+    "openTickets": "Open tickets",
+    "outOfSla": "Overdue",
+    "drafts": "Drafts to confirm"
+  },
+  "tabs": {
+    "label": "Client filter",
+    "all": "All",
+    "outOfSla": "Overdue",
+    "drafts": "Drafts"
+  },
+  "plan": {
+    "none": "No plan"
+  },
+  "record": {
+    "now": "now"
+  }
 }

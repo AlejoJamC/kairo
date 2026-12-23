@@ -137,3 +137,13 @@ describe("design tokens", () => {
     });
   });
 });
+
+describe("themed tokens", () => {
+  it("reads from CSS variables only what the dark theme changes", () => {
+    const { themed, css, dark, resolved } = generate();
+    expect(themed).toContain(`"surface.panel": "var(--kairo-surface-panel, ${resolved["surface.panel"]})"`);
+    expect(css).toContain("--kairo-surface-panel: #131316;");
+    expect(dark["radius.frame"]).toBeUndefined();
+    expect(themed).not.toContain('"radius.frame"');
+  });
+});

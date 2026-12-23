@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import { useTranslation } from "react-i18next";
 import { parseNoteBody } from "@kairo/client-core/note-mentions";
 import type { NoteMention } from "@kairo/client-core/hooks/use-ticket-thread";
@@ -34,7 +35,7 @@ export function NoteBody({ body, mentions = [], ...textProps }: NoteBodyProps) {
         }
         const isMe = isMeById.get(segment.userId) === true;
         return (
-          <Text key={index} title={segment.name ?? undefined} display="inline-flex" alignItems="center" paddingVertical={0.5} paddingHorizontal={5} borderRadius={4} fontSize="0.94em" fontWeight={500} whiteSpace="nowrap" backgroundColor={isMe ? "var(--k-mention-solid)" : "var(--k-mention-bg)"} color={isMe ? "white" : "var(--k-accent)"} borderWidth={1} borderColor={isMe ? "var(--k-mention-solid)" : "var(--k-mention-border)"} borderStyle="solid">
+          <Text key={index} title={segment.name ?? undefined} display="inline-flex" alignItems="center" paddingVertical={0.5} paddingHorizontal={5} borderRadius={4} fontSize="0.94em" fontWeight={500} whiteSpace="nowrap" backgroundColor={isMe ? tokens['color.accent'] : tokens['color.accent-soft']} color={isMe ? tokens['text.onAccent'] : tokens['color.accent']} borderWidth={1} borderColor={isMe ? tokens['color.accent'] : tokens['color.accent-line']} borderStyle="solid">
             @{segment.name ?? t("notes.unknownMember", "member")}
           </Text>
         );

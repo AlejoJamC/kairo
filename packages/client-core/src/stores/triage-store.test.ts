@@ -148,3 +148,17 @@ describe("triage-store — queue navigation and requests", () => {
     expect(useTriageStore.getState().composerPrefill).toBeNull();
   });
 });
+
+describe("automatic selection", () => {
+  const ticket = (id: string, status: string, priority_score: number) => ({ id, status, priority_score, received_at: "2026-01-01T00:00:00Z", classified_at: null }) as never;
+
+  it("opens the first ticket waiting in the triage queue, and nothing when none waits", () => {
+    useTriageStore.setState({ tickets: [], selectedTicketId: null });
+    useTriageStore.getState().setTickets([ticket("t-escalated", "escalated", 99), ticket("t-new", "new", 10)]);
+    expect(useTriageStore.getState().selectedTicketId).toBe("t-new");
+
+    useTriageStore.setState({ selectedTicketId: null });
+    useTriageStore.getState().setTickets([ticket("t-escalated", "escalated", 99), ticket("t-done", "resolved", 10)]);
+    expect(useTriageStore.getState().selectedTicketId).toBeNull();
+  });
+});

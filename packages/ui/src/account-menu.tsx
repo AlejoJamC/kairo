@@ -1,15 +1,15 @@
 import { tokens } from '@kairo/tokens'
 import { Avatar } from './avatar'
-import { Icon } from './icon'
 import { Kbd } from './kbd'
 import { Box, Pressable, Text } from './layout'
 import { Menu, MenuItem } from './menu'
+import { HOVER_ON_FIELD } from './nav-item'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Segmented } from './segmented'
 import { px } from './lib/units'
 
-// Account popover of the sidebar: presence, appearance and session actions. It
-// opens upward from the account button.
+// Account popover of the sidebar: presence, theme and session actions. It opens
+// to the right of the account button.
 
 type AccountPresence = 'online' | 'away' | 'invisible'
 type AccountTheme = 'light' | 'dark'
@@ -70,31 +70,25 @@ function AccountMenu({ name, email, presence, onPresenceChange, theme, onThemeCh
           display="flex"
           alignItems="center"
           justifyContent={collapsed ? 'center' : 'flex-start'}
-          gap={8}
-          width="100%"
-          height={40}
+          gap={10}
+          width={collapsed ? px(tokens['size.nav']) : '100%'}
+          height={px(tokens['size.nav'])}
           paddingHorizontal={collapsed ? 0 : 8}
-          borderRadius={px(tokens['radius.control'])}
-          borderWidth={collapsed ? 0 : 1}
-          borderStyle="solid"
-          borderColor={tokens['border.default']}
-          backgroundColor={open ? tokens['surface.hover'] : collapsed ? 'transparent' : tokens['surface.panel']}
-          boxShadow={collapsed ? 'none' : tokens['shadow.xs']}
-          hoverStyle={{ backgroundColor: tokens['surface.hover'] }}
+          borderRadius={px(tokens['radius.dialog'])}
+          color={tokens['text.onAccent']}
+          backgroundColor={open ? HOVER_ON_FIELD : 'transparent'}
+          hoverStyle={{ backgroundColor: HOVER_ON_FIELD }}
         >
-          <Avatar name={name} email={email} size={24} presence={avatarPresence} />
+          <Avatar name={name} email={email} size={28} inverse presence={avatarPresence} />
           {!collapsed && (
-            <>
-              <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={12.5} fontWeight={500} color={tokens['text.primary']} textAlign="left" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
-                {name}
-              </Text>
-              <Icon name="up" size={12} color={tokens['text.tertiary']} />
-            </>
+            <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={13} fontWeight={500} textAlign="left" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+              {name}
+            </Text>
           )}
         </Pressable>
       </PopoverTrigger>
-      <PopoverContent label={labels.account} side="top" align="start">
-        <Box width={270} maxWidth="calc(100vw - 20px)" overflowX="hidden" overflowY="hidden" borderRadius={px(tokens['radius.card'])}>
+      <PopoverContent label={labels.account} side="right" align="end">
+        <Box width={272} maxWidth="calc(100vw - 20px)" overflowX="hidden" overflowY="hidden" borderRadius={px(tokens['radius.card'])}>
           <Box display="flex" alignItems="center" gap={10} paddingVertical={12} paddingHorizontal={14} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
             <Avatar name={name} email={email} size={32} />
             <Box minWidth={0} flexGrow={1} flexShrink={1} flexBasis="0%">

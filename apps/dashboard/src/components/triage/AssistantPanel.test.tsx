@@ -14,7 +14,6 @@ vi.mock("@/lib/panel-flags", async (importOriginal) => ({
 vi.mock("@kairo/client-core/endpoints", () => ({
   askAssistant: (...args: unknown[]) => askAssistant(...args),
   askAccountAssistant: (...args: unknown[]) => askAccountAssistant(...args),
-  getAssistantModel: async () => ({ ok: true, json: async () => ({ model: "acme-local:1b" }) }),
 }));
 vi.mock("@kairo/client-core/auth", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 vi.mock("@kairo/client-core/hooks/use-ticket-id", () => ({ useFormatTicketId: () => (ticketNumber: number) => `ACM-${ticketNumber}` }));
@@ -105,7 +104,8 @@ describe("AssistantPanel with a selected ticket", () => {
     await ask("How do I fix this?");
     expect(await screen.findByTitle("Reset access · ai.assistantSourceArticle")).toBeTruthy();
     expect((await screen.findByTitle("Export fails earlier · ai.assistantSourceCase")).textContent).toBe("ACM-7");
-    expect(screen.getByText("ai.assistantSourceCount · acme-local:1b")).toBeTruthy();
+    expect(screen.getByText("ai.assistantSourceCount")).toBeTruthy();
+    expect(screen.queryByText(/acme-local/)).toBeNull();
   });
 
   it("cites a ticket where the answer names it, once, and splits the answer into paragraphs and bullets", async () => {

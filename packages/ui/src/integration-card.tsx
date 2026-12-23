@@ -45,13 +45,10 @@ function IntegrationCard({ name, initial, tileColor, logo, status, description, 
       alignItems="center"
       gap={14}
       minHeight={84}
-      paddingVertical={16}
-      paddingHorizontal={18}
-      borderWidth={1}
-      borderStyle="solid"
-      borderColor={tokens['border.default']}
-      borderRadius={px(tokens['radius.card'])}
-      backgroundColor={tokens['surface.panel']}
+      paddingVertical={18}
+      paddingHorizontal={20}
+      borderRadius={px(tokens['radius.dialog'])}
+      backgroundColor={tokens['surface.sidebar']}
     >
       <Box
         display="flex"

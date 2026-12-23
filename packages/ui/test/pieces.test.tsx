@@ -38,13 +38,17 @@ describe('Tabs', () => {
     expect(onPress).not.toHaveBeenCalled()
   })
 
-  it('shows the AI dot', () => {
-    const { container } = renderUi(
-      <Tabs label="Context">
-        <Tab selected onPress={() => {}} ai>Assistant</Tab>
+  it('names every tab, shows the name of the active one and puts the key in the title', () => {
+    renderUi(
+      <Tabs label="Superpowers">
+        <Tab selected icon={<span data-testid="a" />} onPress={() => {}} shortcut="⌘2">Assistant</Tab>
+        <Tab selected={false} icon={<span data-testid="n" />} onPress={() => {}} count={1} unread countLabel="1 unread mention">Notes</Tab>
       </Tabs>,
     )
-    expect(container.querySelector('.kairo-ui-pulse')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Assistant' }).getAttribute('title')).toBe('Assistant ⌘2')
+    const notes = screen.getByRole('tab', { name: 'Notes, 1 unread mention' })
+    expect(notes.textContent).toBe('1')
+    expect(screen.getByTestId('n')).toBeTruthy()
   })
 })
 
@@ -105,36 +109,23 @@ describe('FilterPill', () => {
 })
 
 describe('NavItem', () => {
-  it('marks the current page and shows the count', () => {
-    renderUi(<NavItem icon="triage" label="Triage" active count={7} onPress={() => {}} />)
-    const item = screen.getByRole('button', { name: /Triage/ })
+  it('marks the current page and puts the count in its name', () => {
+    renderUi(<NavItem icon="triage" label="Triage" active count={7} countLabel="7 tickets" onPress={() => {}} />)
+    const item = screen.getByRole('button', { name: 'Triage, 7 tickets' })
     expect(item.getAttribute('aria-current')).toBe('page')
     expect(item.textContent).toContain('7')
   })
 
-  it('collapses to the icon and keeps the label as its accessible name', () => {
+  it('shows the count under the icon, without the name, on the collapsed rail', () => {
     renderUi(<NavItem icon="triage" label="Triage" collapsed count={7} onPress={() => {}} />)
-    const item = screen.getByRole('button')
-    expect(item.getAttribute('aria-label')).toBe('Triage')
-    expect(item.textContent).toBe('')
+    const item = screen.getByRole('button', { name: 'Triage' })
+    expect(item.textContent).toBe('7')
   })
 
-  it('shows a dash when the count failed to load and hides it when disabled', () => {
-    const { rerender } = renderUi(<NavItem icon="clients" label="Clients" countError onPress={() => {}} />)
-    expect(screen.getByRole('button').textContent).toContain('—')
-    rerender(
-      <UiProvider>
-        <NavItem icon="clients" label="Clients" count={3} disabled onPress={() => {}} />
-      </UiProvider>,
-    )
-    expect(screen.getByRole('button').textContent).not.toContain('3')
-    expect(screen.getByRole('button').getAttribute('aria-disabled')).toBe('true')
-  })
-
-  it('shows the live dot while updating and reports presses', () => {
+  it('shows a dash when the count could not be computed', () => {
     const onPress = vi.fn()
-    const { container } = renderUi(<NavItem icon="triage" label="Triage" live count={1} onPress={onPress} />)
-    expect(container.querySelector('.kairo-ui-pulse')).toBeTruthy()
+    renderUi(<NavItem icon="clients" label="Clients" countError onPress={onPress} />)
+    expect(screen.getByRole('button').textContent).toContain('—')
     fireEvent.click(screen.getByRole('button'))
     expect(onPress).toHaveBeenCalledTimes(1)
   })

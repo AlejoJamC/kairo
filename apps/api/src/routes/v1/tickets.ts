@@ -1874,6 +1874,16 @@ tickets.patch("/:id/suggest-reply/:llmCallId/outcome", async (c) => {
 // Response cached 60s per user+client pair.
 // ---------------------------------------------------------------------------
 
+/** `clients.contact_persons` is free JSON: only entries with a name are contacts. */
+function contactPersonsOf(value: unknown): { name: string; role: string | null }[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const { name, role } = (entry ?? {}) as { name?: unknown; role?: unknown };
+    if (typeof name !== "string" || !name.trim()) return [];
+    return [{ name: name.trim(), role: typeof role === "string" && role.trim() ? role.trim() : null }];
+  });
+}
+
 type ClientProfileCache = {
   data: unknown;
   expiresAt: number;
@@ -1959,7 +1969,7 @@ tickets.get("/:id/client-profile", async (c) => {
   const [clientRes, totalRes, last30Res, last90Res, recentRes, slaTicketsRes, slaConfigRes] = await Promise.all([
     supabase
       .from("clients")
-      .select("id, name, telephone, authorized_emails, plan_type, sla_level, internal_id, created_at")
+      .select("id, name, telephone, authorized_emails, contact_persons, plan_type, sla_level, internal_id, legal_id, created_at")
       .eq("id", ticket.client_id)
       .eq("account_id", ctx.accountId)
       .single(),
@@ -2030,6 +2040,10 @@ tickets.get("/:id/client-profile", async (c) => {
     name:            client.name,
     email:           client.authorized_emails?.[0] ?? ticket.from_email ?? null,
     phone:           client.telephone ?? null,
+    identification:  client.legal_id ?? null,
+    slaLevel:        client.sla_level ?? null,
+    authorizedEmails: client.authorized_emails ?? [],
+    contacts:        contactPersonsOf(client.contact_persons),
     clientType:      normalizePlanTier(client.plan_type) as "enterprise" | "pro" | "starter" | "unknown",
     activePlan:      client.plan_type ?? null,
     planScore:       planScoreFromTier(client.plan_type),

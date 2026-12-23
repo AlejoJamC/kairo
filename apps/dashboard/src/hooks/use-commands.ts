@@ -6,6 +6,8 @@ import { useAuth } from "@kairo/client-core/auth";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 import { COMMANDS, CONTEXT_TABS, GO_VIEWS, PRIORITY_FILTERS, type CommandDef, type CommandId } from "@/lib/commands";
+import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
+import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
 import { useAppCommands } from "@/lib/app-commands";
 import { SIDEBAR_ENABLED, SUPERPOWERS_ENABLED, WORK_QUEUE_ENABLED } from "@/lib/panel-flags";
 import { useLocale } from "@/hooks/useLocale";
@@ -18,13 +20,10 @@ const DEBOUNCED: ReadonlySet<CommandId> = new Set(["toggle-sidebar", "toggle-tic
 const DOUBLE_REPORT_MS = 250;
 const lastRun: Partial<Record<CommandId, number>> = {};
 
-/** Commands with no action wired in the app yet: they are listed but never runnable (the interface has no dark theme to switch to). */
-const NOT_WIRED: ReadonlySet<CommandId> = new Set(["switch-theme"]);
-
 export interface CommandState {
   disabled: boolean;
-  /** The command needs an open ticket and there is none. */
-  needsTicket: boolean;
+  /** Why a disabled command does not apply, when there is something to say. */
+  reason?: "ticket" | "resolved" | "noText" | "noSimilar";
 }
 
 export function useCommands(view: AppView, onViewChange: (view: AppView) => void) {
@@ -35,6 +34,8 @@ export function useCommands(view: AppView, onViewChange: (view: AppView) => void
   const classified = useTriageStore((state) => !!state.tickets.find((ticket) => ticket.id === state.selectedTicketId)?.classified_at);
   const similarGroupAvailable = useAppCommands((state) => state.similarGroupAvailable);
   const composerEmpty = useAppCommands((state) => state.composerEmpty);
+  const ticketList = useTicketListVisibility();
+  const superpowers = useSuperpowersVisibility();
 
   const otherLanguage = supportedLanguages.find((lang: string) => lang !== language) ?? language;
 
@@ -50,7 +51,12 @@ export function useCommands(view: AppView, onViewChange: (view: AppView) => void
         (command.id === "toggle-ticket-list" && !WORK_QUEUE_ENABLED) ||
         (command.id === "toggle-sidebar" && !SIDEBAR_ENABLED) ||
         ((command.id === "send" || command.id === "send-resolve") && composerEmpty);
-      return { needsTicket, disabled: NOT_WIRED.has(command.id) || needsTicket || final || outsideQueue || notApplicable };
+      const reason: CommandState["reason"] = needsTicket ? "ticket"
+        : final ? "resolved"
+        : (command.id === "send" || command.id === "send-resolve") && composerEmpty ? "noText"
+        : command.id === "group-similar" && !similarGroupAvailable ? "noSimilar"
+        : undefined;
+      return { reason, disabled: needsTicket || final || outsideQueue || notApplicable };
     },
     [selectedTicketId, status, view, classified, similarGroupAvailable, composerEmpty],
   );
@@ -102,16 +108,18 @@ export function useCommands(view: AppView, onViewChange: (view: AppView) => void
         case "toggle-sidebar":
           return app.requestSidebarToggle();
         case "toggle-ticket-list":
-          return app.toggleTicketList();
+          return ticketList.toggle();
         case "toggle-superpowers":
-          return app.toggleSuperpowers();
+          return superpowers.toggle();
+        case "switch-theme":
+          return app.setTheme(app.theme === "dark" ? "light" : "dark");
         case "language":
           return setLanguage(otherLanguage);
         case "sign-out":
           return void signOut();
       }
     },
-    [stateOf, onViewChange, setLanguage, otherLanguage, signOut],
+    [stateOf, onViewChange, setLanguage, otherLanguage, signOut, ticketList, superpowers],
   );
 
   return { run, stateOf, otherLanguage };
