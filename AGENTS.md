@@ -1,6 +1,13 @@
 ## ⛔ NEVER commit or push without an explicit instruction
 **NEVER run `git commit`, `git push`, or any destructive git command unless the user explicitly says "commit" or "push" in that message. Implementing code does NOT mean commit. Finishing a task does NOT mean commit. Wait. Always wait for the explicit order.**
 
+### ⛔ An authorised commit is one plain command
+
+- Everything is checked before the order arrives: working directory, files to include, tests and commit message rules. The order is not the moment to investigate.
+- Stage in its own call (`git add <paths>`), then run one `git commit` call with nothing else in it: no `cd`, no `;` or `&&` chains, no `git status`, `git log` or any other command.
+- If a hook refuses the commit, do not retry and do not work around it: report its message and stop.
+- The only additional steps are the remote database ones that the migrations section requires on a commit.
+
 ---
 
 ## ⛔ ABSOLUTE PROHIBITION — customer and evaluation data must never leave its private location

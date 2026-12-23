@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "flag=\"$CLAUDE_PROJECT_DIR/.claude/.commit-authorized\"; prompt=$(jq -r '.prompt // \"\"'); if printf '%s' \"$prompt\" | grep -qiE '\\b(commit|push)\\b'; then date +%s > \"$flag\"; else rm -f \"$flag\"; fi"
+            "command": "flag=\"$CLAUDE_PROJECT_DIR/.claude/.commit-authorized\"; prompt=$(jq -r '.prompt // \"\"'); if printf '%s' \"$prompt\" | grep -qiE '\\b(commit\\w*|comit\\w*|amend\\w*|enmend\\w*|enmien\\w*|push\\w*)\\b'; then date +%s > \"$flag\"; else rm -f \"$flag\"; fi"
           }
         ]
       }
