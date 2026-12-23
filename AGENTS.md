@@ -110,6 +110,15 @@ Kairo puts in order the channels through which customers write to a company, lea
 - An agent never changes repository settings, rulesets, `.github/CODEOWNERS` or the workflows under `.github/workflows/` without an explicit instruction in that message.
 - An agent never runs the Promote or Release workflows and never creates, moves or deletes `v*` tags.
 
+## ⛔ Inngest runs what was synced, not what was deployed
+
+Inngest keeps each function as it was registered at the last sync. Deploying the API does not sync it.
+
+- A change to an Inngest function's id, triggers or schedule, to the list passed to `serve`, or to a flag that decides any of them takes effect only after the app is synced, with a `PUT` to `/api/inngest` on the deployed API.
+- A change that touches any of these says so in the reply and in the pull request.
+- It is not reported as working on an environment until that environment has been synced and its logs show the new behavior.
+- The sync workflow runs only for the paths it lists. A function, or a value that decides its registration, that lives outside them is added to that list in the same change.
+
 ## ⛔ A prompt version moves once per change, counted against `develop`
 
 The version in a prompt heading (`# Name — v1.Y.Z` in `packages/intelligence/prompts/<id>/{en,es}.md`) records what reached `develop`, not how many edits it took to get there. The meaning of `Y` and `Z` is in `packages/intelligence/prompts/README.md`.
