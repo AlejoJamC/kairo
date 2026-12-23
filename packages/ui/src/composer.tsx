@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { tokens } from '@kairo/tokens'
 import { useId, useState } from 'react'
 import { Callout } from './callout'
@@ -141,6 +142,7 @@ function Composer({
   disabled,
   labels,
 }: ComposerProps) {
+  const keyboard = useKeyboardCommands()
   const note = mode === 'note'
   const canSend = value.trim().length > 0 && !sending && !disabled
   const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
@@ -221,7 +223,7 @@ function Composer({
               }}
               onKeyDown={(event) => {
                 onFieldKeyDown?.(event)
-                if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.key !== 'Enter' || !canSend) return
+                if (!keyboard || event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.key !== 'Enter' || !canSend) return
                 event.preventDefault()
                 const resolve = sendOptions?.find((option) => option.shortcut === RESOLVE_SHORTCUT && !option.disabled)
                 if (event.shiftKey && !note && resolve) resolve.onSelect()

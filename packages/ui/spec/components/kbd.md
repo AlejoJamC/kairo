@@ -10,6 +10,7 @@ Shows a keyboard shortcut.
 - Large (`.lg`, web): 26px, 12px in `text.primary`, radius sm, 1px bottom edge in `border.strong`.
 - Combined keys are separate elements with a 4–5px gap. Inside a button, a modifier shortcut goes in one element (see button).
 - Key sequences (P then 1) are shown as separate elements.
+- With the keyboard commands switched off no kbd is drawn, rows that only explain keys are not drawn and the send combinations of composer and article editor do nothing.
 
 ## States
 

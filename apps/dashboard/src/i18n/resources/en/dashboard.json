@@ -1260,5 +1260,11 @@
     "hide": "Hide this guide"
   },
   "loadingApp": "Loading Kairo…",
-  "priorityName": "Priority {{level}}"
+  "priorityName": "Priority {{level}}",
+  "maintenance": {
+    "title": "Kairo is under maintenance",
+    "text": "You cannot work in Kairo for now. Your customers' messages keep arriving in your channels.",
+    "action": "Write to support",
+    "subject": "Kairo under maintenance"
+  }
 }

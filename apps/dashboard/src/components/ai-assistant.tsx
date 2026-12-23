@@ -9,6 +9,7 @@ import { getPlatform } from "@kairo/client-core/config";
 import { useResizablePanel } from "@/hooks/use-resizable-panel";
 import { AssistantPanel } from "@/components/triage/AssistantPanel";
 import { NotesPanel } from "@/components/triage/NotesPanel";
+import { isFlagOnUnlessFalse } from "@/lib/feature-flags";
 import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
 import { SimilarTab } from "@/components/triage/SimilarTab";
 import { ArticlesTab } from "@/components/triage/ArticlesTab";
@@ -45,7 +46,8 @@ const TAB_ICONS: Record<ContextTabId, ReactNode> = {
 // Dashboard > Right Panel — Feature Flags (VITE_FF_*)
 // ═══════════════════════════════════════════════════════════════════════════
 // Each tab can be enabled/disabled via VITE_FF_ENABLE_<TAB_NAME> in .env
-// Default: false (disabled) — only renders if explicitly enabled
+// The client tab is on unless "false", so the panel is never empty by default;
+// the others render only when explicitly enabled.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -56,7 +58,7 @@ export function isFlagEnabled(value: string | undefined): boolean {
 }
 
 const assistantTabEnabled = isFlagEnabled(import.meta.env.VITE_FF_ENABLE_ASSISTANT_TAB);
-const clientTabEnabled    = isFlagEnabled(import.meta.env.VITE_FF_ENABLE_CLIENT_TAB);
+const clientTabEnabled    = isFlagOnUnlessFalse(import.meta.env.VITE_FF_ENABLE_CLIENT_TAB);
 const escalateTabEnabled  = isFlagEnabled(import.meta.env.VITE_FF_ENABLE_ESCALATE_TAB);
 const similarTabEnabled   = isFlagEnabled(import.meta.env.VITE_FF_ENABLE_SIMILAR_TAB);
 const articlesTabEnabled  = isFlagEnabled(import.meta.env.VITE_FF_ENABLE_ARTICLES_TAB);

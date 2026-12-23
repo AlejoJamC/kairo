@@ -1,5 +1,6 @@
 import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { px } from './lib/units'
 import { styleProps } from './lib/style-props'
 
@@ -71,6 +72,7 @@ function keyName(key: string): string {
 }
 
 function Kbd({ children, size = 'sm', tone, ...props }: KbdProps) {
+  if (!useKeyboardCommands()) return null
   return (
     <KbdFrame size={size} tone={tone} render="kbd" aria-hidden {...styleProps(props)}>
       <KbdText size={size} tone={tone}>{keyName(children)}</KbdText>
@@ -87,6 +89,7 @@ const KbdGroupFrame = styled(View, {
 
 /** A combination such as ⌘ + K: each key in its own Kbd. */
 function KbdGroup({ keys, size }: { keys: readonly string[]; size?: 'sm' | 'lg' }) {
+  if (!useKeyboardCommands()) return null
   return (
     <KbdGroupFrame aria-hidden>
       {keys.map((key, index) => (

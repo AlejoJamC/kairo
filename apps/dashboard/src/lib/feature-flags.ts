@@ -1,12 +1,17 @@
 // ---------------------------------------------------------------------------
 // Client-side feature flags (build-time, VITE_FF_*).
-// A flag is ON only when its env var is exactly the string "true".
-// Absent/undefined/anything else → OFF. Never throws when unset.
+// An opt-in flag is ON only when its env var is exactly the string "true"; a
+// flag that is on by default is OFF only when it is exactly "false".
+// Never throws when unset.
 // Same convention as the right-panel tab flags in ai-assistant.tsx.
 // ---------------------------------------------------------------------------
 
 export function isFlagEnabled(value: string | undefined): boolean {
   return value === "true";
+}
+
+export function isFlagOnUnlessFalse(value: string | undefined): boolean {
+  return value !== "false";
 }
 
 // KAI-24 — ticket grouping in the triage left panel: multi-select checkboxes,

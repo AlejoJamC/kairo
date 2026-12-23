@@ -8,6 +8,7 @@ export * from "./category-chip";
 export * from "./avatar";
 export * from "./loading";
 export * from "./kbd";
+export { KeyboardCommandsContext, useKeyboardCommands } from "./lib/keyboard-commands";
 export * from "./switch";
 export * from "./empty-state";
 export * from "./tooltip";

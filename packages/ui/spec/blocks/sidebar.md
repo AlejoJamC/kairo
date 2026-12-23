@@ -18,6 +18,7 @@ First column of the dashboard shell: where the agent is and how much each view h
 - Expanded (`.rail.wide`, `layout.sidebar`, 232px): 36px rows with the name and the count on the right. ⌃⌘S switches between both and the choice is remembered.
 - macOS (`.rail.desk`): a 44px window row at the top for the system controls (see window-chrome). Collapsed it is 80px wide, so the controls stay inside the blue.
 - Bell: unread total (`.bell-count`) in `field.yellow` with `color.on-field` text; red is kept for overdue SLAs. With an unread mention, also an "@" in a white circle (`.bell-at`). Opens the 380px activity popover (notification-row) to the right of the bar. The same total goes to dock-badge.
+- Reduced, while the sidebar is switched off or the dashboard is in maintenance: header (mark, "Kairo" when expanded, expand or collapse) and, at the foot, the account button. No bell, search, destinations or language. It opens expanded and does not change the saved mode. Its account menu offers only Sign out.
 - Open decision SB-A: which mode the bar opens in (today, collapsed and remembered).
 - Open decision SB-B: blue or gray (today, `field.blue`).
 - Open decision SB-C: how a mention is shown (today, an @ next to the total).

@@ -11,6 +11,8 @@ Account popover: presence, appearance and session actions.
 - Presence (padding 8px 6px): `label` header "PRESENCE" and three menu items with an 8px dot: Online `color.ok`, Away `color.warn`, Invisible `color.p3`; the current one `.on`.
 - Theme (padding 10px 12px, 8px gap): `label` header "THEME" and a full-width segmented Light / Dark with equal segments.
 - Actions (padding 6px): Settings with kbd ⌘, · All commands with kbd ⌘/ (opens command-palette in the Commands scope) · Sign out in `color.bad-ink`, always last.
+- Reduced, with the reduced sidebar: the popover holds only Sign out; no header, presence, theme or other actions.
+- With the keyboard commands switched off: no All commands and no kbd.
 - With the sidebar collapsed the menu anchors to the avatar in the same way.
 
 ## States

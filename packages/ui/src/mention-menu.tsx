@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { tokens } from '@kairo/tokens'
 import { Avatar } from './avatar'
 import { Kbd } from './kbd'
@@ -27,6 +28,7 @@ function highlightMatch(text: string, query: string) {
 }
 
 function MentionMenu({ title, query, options, activeIndex, loading, error, onPick, onHover, testId, idPrefix = 'mention-option', labels }: MentionMenuProps) {
+  const keyboard = useKeyboardCommands()
   const empty = !loading && !error && options.length === 0
   return (
     <Box
@@ -119,21 +121,23 @@ function MentionMenu({ title, query, options, activeIndex, loading, error, onPic
           })}
         </Box>
       )}
-      <Box display="flex" gap={10} paddingVertical={6} paddingHorizontal={11} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']} backgroundColor={tokens['surface.sunken']}>
-        {(
-          [
-            ['↵', labels.keyInsert],
-            ['esc', labels.keyClose],
-          ] as const
-        ).map(([key, text]) => (
-          <Box key={key} display="flex" alignItems="center" gap={4}>
-            <Kbd>{key}</Kbd>
-            <Text fontSize={10.5} color={tokens['text.tertiary']}>
-              {text}
-            </Text>
-          </Box>
-        ))}
-      </Box>
+      {keyboard && (
+        <Box display="flex" gap={10} paddingVertical={6} paddingHorizontal={11} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']} backgroundColor={tokens['surface.sunken']}>
+          {(
+            [
+              ['↵', labels.keyInsert],
+              ['esc', labels.keyClose],
+            ] as const
+          ).map(([key, text]) => (
+            <Box key={key} display="flex" alignItems="center" gap={4}>
+              <Kbd>{key}</Kbd>
+              <Text fontSize={10.5} color={tokens['text.tertiary']}>
+                {text}
+              </Text>
+            </Box>
+          ))}
+        </Box>
+      )}
     </Box>
   )
 }

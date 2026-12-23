@@ -38,8 +38,8 @@ type SidebarProps = {
   collapsed: boolean
   onToggleCollapsed: () => void
   /** The bell with its popover (see SidebarBell). */
-  bell: ReactNode
-  search: {
+  bell?: ReactNode
+  search?: {
     /** Accessible name ("Search or run a command"). */
     label: string
     /** Text of the expanded pill ("Search"). */
@@ -49,7 +49,7 @@ type SidebarProps = {
   }
   /** Two groups: the work views, then management. */
   groups: readonly (readonly SidebarEntry[])[]
-  language: SidebarLanguage
+  language?: SidebarLanguage
   /** The account button with its popover (AccountMenu). */
   account: ReactNode
   /** The shortcut that expands and collapses ("⌃⌘S"). */
@@ -191,7 +191,7 @@ function Sidebar({ collapsed, onToggleCollapsed, bell, search, groups, language,
     </Tooltip>
   )
 
-  const searchButton = collapsed ? (
+  const searchButton = !search ? null : collapsed ? (
     <Tooltip label={search.label} shortcut={search.shortcut} side="right">
       <IconButton label={search.label} width={px(tokens['size.nav'])} height={36} borderRadius={px(tokens['radius.dialog'])} hoverStyle={{ backgroundColor: HOVER_ON_FIELD }} onPress={search.onOpen}>
         <Icon name="search" size={16} color={tokens['text.onAccent']} />
@@ -285,7 +285,7 @@ function Sidebar({ collapsed, onToggleCollapsed, bell, search, groups, language,
       <Box flexGrow={1} />
       <Box display="flex" flexDirection="column" alignItems={collapsed ? 'center' : 'stretch'} gap={8}>
         <Box display="flex" justifyContent={collapsed ? 'center' : 'flex-start'}>
-          <LanguageControl language={language} label={labels.language} />
+          {language && <LanguageControl language={language} label={labels.language} />}
         </Box>
         {account}
       </Box>

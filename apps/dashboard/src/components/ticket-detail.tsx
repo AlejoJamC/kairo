@@ -8,6 +8,7 @@ import { isTriageActive, isTicketReadOnly } from "@kairo/client-core/triage-stat
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { useTicketThread, type ThreadMessage } from "@kairo/client-core/hooks/use-ticket-thread";
 import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
+import { isCommandOffered } from "@/lib/command-availability";
 import { NoteBody } from "./triage/note-body";
 import { TeamOnlyChip } from "./triage/note-primitives";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
@@ -291,10 +292,12 @@ function TicketDetailView() {
         icon={<KairoCharacter size={64} />}
         title={t("ticketDetail.selectPrompt")}
         hint={
-          <Box display="flex" alignItems="center" gap={8}>
-            <KbdGroup keys={["J", "K"]} />
-            <Text fontSize={12.5} color={tokens["text.tertiary"]}>{t("ticketDetail.selectHint")}</Text>
-          </Box>
+          isCommandOffered("next-ticket") ? (
+            <Box display="flex" alignItems="center" gap={8}>
+              <KbdGroup keys={["J", "K"]} />
+              <Text fontSize={12.5} color={tokens["text.tertiary"]}>{t("ticketDetail.selectHint")}</Text>
+            </Box>
+          ) : undefined
         }
         action={listHidden ? <Button keyHint={showList.shortcut} onPress={showList.onShow}>{showList.label}</Button> : undefined}
       />

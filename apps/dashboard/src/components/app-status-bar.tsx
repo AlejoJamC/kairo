@@ -6,7 +6,8 @@ import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 import { QUEUE_VIEWS } from "@/hooks/use-commands";
 import { useInboxAddress } from "@/hooks/use-inbox-address";
-import { SUPERPOWERS_ENABLED } from "@/lib/panel-flags";
+import { isCommandOffered } from "@/lib/command-availability";
+import type { CommandId } from "@/lib/commands";
 import type { AppView } from "@/types";
 import { StatusBar, type StatusBarShortcut } from "@kairo/ui";
 
@@ -20,16 +21,20 @@ export function AppStatusBar({ view }: { view: AppView }) {
     return !!ticket && !isTicketReadOnly(ticket.status);
   });
 
+  /** A hint is shown only while its command is offered. */
+  const hint = (command: CommandId, keys: string, label: string): StatusBarShortcut[] =>
+    isCommandOffered(command) ? [{ keys, label }] : [];
+
   const viewShortcuts: StatusBarShortcut[] = QUEUE_VIEWS.includes(view)
     ? [
-        { keys: "J K", label: t("dashboard:statusBar.navigate") },
+        ...hint("next-ticket", "J K", t("dashboard:statusBar.navigate")),
         ...(editable
           ? [
-              { keys: "A", label: t("dashboard:statusBar.acknowledge") },
-              { keys: "R", label: t("dashboard:statusBar.resolve") },
-              { keys: "E", label: t("dashboard:statusBar.escalate") },
-              { keys: "N", label: t("dashboard:statusBar.note") },
-              ...(SUPERPOWERS_ENABLED ? [{ keys: "⌘ 1–6", label: "Superpowers" }] : []),
+              ...hint("acknowledge", "A", t("dashboard:statusBar.acknowledge")),
+              ...hint("resolve", "R", t("dashboard:statusBar.resolve")),
+              ...hint("escalate", "E", t("dashboard:statusBar.escalate")),
+              ...hint("note", "N", t("dashboard:statusBar.note")),
+              ...hint("context-client", "⌘ 1–6", "Superpowers"),
             ]
           : []),
       ]
@@ -39,8 +44,8 @@ export function AppStatusBar({ view }: { view: AppView }) {
     <StatusBar
       shortcuts={viewShortcuts}
       pinned={[
-        { keys: "⌘ K", label: t("dashboard:statusBar.commands") },
-        { keys: "⌘ /", label: t("dashboard:statusBar.allCommands") },
+        ...hint("search", "⌘ K", t("dashboard:statusBar.commands")),
+        ...hint("all-commands", "⌘ /", t("dashboard:statusBar.allCommands")),
       ]}
       label={t("dashboard:statusBar.label")}
       status={address ?? undefined}
