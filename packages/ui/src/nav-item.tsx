@@ -98,7 +98,8 @@ function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed,
       focusVisibleStyle={{ outlineColor: active ? tokens['accent.default'] : tokens['text.onAccent'], outlineWidth: 2, outlineStyle: 'solid', outlineOffset: -3 }}
       cursor="pointer"
     >
-      <Icon name={icon} size={16} />
+      {/* Said outright: the spark would otherwise paint itself accent and vanish on the blue rail. */}
+      <Icon name={icon} size={16} color={active ? tokens['accent.default'] : tokens['text.onAccent']} />
       {!collapsed && (
         <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={13.5} fontWeight={500} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
           {label}

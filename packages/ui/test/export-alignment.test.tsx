@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { Chip, Citation, IntegrationCard, KairoMarkPlate, Kbd, PriorityGlyph, PriorityNameProvider, PropRow, UiProvider } from '../src'
+import { tokens } from '@kairo/tokens'
+import { Chip, Citation, IntegrationCard, KairoMarkPlate, Kbd, NavItem, PriorityGlyph, PriorityNameProvider, PropRow, UiProvider } from '../src'
 
 const renderUi = (ui: ReactElement) => render(<UiProvider>{ui}</UiProvider>)
 
@@ -78,5 +79,15 @@ describe('Citation preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open in Knowledge' }))
     expect(onOpen).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('NavItem on the rail', () => {
+  it.each([
+    [false, tokens['text.onAccent']],
+    [true, tokens['accent.default']],
+  ])('draws the spark in the colour of the item (active: %s)', (active, colour) => {
+    const { container } = renderUi(<NavItem icon="spark" label="AI classification" active={active} onPress={() => {}} />)
+    expect(container.querySelector('svg')!.getAttribute('fill')).toBe(colour)
   })
 })
