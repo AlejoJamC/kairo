@@ -55,6 +55,8 @@ export const createTicketGroup = (name: string) =>
   apiCall("/api/v1/ticket-groups", post({ name }));
 export const assignTicketsToGroup = (groupId: string, ticketIds: string[]) =>
   apiCall(`/api/v1/ticket-groups/${groupId}/tickets`, post({ ticket_ids: ticketIds }));
+export const removeTicketFromGroup = (groupId: string, ticketId: string) =>
+  apiCall(`/api/v1/ticket-groups/${groupId}/tickets/${ticketId}`, { method: "DELETE" });
 
 // ── Decisions and knowledge workflow ───────────────────────────────────────
 export const getTicketDecisions = (ticketId: string) =>

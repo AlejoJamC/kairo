@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { styleProps } from './lib/style-props'
+import './lib/motion-css'
 
 // Compact label for a value, a filter or a selection. Static by default;
 // becomes a button when it has an onPress handler.
@@ -86,6 +87,7 @@ function Chip({ children, tone = 'neutral', size = 'md', mono, selected, icon, o
       render={interactive ? 'button' : 'span'}
       size={size}
       interactive={interactive}
+      className={interactive ? 'kairo-ui-touch' : undefined}
       disabled={disabled}
       backgroundColor={palette.background}
       borderColor={palette.border}

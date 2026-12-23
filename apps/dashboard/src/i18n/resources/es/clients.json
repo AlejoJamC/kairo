@@ -41,7 +41,12 @@
     "requiredError": "El ID Interno y el Nombre son requeridos",
     "saveError": "Error al guardar el cliente. Inténtelo de nuevo.",
     "duplicateIdError": "Ya existe un cliente con este ID Interno",
-    "removePerson": "Quitar persona de contacto"
+    "removePerson": "Quitar persona de contacto",
+    "slaLevels": {
+      "Critical": "Crítico",
+      "High": "Alto",
+      "Standard": "Estándar"
+    }
   },
   "actions": {
     "more": "Más acciones",

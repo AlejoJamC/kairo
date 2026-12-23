@@ -56,6 +56,11 @@ export interface DesktopHost {
   notify(title: string, body: string): void;
 }
 
+/** The unread count in the browser tab title. */
+export interface TabTitlePort {
+  setCount(count: number): void;
+}
+
 export interface PlatformPorts {
   /** The host: the browser or the desktop shell. */
   kind: "web" | "desktop";
@@ -66,4 +71,6 @@ export interface PlatformPorts {
   clipboard: ClipboardPort;
   appFocus: AppFocusPort;
   authHandoff: AuthHandoffPort;
+  /** Only in the browser; the desktop shell counts on the app icon. */
+  tabTitle?: TabTitlePort;
 }

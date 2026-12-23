@@ -4,6 +4,7 @@ import { Icon } from './icon'
 import { Box, Text } from './layout'
 import { Skeleton } from './loading'
 import { Segmented } from './segmented'
+import './lib/motion-css'
 
 // An AI-generated reply draft. The AI never sends: every action is the
 // agent's. The assistant variant offers Copy and Insert into reply; the web
@@ -71,7 +72,7 @@ function DraftCard({ badge, heading, meta, body, writing, tone, variant = 'assis
         )}
       </Box>
       {!writing && (
-        <Box display="flex" alignItems="center" justifyContent="flex-end" gap={8} paddingVertical={8} paddingHorizontal={12} backgroundColor={web ? tokens['surface.sunken'] : undefined} borderTopWidth={web ? 1 : 0} borderStyle="solid" borderTopColor={tokens['border.default']}>
+        <Box className="kairo-ui-touch-actions" display="flex" alignItems="center" justifyContent="flex-end" gap={8} paddingVertical={8} paddingHorizontal={12} backgroundColor={web ? tokens['surface.sunken'] : undefined} borderTopWidth={web ? 1 : 0} borderStyle="solid" borderTopColor={tokens['border.default']}>
           {actions}
         </Box>
       )}

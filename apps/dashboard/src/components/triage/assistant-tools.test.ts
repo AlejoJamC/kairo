@@ -31,26 +31,26 @@ describe("citationsFrom", () => {
       resolvedCases: [{ id: "c1", ticketNumber: 7, subject: "Export fails" }],
     }) }], labels);
     expect(sources).toEqual([
-      { kind: "kb", id: "KB", title: "Reset access", meta: "Knowledge" },
-      { kind: "ticket", id: "ACM-7", title: "Export fails", meta: "Resolved case" },
+      { kind: "kb", id: "KB", title: "Reset access", meta: "Knowledge", ref: "a1", excerpt: "..." },
+      { kind: "ticket", id: "ACM-7", title: "Export fails", meta: "Resolved case", ref: "c1" },
     ]);
   });
 
   it("lists the approved knowledge of the account memory, titled by its text", () => {
     const sources = citationsFrom([{ tool: "read_account_memory", result: done({ approvedKnowledge: [{ id: "k1", version: "v1", content: "Refunds take five days." }] }) }], labels);
-    expect(sources).toEqual([{ kind: "kb", id: "KB", title: "Refunds take five days.", meta: "Knowledge" }]);
+    expect(sources).toEqual([{ kind: "kb", id: "KB", title: "Refunds take five days.", meta: "Knowledge", ref: "k1", excerpt: "Refunds take five days." }]);
   });
 
   it("lists the similar resolved cases", () => {
     const sources = citationsFrom([{ tool: "search_similar_cases", result: done({ resolvedCases: [{ id: "c2", ticketNumber: 12, subject: "Login loop" }] }) }], labels);
-    expect(sources).toEqual([{ kind: "ticket", id: "ACM-12", title: "Login loop", meta: "Resolved case" }]);
+    expect(sources).toEqual([{ kind: "ticket", id: "ACM-12", title: "Login loop", meta: "Resolved case", ref: "c2" }]);
   });
 
   it("lists the tickets a search or the customer's other tickets returned", () => {
     const rows = [{ id: "t1", ticketNumber: 3, subject: "Billing question" }];
     for (const tool of ["find_tickets", "list_sender_tickets"]) {
       expect(citationsFrom([{ tool, result: done({ tickets: rows }) }], labels))
-        .toEqual([{ kind: "ticket", id: "ACM-3", title: "Billing question", meta: "Ticket" }]);
+        .toEqual([{ kind: "ticket", id: "ACM-3", title: "Billing question", meta: "Ticket", ref: "t1" }]);
     }
   });
 

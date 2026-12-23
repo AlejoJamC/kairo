@@ -50,7 +50,7 @@ function TicketHeading({ subject, classifying, priority, priorityOptions, priori
   const editable = !readOnly && !!priorityOptions && !!onPriorityChange
   const priorityContent = priority ? (
     <>
-      <PriorityGlyph priority={priority} size={12} label={false} />
+      <PriorityGlyph priority={priority} size={12} label={false} aria-hidden />
       <Text font="mono" fontSize={11.5} fontWeight={500} color={tokens['text.primary']}>
         {priority}
       </Text>
@@ -108,7 +108,7 @@ function TicketHeading({ subject, classifying, priority, priorityOptions, priori
                             ) : undefined
                           }
                           current={level === priority}
-                          icon={<PriorityGlyph priority={level} size={12} label={false} />}
+                          icon={<PriorityGlyph priority={level} size={12} label={false} aria-hidden />}
                           onSelect={() => onPriorityChange(level)}
                         />
                       ))}

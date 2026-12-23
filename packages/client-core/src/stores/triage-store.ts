@@ -103,6 +103,7 @@ interface TriageStore {
   // arrive via upsertTicket, but this makes the list reflect grouping
   // immediately without waiting on the round trip.
   setTicketsGroup: (ticketIds: string[], groupId: string) => void;
+  clearTicketGroup: (ticketId: string) => void;
   // KAI-24 — AI similarity callout dismissals, keyed by ticket id. Session-only
   // (plain store state, never persisted) so a dismissed suggestion doesn't
   // reappear while the user keeps working, but resets on reload.
@@ -276,6 +277,9 @@ export const useTriageStore = create<TriageStore>((set) => ({
     }),
 
   clearTicketSelection: () => set({ selectedTicketIds: new Set<string>() }),
+
+  clearTicketGroup: (ticketId) =>
+    set((state) => ({ tickets: state.tickets.map((t) => (t.id === ticketId ? { ...t, group_id: null } : t)) })),
 
   setTicketsGroup: (ticketIds, groupId) =>
     set((state) => {

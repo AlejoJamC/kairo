@@ -57,6 +57,10 @@ interface AppCommands {
   similarGroupAvailable: boolean;
   setSimilarGroupAvailable: (available: boolean) => void;
   /** Tab of the context panel that is open (for the native menu check). */
+  /** An article a source preview asks to open in Knowledge. */
+  articleRequest: string | null;
+  requestArticle: (articleId: string) => void;
+  clearArticleRequest: () => void;
   contextTab: string | null;
   setContextTab: (tab: string | null) => void;
   presence: AccountPresence;
@@ -85,6 +89,9 @@ function readTheme(): AccountTheme {
 }
 
 export const useAppCommands = create<AppCommands>((set) => ({
+  articleRequest: null,
+  requestArticle: (articleId) => set({ articleRequest: articleId }),
+  clearArticleRequest: () => set({ articleRequest: null }),
   paletteRequests: 0,
   paletteScope: "all",
   sidebarToggleRequests: 0,

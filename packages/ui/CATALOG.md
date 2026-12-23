@@ -39,7 +39,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `notification-row` | implemented | `NotificationRow` | One entry in the activity popover, opened from the bell of the sidebar. |
 | `password-strength` | implemented | `PasswordStrength`, `checkPassword` | Shows password strength and requirements, under the Password field inside the access card. |
 | `popover` | implemented | `Popover`, `PopoverContent`, `PopoverTrigger` | Floating surface for menus and small anchored dialogs; the base of every menu of the app. |
-| `priority-glyph` | implemented | `PriorityGlyph` | Shows ticket priority as three ascending bars. |
+| `priority-glyph` | implemented | `PriorityGlyph`, `PriorityNameProvider` | Shows ticket priority as three ascending bars. |
 | `progress-bar` | implemented | `ProgressBar` | Progress bar of the initial scan (wizard, step 2). |
 | `progress-steps` | implemented | `ProgressSteps`, `ReasoningSteps` | Shows the steps of a process in progress: the session handoff of the public web and the reasoning steps of the assistant. |
 | `prompt-suggestions` | implemented | `FollowUps`, `PromptStarters` | Suggests what to ask the AI. |

@@ -4,6 +4,7 @@ import { createKbArticle, getKbEvidence, getKnowledgeDrafts, reviewKnowledge } f
 import { useAuth } from "@kairo/client-core/auth";
 import { ArticleEditor, Button, KnowledgeList, NextStep, PageFrame, Pane, Toast, type KnowledgeRow, type KnowledgeValidation } from "@kairo/ui";
 import { formatDate } from "@/lib/date-format";
+import { useAppCommands } from "@/lib/app-commands";
 
 type Tab = "drafts" | "published";
 
@@ -68,6 +69,16 @@ export function KnowledgeView() {
     const json: { articles: Article[] } = await res.json();
     setArticles(json.articles ?? []);
     setLoadError(false);
+    // A source preview asked for one of these articles.
+    const { articleRequest, clearArticleRequest } = useAppCommands.getState();
+    if (!articleRequest) return;
+    clearArticleRequest();
+    const asked = json.articles?.find((article) => article.id === articleRequest);
+    if (!asked) return;
+    setTab(asked.is_published ? "published" : "drafts");
+    setSelectedId(asked.id);
+    setTitle(asked.title ?? "");
+    setContent(asked.content ?? "");
   }, []);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { IntegrationCard, KairoMarkPlate, Kbd, PropRow, UiProvider } from '../src'
+import { Chip, Citation, IntegrationCard, KairoMarkPlate, Kbd, PriorityGlyph, PriorityNameProvider, PropRow, UiProvider } from '../src'
 
 const renderUi = (ui: ReactElement) => render(<UiProvider>{ui}</UiProvider>)
 
@@ -43,5 +43,40 @@ describe('IntegrationCard', () => {
     expect(screen.getByRole('article')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 3, name: 'Gmail' })).toBeTruthy()
     expect(screen.queryByText('connected')).toBeNull()
+  })
+})
+
+describe('PriorityNameProvider', () => {
+  it('localizes a priority shown without its text', () => {
+    renderUi(
+      <PriorityNameProvider value={(level) => `Prioridad ${level}`}>
+        <PriorityGlyph priority="P1" label={false} />
+      </PriorityNameProvider>,
+    )
+    expect(screen.getByRole('img', { name: 'Prioridad P1' })).toBeTruthy()
+  })
+})
+
+describe('Chip touch area', () => {
+  it('is widened only for a chip that can be pressed', () => {
+    const { container } = renderUi(
+      <>
+        <Chip onPress={() => {}}>press</Chip>
+        <Chip>static</Chip>
+      </>,
+    )
+    expect(container.querySelectorAll('.kairo-ui-touch').length).toBe(1)
+  })
+})
+
+describe('Citation preview', () => {
+  it('shows the source and opens it', () => {
+    const onOpen = vi.fn()
+    renderUi(<Citation source="KB" label="Source: KB, Refunds" preview={{ title: 'Refunds', state: 'Knowledge article', fragment: 'Five days.', openLabel: 'Open in Knowledge', onOpen }} />)
+    fireEvent.click(screen.getByRole('link', { name: 'Source: KB, Refunds' }))
+    expect(screen.getByRole('dialog').textContent).toContain('Five days.')
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Knowledge' }))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

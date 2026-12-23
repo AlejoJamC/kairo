@@ -41,7 +41,12 @@
     "requiredError": "Internal ID and Name are required",
     "saveError": "Failed to save client. Please try again.",
     "duplicateIdError": "A client with this Internal ID already exists",
-    "removePerson": "Remove contact person"
+    "removePerson": "Remove contact person",
+    "slaLevels": {
+      "Critical": "Critical",
+      "High": "High",
+      "Standard": "Standard"
+    }
   },
   "actions": {
     "more": "More actions",

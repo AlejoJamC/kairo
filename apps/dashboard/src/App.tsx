@@ -32,7 +32,8 @@ import { useBreakpoints } from "@/hooks/use-breakpoints";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { useAppCommands } from "@/lib/app-commands";
 import { pathForView } from "@/routes";
-import { AppShell, Box, Pane, Spinner, Text, WindowChromeProvider } from "@kairo/ui";
+import { AppShell, Box, Pane, PriorityNameProvider, Spinner, Text, WindowChromeProvider } from "@kairo/ui";
+import { TabTitleCount } from "@/components/tab-title-count";
 
 const COMING_SOON_VIEWS: AppView[] = ["in-progress"];
 
@@ -64,6 +65,7 @@ function AppContent() {
   const counts = useSidebarCounts(SIDEBAR_COUNTS_POLL_INTERVAL_SECONDS, Boolean(user) && !loading);
 
   const theme = useAppCommands((state) => state.theme);
+  const articleRequest = useAppCommands((state) => state.articleRequest);
   useLayoutEffect(() => { useAppCommands.getState().restorePreferences(); }, []);
   useEffect(() => {
     // tokens.css switches every color variable on this attribute.
@@ -94,6 +96,10 @@ function AppContent() {
   const { t } = useTranslation("dashboard");
 
   const { run } = useCommands(routedView ?? "triage", setActiveView);
+  // A source preview opens its article in Knowledge.
+  useEffect(() => {
+    if (articleRequest) setActiveView("knowledge");
+  }, [articleRequest, setActiveView]);
   useAppShortcuts(run);
 
   if (routedView === null) return <Navigate to={pathForView("triage")} replace />;
@@ -133,7 +139,7 @@ function AppContent() {
   const covered = phone && ((isQueueView && ticketOpen) || drawer === "context");
 
   return (
-    <>
+    <PriorityNameProvider value={(level) => t("priorityName", { level })}>
       <AppShell
         sidebar={
           SIDEBAR_ENABLED ? (
@@ -155,8 +161,8 @@ function AppContent() {
       </AppShell>
       <PaletteLayer view={activeView} onViewChange={setActiveView} />
       <OnboardingWalkthrough />
-      {isDesktop() && <DesktopIntegration view={activeView} onViewChange={setActiveView} sidebarCollapsed={sidebarCollapsed} />}
-    </>
+      {isDesktop() ? <DesktopIntegration view={activeView} onViewChange={setActiveView} sidebarCollapsed={sidebarCollapsed} /> : <TabTitleCount />}
+    </PriorityNameProvider>
   );
 }
 

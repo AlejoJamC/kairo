@@ -138,3 +138,21 @@ export async function fetchBatchJobStatus(jobId: string): Promise<BatchJobStatus
     .single();
   return (data as BatchJobStatus | null) ?? null;
 }
+
+export interface ClassificationDecision {
+  status: string;
+  reviewedBy: string | null;
+}
+
+/** Where the newest classification of a ticket stands, or null when there is none. */
+export async function fetchClassificationDecision(ticketId: string): Promise<ClassificationDecision | null> {
+  const { data } = await createClient()
+    .from("ticket_proposals")
+    .select("status, reviewed_by")
+    .eq("ticket_id", ticketId)
+    .not("proposed_type", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data ? { status: data.status, reviewedBy: data.reviewed_by } : null;
+}

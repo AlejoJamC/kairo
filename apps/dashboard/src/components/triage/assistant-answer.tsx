@@ -5,13 +5,38 @@ import type { AssistantAnswer } from "@kairo/client-core/stores/assistant-chat-s
 import { AssistantTurn, Bold, Box, Bullet, Button, Citation, DraftCard, Icon, InlineCode, Paragraph, Text, AnswerActions } from "@kairo/ui";
 import { tokens } from "@kairo/tokens";
 import { isInlineSourceId, mentions, proseBlocks, type ProseBlock } from "./assistant-prose";
+import { fetchTicketById } from "@kairo/client-core/queries";
+import { useTriageStore } from "@kairo/client-core/stores/triage-store";
+import { useAppCommands } from "@/lib/app-commands";
 
 type Source = NonNullable<AssistantAnswer["citations"]>[number];
 
 function SourceMark({ source }: { source: Source }) {
   const { t } = useTranslation("dashboard");
+  const requestArticle = useAppCommands((state) => state.requestArticle);
+  const upsertTicket = useTriageStore((state) => state.upsertTicket);
+  const selectTicket = useTriageStore((state) => state.selectTicket);
   const code = source.id || source.meta;
-  return <Citation source={code} title={`${source.title} · ${source.meta}`} label={t("ai.assistantSourceLabel", { code, title: source.title })} />;
+  const ref = source.ref;
+
+  async function openTicket(id: string) {
+    try {
+      const ticket = await fetchTicketById(id);
+      if (ticket) upsertTicket(ticket);
+    } catch {
+      // The ticket may already be in the queue.
+    }
+    selectTicket(id);
+  }
+
+  const preview = ref ? {
+    title: source.title,
+    state: source.meta,
+    fragment: source.excerpt,
+    openLabel: source.kind === "kb" ? t("ai.sourceOpenKnowledge") : t("ai.sourceOpenTicket"),
+    onOpen: () => { if (source.kind === "kb") requestArticle(ref); else void openTicket(ref); },
+  } : undefined;
+  return <Citation source={code} title={`${source.title} · ${source.meta}`} label={t("ai.assistantSourceLabel", { code, title: source.title })} preview={preview} />;
 }
 
 /** Bold, code and the ids of the answer's sources, set where the sentence names them. */

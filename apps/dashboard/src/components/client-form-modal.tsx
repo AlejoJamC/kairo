@@ -194,9 +194,9 @@ export function ClientFormModal({ isOpen, client, onClose, onSaved }: Props) {
         <Field label={t("form.slaLabel")}>
           <FieldSelect value={form.sla_level} onValueChange={(next) => set("sla_level", next as SlaLevel | "")}>
             <option value="">{t("form.slaPlaceholder")}</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Standard">Standard</option>
+            <option value="Critical">{t("form.slaLevels.Critical")}</option>
+            <option value="High">{t("form.slaLevels.High")}</option>
+            <option value="Standard">{t("form.slaLevels.Standard")}</option>
           </FieldSelect>
         </Field>
       </Box>

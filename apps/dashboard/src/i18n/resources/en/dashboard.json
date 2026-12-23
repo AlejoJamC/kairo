@@ -773,7 +773,9 @@
     "assistantCommandGroup": "group",
     "assistantCommandGroupHelp": "Groups with a similar ticket",
     "assistantCommandsNoMatch": "No command matches “{{command}}”",
-    "assistantCommandsNoMatchHint": "Press ↵ to send it as a question."
+    "assistantCommandsNoMatchHint": "Press ↵ to send it as a question.",
+    "sourceOpenKnowledge": "Open in Knowledge",
+    "sourceOpenTicket": "Open ticket"
   },
   "relatedHistory": {
     "title": "Related history",
@@ -783,7 +785,8 @@
     "ticketNumber": "Ticket #{{number}}",
     "grouped": "Grouped in this ticket",
     "sameClient": "From the same client",
-    "similar": "Similar resolved tickets"
+    "similar": "Similar resolved tickets",
+    "split": "Split"
   },
   "decisionWorkflow": {
     "executionLabel": "Execution",
@@ -1198,7 +1201,13 @@
     "cancel": "Cancel",
     "correctField": "Correct {{field}}",
     "saveFailed": "not saved",
-    "retry": "Retry"
+    "retry": "Retry",
+    "decision": "Decision",
+    "toReview": "To review",
+    "confirmedByYou": "Confirmed by you",
+    "approvedByAi": "Approved by AI",
+    "earned": "autonomy earned for this type",
+    "notEarned": "this type has not earned autonomy yet"
   },
   "firstEntry": {
     "title": "Your inbox is now in order.",
@@ -1250,5 +1259,6 @@
     },
     "hide": "Hide this guide"
   },
-  "loadingApp": "Loading Kairo…"
+  "loadingApp": "Loading Kairo…",
+  "priorityName": "Priority {{level}}"
 }

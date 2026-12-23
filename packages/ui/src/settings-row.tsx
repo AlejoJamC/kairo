@@ -4,6 +4,7 @@ import { Icon, type IconName } from './icon'
 import { Box, Text } from './layout'
 import { px } from './lib/units'
 import { Skeleton } from './loading'
+import { useMinWidth } from './lib/use-min-width'
 
 // One setting inside a Settings card: what it is, what it does and its control.
 // Rows sit in a card; a divider separates consecutive rows.
@@ -17,6 +18,7 @@ type SettingsCardProps = {
 
 /** The card of every Settings section: on the sidebar surface, without border. */
 function SettingsCard({ rows, children, ...aria }: SettingsCardProps) {
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box
       {...aria}
@@ -24,7 +26,7 @@ function SettingsCard({ rows, children, ...aria }: SettingsCardProps) {
       flexDirection="column"
       gap={rows ? 0 : 14}
       paddingVertical={rows ? 0 : 18}
-      paddingHorizontal={rows ? 0 : 20}
+      paddingHorizontal={rows ? 0 : wide ? 20 : 16}
       borderRadius={px(tokens['radius.dialog'])}
       backgroundColor={tokens['surface.sidebar']}
     >

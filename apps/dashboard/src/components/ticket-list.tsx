@@ -17,7 +17,7 @@ interface RelatedHistoryItem {
 import { TICKET_GROUPING_ENABLED } from "@/lib/feature-flags";
 import { RELATED_HISTORY_DRAWER_ENABLED } from "@/lib/panel-flags";
 import { isTriageActive } from "@kairo/client-core/triage-status";
-import { getSimilarTickets, getRelatedHistory, syncGmail, classifyBatch } from "@kairo/client-core/endpoints";
+import { getSimilarTickets, getRelatedHistory, syncGmail, classifyBatch, removeTicketFromGroup } from "@kairo/client-core/endpoints";
 import { fetchTicketById, fetchInboxTickets, fetchBatchJobStatus } from "@kairo/client-core/queries";
 import { useAuth } from "@kairo/client-core/auth";
 import { useAppCommands } from "@/lib/app-commands";
@@ -26,6 +26,7 @@ import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { Box, Button, Callout, EmptyState, Icon, IconButton, Menu, MenuItem, Popover, PopoverContent, PopoverTrigger, PriorityFilterTabs, PulseDot, QueueHeader, type PriorityLevel, QueueNotice, RelatedDrawer } from "@kairo/ui";
 import { TicketSkeleton, VirtualTicketList } from "@/components/ticket-list-parts";
 import { INITIAL_FILTERS, applyFilters, assignToGroupOrCreate, deriveGroupName, type BatchTicketResult, type FilterState, type SimilarTicketRow } from "@/components/ticket-list-helpers";
+import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 
 
 // ---------------------------------------------------------------------------
@@ -121,6 +122,15 @@ export function TicketList() {
   const clientProfile = useTriageStore((state) => state.clientProfile);
   const selected = tickets.find((ticket) => ticket.id === selectedTicketId) ?? null;
   const openFromHistory = (id: string) => void handleSelectHistoricalTicket(id);
+  const clearTicketGroup = useTriageStore((state) => state.clearTicketGroup);
+  // The row leaves the group only once the server has taken the ticket out.
+  async function splitFromGroup(groupId: string, ticketId: string) {
+    try {
+      if ((await removeTicketFromGroup(groupId, ticketId)).ok) clearTicketGroup(ticketId);
+    } catch {
+      // The ticket stays listed as grouped.
+    }
+  }
   // Groups without rows are left out.
   const historyGroups = [
     {
@@ -128,7 +138,11 @@ export function TicketList() {
       title: t("relatedHistory.grouped"),
       items: tickets
         .filter((ticket) => selected?.group_id && ticket.group_id === selected.group_id && ticket.id !== selected.id)
-        .map((ticket) => ({ id: ticket.id, kind: "similar" as const, code: formatId(ticket.ticket_number), title: ticket.subject ?? t("ticketDetail.noSubject"), onOpen: () => openFromHistory(ticket.id) })),
+        .map((ticket) => ({
+          id: ticket.id, kind: "similar" as const, code: formatId(ticket.ticket_number), title: ticket.subject ?? t("ticketDetail.noSubject"), onOpen: () => openFromHistory(ticket.id),
+          // A resolved ticket is read only.
+          action: selected && !isTicketReadOnly(selected.status) ? { label: t("relatedHistory.split"), onPress: () => void splitFromGroup(ticket.group_id!, ticket.id) } : undefined,
+        })),
     },
     {
       id: "client",

@@ -34,11 +34,20 @@ const CSS = `
 }
 `
 
+/** Touch targets below the mobile width: they are layout, but need a media query like the motion rules. */
+const TOUCH = `
+@media (max-width: ${parseFloat(tokens['layout.breakpoint-mobile']) - 0.02}px) {
+  .kairo-ui-touch { position: relative }
+  .kairo-ui-touch::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%) }
+  .kairo-ui-touch-actions button { min-height: 44px }
+}
+`
+
 export function ensureMotionStyles(): void {
   if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return
   const el = document.createElement('style')
   el.id = STYLE_ID
-  el.textContent = CSS
+  el.textContent = CSS + TOUCH
   document.head.appendChild(el)
 }
 

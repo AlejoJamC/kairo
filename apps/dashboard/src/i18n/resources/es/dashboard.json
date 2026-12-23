@@ -773,7 +773,9 @@
     "assistantCommandGroup": "agrupar",
     "assistantCommandGroupHelp": "Agrupa con un ticket similar",
     "assistantCommandsNoMatch": "Ningún comando coincide con «{{command}}»",
-    "assistantCommandsNoMatchHint": "Pulse ↵ para enviarlo como pregunta."
+    "assistantCommandsNoMatchHint": "Pulse ↵ para enviarlo como pregunta.",
+    "sourceOpenKnowledge": "Abrir en Conocimiento",
+    "sourceOpenTicket": "Abrir ticket"
   },
   "relatedHistory": {
     "title": "Historial relacionado",
@@ -783,7 +785,8 @@
     "ticketNumber": "Ticket #{{number}}",
     "grouped": "Agrupados en este ticket",
     "sameClient": "Del mismo cliente",
-    "similar": "Tickets resueltos parecidos"
+    "similar": "Tickets resueltos parecidos",
+    "split": "Separar"
   },
   "decisionWorkflow": {
     "executionLabel": "Ejecución",
@@ -1198,7 +1201,13 @@
     "cancel": "Cancelar",
     "correctField": "Corregir {{field}}",
     "saveFailed": "no se guardó",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "decision": "Decisión",
+    "toReview": "Por revisar",
+    "confirmedByYou": "Confirmado por usted",
+    "approvedByAi": "Aprobado por la IA",
+    "earned": "autonomía ganada para este tipo",
+    "notEarned": "este tipo aún no ha ganado autonomía"
   },
   "firstEntry": {
     "title": "Su bandeja ya tiene orden.",
@@ -1250,5 +1259,6 @@
     },
     "hide": "Ocultar esta guía"
   },
-  "loadingApp": "Cargando Kairo…"
+  "loadingApp": "Cargando Kairo…",
+  "priorityName": "Prioridad {{level}}"
 }

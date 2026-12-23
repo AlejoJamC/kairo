@@ -104,7 +104,7 @@ function PriorityFilterTabs({ value, onChange, counts, labels }: PriorityFilterT
         ...(['P1', 'P2', 'P3'] as const).map((level) => ({
           value: level,
           label: level,
-          icon: <PriorityGlyph priority={level} size={12} label={false} />,
+          icon: <PriorityGlyph priority={level} size={12} label={false} aria-hidden />,
           count: counts[level],
         })),
       ]}
