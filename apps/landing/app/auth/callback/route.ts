@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { env } from "@/env";
 import { dispatchOnboardingClassification } from "@/lib/inngest";
 import { onboardingDispatchAttempt } from "@/lib/onboarding-state";
+import { CONSENT_COOKIE, consentPath, readConsentCookie } from "@/lib/mailbox-consent";
 import { createBufferedRouteClient } from "@/lib/supabase/server";
 import { DESKTOP_COOKIE, DESKTOP_PARAM, PORT_PARAM, handoffPath, isDesktopDestination, parsePort, readDesktopCookie } from "@/lib/desktop-signin";
 import type { Database } from "@/types/supabase";
@@ -34,6 +35,7 @@ import type { Database } from "@/types/supabase";
 //   exchangeCodeForSession → duplicate check → resolve existing membership
 //   → detect pending invitation → accept OR provision new account
 //   → save gmail_accounts + support_channels (account_id now guaranteed)
+//     (with no refresh token stored: repeat the sign-in asking for consent)
 //   → re-verify session (KAI-206) → dispatch Inngest → routing
 //
 // After the invitation/provision step, membership.account_id is guaranteed
@@ -77,6 +79,9 @@ export async function GET(request: Request) {
   const desktop = isDesktopDestination(requestUrl.searchParams.get(DESKTOP_PARAM)) || remembered.desktop;
   const desktopPort = parsePort(requestUrl.searchParams.get(PORT_PARAM)) ?? remembered.port;
 
+  // Set when this sign-in is the repetition that asked for Google's consent screen.
+  const consent = readConsentCookie(request.headers.get("cookie"));
+
   const code = requestUrl.searchParams.get("code");
   if (!code) {
     return NextResponse.redirect(`${appUrl}/wizard`);
@@ -87,6 +92,8 @@ export async function GET(request: Request) {
   // The desktop sign-in is consumed here: a later sign-in in the browser must not inherit it.
   if (remembered.desktop) cookieJar.push({ name: DESKTOP_COOKIE, value: "", options: { maxAge: 0, path: "/" } });
 
+  if (consent) cookieJar.push({ name: CONSENT_COOKIE, value: "", options: { maxAge: 0, path: "/" } });
+
   const { client: supabase, attach } = createBufferedRouteClient(request);
   const attachCookies = (response: NextResponse, jar: BufferedCookie[]): NextResponse => {
     for (const { name, value, options } of jar) response.cookies.set(name, value, options);
@@ -95,7 +102,7 @@ export async function GET(request: Request) {
 
   const admin = createBaseClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
-    env.SUPABASE_SERVICE_ROLE_KEY,
+    env.SUPABASE_SECRET_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } }
   );
 
@@ -231,7 +238,7 @@ export async function GET(request: Request) {
         ...(session.provider_refresh_token ? { refresh_token_enc: session.provider_refresh_token } : {}),
         expires_at:           new Date(Date.now() + 3600 * 1000).toISOString(),
       }, { onConflict: "account_id,provider,external_account_id" })
-      .select("id")
+      .select("id, refresh_token_enc")
       .single();
 
     if (credError || !credData) {
@@ -242,6 +249,18 @@ export async function GET(request: Request) {
         NextResponse.redirect(`${appUrl}/auth/error?type=credentials_error&description=${encodeURIComponent(credError?.message ?? "unknown")}`),
         cookieJar
       );
+    }
+
+    // Without a refresh token the mailbox stops being readable within the hour. Google sends none
+    // to someone who already granted access, so the consent screen is asked for, only once.
+    // Nothing is dispatched yet: the repeated sign-in does it.
+    if (!credData.refresh_token_enc) {
+      if (!consent) {
+        const origin = existingMembership || acceptedInvitation ? "returning" : "new";
+        cookieJar.push({ name: CONSENT_COOKIE, value: origin, options: { httpOnly: true, sameSite: "lax", maxAge: 600, path: "/" } });
+        return attachCookies(NextResponse.redirect(`${appUrl}${consentPath(desktop, desktopPort)}`), cookieJar);
+      }
+      console.error(`[KAI-202] no refresh token after consent for user=${user.id} — the mailbox will need reconnecting`);
     }
 
     // KAI-173: register the inbox as a support channel.
@@ -332,8 +351,9 @@ export async function GET(request: Request) {
   }
 
   // ── Routing ───────────────────────────────────────────────────────────────
-  // Scenario 1: returning user with pre-existing membership
-  if (existingMembership) {
+  // Scenario 1: returning user with pre-existing membership. A new account that went through
+  // the consent screen already has one, and still belongs to Scenario 4.
+  if (existingMembership && consent !== "new") {
     if (desktop) {
       return attachCookies(NextResponse.redirect(`${appUrl}${handoffPath(true, desktopPort)}`), cookieJar);
     }

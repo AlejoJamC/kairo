@@ -44,7 +44,7 @@ export async function createClientForRequest(request: Request) {
   if (token) {
     return createBaseClient<Database>(
       env.NEXT_PUBLIC_SUPABASE_URL,
-      env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       {
         global: { headers: { Authorization: `Bearer ${token}` } },
         auth: { persistSession: false },
@@ -64,7 +64,7 @@ export async function createClientForRequest(request: Request) {
 export function createAdminClient() {
   return createBaseClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
-    env.SUPABASE_SERVICE_ROLE_KEY,
+    env.SUPABASE_SECRET_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } }
   );
 }
@@ -77,7 +77,7 @@ export function createBufferedRouteClient(request: Request) {
     requestCookies.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
   }
   const pending: Array<{ name: string; value: string; options: Parameters<typeof NextResponse.prototype.cookies.set>[2] }> = [];
-  const client = createServerClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  const client = createServerClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll: () => Array.from(requestCookies, ([name, value]) => ({ name, value })),
       setAll: (items) => {
@@ -102,7 +102,7 @@ export async function createClient() {
 
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll() {

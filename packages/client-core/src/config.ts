@@ -8,7 +8,7 @@ export interface ClientCoreConfig {
   /** Origin of the sign-in and onboarding surface. */
   landingUrl: string;
   supabaseUrl: string;
-  supabaseAnonKey: string;
+  supabasePublishableKey: string;
   platform: PlatformPorts;
 }
 

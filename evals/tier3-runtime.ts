@@ -19,7 +19,7 @@ let originalPreFilter: typeof import('../apps/api/src/lib/email/pre-filter').pre
 export async function createTier3Runtime(selection: Selection, scenario: DeferredScenario,
   overrides: OnboardingOverrides = {}, notify: (step: PipelineStep) => void = () => {}, stopped: () => boolean = () => false) {
   process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-  process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+  process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
   const queued: Row[] = [];
   const storage = onboardingStorage(selection.cases[0]?.lang ?? scenario.classified[0]?.example.lang ?? 'es', {
     afterInsert(table, link, tables) {

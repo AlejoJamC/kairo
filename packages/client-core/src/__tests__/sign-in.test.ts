@@ -36,7 +36,7 @@ function init(ports: PlatformPorts) {
     bffBaseUrl: '',
     landingUrl: 'https://kairo.example',
     supabaseUrl: 'https://acme.supabase.co',
-    supabaseAnonKey: 'anon-key',
+    supabasePublishableKey: 'anon-key',
     platform: ports,
   })
 }

@@ -8,7 +8,7 @@ import { identity, storageFor, type Row } from './storage';
 export async function createRuntime(classifyOverride?: typeof import('../packages/intelligence/src/classification/classify').classifyEmailWithMeta) {
   // Storage is mocked below; importing application modules must not require database credentials.
   process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-  process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+  process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
   let active: ReturnType<typeof storageFor> | undefined;
   const calls: LlmCallRecord[] = [];
   let semantic: ReturnType<typeof semanticStorage>;

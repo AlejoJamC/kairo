@@ -5,11 +5,11 @@ import { localSupabaseTarget } from "../test-support/local-supabase.js";
 
 // The prefix a new account starts with is derived in the database when the account is
 // provisioned. These cases run only against the local stack, on explicit opt-in:
-// RUN_SUPABASE_INTEGRATION=1 with SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY pointing at it.
+// RUN_SUPABASE_INTEGRATION=1 with SUPABASE_URL and SUPABASE_SECRET_KEY pointing at it.
 
 const target = localSupabaseTarget();
 const describeLocal = target ? describe : describe.skip;
-const admin = target ? createClient(target.url, target.serviceRoleKey, { auth: { persistSession: false } }) : (null as never);
+const admin = target ? createClient(target.url, target.secretKey, { auth: { persistSession: false } }) : (null as never);
 
 async function derive(name: string | null): Promise<string> {
   const { data, error } = await admin.rpc("derive_ticket_prefix", { p_name: name });

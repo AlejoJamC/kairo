@@ -21,6 +21,6 @@ export function sampleCorpus<T>(corpus: readonly T[], size: number, seed: string
 export async function onboardingScanSize() {
   // Application configuration is shared; evaluation persistence never uses these credentials.
   process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-  process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+  process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
   return (await import('../packages/env')).env.FAST_PATH_SCAN_SIZE;
 }

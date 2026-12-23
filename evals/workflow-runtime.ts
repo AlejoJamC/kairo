@@ -18,7 +18,7 @@ export interface WorkflowOverrides {
 /** Production intelligence and source checks; storage, embedding retrieval and SQL effects are explicit fixtures. */
 export async function createWorkflowRuntime(notify: (step: WorkflowStep) => void = () => {}, overrides: WorkflowOverrides = {}) {
   process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-  process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+  process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
   let active: ReturnType<typeof workflowStorage> | undefined;
   let semantic: ReturnType<typeof semanticStorage>;
   let example: Scenario;

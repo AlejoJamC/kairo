@@ -7,7 +7,7 @@ initClientCore({
   bffBaseUrl: "",
   landingUrl: "",
   supabaseUrl: "http://localhost:54321",
-  supabaseAnonKey: "test-anon-key",
+  supabasePublishableKey: "test-publishable-key",
   platform: createWebPlatform(),
 });
 

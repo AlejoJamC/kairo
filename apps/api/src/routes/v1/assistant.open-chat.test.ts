@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 
 mock.module('../../lib/auth.js', () => ({ resolveUserAndAccount: async (header: string) => header ? { userId: 'acme-agent', accountId: 'acme-account' } : null }));
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
-process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-service-role-key';
+process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-secret-key';
 const { assistant } = await import('./assistant');
 
 const TICKET_FLAG = 'FEATURE_FLAG_ENABLE_TICKET_ASSISTANT';

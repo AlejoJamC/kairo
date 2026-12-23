@@ -6,7 +6,7 @@ type RouteParams = { params: Promise<{ token: string }> };
 // ---------------------------------------------------------------------------
 // GET /bff/invitations/[token]
 // Public — looks up an invitation by token using get_invitation_by_token()
-// (SECURITY DEFINER function, safe to call with anon key).
+// (SECURITY DEFINER function, safe to call with the publishable key).
 // ---------------------------------------------------------------------------
 export async function GET(_req: Request, { params }: RouteParams) {
   const { token } = await params;
