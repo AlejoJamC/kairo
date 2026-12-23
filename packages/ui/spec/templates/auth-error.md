@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Access error page. Source: web v0.5.3, AuthError.
+Access error page.
 
 ## Variants
 
-- Access shell (auth-card) with status-panel, error variant: access denied, link expired, domain not allowed, unknown; each with its title, description, code ("Código {code} · ref [ID]") and main action, plus "Volver al inicio" and "Contactar soporte".
+- Access shell (auth-card) with status-panel, error variant: access denied, link expired, domain not allowed, unknown; each with its title, description, code ("[code] · ref [ID]") and main action, plus the links to go back home and to contact support.
 
 ## States
 

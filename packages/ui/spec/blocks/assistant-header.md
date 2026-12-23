@@ -7,10 +7,11 @@ Bar of the Assistant tab, between tabs and the conversation: says which context 
 ## Variants
 
 - Bar: 44px, padding 0 10px 0 12px, 4px gap, `border.default` bottom border; it does not scroll with the conversation.
-  - Context (`.qbtn`, 7px gap, padding 0 8px, shrinks): "Context" in `text.primary` · summary in mono 11px `text.tertiary` with ellipsis ("KAI-1247 · 4 sources": the ticket and how many sources are on) · 11px chevron in `text.tertiary` that rotates 180° when open. Opens and closes context-sources.
+  - Context (`.qbtn`, 7px gap, padding 0 8px, shrinks): "Context" in `text.primary` · summary in mono 11px `text.tertiary` with ellipsis ("[ID] · 4 sources": the ticket and how many sources are on) · 11px chevron in `text.tertiary` that rotates 180° when open. Opens and closes context-sources.
   - Flexible space.
   - Previous conversations (`.ibtn`, 15px history icon).
   - New conversation (`.ibtn`, 15px plus icon).
+- Icon, history (Previous conversations): `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>`
 
 ## States
 

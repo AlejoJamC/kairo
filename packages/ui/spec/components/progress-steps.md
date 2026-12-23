@@ -7,9 +7,9 @@ Shows the steps of a process in progress: the session handoff of the public web 
 ## Variants
 
 - Wait (public web, AuthHandoff): on full-page `accent.default` (see auth-card, handoff): 220px mascot · title `.a-h1` + subtitle `.a-sub` in white, in an `aria-live="polite"` region · `<ol class="card acard">`: white card, no border or shadow, radius 24px, padding 12×20, rows min 52px at 15px, no dividers.
-- Wait step state: done = `color.ok` check and "listo" in sans 13px `text.secondary`; active = 14px round skeleton dot (`.shim.round`); pending = 6px dot in `border.strong` with the text in `text.secondary`. Steps: "Verificando su sesión", "Preparando su espacio de trabajo", "Abriendo Triage" (or "Abriendo la app de escritorio").
-- Wait, finished: title "Todo listo" (or "Kairo se abrió en su escritorio"), the white button `.pbtn.lg.white` (text `color.on-field`, min width 220px; "Ir a Triage" or "Abrir Kairo") and the fallback below in a white `.a-note` with an underlined link ("¿No avanza? Continúe en el navegador").
-- Reasoning (app assistant): compact trigger in mono 11.5px (indicator, label, chevron) and an indented list of steps with a 5px dot, 12px label and mono detail. Dots in `accent.default` while thinking and `color.ok` once writing starts. Open while running, closed when done.
+- Wait step state: done = `color.ok` check and "done" in sans 13px `text.secondary`; active = 14px round skeleton dot (`.shim.round`); pending = 6px dot in `border.strong` with the text in `text.secondary`. Steps: verifying the session, preparing the workspace, opening Triage (or opening the desktop app).
+- Wait, finished: a title that says it is ready (or that Kairo opened on the desktop), the white button `.pbtn.lg.white` (text `color.on-field`, min width 220px; go to Triage, or open Kairo) and the fallback below in a white `.a-note` with an underlined link to continue in the browser.
+- Reasoning (app assistant): compact trigger in mono 11.5px (indicator, label and an 11px chevron that rotates 90° when open) and a list of steps indented 5px, with a `border.default` line on the left, 12px padding and a 7px gap: 5px dot, 12px label in `text.secondary` and mono 10.5px detail in `text.tertiary` with ellipsis. Labels: "Thinking…", "Writing…", "Reasoned · N steps" with a `color.ok` check. The state belongs to the whole process, not to each step. Dots in `accent.default` while thinking and `color.ok` once writing starts. Open while running, closed when done; the agent can open it again.
 
 ## States
 

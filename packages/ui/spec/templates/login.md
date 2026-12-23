@@ -2,22 +2,22 @@
 
 ## Purpose
 
-Sign-in page of the public web. Source: web v0.5.3, Login.
+Sign-in page of the public web.
 
 ## Variants
 
 - Access shell (auth-card): accent panel on the left with the white logo, the mascot and the sentence; right column with ES / EN, content and footer.
-- Title "Inicie sesión en Kairo" and subtitle; access card with "Continuar con Google" and "Continuar con SSO" (48px, on `surface.sidebar`), "o con su email", email and password fields (48px) with "¿La olvidó?", error callout `.bad.lg`, "Iniciar sesión" (48px primary, full width).
-- Under the card: "¿Aún no tiene cuenta? Empiece gratis".
+- Title and subtitle; access card with continue with Google and continue with SSO (48px, on `surface.sidebar`), "or with your email", email and password fields (48px) with the forgotten password link, error callout `.bad.lg`, sign in (48px primary, full width).
+- Under the card: the link to create an account.
 
 ## States
 
 - **default**: As described in Variants.
 - **hover**: Not applicable.
 - **active**: Field focus; ↵ submits.
-- **disabled**: Not applicable.
-- **loading**: "Iniciar sesión" disabled at .6 with `aria-busy`; fields read-only. No spinner.
-- **error**: Callout `.bad.lg` with `role="alert"`: "El email o la contraseña no coinciden. Revíselos e inténtelo de nuevo."
+- **disabled**: Sign in, while the email or the password is missing.
+- **loading**: Sign in disabled at .6 with `aria-busy`; fields read-only. No spinner.
+- **error**: Callout `.bad.lg` with `role="alert"`: the email or the password does not match; it asks to check them and try again.
 
 ## Accessibility
 

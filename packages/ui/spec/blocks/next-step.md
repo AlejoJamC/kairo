@@ -8,10 +8,10 @@ The action Kairo recommends for the ticket, with its source.
 
 - Card (`.nstep`) on `field.blue`, `radius.dialog`, padding 14px 16px 16px, 12px gap, text in `text.onAccent`. The only filled color surface inside the panels: blue appears only when there is a recommendation to follow.
   - "Next step" 12px/500 · on the right the confidence in mono, as data: it does not decide what is recommended or whether anything happens.
-  - What to do, 15px/600 ("Confirm the refund to Marta according to the policy"), and where it comes from, 12px ("Based on KB-014 and case KAI-892").
-  - 32px actions: white primary (`.pbtn.white`, "Draft reply") and, when it applies, `.gbtn.clear` ("Group with KAI-…").
+  - What to do, 15px/600 ("Confirm the refund to the customer according to the policy"), and where it comes from, 12px ("Based on KB-014 and case [ID]").
+  - 32px actions: white primary (`.pbtn.white`, "Draft reply") and, when it applies, `.gbtn.clear` ("Group with [ID]").
 - Assistant tab: below ticket-brief when the ticket opens; once there is conversation it does not appear.
-- By view: Awaiting customer proposes "Draft follow-up"; Escalated, "Draft update"; Resolved, "Create article draft".
+- By view: Awaiting reply proposes "Draft follow-up"; Escalated, "Draft update"; Resolved, "Create article draft".
 - Wide (`.nstep.wide`), in Knowledge: 56px kairo-character · "Kairo prepared 3 drafts this week" · "Review the first".
 - Neutral (`.nstep.off`, on `surface.sunken`): when there is no recommendation.
 

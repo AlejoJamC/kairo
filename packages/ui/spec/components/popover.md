@@ -6,7 +6,7 @@ Floating surface for menus and small anchored dialogs; the base of every menu of
 
 ## Variants
 
-- Popover (`.pop`): `surface.panel`, `border.default`, radius card, `shadow.pop`, absolutely positioned. It closes when the palette opens. Padding 6px; rows are menu items (see menu); sections with a `label` header and `border.default` dividers; the destructive action last, in `color.bad-ink`, after a divider.
+- Popover (`.pop`): `surface.panel`, `border.default`, radius card, `shadow.pop`, absolutely positioned. It closes when the palette opens. Layer `z.menu`. Padding 6px; rows are menu items (see menu); sections with a `label` header and `border.default` dividers; the destructive action last, in `color.bad-ink`, after a divider.
 - Uses, each defined in its own spec:
   - Status menu, 236px: status-chip.
   - Priority menu, 252px: ticket-heading.

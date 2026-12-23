@@ -9,14 +9,14 @@ Shows the ticket type or the ticket category. Two dimensions, two scales: type a
 - Neutral chip (`.chip`, `size.chip`, `surface.panel`, `border.default`, 24px) with a 7px dot in the color of the value and the lowercase name in 12px `text.secondary`. `scale` is "ticketType" or "category".
   | Scale | Value | Name | Color |
   |---|---|---|---|
-  | Type | `support` | soporte | `ticketType.support` |
-  | Type | `prospect` | prospecto | `ticketType.prospect` |
-  | Type | `internal` | interno | `ticketType.internal` |
-  | Type | `other` | otro | `ticketType.other` |
+  | Type | `support` | support | `ticketType.support` |
+  | Type | `prospect` | prospect | `ticketType.prospect` |
+  | Type | `internal` | internal | `ticketType.internal` |
+  | Type | `other` | other | `ticketType.other` |
   | Type | `spam` | spam | `ticketType.spam` |
-  | Category | `technical` | técnica | `category.technical` |
-  | Category | `billing` | facturación | `category.billing` |
-  | Category | `account` | cuenta | `category.account` |
+  | Category | `technical` | technical | `category.technical` |
+  | Category | `billing` | billing | `category.billing` |
+  | Category | `account` | account | `category.account` |
   | Category | `general` | general | `category.general` |
   | Category | `not_applicable` | n/a | `category.not_applicable` |
 - Names come from the panel (`ticketTypes`, `ticketCategories`); colors from `packages/tokens`. A value without a color uses `color.p3`. There is no "lead": that value is `prospect`.
@@ -29,7 +29,7 @@ Shows the ticket type or the ticket category. Two dimensions, two scales: type a
 - **default**: As described in Variants.
 - **hover**: Selectable chips only: `border.strong` and `text.primary`.
 - **active**: Chosen: chip `.on`.
-- **disabled**: On read-only tickets the chips are static: opacity 0.6 for selectable chips and no hover.
+- **disabled**: Not applicable: on read-only tickets the chips are static.
 - **loading**: While there is no classification, ticket-heading shows `.shim` instead of the chips.
 - **error**: Not applicable: without a classification no chip is shown.
 
@@ -45,6 +45,6 @@ Type: support, prospect, spam, internal, other. Category: technical, billing, ac
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web wizard. Below `layout.breakpoint` the chips wrap.
+- **web**: Triage app in the browser and the public web wizard. Below 720px the chips wrap to several lines.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

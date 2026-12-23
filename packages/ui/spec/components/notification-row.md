@@ -30,6 +30,6 @@ SLA breaches and mentions from teammates.
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below 720px it is a sheet opened from "More" in mobile-bar. Widths are those of the dashboard, not of the window.
+- **web**: Triage app in the browser. Below 720px it is a sheet opened from "More" in mobile-bar, with rows of at least 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

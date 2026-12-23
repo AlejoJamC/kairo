@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Card for one role that uses Kairo, with its facts in pairs. Source: web v0.5.4, "Para quién" section.
+Card for one role that uses Kairo, with its facts in pairs.
 
 ## Variants
 
 - Structure (`article.card.persona`): padding 32px, 18px gap, no shadow.
-- d3 title (24px): the role said in one sentence, "Quien compra: la dueña o el dueño de la cuenta.". No small label above.
-- `dl` in a grid of 9em + the rest, gap 12×16px, 15px: `dt` 600 in `text.secondary`, `dd` without margin. Three pairs: Qué hace · Cuánto tiempo · Qué necesita.
+- d3 title (24px): the role said in one sentence (who buys: the account owner). No small label above.
+- `dl` in a grid of 9em + the rest, gap 12×16px, 15px: `dt` 600 in `text.secondary`, `dd` without margin. Three pairs: what they do · how much time · what they need.
 - Light: `surface.sidebar` background, no border, no shadow.
 - Inverted (`.persona.inv`): background and border `text.primary`, text `surface.page`; `dt` inherits the color at 70%.
 - They come in pairs, in a two-column `.rg` grid with a 16px gap: light on the left, inverted on the right.

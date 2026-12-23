@@ -9,8 +9,8 @@ Head of the ticket content: subject, editable classification and SLA.
 - Placed at the start of the reading column (`layout.reading`, padding 22px 28px), before evidence-panel, with a 12px gap between its three lines.
 - Subject: `<h2 class="ttitle">` in `typography.ticket-title` (24/1.2/600, −0.02em), `text-wrap: balance`.
 - Classification (flex with wrap, 6px gap):
-  - Priority chip: `button.chip` in `text.primary` with a 12px priority-glyph, mono 11.5px/500 label ("P1") and an 11px chevron in `text.tertiary`. Opens the priority menu: 252px popover with one item per priority: glyph · label · what it means · its deadline: P1 "answer now" 1 h · P2 "today" 4 h · P3 "can wait" 24 h (the deadlines of Settings › SLA by priority); `.on` on the current one.
-  - Type and category: two category-chip items, first the type ("soporte") and then the category ("facturación"). They are two different dimensions; a ticket has one value of each.
+  - Priority chip: `button.chip` in `text.primary` with a 12px priority-glyph, mono 11.5px/500 label ("P1") and an 11px chevron in `text.tertiary`. Opens the priority menu: 252px popover with one item per priority: glyph · label · what it means · its deadline: P1 "reply now" 1 h · P2 "today" 4 h · P3 "can wait" 24 h (the deadlines of Settings › SLA by priority); `.on` on the current one.
+  - Type and category: two category-chip items, first the type ("support") and then the category ("billing"). They are two different dimensions; a ticket has one value of each.
   - "Wrong classification?": ghost button `.qbtn.xs` in `text.tertiary` with a 12px flag. Opens reclassify-popover.
 - SLA (when the SLA is known): sla-indicator, full variant.
 - Editable: as above.

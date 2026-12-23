@@ -25,10 +25,10 @@ Shows the customer's sentiment.
 
 ## Domain value
 
-TicketTone aggressive, frustrated, neutral and positive, from the `sentiment` scale.
+TicketTone aggressive, frustrated, neutral and positive, from the `sentiment` scale. In evidence-panel and reclassify-popover the tone is chosen with words.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px it is the same.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

@@ -11,7 +11,7 @@ Native menu bar of the desktop app: which menus exist, what each contains, its s
   - Kairo: About Kairo — Settings… ⌘, — Sign out · Quit Kairo ⌘Q.
   - Edit: the system items: Undo, Redo — Cut, Copy, Paste, Select all.
   - View: Sidebar ⌃⌘S (checkbox, checked when expanded) · Ticket list ⌘⇧F (checkbox, checked when shown) · Superpowers ⌘⇧J (checkbox, checked when shown) · Superpowers tab › (single-choice submenu: Client ⌘1 · Assistant ⌘2 · Notes ⌘3 · Escalate ⌘4 · Similar ⌘5 · Articles ⌘6) — Switch theme ⌘⇧L · Language › (single-choice submenu: Español · English).
-  - Go: Search or run a command… ⌘K — Triage · Awaiting customer · Resolved · Escalated · AI Classification · Knowledge — Clients · Settings (single choice, the current view checked) — Next ticket J · Previous ticket K.
+  - Go: Search or run a command… ⌘K — Triage · Awaiting reply · Resolved · Escalated · AI classification · Knowledge — Clients · Settings (single choice, the current view checked) — Next ticket J · Previous ticket K.
   - Ticket: Acknowledge A · Resolve R · Escalate E · Internal note N — Send ⌘↵ · Send and resolve ⌘⇧↵ — Priority › (P1 · P2 · P3) · Status › (the statuses of status-chip) · Wrong classification?… · Group with [ID] — Ask the Kairo assistant ⌘J.
   - Window: the system items: Minimize, Zoom — Bring all to front.
   - Help: All commands ⌘/ (opens command-palette in the Commands scope).
@@ -27,7 +27,7 @@ Native menu bar of the desktop app: which menus exist, what each contains, its s
 - **default**: As described in Variants.
 - **hover**: Drawn by the system.
 - **active**: The current view checked in Go; Sidebar, Ticket list and Superpowers checked when shown; the current tab in View › Superpowers tab; the current language in View › Language; current priority and status checked in their submenus.
-- **disabled**: Outside queue views, View › Ticket list is disabled. With no ticket open, the Ticket menu is disabled, except Ask the Kairo assistant (⌘J), which opens Assistant with no ticket. With an empty composer, Send and Send and resolve are disabled. On a ticket in a final status, every Ticket item is disabled except Ask the Kairo assistant. In Awaiting customer, Acknowledge and Resolve are disabled, as in composer.
+- **disabled**: Outside queue views, View › Ticket list is disabled. With no ticket open, the Ticket menu is disabled, except Ask the Kairo assistant (⌘J), which opens Assistant with no ticket. With an empty composer, Send and Send and resolve are disabled. On a ticket in a final status, every Ticket item is disabled except Ask the Kairo assistant. In Awaiting reply, Acknowledge and Resolve are disabled, as in composer.
 - **loading**: Not applicable: the menu reflects the app state when it opens.
 - **error**: Not applicable: if an action fails, the app says so with a toast.
 

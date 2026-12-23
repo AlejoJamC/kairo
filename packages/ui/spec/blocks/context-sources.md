@@ -10,8 +10,8 @@ What Kairo reads to answer on this ticket, with one switch per source. Unfolds b
   - Help line 12/1.45 in `text.tertiary`: "What Kairo reads to answer on this ticket."
   - List in a `surface.panel` box with `border.default` and `radius.input`. Each row (`.srcr`, padding 9px 12px, 10px gap, `border.default` divider): name 12.5px/500 in `text.primary` with the detail in mono 10.5px `text.tertiary` and ellipsis below · switch.
 - Sources, in this order:
-  - Ticket thread: "KAI-… · N messages". On.
-  - Client: "[Client] · plan or "sin plan" · N tickets". On.
+  - Ticket thread: "[ID] · N messages". On.
+  - Client: "[Client] · plan or no plan · N tickets". On.
   - Knowledge: "N published". On.
   - Similar tickets: "N resolved". On.
   - Internal notes: "TEAM ONLY · N notes". Off. The row sits on `notes.background` with the name in `notes.text`.

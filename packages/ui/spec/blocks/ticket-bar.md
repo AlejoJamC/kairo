@@ -16,8 +16,8 @@ Top bar of the ticket: where the agent is, the position in the queue and the tic
   7. Previous / next: two icon buttons with chevrons.
   8. Superpowers, only when the panel is hidden or in a drawer: secondary button with the 18px kairo-character and "Superpowers", ⌘⇧J.
 - Ticket list hidden (⌘⇧F): the view name becomes a button with the list icon and a chevron that shows the list again. J, K and the arrows keep working.
-- Read only (final status): in place of status-chip, a static chip with a lock and "Read only"; no menu.
-- Pending proposal (AI Classification): the bar sits under ai-proposal, otherwise identical.
+- Read only (final status): in place of status-chip, a static chip with an 11px lock and "Read only"; no menu.
+- Pending proposal (AI classification): the bar sits under ai-proposal, otherwise identical.
 
 ## States
 
@@ -25,7 +25,7 @@ Top bar of the ticket: where the agent is, the position in the queue and the tic
 - **hover**: "N NOTES" strengthens its ring to `notes.label`; the rest as in their components.
 - **active**: With the status menu open, the chip stays in hover.
 - **disabled**: Previous on the first row and Next on the last one at .6.
-- **loading**: The chip shows the chosen value at once; a toast confirms "[ID] → Received".
+- **loading**: The chip shows the chosen value at once; a toast confirms "[ID] → Acknowledged".
 - **error**: The chip returns to the previous value and a toast explains it.
 
 ## Accessibility

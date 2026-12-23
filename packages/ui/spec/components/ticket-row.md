@@ -8,9 +8,9 @@ One ticket in a queue list. The full variant is the queue row of the app; the co
 
 - Base: a column of two to three lines, 5px gap, padding 10px 12px 10px 10px, radius row. Line 1 has no indent; the following lines are indented 22px, aligned with the subject.
 - Full (app, a button):
-  - Line 1: priority glyph, mono ID, subject 13px/500 with ellipsis, escalated arrow, mono age.
-  - Line 2: sentiment face, sender, "@" in a 16px `accent.default` circle when there is a mention for you, note count tag, compact SLA, message count, confidence ring.
-  - Line 3 (optional): "Last reply 2d ago" with the link "Follow up →" in Awaiting customer; or the dashed "+1 similar · KAI-…" button when it has grouped tickets, which opens related-drawer.
+  - Line 1: 14px priority-glyph, mono 11.5px ID in `text.tertiary`, subject 13px/500 with ellipsis, escalated arrow in `color.mood`, mono 11px age.
+  - Line 2: sentiment-face, 12px sender in `text.secondary`, "@" in a 16px `accent.default` circle when there is a mention for you, note count tag, compact SLA, message count, confidence ring.
+  - Line 3 (optional): "Last reply 2d ago" with the link "Follow up →" in Awaiting reply; or the dashed "+1 similar · [ID]" button when it has grouped tickets, which opens related-drawer.
   - The order of signals is fixed.
   - Open decisions: WQ-B, show the ID; WQ-C, how many signals; WQ-F, when Follow up appears.
 - Compact (public web, a list item inside a list with a 2px gap):
@@ -40,10 +40,10 @@ One ticket in a queue list. The full variant is the queue row of the app; the co
 
 ## Domain value
 
-Full: combines priority, sentiment, SLA, confidence, notes and mentions for one ticket. Compact: priority, subject, age, category and confidence (as data); for example P1 "Duplicate charge on invoice", 2m, facturación, 0.94.
+Full: combines priority, sentiment, SLA, confidence, notes and mentions for one ticket. Compact: priority, subject, age, category and confidence (as data); for example P1 "Duplicate charge on invoice", 2m, billing, 0.94.
 
 ## Platforms
 
-- **web**: Full: Triage app in the browser; below 720px it has no ID, a 15px subject and 14px padding. Compact: public web, onboarding wizard.
+- **web**: Full: Triage app in the browser; below 720px it has no ID, a 15px subject and 14px padding. Compact: public web, onboarding wizard; below 980px, rows inside product-frame hide with their side panel and rows inside the card stay, in one column.
 - **desktop**: Full: Triage desktop app, same component. Compact: not part of the desktop app design.
-- **mobile**: Mobile companion app: full-width list item, min height 64px (touch target at least 44px), padding 12×16, `border.default` divider. Line 1: priority glyph and subject 14px/500 with ellipsis; line 2: sentiment face, sender, compact SLA and confidence ring. Tapping opens the ticket; pressed state `surface.hover`. Public web below 980px: rows inside product-frame are hidden with their aside; rows inside the card stay, in one column.
+- **mobile**: Not designed.

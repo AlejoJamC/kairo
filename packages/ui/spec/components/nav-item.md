@@ -26,7 +26,7 @@ Navigation entry of the sidebar and of the Settings sub-navigation.
 
 ## Domain value
 
-Sidebar order: Triage, Awaiting customer, Resolved, Escalated, AI Classification, Knowledge, then Clients and Settings. Settings order: Workspace, Team, Integrations, Triage Engine, SLA by priority, Billing, Security, API & Webhooks. Knowledge is managed in its view, not in Settings. Triage Engine, Billing and API & Webhooks show the pending marker of empty-state.
+Sidebar order: Triage, Awaiting reply, Resolved, Escalated, AI classification, Knowledge, then Clients and Settings. Settings order: Workspace, Team, Integrations, Triage Engine, SLA by priority, Security, Billing, API & Webhooks. Knowledge is managed in its view, not in Settings. Triage Engine, Billing and API & Webhooks show the pending marker of empty-state.
 
 ## Platforms
 

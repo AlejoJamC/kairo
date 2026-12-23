@@ -6,12 +6,12 @@ Escalate tab of Superpowers: whether it makes sense to escalate, why, and the fo
 
 ## Variants
 
-- Conclusion in one sentence (`.esbox`): with two signals or more, on `notes.background`, "It should be escalated" · "P1, frustrated customer and overdue SLA."; without signals, on `surface.sunken`, "No signs of urgency" · "You can escalate it anyway if you need help."; escalated, on `accent.soft`, "Escalated 12 min ago".
+- Conclusion in one sentence (`.esbox`): with two signals or more, on `notes.background`, "Worth escalating" · "P1, frustrated client and SLA overdue."; without signals, on `surface.sunken`, "No urgent signals" · "You can still escalate it if you need help."; escalated, on `accent.soft`, "Escalated 12 min ago".
 - Signals (`.sigs.flat`, no box): Priority · SLA · Sentiment · Confidence (as data), each with a color dot, its name and a mono value. Dots: `priority.*`; `sla.overdueBar`, `sla.atRisk`, `sla.escalation`, `sla.onTime`; `sentiment.frustrated`; the confidence-ring band. No value: `border.strong`.
-- Form: "Escalate to" ([who receives escalations — pendiente de referencia]) · "Reason" (optional, "What does the next person need to know?") · "Use the Kairo summary", which fills the reason · full-width primary button "Escalate [ID]".
-- How the person is alerted: [turnos y canales de aviso — pendiente de referencia].
+- Form: "Escalate to" ([who receives escalations — pending reference]) · "Reason" (optional, "What does the next person need to know?") · "Use Kairo’s summary", which fills the reason · full-width primary button "Escalate [ID]".
+- How the person is alerted: [shifts and alert channels — pending reference].
 - Already escalated: conclusion, signals and escalation-status in place of the form.
-- Read only (final status): "Ticket resolved" · "These were the signals when it was closed." · no form.
+- Read only (final status): "Ticket resolved" · "These were the signals when it closed." · no form.
 
 ## States
 
@@ -20,7 +20,7 @@ Escalate tab of Superpowers: whether it makes sense to escalate, why, and the fo
 - **active**: E from anywhere in the ticket opens this tab with focus on "Escalate to".
 - **disabled**: If nobody can receive it, the button is at .6 and the panel says who to write to.
 - **loading**: The button at .6 with `aria-busy`, keeping its size.
-- **error**: Bad callout above the button: "It could not be escalated. The reason is still here."
+- **error**: Bad callout above the button: "It could not be escalated. Your reason is still here."
 
 ## Accessibility
 

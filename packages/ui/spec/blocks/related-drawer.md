@@ -6,9 +6,9 @@ Related history of a ticket, in a drawer inside the queue. The open ticket stays
 
 ## Variants
 
-- Opens from "+1 similar" in ticket-row (`.qdraw`): `surface.scrim` over the queue and a drawer at its bottom, 66% of the height, max 440px, `radius.block` on top, `shadow.pop`.
+- Opens from "+1 similar" in ticket-row (`.qdraw`): `surface.scrim` over the queue and a drawer at its bottom, 66% of the height, max 440px, `radius.block` on top, `shadow.pop`, layer `z.drawer`.
 - Header: "Related history" 15px/600 · ticket ID · close.
-- Up to three groups of source-list rows: Grouped in this ticket, each with "Separate" · From the same client, with where it is ("resolved") · Similar resolved tickets, with the similarity in mono.
+- Up to three groups of source-list rows: Grouped in this ticket, each with "Split" · From the same client, with where it is ("resolved") · Similar resolved tickets, with the similarity in mono.
 - Not a popover: three groups do not fit in 356px without cutting the subjects.
 - Open decision WQ-D: drawer here or the Similar tab.
 
@@ -16,8 +16,8 @@ Related history of a ticket, in a drawer inside the queue. The open ticket stays
 
 - **default**: As described in Variants.
 - **hover**: Row on `accent.soft`.
-- **active**: After separating, the ticket returns to its place in the queue.
-- **disabled**: In Resolved there is no "Separate": read only.
+- **active**: After splitting it, the ticket returns to its place in the queue.
+- **disabled**: In Resolved there is no "Split": read only.
 - **loading**: Rows with `.shim` bars, per group. Empty groups say so ("Nothing else from this client.") and the drawer still opens.
 - **error**: Per group: "The history could not be loaded." with Retry.
 

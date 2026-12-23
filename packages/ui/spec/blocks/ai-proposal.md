@@ -6,9 +6,9 @@ Proposal of the AI for one ticket, to confirm or reject. Every answer is a revie
 
 ## Variants
 
-- Strip above ticket-bar, only in AI Classification › To review (`.aip`, `accent.soft`, padding 14px 20px, 10px gap, no border):
-  1. 13px spark · "Propuesta de la IA" 600. No model name: the interface never names models.
-  2. 26px key–value chips (chip): Type · Category · Priority · Urgency · Tone, key in `text.tertiary`, value in `text.primary` 500, with the panel names (`prospecto`, `técnica`, `alta`, `frustrado`…); and the Confidence chip with a 14px confidence-ring and the mono value, as data. A missing field shows —.
+- Strip above ticket-bar, only in AI classification › To review (`.aip`, `accent.soft`, padding 14px 20px, 10px gap, no border):
+  1. 13px spark · "AI proposal" 600. No model name: the interface never names models.
+  2. 26px key–value chips (chip): Type · Category · Priority · Urgency · Tone, key in `text.tertiary`, value in `text.primary` 500, with the panel names (prospect, technical, high, frustrated…); and the Confidence chip with a 14px confidence-ring and the mono value, as data. A missing field shows —.
   3. Classification explanation: one or two sentences in 12.5/1.5 `text.secondary`, in the language of the email.
   4. Actions: Confirm (primary, check) and Reject (secondary), which opens reclassify-popover to say what was right. Reject has no key: R is Resolve.
 - Confidence is the one the AI declares. It is stored and shown as data with two decimals (0.73), the same in the row, the trace and the proposal. It decides nothing: it neither approves nor sends to review; what decides is the measured precision against people's reviews.
@@ -21,12 +21,12 @@ Proposal of the AI for one ticket, to confirm or reject. Every answer is a revie
 - **hover**: Button hovers.
 - **active**: On Confirm or Reject the strip disappears, the ticket leaves To review, the queue selects the next one and a toast says "[ID] · proposal confirmed" or "… rejected".
 - **disabled**: While the answer is saved, both buttons are disabled.
-- **loading**: While the proposal is computed, the chips are replaced by three 26px pill skeletons (`.shim`) and both buttons are disabled at .6. After Confirm, the button stays disabled with `aria-busy` until the change is saved; no spinner.
-- **error**: Proposal failed: a bad callout (`role="alert"`) replaces the chips with Retry (secondary); Confirm is hidden and Reject stays. If saving fails, the strip stays and says "No se pudo guardar. Intente de nuevo." in `color.bad-ink`, above the buttons.
+- **loading**: While the proposal is computed, the values that are missing are `.shim` pills and both buttons are at .6. While the answer is saved, Confirm or Reject is disabled (opacity .6) with `aria-busy="true"`, keeping its size; no spinner. Without a proposal the strip is not shown.
+- **error**: The strip stays and says "It could not be saved. Try again." in `color.bad-ink`, above the buttons.
 
 ## Accessibility
 
-- The strip is a `region` named "Propuesta de la IA"; chips are text, the ring is decorative and its value is written.
+- The strip is a `region` named "AI proposal"; chips are text and the ring carries its accessible name ("Confidence 0.29").
 - Confirm and Reject name the action; when it finishes, focus moves to the next row of the queue.
 
 ## Domain value

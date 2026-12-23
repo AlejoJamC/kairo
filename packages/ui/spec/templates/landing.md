@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Public landing page. Source: web v0.5.4 (`Landing-Definitiva`); organic pattern from web v0.5.2.
+Public landing page.
 
 ## Variants
 
 - Top nav (top-nav).
-- Hero (see section): text column with d1 in two lines, lead, highlighted sentence and the two pill buttons ("Solicitar una demostración" with an arrow, "Ver cómo funciona"); blue stage panel with the character with limbs and two floating cards of real app pieces.
-- Sections built from the blocks of section: steps (`ol.steps-a`), problem list (`ul.dots`), feature list (`ul.flist`), product frames on lilac panels with floating note and draft cards, "Para quién" with two persona-card items (buyer and operator), benefits on the violet band, "Conozca Kairo" on the orange band, implementation tiles, result line with the mascot, mascot note.
+- Hero (see section): text column with d1 in two lines, lead, highlighted sentence and the two pill buttons (request a demo, with an arrow, and see how it works); blue stage panel with the character with limbs and two floating cards of real app pieces.
+- Sections built from the blocks of section: steps (`ol.steps-a`), problem list (`ul.dots`), feature list (`ul.flist`), product frames on lilac panels with floating note and draft cards, who it is for with two persona-card items (buyer and operator), benefits on the violet band, the introduction to Kairo on the orange band, implementation tiles, result line with the mascot, mascot note.
 - Closing band (blue) with d1 and white `.hl`, lead and the `.ctab` closing button; large mascot on the right.
 - Footer (footer).
 - Product claims follow the product: Kairo orders the channels through which customers write to a company, learns its business and helps its team answer well. Today the channel is email and WhatsApp is in development. The AI proposes and a person decides; it never sends email or resolves tickets on its own.

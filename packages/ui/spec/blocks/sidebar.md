@@ -9,7 +9,7 @@ First column of the dashboard shell: where the agent is and how much each view h
 - Rail (`.rail`) on `field.blue`, text and icons in `text.onAccent`. Top to bottom:
   1. Header (`.rail-h`): 24px kairo-mark in a 38px white circle · "Kairo" (expanded only) · bell · expand or collapse.
   2. Search (`.srch`): magnifier only when collapsed; expanded, a pill with a white border at 50%, "Search" and ⌘K. Opens command-palette.
-  3. Work views: Triage · Awaiting customer · Resolved · Escalated · AI Classification · Knowledge.
+  3. Work views: Triage · Awaiting reply · Resolved · Escalated · AI classification · Knowledge.
   4. Divider (`.rail-div`, white at 40%).
   5. Management: Clients · Settings.
   6. Foot: language (ES / EN) and account (avatar with its presence dot; opens account-menu).
@@ -18,6 +18,12 @@ First column of the dashboard shell: where the agent is and how much each view h
 - Expanded (`.rail.wide`, `layout.sidebar`, 232px): 36px rows with the name and the count on the right. ⌃⌘S switches between both and the choice is remembered.
 - macOS (`.rail.desk`): a 44px window row at the top for the system controls (see window-chrome). Collapsed it is 80px wide, so the controls stay inside the blue.
 - Bell: unread total (`.bell-count`) in `field.yellow` with `color.on-field` text; red is kept for overdue SLAs. With an unread mention, also an "@" in a white circle (`.bell-at`). Opens the 380px activity popover (notification-row) to the right of the bar. The same total goes to dock-badge.
+- Open decision SB-A: which mode the bar opens in (today, collapsed and remembered).
+- Open decision SB-B: blue or gray (today, `field.blue`).
+- Open decision SB-C: how a mention is shown (today, an @ next to the total).
+- Open decision SB-D: color of the unread total (today, yellow).
+- Open decision SB-E: where Knowledge goes (today, with the work views).
+- Open decision SB-F: whether Resolved carries a count (today, no).
 - Language: the ES / EN button opens a 180px popover with Español and English. A click never switches the language without showing the options.
 
 ## States

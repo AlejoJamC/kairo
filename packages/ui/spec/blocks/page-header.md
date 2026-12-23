@@ -10,8 +10,8 @@ Header and frame of the app page views (Clients, Knowledge and every Settings se
 - Frame `.page.narrow` (Settings): max width `layout.settings`, padding 36px 44px 56px, 20px gap. In Settings it sits to the right of the sub-navigation: nav-item `.snav` entries in a `layout.settings-nav` column on `surface.panel` with a `border.default` right border, padding 24px 12px and the `label` header "SETTINGS".
 - Header (`.pghead`): `<h1>` in `typography.page-title`.
   - With count: `.cnt` 13px on the same line, baseline aligned ("Clients 6").
-  - With description: below, in `text.tertiary` with line height 1.5, 6px gap ("Conecte los canales por donde le escriben sus clientes.").
-  - With action: on the right, a single primary button of `size.control-lg` ("Invite", "Add article").
+  - With description: below, in `text.tertiary` with line height 1.5, 6px gap (for example, what the Integrations section is for).
+  - With action: on the right, a single action of `size.control-lg`: primary in Team ("Invite"), secondary in Knowledge ("New article").
 - Toolbar (under the header, optional; flex with wrap, 8px gap): segmented for tabs with count, filter-pill for options that add up · search (`.search`: `size.control-lg` pill, `border.default`, `surface.panel`, up to 300px, aligned right; 14px magnifier in `text.tertiary` + borderless 12.5px input; on focus the border and halo of field) · flexible space · secondary buttons of `size.control-lg` ("Export") and the primary action when it is not in the header.
 - Form footer (`.formfoot`): `border.default` top border, 14px top padding, right aligned: Discard (secondary, `size.control-lg`, padding 0 14px) and Save changes (primary, `size.control-lg`, padding 0 16px).
 - Per view: Clients: title + count with toolbar. Knowledge: title + count + description + action with toolbar. Settings › Workspace and Security: title only. Settings › Integrations, Triage Engine and SLA by priority: title + description. Settings › Team: title + description + action.

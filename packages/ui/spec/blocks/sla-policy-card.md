@@ -22,7 +22,7 @@ SLA policy of one priority in Settings › SLA by priority.
 - **default**: Saved values; the scale reflects the fields.
 - **hover**: Only the fields (see field).
 - **active**: While typing, the scale and the legend update at once. Hours show as "h" when the value is a multiple of 60 and with one decimal otherwise ("1.5 h").
-- **disabled**: People who cannot change SLAs ([who can — pendiente de referencia]) see the fields read-only (`surface.hover`, `text.secondary`).
+- **disabled**: People who cannot change SLAs ([who can — pending reference]) see the fields read-only (`surface.hover`, `text.secondary`).
 - **loading**: Fields show `.shim` and the bar stays empty.
 - **error**: If the order is not minimum < alert < escalation < maximum, the header shows "The order must be minimum < alert < escalation < maximum" in 12px `color.bad-ink`, out-of-order fields take a `color.bad-line` border and Save changes is disabled.
 

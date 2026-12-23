@@ -881,7 +881,7 @@
     "header": {
       "$type": "dimension",
       "$value": "56px",
-      "$description": "Queue and ticket header."
+      "$description": "Queue header."
     },
     "ticketbar": {
       "$type": "dimension",
@@ -891,7 +891,7 @@
     "nav": {
       "$type": "dimension",
       "$value": "44px",
-      "$description": "Collapsed sidebar destination and window row."
+      "$description": "Collapsed sidebar destination, window row and touch target below 720px."
     },
     "statusbar": {
       "$type": "dimension",
@@ -901,7 +901,7 @@
     "web-md": {
       "$type": "dimension",
       "$value": "40px",
-      "$description": "Web md button and web field."
+      "$description": "Web md button (navigation) and the billing period and legal document selectors."
     },
     "web-lg": {
       "$type": "dimension",
@@ -943,7 +943,7 @@
     "sticky": {
       "$type": "number",
       "$value": 10,
-      "$description": "Composer and bottom bar."
+      "$description": "Composer, bottom bar and resize handle."
     },
     "drawer": {
       "$type": "number",
@@ -985,7 +985,7 @@
     "queue": {
       "$type": "dimension",
       "$value": "356px",
-      "$description": "Queue column."
+      "$description": "Queue column from the wide breakpoint, and as a drawer below the app breakpoint."
     },
     "queue-narrow": {
       "$type": "dimension",
@@ -995,7 +995,7 @@
     "context": {
       "$type": "dimension",
       "$value": "344px",
-      "$description": "Context panel."
+      "$description": "Initial width of Superpowers, resized between context-min and context-max."
     },
     "editor": {
       "$type": "dimension",
@@ -1040,7 +1040,7 @@
     "breakpoint": {
       "$type": "dimension",
       "$value": "980px",
-      "$description": "App panes stack below this width; also the web tablet breakpoint."
+      "$description": "Below this dashboard width the queue is a drawer too; also the web tablet breakpoint."
     },
     "breakpoint-wide": {
       "$type": "dimension",

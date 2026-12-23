@@ -14,7 +14,7 @@
     "sidebar": {
       "$type": "color",
       "$value": "{color.side}",
-      "$description": "App sidebar and status bar; alternate public web sections."
+      "$description": "Gray floor of the dashboard, under its panes and the status bar; Settings cards; alternate public web sections."
     },
     "sunken": {
       "$type": "color",
@@ -473,7 +473,7 @@
     "blue": {
       "$type": "color",
       "$value": "{color.field-blue}",
-      "$description": "Public web blue color field: cover panel and closing band. Carries the pattern."
+      "$description": "App: sidebar, next step, inbox clear and first entry, plain. Public web: cover panel and closing band, with the pattern."
     },
     "violet": {
       "$type": "color",

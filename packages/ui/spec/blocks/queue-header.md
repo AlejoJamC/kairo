@@ -11,18 +11,21 @@ Header of the queue pane: which view it is, how much it holds and its filters.
 - Filters (`.qbar`): segmented. Without filters, `.qbar.plain` (10px).
 - Per view:
   - Triage: count "shown/open" ("9/9"); action "Classify" with the spark; filters All · P1 · P2 · P3.
-  - Awaiting customer: total; "Tickets the team already answered and the customer has not replied to yet."
-  - Resolved: total; "Closed tickets, in read-only mode."
+  - Awaiting reply: total; "Tickets your team answered and the client has not replied to yet."
+  - Resolved: total; "Closed tickets, read only."
   - Escalated: total; "Tickets that were escalated and need priority attention."
-  - AI Classification: no count; "Confirming or rejecting each proposal teaches Kairo when it can stop asking."; filters To review · Approved by the AI.
+  - AI classification: no count; "Confirming or rejecting each proposal teaches Kairo when it can stop asking."; filters To review · Approved by AI.
 - Below the filters there can be one queue-notice at a time.
+- Open decision WQ-E: Approved by AI as a filter of this view or as a view of its own.
+- Open decision WQ-G: fixed queue width or adjustable.
 - Empty text per view (empty-state, list variant):
   - Triage: "Inbox clear." / "Nothing left in this view." The ticket pane shows moment.
-  - Awaiting customer: "Nobody owes you an answer" / "When the team answers a ticket, it waits here for the customer."
+  - Awaiting reply: "Nobody owes you a reply" / "Once your team answers a ticket, it waits here for the client."
   - Resolved: "No resolved tickets yet" / "The ones you close stay here, read only."
   - Escalated: "Nothing escalated" / "Escalate from a ticket with the E key."
   - To review: "Nothing to review" / "Every AI proposal already has an answer."
-  - Approved by the AI: "Kairo does not approve anything on its own yet" / "They will appear here when a ticket type earns autonomy."
+  - Approved by AI: "Kairo does not approve anything on its own yet" / "They appear here once a ticket type earns autonomy."
+- Icon, ticket list (Hide ticket list; ticket-bar uses it to show the list again): `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>`
 
 ## States
 

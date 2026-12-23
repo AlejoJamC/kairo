@@ -7,9 +7,9 @@ Knowledge of the workspace: what Kairo proposes to keep from support (business f
 ## Variants
 
 - Shell: sidebar (Knowledge entry `.on`) · page view · status-bar.
-- List view (`.page`): knowledge-list, with its page-header (count, description, secondary "Nuevo artículo"), the wide next-step when there are drafts, the tabs Borradores / Publicados with search, and the table (knowledge, class, source, validation, updated).
-- Editor: article-editor in a 440px panel next to the list, opened from a row (review a draft: Discard · Save · Publish) or from "Nuevo artículo" (secondary path).
-- Empty: knowledge-list empty variants ("No hay borradores", without a primary button; "Nada publicado todavía").
+- List view (`.page`): knowledge-list, with its page-header (count, description, secondary "New article"), the wide next-step when there are drafts, the tabs Drafts / Published with search, and the table (knowledge, class, source, validation, updated).
+- Editor: article-editor in a 440px panel next to the list, opened from a row (review a draft: Discard · Save · Publish) or from "New article" (secondary path).
+- Empty: knowledge-list empty variants ("No drafts", without a primary button; "Nothing published yet").
 
 ## States
 

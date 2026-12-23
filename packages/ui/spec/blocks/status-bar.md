@@ -6,11 +6,11 @@ Fixed bar at the foot of the app: the shortcuts of the current view and the conn
 
 ## Variants
 
-- Bar (`.statusbar`): `size.statusbar`, padding 0 16px, 11.5px in `text.tertiary`, single line, directly on the gray floor of the dashboard: no background of its own and no border. Left to right:
+- Bar (`.statusbar`): `size.statusbar`, padding 0 16px, 16px gap (5px inside each shortcut), 11.5px in `text.tertiary`, single line, directly on the gray floor of the dashboard: no background of its own and no border. Left to right:
   - View group: J K navigate in every queue view; A acknowledge · R resolve · E escalate · N internal note · ⌘1–6 Superpowers only with an editable ticket open.
-  - Separator: 1×14px in `border.strong`, only when the view group is shown.
+  - Separator: 1×14px in `border.strong`, 12px on each side, only when the view group is shown.
   - Fixed group: ⌘K commands · ⌘/ all commands (opens command-palette in the Commands scope).
-  - Flexible space.
+  - Flexible space, at least 16px.
   - State (`.sb-state`): the connected inbox in mono with a fixed 6px `color.ok` dot ("support@acme.com").
 - Page views (Clients, Knowledge, Settings): only the fixed group and the state.
 - When space is short, whole shortcuts of the view group drop out, last to first. The fixed group and the state are never cut.
@@ -26,7 +26,7 @@ Fixed bar at the foot of the app: the shortcuts of the current view and the conn
 
 ## Accessibility
 
-- `<footer>` with `aria-label`. Shortcuts are informative text with `<kbd>`; the separator and the dot are `aria-hidden`; the state is text.
+- `<footer>` with `aria-label`. Shortcuts are informative text with `<kbd>`; the separator and the dot are `aria-hidden`; the state is text. `text.tertiary` on `surface.sidebar` is 4.86:1.
 
 ## Domain value
 

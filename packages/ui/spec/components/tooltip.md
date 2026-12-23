@@ -23,6 +23,7 @@ Short floating label that names a control with no visible label and shows its sh
 
 - `role="tooltip"`; the trigger references it with `aria-describedby` and keeps its own `aria-label` and, when there is one, `aria-keyshortcuts`.
 - esc hides it without moving focus.
+- `text.inverse` on `surface.inverse` meets 4.5:1.
 - Never holds interactive content or information that is not available elsewhere.
 
 ## Domain value
@@ -31,6 +32,6 @@ Keeps the collapsed sidebar and the icon controls usable: views stay identifiabl
 
 ## Platforms
 
-- **web**: Triage app in the browser. ⌘ is Ctrl on Windows and Linux.
+- **web**: Triage app in the browser. ⌘ is Ctrl on Windows and Linux. Below 720px it is not shown: without a pointer, `aria-label` gives the name.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not shown; there is no hover on touch screens.

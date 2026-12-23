@@ -7,7 +7,7 @@ Data table of a page.
 ## Variants
 
 - A real `<table>` (`.dtab`), with no card around. Header in 12px/500 `text.tertiary` with a `border.default` bottom line, the only line of the table; rows with padding 10px 12px and `radius.row` at both ends.
-- Clients columns: Client (32px avatar, name 500, mono email and "draft" when it applies) · Plan ("Sin plan" when none) · Contract SLA level · Tickets · Out of SLA (`color.bad-ink` above 0) · Last contact. No value: —.
+- Clients columns: Client (32px avatar, name 500, mono email and "draft" when it applies) · Plan ("No plan" when none; the plan names are not decided) · Contract SLA level · Tickets · Out of SLA (`color.bad-ink` above 0) · Last contact. No value: —.
 - Above: segmented (All · Out of SLA · Drafts) and a 300px pill search on the right.
 - Choosing a row opens the record next to it, in a `layout.context` panel with client-panel: "See their tickets" and "Edit".
 

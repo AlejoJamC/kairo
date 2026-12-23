@@ -16,13 +16,13 @@ Shows a keyboard shortcut.
 - **default**: As described in Variants.
 - **hover**: Not applicable.
 - **active**: Not applicable.
-- **disabled**: Not applicable.
+- **disabled**: Inside a disabled control it drops to .6 with it.
 - **loading**: Not applicable.
 - **error**: Not applicable.
 
 ## Accessibility
 
-- Decorative when the action is also reachable by button; the shortcut is repeated in the button `title`.
+- Decorative (`aria-hidden="true"`): the real shortcut goes in `aria-keyshortcuts` of the control.
 
 ## Domain value
 
@@ -31,5 +31,5 @@ The official list is in command-palette (Commands scope): J/K navigate, A acknow
 ## Platforms
 
 - **web**: Triage app in the browser and the public web.
-- **desktop**: Triage desktop app, same component.
+- **desktop**: Triage desktop app, same component. ⌘ is Ctrl on Windows and Linux.
 - **mobile**: Public web: designed, below 720px. App: below 720px in the browser it is not shown; the shortcuts keep working with a keyboard.

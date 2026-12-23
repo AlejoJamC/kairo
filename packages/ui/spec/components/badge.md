@@ -35,6 +35,6 @@ Internal is amber (notes scale), AI is accent, escalation is mood. Nothing amber
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web.
+- **web**: Triage app in the browser and the public web. Below 720px it is the same.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Mobile companion app: same badge family and tokens. The count badge grows to 18px with mono 11px; team, AI, draft and escalated badges appear only inside rows and are never tap targets.
+- **mobile**: `.badge`, `.esc` and `.tag.draft` keep the same shape. The rest: Not designed.

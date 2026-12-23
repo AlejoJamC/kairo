@@ -9,11 +9,11 @@ Pill control that switches between mutually exclusive modes in place, and filter
 - Segmented (`.segc` + `.seg`): pill `surface.hover` track with 2px padding; 26px segments (`size.seg`), padding 0 11px, 12px/500. The same shape in the app and on the web; the active one only changes its background (`surface.panel`) and text, with no shadow or ring.
 - Note mode (`.seg.note.on`): `notes.background`, `notes.label`.
 - Large (`.segc.lg`): 34px segments (`size.seg-lg`).
-- Web pill (`.segc.fseg`): pill track and segments; 13px for ES / EN. `.segc.fseg.lg` (40px pill segments, 15px, padding 0×18) for the legal tabs and the billing period on Pricing. In `.fseg` the active segment has no shadow: only its background (`surface.panel`) and text (`text.primary`) change. Source: web v0.5.3.
-- With count, to filter a list without leaving the view: optional glyph → label → `.cnt` count of 10.5px. It replaces the view tabs `.vt`.
+- Web pill (`.segc.fseg`): pill track and segments; 13px for ES / EN. `.segc.fseg.lg` (40px pill segments, 15px, padding 0×18) for the legal tabs and the billing period on Pricing. In `.fseg` the active segment has no shadow: only its background (`surface.panel`) and text (`text.primary`) change.
+- With count, to filter a list without leaving the view: optional glyph → label → `.cnt` count of 10.5px.
 - Priority filters, inside queue-header: All · P1 · P2 · P3. All has no glyph; P1, P2 and P3 carry their 12px priority-glyph before the label. The count is the number of open tickets with that priority; All shows the total open. By keyboard: P and then 0 (All), 1, 2 or 3; each filter carries `aria-keyshortcuts` ("P 1").
 - Where it is used:
-  - Triage app: Reply / Internal note in composer; Light / Dark in account-menu; All / Mentions in the activity list; priority filters and To review / Approved by the AI in queue-header; the tabs of Clients and Knowledge; the tone of draft-card; scope All ⌘K / Commands ⌘/ in command-palette (`role="tablist"`, with the key inside each segment).
+  - Triage app: Reply / Internal note in composer; Light / Dark in account-menu; All / @Mentions in the activity list; priority filters and To review / Approved by AI in queue-header; the tabs of Clients and Knowledge; the tone of draft-card; scope All ⌘K / Commands ⌘/ in command-palette (`role="tablist"`, with the key inside each segment).
   - Public web: ES / EN in the footer and the access header; Privacy / Terms on the legal pages and Annual / Monthly on Pricing (`.segc.fseg.lg`); Priority / Recent in the sample queue inside product-frame on the landing page.
 - Not used in the onboarding wizard: the wizard asks nothing that is chosen between modes. Step 1 is a single action, Connect Gmail, and what can be adjusted goes in permission-list, collapsed, below that action.
 

@@ -32,6 +32,6 @@ The Acme Support agent sees three unread items on the Kairo icon without switchi
 
 ## Platforms
 
-- **web**: Not applicable: the browser uses the bell.
+- **web**: Not applicable: the browser uses the bell and, when the system allows it, the number in the tab title ("(3) Kairo").
 - **desktop**: macOS, Windows and Linux, as described in Variants.
 - **mobile**: Not designed.

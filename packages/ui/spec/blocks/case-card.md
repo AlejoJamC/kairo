@@ -10,10 +10,12 @@ A resolved case or an article, in the Similar and Articles tabs, to read it and 
 - Case (Similar): similarity with confidence-ring · how it was closed · "See resolution" and "Use in reply". Resolved cases only; the open ones about the same issue go in client-panel.
 - Article (Articles): "published" in `color.ok-ink` · tags · "Read" and "Use in reply".
 - Draft article: "draft" in `notes.label`, only with "Read". It has no "Use in reply": Kairo answers only with what is published.
-- Case detail (replaces the list): "All cases" · ID and similarity · who resolved it and in how long · "How it was resolved" in steps · "Reply that was sent" · "Use in reply".
+- Case detail (replaces the list): "All cases" · ID and similarity · who resolved it and in how long · "How it was solved" in steps · "Reply that was sent" · "Use in reply".
 - Article detail: "All articles" · title and tags · content with the key fragment on `accent.soft` · "Use in reply" (when published) · "Open in Knowledge".
 - Not source-list: that links to a source; here the content is read and used.
-- Open decisions: SP-E, open and resolved together or apart; SP-I, show drafts.
+- Open decision SP-E: open and resolved cases together or apart.
+- Open decision SP-I: show drafts in Articles.
+- Icon, back (All cases, All articles): `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`
 
 ## States
 
@@ -21,7 +23,7 @@ A resolved case or an article, in the Similar and Articles tabs, to read it and 
 - **hover**: Only the buttons, not the card.
 - **active**: "Use in reply" fills composer, moves focus there and reads "Added" in `color.ok-ink` for 2s.
 - **disabled**: On a resolved ticket there is no "Use in reply".
-- **loading**: Three `.shim` bars. Empty: "This is the first case of its kind" / "When you resolve it, Kairo will remember it for the next one."; "No article covers this topic" / "If the answer will repeat, save it in Knowledge."
+- **loading**: Three `.shim` bars. Empty: "This is the first case of its kind" / "Once you solve it, Kairo will remember it for the next one."; "No article covers this topic" / "If this answer will come up again, save it to Knowledge."
 - **error**: "Similar cases could not be searched" / "Knowledge could not be read", with Retry.
 
 ## Accessibility

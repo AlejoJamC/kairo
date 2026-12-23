@@ -9,7 +9,7 @@ Explains an empty view and the next step.
 - List empty: text only, 14px/600 title and 12.5/1.5 explanation in `text.tertiary` (max 250px). No icon and no character. The text of each view is in queue-header.
 - No selection (ticket pane): 64px kairo-character · "Select a ticket to see its details" 15px/500 · J K "to move through the queue".
 - Superpowers tab without a ticket: "No ticket open" and one line per tab: Client "Open one to see who writes." · Notes "Open one to see what your team knows." · Escalate "Open one to escalate it." · Similar "Open one to look for similar cases." · Articles "Open one to see the related articles." Assistant has its own empty state (assistant-turn).
-- Pending: dashed `border.strong` container, `radius.card`, padding 56px 24px, centered bracketed text in `text.tertiary` ("[Billing — pending reference]"). Only for sections without a design or without a product decision: Settings › Triage Engine ("[Configuración de Triage — pendiente de referencia]"), Billing and API & Webhooks.
+- Pending: dashed `border.strong` container, `radius.card`, padding 56px 24px, centered bracketed text in `text.tertiary` ("[Billing — pending reference]"). Only for sections without a design or without a product decision: Settings › Triage Engine ("[Triage settings — pending reference]"), Billing and API & Webhooks.
 - The character goes only in full-panel empty states: never in lists, tables or errors, and never with bad news. An inbox clear or the first entry are not an empty state: they are a moment.
 
 ## States

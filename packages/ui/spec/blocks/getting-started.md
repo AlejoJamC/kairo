@@ -7,7 +7,7 @@
 ## Variants
 
 - Panel (`.gs`): "Getting started" 20px/600 and progress ("2/5").
-- Five tasks (`.todo`) with a 22px circle: Connect [email], "Done. Kairo reads, it does not send." · Let Kairo order the inbox, "9 tickets, 2 urgent." · Answer the first ticket, "With a draft you review." · Confirm 3 AI proposals, "This is how Kairo learns when it can stop asking." · Invite your team, "Notes, mentions and escalations."
+- Five tasks (`.todo`) with a 22px circle: Connect [email], "Done. Kairo reads, it does not send." · Let Kairo sort the inbox, "9 tickets, 2 urgent." · Answer the first ticket, "With a draft you review." · Confirm 3 AI proposals, "That is how Kairo learns when it can stop asking." · Invite your team, "Notes, mentions and escalations."
 - "Four keys are enough": J K · A · ⌘J · ⌘K.
 - "Hide this guide" removes it for good. With the five done it goes away by itself.
 - Not progress-steps, which moves on its own, nor stepper, which forces an order: here the person decides.

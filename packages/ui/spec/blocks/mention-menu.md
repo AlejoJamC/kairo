@@ -10,7 +10,7 @@ Mentions inside an internal note: the menu that opens when typing @ in the compo
   - Header (`.mmenu-head`, `surface.sunken`, `border.default` bottom border): `label` header 9.5px "MENTION" · the query in mono 10.5px `accent.ink` ("@ad") · flexible space · "2 of 3" in mono 10px `text.tertiary`.
   - List (padding 4px, max height 240px with scroll): 40px menu items with a 9px gap: 24px avatar · name 12.5px/500 in `text.primary` · role in 11.5px `text.tertiary` below, with "away" when they are. The first match carries `.hl`.
   - Footer (`.mmenu-foot`, `surface.sunken`, `border.default` top border): kbd ↵ "insert" · kbd esc "close".
-- No matches: the list shows "Nobody on the team matches" centered in 12.5px `text.tertiary`, padding 18px 12px; the footer stays.
+- No matches: the list shows "No teammates match" centered in 12.5px `text.tertiary`, padding 18px 12px; the footer stays.
 - Mention chip (`.mention`, 22px, `radius.pill`): `mentions.chipBackground` over `surface.panel` with `mentions.chipBorder` inset, text 11.5px/500 in `mentions.chipText`; 16px avatar · "@Name" · 16px × button. Chips sit in the note row of the composer, followed by "will be notified".
 - In the note text the mention stays as "@Name" and is drawn with the mention mark of rich-text once posted.
 
