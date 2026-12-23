@@ -112,7 +112,7 @@ async function tier3Command(args: string[], deps: Tier3Deps, policy?: ReturnType
   let auxiliary: { shadow: boolean; canary: boolean; model: string | null };
   try {
     process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-    process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+    process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
     routing = policy ?? tier3Routing();
     routes = routing.routes;
     const { getFlag } = await import('../packages/feature-flags/src/index');

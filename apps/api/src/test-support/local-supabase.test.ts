@@ -35,8 +35,3 @@ describe('existing local Supabase connections', () => {
     }
   });
 });
-
-it('still reads the older name of the secret key', () => {
-  expect(localSupabaseTarget({ RUN_SUPABASE_INTEGRATION: '1', SUPABASE_URL: 'http://127.0.0.1:54321', SUPABASE_SERVICE_ROLE_KEY: 'synthetic' }))
-    .toEqual({ url: 'http://127.0.0.1:54321', secretKey: 'synthetic' });
-});

@@ -111,7 +111,7 @@ async function tier2Command(args: string[], deps: Tier2Deps, policy?: ReturnType
   let auxiliary: { shadow: boolean; canary: boolean; model: string | null };
   try {
     process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-    process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+    process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
     config = (await import('../packages/env')).env;
     routing = policy ?? tier2Routing();
     routes = routing.routes;

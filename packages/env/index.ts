@@ -107,11 +107,8 @@ export const env = createEnv({
         VITE_SUPABASE_URL: z.string().url().optional(),
         VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
     },
-    // The older names are still read where an environment has not been renamed.
     runtimeEnv: {
         ...process.env,
-        SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY,
-        VITE_SUPABASE_PUBLISHABLE_KEY: process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY,
         ...(localSupabase ? { SUPABASE_URL: localSupabase.url, SUPABASE_SECRET_KEY: localSupabase.secretKey } : {}),
     },
     skipValidation: !!process.env.SKIP_ENV_VALIDATION,

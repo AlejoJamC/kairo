@@ -148,8 +148,8 @@ export function localSupabaseConfig(env: Record<string, string | undefined>): {
 } | null {
   if (env.NODE_ENV === "production" || env.VERCEL || env.FEATURE_FLAG_LOCAL_SUPABASE !== "true") return null;
   const url = env.LOCAL_SUPABASE_URL;
-  const publishableKey = env.LOCAL_SUPABASE_PUBLISHABLE_KEY || env.LOCAL_SUPABASE_ANON_KEY;
-  const secretKey = env.LOCAL_SUPABASE_SECRET_KEY || env.LOCAL_SUPABASE_SERVICE_ROLE_KEY;
+  const publishableKey = env.LOCAL_SUPABASE_PUBLISHABLE_KEY;
+  const secretKey = env.LOCAL_SUPABASE_SECRET_KEY;
   if (!url || !publishableKey || !secretKey) throw new Error("Local Supabase configuration is incomplete");
   let endpoint: URL;
   try { endpoint = new URL(url); } catch { throw new Error("Invalid local Supabase URL"); }

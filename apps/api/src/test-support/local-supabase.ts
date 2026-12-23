@@ -7,7 +7,7 @@ export interface LocalSupabaseTarget { url: string; secretKey: string }
 export function localSupabaseTarget(env: Record<string, string | undefined> = process.env): LocalSupabaseTarget | null {
   if (env['RUN_SUPABASE_INTEGRATION'] !== '1') return null;
   const url = env['SUPABASE_URL'];
-  const secretKey = env['SUPABASE_SECRET_KEY'] || env['SUPABASE_SERVICE_ROLE_KEY'];
+  const secretKey = env['SUPABASE_SECRET_KEY'];
   if (!url || !secretKey) return null;
   let endpoint: URL;
   try { endpoint = new URL(url); } catch { throw new Error('Invalid local Supabase URL'); }

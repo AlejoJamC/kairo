@@ -44,10 +44,7 @@ export const env = createEnv({
   runtimeEnv: {
     ...testFallbackEnv,
     ...import.meta.env,
-    // The older name is still read where an environment has not been renamed.
     VITE_SUPABASE_PUBLISHABLE_KEY:
-      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-      import.meta.env.VITE_SUPABASE_ANON_KEY ||
-      testFallbackEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || testFallbackEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
   },
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, mock } from "bun:test";
 
 // gmail-poll-cron.ts imports the real lib/supabase.js, which validates
-// SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY via @kairo/env at import time.
+// SUPABASE_URL/SUPABASE_SECRET_KEY via @kairo/env at import time.
 // `bun test` runs with NODE_ENV=test and does NOT load .env.local, so the
 // real client would throw on import — mock it out, same as ticket-events.test.ts.
 mock.module("../../lib/supabase.js", () => ({

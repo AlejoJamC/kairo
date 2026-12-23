@@ -5,7 +5,7 @@ import type { TicketAssistantDeps } from './ticket-assistant';
 
 // A real local model answers; only storage and retrieval are synthetic.
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
-process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-service-role-key';
+process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-secret-key';
 const enabled = process.env['RUN_OLLAMA_ASSISTANT_TESTS'] === '1';
 
 const identity = { accountId: 'acme-account', userId: 'acme-agent' };

@@ -9,7 +9,7 @@ mock.module('../../lib/supabase.js', () => {
   return { supabase: { from: () => query } };
 });
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
-process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-service-role-key';
+process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-secret-key';
 const { kbArticles } = await import('./kb-articles');
 
 const put = (body: unknown) => kbArticles.request('/acme-article', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer synthetic' }, body: JSON.stringify(body) });

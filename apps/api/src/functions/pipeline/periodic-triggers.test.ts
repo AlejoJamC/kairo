@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, mock } from "bun:test";
 
 // These modules validate the environment at import time, which `bun test` does not load.
 process.env.SUPABASE_URL ??= "http://127.0.0.1:54321";
-process.env.SUPABASE_SERVICE_ROLE_KEY ??= "acme-test-key";
+process.env.SUPABASE_SECRET_KEY ??= "acme-test-key";
 
 mock.module("../../lib/supabase.js", () => ({ supabase: {} }));
 mock.module("../../lib/decision-workflow.js", () => ({ processDecisionWork: () => {}, recordWorkflowFailure: () => {} }));

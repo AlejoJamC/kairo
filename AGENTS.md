@@ -180,7 +180,7 @@ See `supabase/SKILL.md` for the full enforced workflow.
 ### ⛔ Every database function is closed unless a caller is proven safe
 
 PostgREST exposes every function in `public` at `/rest/v1/rpc/<name>`, and
-the anon key is public: it ships in every client bundle. A function that
+the publishable key is public: it ships in every client bundle. A function that
 `anon` or `authenticated` can execute is callable by anyone on the internet.
 
 - `REVOKE ... FROM PUBLIC` alone does **not** close a function in Supabase.
