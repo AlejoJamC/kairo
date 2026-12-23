@@ -6,6 +6,7 @@
 import { useEffect } from "react";
 import type { CommandId } from "@/lib/commands";
 import { CONTEXT_TAB_ORDER } from "@/lib/context-tab-order";
+import { KEYBOARD_COMMANDS_ENABLED } from "@/lib/panel-flags";
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -56,6 +57,7 @@ const CHORD_MS = 1500;
 
 export function useAppShortcuts(run: (id: CommandId) => void) {
   useEffect(() => {
+    if (!KEYBOARD_COMMANDS_ENABLED) return;
     let chordStart = 0;
     function onKeyDown(event: KeyboardEvent) {
       const combination = combinationOf(event);

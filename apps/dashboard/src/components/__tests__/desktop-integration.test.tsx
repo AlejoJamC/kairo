@@ -5,6 +5,7 @@ import { renderWithProviders } from "@/test/render-with-providers";
 import { DesktopIntegration } from "@/components/desktop-integration";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { useAppCommands } from "@/lib/app-commands";
+import { offeredHandlers, withoutShortcuts } from "@/lib/desktop-menu";
 import { APP_WINDOW_HEIGHT, APP_WINDOW_MIN_HEIGHT, appWindowMinWidth, appWindowWidth } from "@/lib/desktop-window";
 
 const host = {
@@ -20,7 +21,14 @@ const host = {
 let menuListener: ((id: string) => void) | null = null;
 let feedListener: ((rows: unknown[]) => void) | null = null;
 
-vi.mock("@/lib/panel-flags", () => ({ WORK_QUEUE_ENABLED: true, SUPERPOWERS_ENABLED: true }));
+vi.mock("@/lib/panel-flags", () => ({
+  MAINTENANCE_MODE_ENABLED: false,
+  KEYBOARD_COMMANDS_ENABLED: true,
+  SIDEBAR_ENABLED: true,
+  TICKET_DETAIL_ENABLED: true,
+  WORK_QUEUE_ENABLED: true,
+  SUPERPOWERS_ENABLED: true,
+}));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -147,5 +155,36 @@ describe("DesktopIntegration", () => {
     act(() => useAppCommands.getState().setPresence("away"));
     act(() => feedListener?.([mention("a"), mention("b"), mention("c")]));
     expect(host.notify).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("menu without commands", () => {
+  const menu = [
+    {
+      id: "go",
+      label: "Go",
+      items: [
+        { kind: "item" as const, id: "copy", label: "Copy", shortcut: "⌘C", accelerator: "CmdOrCtrl+C" },
+        { kind: "item" as const, id: "send", label: "Send", shortcut: "⌘↵", accelerator: "CmdOrCtrl+Enter" },
+      ],
+    },
+  ];
+
+  it("keeps only the handlers whose command is offered", () => {
+    const handlers = { settings: vi.fn(), "priority-p1": vi.fn(), "internal-note": vi.fn(), "sign-out": vi.fn() };
+    const asked: string[] = [];
+    const left = offeredHandlers(handlers, (id) => {
+      asked.push(id);
+      return id === "sign-out";
+    });
+    expect(Object.keys(left)).toEqual(["sign-out"]);
+    expect(asked).toEqual(["go-settings", "priority", "note", "sign-out"]);
+  });
+
+  it("takes the combinations off the app items and leaves the system ones", () => {
+    const [group] = withoutShortcuts(menu);
+    expect(group?.items[0]).toMatchObject({ accelerator: "CmdOrCtrl+C" });
+    expect(group?.items[1]).not.toHaveProperty("accelerator", "CmdOrCtrl+Enter");
+    expect(JSON.stringify(group?.items[1])).not.toContain("Enter");
   });
 });

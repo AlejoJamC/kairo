@@ -1,5 +1,5 @@
 import { tokens } from "@kairo/tokens";
-import { SIDEBAR_ENABLED } from "@/lib/panel-flags";
+import { KEYBOARD_COMMANDS_ENABLED, MAINTENANCE_MODE_ENABLED, SIDEBAR_ENABLED, TRIAGE_PANELS_OFF } from "@/lib/panel-flags";
 import { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { Navigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -10,8 +10,9 @@ import { SIDEBAR_COUNTS_POLL_INTERVAL_SECONDS } from "@/lib/poll-intervals";
 import { AppStatusBar } from "@/components/app-status-bar";
 import { DesktopIntegration } from "@/components/desktop-integration";
 import { DesktopSignIn } from "@/components/desktop-sign-in";
-import { Sidebar } from "@/components/sidebar";
-import { AppMobileBar } from "@/components/app-mobile-bar";
+import { ReducedSidebar, Sidebar } from "@/components/sidebar";
+import { AppMobileBar, ReducedMobileBar } from "@/components/app-mobile-bar";
+import { MaintenanceView } from "@/components/maintenance-view";
 import { PaletteLayer } from "@/components/palette-layer";
 import { Inbox } from "@/components/inbox";
 import { OnboardingWalkthrough } from "@/components/onboarding-walkthrough";
@@ -32,7 +33,7 @@ import { useBreakpoints } from "@/hooks/use-breakpoints";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { useAppCommands } from "@/lib/app-commands";
 import { pathForView } from "@/routes";
-import { AppShell, Box, Pane, PriorityNameProvider, Spinner, Text, WindowChromeProvider } from "@kairo/ui";
+import { AppShell, Box, KeyboardCommandsContext, Pane, PriorityNameProvider, Spinner, Text, WindowChromeProvider } from "@kairo/ui";
 import { TabTitleCount } from "@/components/tab-title-count";
 
 const COMING_SOON_VIEWS: AppView[] = ["in-progress"];
@@ -62,7 +63,7 @@ function AppContent() {
     () => getPlatform().storage.getItem("sidebar-collapsed") !== "false"
   );
   const [routedView, setActiveView] = useActiveView();
-  const counts = useSidebarCounts(SIDEBAR_COUNTS_POLL_INTERVAL_SECONDS, Boolean(user) && !loading);
+  const counts = useSidebarCounts(SIDEBAR_COUNTS_POLL_INTERVAL_SECONDS, Boolean(user) && !loading && SIDEBAR_ENABLED);
 
   const theme = useAppCommands((state) => state.theme);
   const articleRequest = useAppCommands((state) => state.articleRequest);
@@ -117,7 +118,13 @@ function AppContent() {
   // The web client is redirected by the auth provider; neither client renders the dashboard without a user.
   if (!user) return isDesktop() ? <DesktopSignIn /> : null;
 
+  const isQueueView = QUEUE_VIEWS.includes(activeView);
+  // The support notice takes the place of the view: under maintenance, and where no panel is left to draw.
+  // Nothing that reads or changes data is mounted behind it.
+  const noticeShown = MAINTENANCE_MODE_ENABLED || (isQueueView && TRIAGE_PANELS_OFF);
+
   const renderView = () => {
+    if (noticeShown) return <MaintenanceView />;
     if (activeView === "triage") return <Inbox />;
     if (activeView === "awaiting") return <AwaitingCustomerView onViewChange={setActiveView} />;
     if (activeView === "resolved") return <ResolvedView onViewChange={setActiveView} />;
@@ -132,9 +139,8 @@ function AppContent() {
     return <Inbox />;
   };
 
-  const isQueueView = QUEUE_VIEWS.includes(activeView);
   // Queues, the client directory and Knowledge lay out their own panes; the other views share one.
-  const ownPanes = isQueueView || activeView === "clients" || activeView === "knowledge";
+  const ownPanes = !noticeShown && (isQueueView || activeView === "clients" || activeView === "knowledge");
   // On the phone the navigation gives way to an open ticket and to Superpowers.
   const covered = phone && ((isQueueView && ticketOpen) || drawer === "context");
 
@@ -144,10 +150,15 @@ function AppContent() {
         sidebar={
           SIDEBAR_ENABLED ? (
             <Sidebar collapsed={sidebarCollapsed} onToggle={handleToggle} activeView={activeView} onViewChange={setActiveView} counts={counts} />
-          ) : undefined
+          ) : (
+            <ReducedSidebar />
+          )
         }
-        statusBar={<AppStatusBar view={activeView} />}
-        mobileBar={SIDEBAR_ENABLED && !covered ? <AppMobileBar activeView={activeView} onViewChange={setActiveView} /> : undefined}
+        statusBar={MAINTENANCE_MODE_ENABLED ? undefined : <AppStatusBar view={activeView} />}
+        // The way out stays on screen on the phone too, over an open ticket included.
+        mobileBar={
+          !SIDEBAR_ENABLED ? <ReducedMobileBar /> : covered ? undefined : <AppMobileBar activeView={activeView} onViewChange={setActiveView} />
+        }
       >
         {ownPanes ? (
           renderView()
@@ -159,9 +170,13 @@ function AppContent() {
           </Pane>
         )}
       </AppShell>
-      <PaletteLayer view={activeView} onViewChange={setActiveView} />
-      <OnboardingWalkthrough />
-      {isDesktop() ? <DesktopIntegration view={activeView} onViewChange={setActiveView} sidebarCollapsed={sidebarCollapsed} /> : <TabTitleCount />}
+      {!MAINTENANCE_MODE_ENABLED && <PaletteLayer view={activeView} onViewChange={setActiveView} />}
+      {!MAINTENANCE_MODE_ENABLED && <OnboardingWalkthrough />}
+      {isDesktop() ? (
+        <DesktopIntegration view={activeView} onViewChange={setActiveView} sidebarCollapsed={sidebarCollapsed} />
+      ) : (
+        !MAINTENANCE_MODE_ENABLED && <TabTitleCount />
+      )}
     </PriorityNameProvider>
   );
 }
@@ -170,7 +185,9 @@ function App() {
   return (
     <AuthProvider>
       <WindowChromeProvider macos={getPlatform().host?.os === "macos"}>
-        <AppContent />
+        <KeyboardCommandsContext.Provider value={KEYBOARD_COMMANDS_ENABLED}>
+          <AppContent />
+        </KeyboardCommandsContext.Provider>
       </WindowChromeProvider>
     </AuthProvider>
   );

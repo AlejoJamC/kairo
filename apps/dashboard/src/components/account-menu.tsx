@@ -1,17 +1,37 @@
-// Account menu — the profile box at the bottom of the sidebar, its popover and
-// the shortcuts that belong to it (⌘, opens Settings, ? opens the shortcuts).
+// Account menu — the profile box at the bottom of the sidebar and its popover.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
 import { AccountMenu as AccountMenuPiece } from "@kairo/ui";
+import { useAccountName } from "@/hooks/use-account-name";
 import { useAppCommands } from "@/lib/app-commands";
+import { isCommandOffered } from "@/lib/command-availability";
 import type { AppView } from "@/types";
 
 interface AccountMenuProps {
   collapsed: boolean;
   onViewChange: (view: AppView) => void;
   onOpenShortcuts: () => void;
+}
+
+/** The menu while the sidebar is off: signing out is all it offers, profile loaded or not. */
+export function SignOutMenu({ collapsed }: { collapsed: boolean }) {
+  const { t } = useTranslation(["dashboard"]);
+  const { signOut } = useAuth();
+  const { name, email } = useAccountName();
+  const [open, setOpen] = useState(false);
+  return (
+    <AccountMenuPiece
+      name={name}
+      email={email}
+      onSignOut={() => { setOpen(false); void signOut(); }}
+      collapsed={collapsed}
+      open={open}
+      onOpenChange={setOpen}
+      labels={{ account: t("dashboard:topChrome.account.title"), signOut: t("dashboard:topChrome.account.signOut") }}
+    />
+  );
 }
 
 export function AccountMenu({ collapsed, onViewChange, onOpenShortcuts }: AccountMenuProps) {
@@ -22,18 +42,6 @@ export function AccountMenu({ collapsed, onViewChange, onOpenShortcuts }: Accoun
   const setPresence = useAppCommands((state) => state.setPresence);
   const theme = useAppCommands((state) => state.theme);
   const setTheme = useAppCommands((state) => state.setTheme);
-
-  // ⌘, opens Settings from anywhere, as the menu advertises.
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key === ",") {
-        event.preventDefault();
-        onViewChange("settings");
-      }
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onViewChange]);
 
   if (!profile) return null;
 
@@ -46,7 +54,7 @@ export function AccountMenu({ collapsed, onViewChange, onOpenShortcuts }: Accoun
       theme={theme}
       onThemeChange={setTheme}
       onOpenSettings={() => { setOpen(false); onViewChange("settings"); }}
-      onOpenShortcuts={() => { setOpen(false); onOpenShortcuts(); }}
+      onOpenShortcuts={isCommandOffered("all-commands") ? () => { setOpen(false); onOpenShortcuts(); } : undefined}
       onSignOut={() => { setOpen(false); void signOut(); }}
       collapsed={collapsed}
       open={open}

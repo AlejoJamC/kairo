@@ -6,9 +6,24 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
 import { Drawer, MobileBar, type IconName, type MobileEntry } from "@kairo/ui";
 import { NotificationsPanel } from "@/components/notifications-bell";
+import { useAccountName } from "@/hooks/use-account-name";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useAppCommands } from "@/lib/app-commands";
+import { isCommandOffered } from "@/lib/command-availability";
 import type { AppView } from "@/types";
+
+/** The phone navigation while the sidebar is off: the name of the app and signing out. */
+export function ReducedMobileBar() {
+  const { t } = useTranslation(["dashboard"]);
+  const { signOut } = useAuth();
+  const { name } = useAccountName();
+  return (
+    <MobileBar
+      label={t("dashboard:sidebar.workspace")}
+      reduced={{ accountName: name, signOutLabel: t("dashboard:topChrome.account.signOut"), onSignOut: () => void signOut() }}
+    />
+  );
+}
 
 export function AppMobileBar({ activeView, onViewChange }: { activeView: AppView; onViewChange: (view: AppView) => void }) {
   const { t } = useTranslation(["dashboard"]);
@@ -40,7 +55,9 @@ export function AppMobileBar({ activeView, onViewChange }: { activeView: AppView
           unreadLabel: t("dashboard:topChrome.notifications.unreadCount", { count: notifications.unread }),
           items: [
             { id: "activity", icon: "bell", label: t("dashboard:topChrome.palette.notifications"), onSelect: () => setActivityOpen(true) },
-            { id: "search", icon: "search", label: t("dashboard:topChrome.searchPlaceholder"), onSelect: () => useAppCommands.getState().requestPalette("all") },
+            ...(isCommandOffered("search")
+              ? [{ id: "search", icon: "search" as const, label: t("dashboard:topChrome.searchPlaceholder"), onSelect: () => useAppCommands.getState().requestPalette("all") }]
+              : []),
             entry("resolved", "resolved", t("dashboard:sidebar.resolved")),
             entry("ai-review", "spark", t("dashboard:sidebar.aiReview")),
             ...(isAdmin

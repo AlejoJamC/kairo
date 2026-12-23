@@ -3,6 +3,8 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { TemplatePicker, type TemplatePreviewVars } from "./template-picker";
 import { useAppCommands } from "@/lib/app-commands";
+import { isCommandOffered } from "@/lib/command-availability";
+import { KEYBOARD_COMMANDS_ENABLED } from "@/lib/panel-flags";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { replyToTicket, addTicketNote, setTicketStatus } from "@kairo/client-core/endpoints";
 import { isFlagEnabled } from "@/lib/feature-flags";
@@ -512,7 +514,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
           if (sendError) setSendError(null);
           if (sendSuccess) setSendSuccess(false);
         }} onKeyDown={(e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void handleSend(false); }
+          if (KEYBOARD_COMMANDS_ENABLED && (e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void handleSend(false); }
         }} width="100%" rows={4} resize="none" borderWidth={0} backgroundColor="transparent" paddingVertical={10} paddingHorizontal={12} fontSize={13} lineHeight={20.8} color={tokens['color.text']} outlineWidth={0} />
     </Box>
   ) : undefined;
@@ -529,7 +531,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
         );
       })}
       {canEscalate && (
-        <Button keyHint="E" icon={<Icon name="escalate" size={13} color="var(--kairo-color-mood)" />} onPress={() => requestPanelTab("escalate")}>
+        <Button keyHint={isCommandOffered("escalate") ? "E" : undefined} icon={<Icon name="escalate" size={13} color="var(--kairo-color-mood)" />} onPress={() => requestPanelTab("escalate")}>
           {t("replyBar.actionEscalar", "Escalate")}
         </Button>
       )}

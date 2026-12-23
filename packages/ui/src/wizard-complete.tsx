@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { Box } from './layout'
 import { Button } from './button'
 import { Callout } from './callout'
@@ -38,6 +39,7 @@ type WizardCompleteProps = {
 }
 
 function WizardComplete({ header, title, body, form, error, save, skip, rules, aside }: WizardCompleteProps) {
+  const keyboard = useKeyboardCommands()
   return (
     <WizardLayout
       header={header}
@@ -50,21 +52,25 @@ function WizardComplete({ header, title, body, form, error, save, skip, rules, a
               <WizardTicketList label={aside.queueTitle} rows={aside.rows} confidenceLabel={aside.confidenceLabel} />
             </>
           )}
-          <WizardAsideTitle spaced={aside.rows.length > 0}>{aside.shortcutsTitle}</WizardAsideTitle>
-          <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexWrap="wrap" columnGap={24} rowGap={12}>
-            {aside.shortcuts.map((shortcut) => (
-              <Box key={shortcut.label} tag="li" display="inline-flex" alignItems="center" gap={6}>
-                {shortcut.keys.map((key) => (
-                  <Kbd key={key} size="lg">
-                    {key}
-                  </Kbd>
+          {keyboard && (
+            <>
+              <WizardAsideTitle spaced={aside.rows.length > 0}>{aside.shortcutsTitle}</WizardAsideTitle>
+              <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexWrap="wrap" columnGap={24} rowGap={12}>
+                {aside.shortcuts.map((shortcut) => (
+                  <Box key={shortcut.label} tag="li" display="inline-flex" alignItems="center" gap={6}>
+                    {shortcut.keys.map((key) => (
+                      <Kbd key={key} size="lg">
+                        {key}
+                      </Kbd>
+                    ))}
+                    <Text fontSize={15} color={tokens['text.onAccent']}>
+                      {shortcut.label}
+                    </Text>
+                  </Box>
                 ))}
-                <Text fontSize={15} color={tokens['text.onAccent']}>
-                  {shortcut.label}
-                </Text>
               </Box>
-            ))}
-          </Box>
+            </>
+          )}
         </>
       }
     >

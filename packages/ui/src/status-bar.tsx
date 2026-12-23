@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { tokens } from '@kairo/tokens'
 import { Kbd } from './kbd'
 import { Box, Text } from './layout'
@@ -37,7 +38,10 @@ function Shortcut({ shortcut }: { shortcut: StatusBarShortcut }) {
   )
 }
 
-function StatusBar({ shortcuts, pinned = [], status, label, offline }: StatusBarProps) {
+function StatusBar({ shortcuts: viewShortcuts, pinned: fixed = [], status, label, offline }: StatusBarProps) {
+  const keyboard = useKeyboardCommands()
+  const shortcuts = keyboard ? viewShortcuts : []
+  const pinned = keyboard ? fixed : []
   return (
     <Box tag="footer" aria-label={label} display="flex" alignItems="center" flexShrink={0} height={BAR_HEIGHT} paddingHorizontal={16} overflow="hidden">
       {shortcuts.length > 0 && (

@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { useState } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Badge } from './badge'
@@ -80,6 +81,7 @@ const FIELD = {
 } as const
 
 function ArticleEditor({ published, classLabel, title, content, onChange, quotes = [], quotesError, validation, notes = [], loading, saving, publishing, canSave, canPublish, dirty, error, onSave, onPublish, onDiscard, onDelete, onClose, labels }: ArticleEditorProps) {
+  const keyboard = useKeyboardCommands()
   const [pending, setPending] = useState<Pending>(null)
   const busy = saving || publishing
   const run = () => {
@@ -95,7 +97,7 @@ function ArticleEditor({ published, classLabel, title, content, onChange, quotes
       flexGrow={1}
       minHeight={0}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && canSave && !busy) {
+        if (keyboard && event.key === 'Enter' && (event.metaKey || event.ctrlKey) && canSave && !busy) {
           event.preventDefault()
           onSave()
         }
