@@ -6,7 +6,6 @@ import { styleProps, type StateStyleProps } from './lib/style-props'
 import { px } from './lib/units'
 import { Kbd } from './kbd'
 import { Box } from './layout'
-import { Spinner } from './loading'
 
 // Triggers an action. One primary action per area; secondary actions use the
 // outlined button. Failures never recolor a button: it returns to default and
@@ -53,13 +52,20 @@ const ButtonFrame = styled(View, {
         paddingHorizontal: 0,
         height: 'auto' as never,
       },
+      // White on a color field, in both themes.
       white: {
-        backgroundColor: { default: tokens['surface.page'], hover: tokens['surface.hover'], press: tokens['surface.hover'] },
+        backgroundColor: { default: tokens['text.onAccent'], hover: tokens['text.onAccent'], press: tokens['text.onAccent'] },
+        opacity: { hover: 0.92, press: 0.92 },
         borderWidth: 0,
       },
       soft: {
         backgroundColor: { default: tokens['surface.sidebar'], hover: tokens['surface.hover'], press: tokens['surface.hover'] },
         borderWidth: 0,
+      },
+      // Secondary action on a blue field.
+      clear: {
+        backgroundColor: { default: 'transparent', hover: `color-mix(in srgb, ${tokens['text.onAccent']} 16%, transparent)` },
+        borderColor: `color-mix(in srgb, ${tokens['text.onAccent']} 50%, transparent)`,
       },
     },
     size: {
@@ -84,12 +90,13 @@ const LabelText = styled(Text, {
   variants: {
     variant: {
       secondary: { color: tokens['text.primary'] },
-      white: { color: tokens['text.primary'] },
+      white: { color: tokens['color.on-field'] },
       primary: { color: tokens['text.onAccent'] },
       done: { color: tokens['text.onAccent'] },
       ghost: { color: tokens['text.secondary'] },
       soft: { color: tokens['text.primary'] },
       link: { color: tokens['accent.ink'] },
+      clear: { color: tokens['text.onAccent'] },
     },
     size: {
       xs: { fontSize: 12 },
@@ -103,7 +110,7 @@ const LabelText = styled(Text, {
   } as const,
 })
 
-type Variant = 'secondary' | 'primary' | 'done' | 'ghost' | 'link' | 'white' | 'soft'
+type Variant = 'secondary' | 'primary' | 'done' | 'ghost' | 'link' | 'white' | 'soft' | 'clear'
 /** xs: actions inside rows and headers; sm: 28px; md: 30px; lg: form footers and page toolbars. */
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'web' | 'webLg' | 'webXl'
 
@@ -163,7 +170,7 @@ function Button({
       })}
       {...styleProps(props)}
     >
-      {loading ? <Spinner onAccent={variant === 'primary'} /> : icon}
+      {icon}
       <LabelText variant={variant} size={size}>
         {loading && loadingLabel ? loadingLabel : children}
       </LabelText>

@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
+import { useMinWidth } from './lib/use-min-width'
+import { px } from './lib/units'
 import { Box, Pressable, Text } from './layout'
 
-// Switches between two or three mutually exclusive modes in place, or filters
-// a list with counts. The active segment sits on the panel surface with a ring.
+// Switches between mutually exclusive modes in place, or filters a list with
+// counts. A pill track; the active segment only changes its background.
 
 type SegmentedItem<V extends string> = {
   value: V
   label: string
   /** Leading glyph, for example the priority bars of a list filter. */
   icon?: ReactNode
-  /** Count shown after the label (the view-tab variant). */
+  /** Count shown after the label, to filter a list. */
   count?: number | null
   /** Amber styling for the internal-note mode. */
   tone?: 'note'
@@ -29,25 +31,27 @@ type SegmentedProps<V extends string> = {
   semantics?: 'tablist' | 'group' | 'radiogroup'
   /** sm: 24px, inside a draft card; md: 26px; lg: 34px; web: the 40px pill of the public web, 15px, with no shadow on the active segment. */
   size?: 'sm' | 'md' | 'lg' | 'web'
-  /** track: modes on a shared track; tabs: 28px list filters without a track, with counts. */
-  variant?: 'track' | 'tabs'
   /** Equal segments across the full width (the theme switch of the account menu). */
   fullWidth?: boolean
 }
 
-function Segmented<V extends string>({ items, value, onChange, label, semantics = 'tablist', size = 'md', variant = 'track', fullWidth }: SegmentedProps<V>) {
-  const tabs = variant === 'tabs'
-  const web = size === 'web' && !tabs
-  const height = tabs ? 28 : web ? 40 : size === 'lg' ? 34 : size === 'sm' ? 24 : 26
+function Segmented<V extends string>({ items, value, onChange, label, semantics = 'tablist', size = 'md', fullWidth }: SegmentedProps<V>) {
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
+  const web = size === 'web'
+  // In the app, narrow screens get taller segments.
+  const narrow = !wide && size === 'md'
+  const height = web ? 40 : size === 'lg' ? 34 : size === 'sm' ? 24 : narrow ? 36 : px(tokens['size.seg'])
   return (
     <Box
       role={semantics}
       aria-label={label}
       display={fullWidth ? 'flex' : 'inline-flex'}
-      padding={tabs ? 0 : 2}
-      gap={tabs ? 4 : 2}
-      borderRadius={web ? 999 : 8}
-      backgroundColor={tabs ? 'transparent' : tokens['surface.hover']}
+      maxWidth="100%"
+      overflowX="auto"
+      padding={2}
+      gap={2}
+      borderRadius={px(tokens['radius.pill'])}
+      backgroundColor={tokens['surface.hover']}
     >
       {items.map((item) => {
         const active = item.value === value
@@ -67,19 +71,17 @@ function Segmented<V extends string>({ items, value, onChange, label, semantics 
             justifyContent={fullWidth ? 'center' : undefined}
             flexGrow={fullWidth ? 1 : undefined}
             flexBasis={fullWidth ? '0%' : undefined}
-            gap={tabs ? 6 : 5}
+            gap={6}
+            flexShrink={0}
             height={height}
-            paddingHorizontal={web ? 18 : size === 'lg' && !tabs ? 14 : 10}
-            borderRadius={web ? 999 : tabs ? 7 : 6}
-            fontSize={web ? 15 : 12}
+            paddingHorizontal={web ? 18 : size === 'lg' ? 16 : size === 'sm' ? 9 : narrow ? 14 : 11}
+            borderRadius={px(tokens['radius.pill'])}
+            fontSize={web ? 15 : size === 'lg' || narrow ? 13 : 12}
             fontWeight={500}
             color={active ? (note ? tokens['notes.label'] : tokens['text.primary']) : tokens['text.tertiary']}
-            hoverStyle={item.disabled || active ? undefined : tabs ? { color: tokens['text.primary'], backgroundColor: tokens['surface.hover'] } : { color: tokens['text.primary'] }}
+            hoverStyle={item.disabled || active ? undefined : { color: tokens['text.primary'] }}
             backgroundColor={active ? (note ? tokens['notes.background'] : tokens['surface.panel']) : 'transparent'}
-            borderWidth={1}
-            borderStyle="solid"
-            borderColor={active ? (note ? tokens['notes.border'] : tokens['border.default']) : 'transparent'}
-            boxShadow={active && !web ? tokens['shadow.xs'] : 'none'}
+            borderWidth={0}
             opacity={item.disabled ? 0.6 : 1}
             cursor={item.disabled ? 'default' : 'pointer'}
             whiteSpace="nowrap"
@@ -92,7 +94,7 @@ function Segmented<V extends string>({ items, value, onChange, label, semantics 
               </Text>
             )}
             {item.count !== undefined && (
-              <Text font="mono" fontSize={tabs ? 10.5 : 11} opacity={0.65}>
+              <Text font="mono" fontSize={10.5} opacity={0.65}>
                 {item.count === null ? '—' : item.count}
               </Text>
             )}

@@ -1,8 +1,10 @@
+import { tokens } from "@kairo/tokens";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Button, Callout, Dialog, Field, FieldInput, FieldSelect, FieldTextarea, Icon, IconButton, Text } from "@kairo/ui";
 import { saveClient } from "@kairo/client-core/endpoints";
 import type { Client, PlanType, SlaLevel, ContactPerson } from "@/types";
+import { mapRow } from "@/components/clients/contact-helpers";
 
 interface Props {
   isOpen: boolean;
@@ -20,24 +22,6 @@ interface FormState {
   sla_level: SlaLevel | "";
   emails: string; // one email per line
   contactPersons: ContactPerson[];
-}
-
-function mapRow(row: Record<string, unknown>): Client {
-  return {
-    id: row.id as string,
-    internalId: row.internal_id as string,
-    legalId: (row.legal_id as string | null) ?? null,
-    name: row.name as string,
-    telephone: (row.telephone as string | null) ?? null,
-    authorizedEmails: (row.authorized_emails as string[]) ?? [],
-    contactPersons: (row.contact_persons as ContactPerson[]) ?? [],
-    plan: (row.plan_type as PlanType | null) ?? null,
-    slaLevel: (row.sla_level as SlaLevel | null) ?? null,
-    // Enriched fields are computed by the BFF list query; default to 0/null after create/edit
-    ticketCount: (row.ticketCount as number) ?? 0,
-    csatAvg: (row.csatAvg as number | null) ?? null,
-    lastContactAt: (row.lastContactAt as string | null) ?? null,
-  };
 }
 
 const emptyForm: FormState = {
@@ -210,9 +194,9 @@ export function ClientFormModal({ isOpen, client, onClose, onSaved }: Props) {
         <Field label={t("form.slaLabel")}>
           <FieldSelect value={form.sla_level} onValueChange={(next) => set("sla_level", next as SlaLevel | "")}>
             <option value="">{t("form.slaPlaceholder")}</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Standard">Standard</option>
+            <option value="Critical">{t("form.slaLevels.Critical")}</option>
+            <option value="High">{t("form.slaLevels.High")}</option>
+            <option value="Standard">{t("form.slaLevels.Standard")}</option>
           </FieldSelect>
         </Field>
       </Box>
@@ -230,10 +214,10 @@ export function ClientFormModal({ isOpen, client, onClose, onSaved }: Props) {
       {/* Contact Persons */}
       <div>
         <Box display="flex" alignItems="center" justifyContent="space-between" marginBottom={8}>
-          <Text font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color="var(--k-text-tertiary)">
+          <Text font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['color.faint']}>
             {t("form.contactPersonsLabel")}
           </Text>
-          <Button variant="link" icon={<Icon name="plus" size={12} color="var(--k-accent)" />} onPress={addPerson}>
+          <Button variant="link" icon={<Icon name="plus" size={12} color={tokens['color.accent']} />} onPress={addPerson}>
             {t("form.addPerson")}
           </Button>
         </Box>
@@ -247,7 +231,7 @@ export function ClientFormModal({ isOpen, client, onClose, onSaved }: Props) {
                 <FieldInput value={cp.role} onChangeText={(text) => updatePerson(i, "role", text)} placeholder={t("form.personRolePlaceholder")} />
               </Field>
               <IconButton label={t("form.removePerson")} onPress={() => removePerson(i)}>
-                <Icon name="trash" size={14} color="var(--k-text-tertiary)" />
+                <Icon name="trash" size={14} color={tokens['color.faint']} />
               </IconButton>
             </Box>
           ))}

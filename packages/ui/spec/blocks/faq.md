@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Frequently asked questions: native `<details class="faq">`, no script. Source: web v0.5.3, Pricing.
+Frequently asked questions: native `<details class="faq">`, no script.
 
 ## Variants
 
 - No lines. Each question is a block on `surface.sidebar` with `radius.card`, horizontal padding 24px and 8px between blocks.
 - `<summary>`: min height 72px, 17px/500 in `text.primary`, with a 16px + in `text.tertiary` that rotates 45° when open in 0.2s (`cubic-bezier(.2,0,0,1)`).
 - Answer `.ans`: 17px/1.6 in `text.secondary`, max width 640px, 24px bottom padding.
-- On Pricing, inside a two-column grid (1fr / 1.6fr, 48px gap): on the left a d2 "Preguntas frecuentes" and "¿Otra duda? Escríbanos" in 17px `text.secondary`; on the right the questions. The first one can start open.
-- Answers never carry plan figures or model names that the product has not decided: they use the marker "[… — pendiente de referencia]".
+- On Pricing, inside a two-column grid (1fr / 1.6fr, 48px gap): on the left a d2 title and an invitation to write in 17px `text.secondary`; on the right the questions. The first one can start open.
+- Answers never carry plan figures or model names that the product has not decided: they use the marker "[… — pending reference]".
 
 ## States
 

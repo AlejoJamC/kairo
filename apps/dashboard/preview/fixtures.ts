@@ -7,7 +7,7 @@ const ticket = (n: number, overrides: Record<string, unknown>) => ({
   ticket_number: n,
   account_id: "acct-1",
   subject: "Subject",
-  status: "new",
+  status: "open",
   priority: "P2",
   ticket_type: "support",
   category: "technical",
@@ -64,12 +64,37 @@ export const messages = [
     received_at: ago(8),
     is_origin: false,
   },
+  {
+    id: "m-3",
+    direction: "internal",
+    sender_external_id: "sam@acme.com",
+    sender_display_name: "Sam Lee",
+    body_plain: "The export job runs out of time on large accounts.",
+    body_html: null,
+    snippet: "The export job runs out of time",
+    received_at: ago(6),
+    is_origin: false,
+    is_own_note: false,
+    mention_unread: true,
+  },
+  {
+    id: "m-4",
+    direction: "internal",
+    sender_external_id: "kim@acme.com",
+    sender_display_name: "Kim Park",
+    body_plain: "Same symptom last month.",
+    body_html: null,
+    snippet: "Same symptom last month",
+    received_at: ago(4),
+    is_origin: false,
+    is_own_note: false,
+  },
 ];
 
 export const clients = [
-  { id: "c-1", internal_id: "CLI-001", legal_id: "TAX-100", name: "Acme Corp", telephone: "+1 555 0100", authorized_emails: ["billing@acme.com", "support@acme.com"], contact_persons: [{ name: "Dana Reyes", role: "CTO" }], plan_type: "Enterprise", sla_level: "Critical", ticketCount: 14, csatAvg: 4.8, lastContactAt: ago(60) },
-  { id: "c-2", internal_id: "CLI-002", legal_id: null, name: "Globex", telephone: null, authorized_emails: ["ops@globex.com"], contact_persons: [], plan_type: "Pro", sla_level: "High", ticketCount: 5, csatAvg: 4.1, lastContactAt: ago(900) },
-  { id: "c-3", internal_id: "CLI-003", legal_id: null, name: "Initech", telephone: "+1 555 0102", authorized_emails: [], contact_persons: [], plan_type: "Starter", sla_level: "Standard", ticketCount: 1, csatAvg: 3.2, lastContactAt: ago(4000) },
+  { id: "c-1", internal_id: "CLI-001", legal_id: "TAX-100", name: "Acme Corp", telephone: "+1 555 0100", authorized_emails: ["billing@acme.com", "support@acme.com"], contact_persons: [{ name: "Dana Reyes", role: "CTO" }], plan_type: "Enterprise", sla_level: "Critical", ticketCount: 14, openTicketCount: 3, outOfSlaCount: 1, csatAvg: 4.8, lastContactAt: ago(60) },
+  { id: "c-2", internal_id: "CLI-002", legal_id: null, name: "Globex", telephone: null, authorized_emails: ["ops@globex.com"], contact_persons: [], plan_type: "Pro", sla_level: "High", ticketCount: 5, openTicketCount: 1, outOfSlaCount: 0, csatAvg: 4.1, lastContactAt: ago(900) },
+  { id: "c-3", internal_id: "CLI-003", legal_id: null, name: "Initech", telephone: "+1 555 0102", authorized_emails: [], contact_persons: [], plan_type: "Starter", sla_level: "Standard", ticketCount: 1, openTicketCount: 0, outOfSlaCount: 0, csatAvg: 3.2, lastContactAt: ago(4000) },
 ];
 
 export const drafts = [
@@ -83,3 +108,9 @@ export const notifications = [
 export const profile = { id: "u-1", email: "agent@acme.com", name: "Sam Agent", company_name: "Acme" };
 
 export const sidebarCounts = { new: 5, in_progress: 1, escalated: 1, awaiting_customer: 1, resolved: 1 };
+
+export const knowledge = [
+  { id: "k-1", kind: "learning", versionId: "v-1", title: "Refund to the original method", content: "Refunds go back to the method used to pay and take five business days.", tags: ["type:policy"], is_published: false, updated_at: ago(120), evidence: ["Refunds always go back to the card you paid with."], origin: "email", reasons: ["human_validation_required"] },
+  { id: "k-2", kind: "learning", versionId: "v-2", title: "Delivery area", content: "Orders are delivered inside the city only.", tags: ["type:business_fact"], is_published: false, updated_at: ago(2000), evidence: ["We deliver inside the city."], origin: "email", reasons: ["human_validation_required", "unsupported_claim"] },
+  { id: "k-3", kind: "article", versionId: "v-3", title: "Resetting an export", content: "Ask for the export again from the reports screen.", tags: ["type:article"], is_published: true, updated_at: ago(9000), origin: null, reasons: [] },
+];

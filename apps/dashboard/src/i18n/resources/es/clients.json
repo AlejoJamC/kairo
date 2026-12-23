@@ -1,29 +1,18 @@
 {
   "title": "Clientes",
-  "searchPlaceholder": "Buscar por nombre o ID...",
   "addClient": "Agregar Cliente",
-  "loading": "Cargando clientes...",
   "table": {
-    "name": "Nombre",
-    "planType": "Tipo de Plan",
-    "slaLevel": "Nivel de SLA"
+    "client": "Cliente",
+    "plan": "Plan",
+    "slaLevel": "Plazo por contrato",
+    "tickets": "Tickets",
+    "outOfSla": "Fuera de plazo",
+    "lastContact": "Último contacto"
   },
   "detail": {
-    "title": "Detalles del Cliente",
-    "internalId": "ID Interno",
-    "legalId": "ID Legal",
-    "telephone": "Teléfono",
-    "phone": "Teléfono",
     "email": "Correo",
-    "organization": "Organización",
-    "authorizedEmails": "Correos Autorizados",
-    "contactPersons": "Personas de Contacto",
-    "plan": "Plan",
-    "sla": "Nivel de SLA",
-    "tickets": "Tickets",
-    "csat": "CSAT",
-    "lastSeen": "Último contacto",
-    "draftReadOnlyNote": "Este es un borrador detectado automáticamente. Las acciones de confirmar, rechazar o editar estarán disponibles próximamente."
+    "phone": "Teléfono",
+    "organization": "Organización"
   },
   "form": {
     "createTitle": "Nuevo Cliente",
@@ -52,7 +41,12 @@
     "requiredError": "El ID Interno y el Nombre son requeridos",
     "saveError": "Error al guardar el cliente. Inténtelo de nuevo.",
     "duplicateIdError": "Ya existe un cliente con este ID Interno",
-    "removePerson": "Quitar persona de contacto"
+    "removePerson": "Quitar persona de contacto",
+    "slaLevels": {
+      "Critical": "Crítico",
+      "High": "Alto",
+      "Standard": "Estándar"
+    }
   },
   "actions": {
     "more": "Más acciones",
@@ -60,39 +54,27 @@
     "delete": "Eliminar Cliente",
     "confirmDelete": "¿Eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
     "confirm": "Confirmar",
-    "reject": "Rechazar",
     "save": "Guardar",
     "cancel": "Cancelar",
     "reactivate": "Re-activar",
-    "confirmedOn": "Confirmado el {{date}}",
     "bulkConfirmButton": "Confirmar todos los de {{org}}",
     "bulkConfirmModalTitle": "Confirmar borradores de {{org}}",
     "bulkConfirmModalBody": "Se confirmarán {{count}} borradores. Esta acción no se puede deshacer desde la UI normal.",
     "bulkConfirmSuccess": "Confirmados {{count}} borradores",
     "externalReadOnly": "Datos sincronizados desde {{source}}. Edición no disponible.",
-    "close": "Cerrar",
-    "export": "Exportar"
+    "close": "Cerrar"
   },
   "empty": {
     "noClients": "No se encontraron clientes",
-    "noResults": "Ningún cliente coincide con su búsqueda",
-    "noConfirmed": "Sin confirmados",
     "noDrafts": "Aún no hay clientes detectados. Kairo los identifica automáticamente cuando llegan tickets nuevos.",
-    "noRejected": "Sin rechazados"
+    "filtered": "Ningún cliente coincide con estos filtros."
   },
   "filters": {
-    "statusAll": "Todos",
-    "statusDrafts": "Borradores",
-    "statusConfirmed": "Confirmados",
-    "statusRejected": "Rechazados",
-    "status": "Estado",
     "organization": "Organización",
-    "allOrganizations": "Todas las organizaciones",
-    "plan": "Plan"
+    "allOrganizations": "Todas las organizaciones"
   },
   "badges": {
     "draft": "Borrador",
-    "confirmed": "Confirmado",
     "rejected": "Rechazado"
   },
   "evidenceCount_one": "{{count}} ticket",
@@ -103,14 +85,34 @@
     "noIdentity": "Debe quedar al menos un email o un teléfono.",
     "mergeCandidate": "Otro borrador ya usa este email o teléfono. La fusión llegará en una próxima actualización.",
     "genericSave": "No se pudo guardar. Inténtelo de nuevo.",
-    "genericAction": "No se pudo completar la acción."
+    "genericAction": "No se pudo completar la acción.",
+    "load": "No se pudieron cargar los clientes."
   },
   "search": {
-    "placeholder": "Buscar por nombre, email, teléfono...",
+    "placeholder": "Buscar por nombre o correo",
     "label": "Buscar clientes"
   },
   "errorMessage": "Error al cargar los borradores.",
   "retry": "Reintentar",
   "countLabel_one": "{{count}} cliente",
-  "countLabel_other": "{{count}} clientes"
+  "countLabel_other": "{{count}} clientes",
+  "description": "Quién le escribe a su empresa y cómo va cada uno.",
+  "kpi": {
+    "clients": "Clientes",
+    "openTickets": "Tickets abiertos",
+    "outOfSla": "Fuera de plazo",
+    "drafts": "Borradores por confirmar"
+  },
+  "tabs": {
+    "label": "Filtro de clientes",
+    "all": "Todos",
+    "outOfSla": "Fuera de plazo",
+    "drafts": "Borradores"
+  },
+  "plan": {
+    "none": "Sin plan"
+  },
+  "record": {
+    "now": "ahora"
+  }
 }

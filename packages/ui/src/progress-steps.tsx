@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button } from './button'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
-import { Skeleton, Spinner } from './loading'
+import { Skeleton } from './loading'
 import { KairoCharacter } from './kairo-character'
 import { LIMBS_ASPECT } from './lib/brand-artwork'
 import { px } from './lib/units'
@@ -134,9 +134,10 @@ type ReasoningStepsProps = {
   labels: { thinking: string; writing: string; done: string }
 }
 
-function dotColor(status: StepStatus): string {
+function dotColor(status: StepStatus, phase: 'thinking' | 'writing' | 'done'): string {
   if (status === 'failed') return tokens['color.bad']
-  if (status === 'done') return tokens['color.ok']
+  if (status !== 'pending' && phase === 'thinking') return tokens['accent.default']
+  if (status === 'done' || (status === 'active' && phase === 'writing')) return tokens['color.ok']
   if (status === 'active') return tokens['accent.default']
   return tokens['border.strong']
 }
@@ -167,7 +168,7 @@ function ReasoningSteps({ steps, phase, open, onOpenChange, labels }: ReasoningS
         color={tokens['text.tertiary']}
         hoverStyle={{ color: tokens['text.primary'] }}
       >
-        {running ? <Spinner /> : <Icon name="check" size={12} color={tokens['color.ok']} />}
+        {running ? <Box width={12} height={12} circle overflow="hidden"><Skeleton height={12} width={12} /></Box> : <Icon name="check" size={12} color={tokens['color.ok']} />}
         <Text role="status" aria-live="polite">
           {labels[phase]}
         </Text>
@@ -189,7 +190,7 @@ function ReasoningSteps({ steps, phase, open, onOpenChange, labels }: ReasoningS
         >
           {steps.map((step) => (
             <Box key={step.id} display="flex" alignItems="center" gap={7}>
-              <Box width={5} height={5} circle flexShrink={0} backgroundColor={dotColor(step.status)} />
+              <Box width={5} height={5} circle flexShrink={0} backgroundColor={dotColor(step.status, phase)} />
               <Text fontSize={12} color={step.status === 'pending' ? tokens['text.tertiary'] : tokens['text.secondary']}>
                 {step.label}
               </Text>

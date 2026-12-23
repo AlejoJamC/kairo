@@ -2,48 +2,51 @@
 
 ## Purpose
 
-First column of the app shell: brand, notifications, search, navigation, language and account.
+First column of the dashboard shell: where the agent is and how much each view holds.
 
 ## Variants
 
-- Expanded (`.sb`): `layout.sidebar` wide on `surface.sidebar`, `border.default` right border, padding 12px 10px, 14px gap. Top to bottom: header, search, navigation, flexible space, footer.
-- Header (`.sb-head`): kairo-mark at 24px tall (the three-layer cut, no tile) · "Kairo" 14px/600 · flexible space · bell icon button (`.ibtn.bell`) · collapse icon button.
-- Bell: `.bell-count` with the total unread (notifications plus mentions), 15px pill on `color.bad`, mono 9px/600 in `text.onAccent`, 2px ring in `surface.sidebar`. With an unread mention, also `.bell-mention`: 7px dot in `mentions.unreadDot` at the bottom right. Opens the activity popover of notification-row (380px, 46px from the top).
-- Search (`.nav.sb-box.sb-search`): `surface.panel`, `border.default`, `shadow.xs`; 14px magnifier, "Search or run a command…" 12.5px in `text.tertiary`, kbd ⌘K. Opens command-palette.
-- Navigation: two groups of nav-item with a 2px gap, separated by `.sb-div` (1px `border.default`, 6px side margin). Group 1: Triage, Awaiting customer, Resolved, Escalated, AI Classification, Knowledge. Group 2: Clients, Settings.
-- Footer (6px gap): language select (`.sb-lang`, `size.control`, globe icon + native select, Español / English) and account button (`.nav.sb-box.sb-acct`, 40px): 24px avatar with an 8px presence dot, workspace name 12.5px/500 with ellipsis, up chevron in `text.tertiary`. Opens account-menu.
-- Collapsed (`.sb.collapsed`, `layout.sidebar-collapsed`): labels (`.lbl`) hidden; the header stacks in a column (brand, bell, expand); search and nav items become centered 30px icon buttons with a tooltip; language becomes an icon button with the globe that opens a 160px popover with Español / English; account shows only the avatar (40px). Width transition 160ms.
-- Collapsed language: the globe always opens the 160px popover with Español / English (`menuitemradio`, the current one `.on`). A click never switches the language of the whole interface without showing the options; the popover shows the active one and holds more languages without changing the piece.
-- Desktop (`.sb.desk`, macOS), with the reserved corner of window-chrome:
-  - Window row (`.win-row`, 44px, drag area, no top padding on the sidebar): the system controls 14px from the left edge and, expanded, in the same row: brand · "Kairo" · bell. There is no separate `.sb-head`: the row is the header.
-  - Collapse / expand moves from the header to the footer, next to the language, in both states: 30px icon button with the panel icon, tooltip "Collapse sidebar ⌃⌘S" (or "Expand sidebar ⌃⌘S") and `aria-keyshortcuts="Control+Meta+S"`. Expanded, to the right of the language select; collapsed, below the globe and above the account.
-  - Search label: "Search or run…"; `aria-label` and tooltip carry "Search or run a command · ⌘K".
-  - Collapsed: the window row is 60px wide and takes the background of the neighboring column; the sidebar has no right border of its own and `.sb-edge` draws it from 44px. Below the row, stacked: brand and bell. The rail holds search, the eight views with a tooltip (name and count), a dot on Triage when it has tickets (see nav-item), the globe with the 160px language popover (opening to the right of the globe, aligned to its bottom) and the avatar.
-  - Activity popover: 48px from the top edge with the sidebar expanded and 92px collapsed, 10px from the left.
-  - The bell count is also the counter of dock-badge.
+- Rail (`.rail`) on `field.blue`, text and icons in `text.onAccent`. Top to bottom:
+  1. Header (`.rail-h`): 24px kairo-mark in a 38px white circle · "Kairo" (expanded only) · bell · expand or collapse.
+  2. Search (`.srch`): magnifier only when collapsed; expanded, a pill with a white border at 50%, "Search" and ⌘K. Opens command-palette.
+  3. Work views: Triage · Awaiting reply · Resolved · Escalated · AI classification · Knowledge.
+  4. Divider (`.rail-div`, white at 40%).
+  5. Management: Clients · Settings.
+  6. Foot: language (ES / EN) and account (avatar with its presence dot; opens account-menu).
+- Every destination is a nav-item. The name in the sidebar is the title of the view.
+- Collapsed (`layout.sidebar-collapsed`, 60px): the initial mode. 44×44 destinations (36px for the secondary ones) with the count under the icon.
+- Expanded (`.rail.wide`, `layout.sidebar`, 232px): 36px rows with the name and the count on the right. ⌃⌘S switches between both and the choice is remembered.
+- macOS (`.rail.desk`): a 44px window row at the top for the system controls (see window-chrome). Collapsed it is 80px wide, so the controls stay inside the blue.
+- Bell: unread total (`.bell-count`) in `field.yellow` with `color.on-field` text; red is kept for overdue SLAs. With an unread mention, also an "@" in a white circle (`.bell-at`). Opens the 380px activity popover (notification-row) to the right of the bar. The same total goes to dock-badge.
+- Open decision SB-A: which mode the bar opens in (today, collapsed and remembered).
+- Open decision SB-B: blue or gray (today, `field.blue`).
+- Open decision SB-C: how a mention is shown (today, an @ next to the total).
+- Open decision SB-D: color of the unread total (today, yellow).
+- Open decision SB-E: where Knowledge goes (today, with the work views).
+- Open decision SB-F: whether Resolved carries a count (today, no).
+- Language: the ES / EN button opens a 180px popover with Español and English. A click never switches the language without showing the options.
 
 ## States
 
-- **default**: Expanded, as described in Variants.
-- **hover**: Search, language and account take `surface.hover` with `text.primary`; bell and collapse take `surface.hover` with the icon in `text.primary`.
-- **active**: The bell or the account button with its popover open carries `.on` (`surface.hover`); the nav-item of the current view carries `.on`.
-- **disabled**: Not applicable.
-- **loading**: Nav-item counts are hidden until there is data; the bell shows no count.
-- **error**: If the notification count fails, the bell shows no count; no message in the sidebar.
+- **default**: As described in Variants.
+- **hover**: White at 16%.
+- **active**: The current view on a white plate with `accent.default` content. Bell and account with their popover open: white at 16%.
+- **disabled**: Not applicable: every view can be opened.
+- **loading**: Counts are hidden until there is data; the account shows a `.shim` bar.
+- **error**: A count that could not be computed shows —. The bell shows "!" and its popover says "They could not be loaded" with Retry. Offline, the presence dot turns `color.p3`.
 
 ## Accessibility
 
-- `<nav aria-label="Workspace">`.
-- Bell: `aria-label="Notifications"`, plus "N unread" when there is a count. Collapse: `aria-label` "Collapse sidebar" / "Expand sidebar", `aria-expanded` and, on desktop, `aria-keyshortcuts="Control+Meta+S"`.
-- The language select has a visually hidden label "Language". Collapsed search carries `aria-label` "Search or run a command" and its tooltip carries ⌘K.
-- Account button: `aria-haspopup="dialog"` and `aria-expanded`.
+- `<nav aria-label="Sidebar">`. Each destination carries its name and count in `aria-label` ("Triage, 9 tickets") and a tooltip when collapsed.
+- Focus ring in `text.onAccent`: white on `field.blue` is 5.2:1.
+- Bell: "Notifications, 3 unread, 1 mention".
 
 ## Domain value
 
-The agent of Acme Support reaches every queue, the knowledge base, clients and settings from one column, and sees unread activity on the bell.
+The agent of Acme Support reaches every queue, the knowledge, the clients and the settings from one column.
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the sidebar goes full width, always expanded, and the collapse button is hidden.
+- **web**: Triage app in the browser. From 980 to 1239px always collapsed. Below 720px it is replaced by mobile-bar. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app. macOS uses the desktop variant; Windows and Linux, with the native frame, use the web layout.
 - **mobile**: Not designed.

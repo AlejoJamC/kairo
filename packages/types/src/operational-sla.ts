@@ -20,7 +20,7 @@
 // this one function.
 // ---------------------------------------------------------------------------
 
-import { TICKET_PRIORITIES, type TicketPriority } from './classification.js';
+import { TICKET_PRIORITIES, type TicketPriority } from './classification';
 export type { TicketPriority };
 
 export interface PrioritySlaConfig {

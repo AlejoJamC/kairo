@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import { useRef } from "react";
 import { Box, Skeleton } from "@kairo/ui";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -10,7 +11,7 @@ import { TicketCard } from "@/components/ticket-card";
 
 export function TicketSkeleton() {
   return (
-    <Box display="flex" flexDirection="column" gap={8} borderBottomWidth={1} borderBottomColor="var(--k-border-subtle)" paddingVertical={12} paddingHorizontal={16} borderStyle="solid">
+    <Box display="flex" flexDirection="column" gap={8} borderBottomWidth={1} borderBottomColor={tokens['color.line']} paddingVertical={12} paddingHorizontal={16} borderStyle="solid">
       <Box display="flex" alignItems="center" justifyContent="space-between">
         <Skeleton height={11} width={128} />
         <Skeleton height={11} width={32} />

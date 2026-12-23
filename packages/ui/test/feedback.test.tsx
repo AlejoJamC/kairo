@@ -24,11 +24,10 @@ describe('Switch', () => {
     expect(onCheckedChange).toHaveBeenCalledWith(true)
   })
 
-  it('is disabled while saving and shows a spinner', () => {
-    const { container } = renderUi(<Switch checked label="Read" loading onCheckedChange={() => {}} />)
-    const control = screen.getByRole('switch') as HTMLButtonElement
-    expect(control.disabled).toBe(true)
-    expect(container.querySelector('.kairo-ui-spin')).toBeTruthy()
+  it('reports a failed save beside the control', () => {
+    renderUi(<Switch checked label="Read" error="Not saved" onCheckedChange={() => {}} />)
+    expect(screen.getByRole('alert').textContent).toBe('Not saved')
+    expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('shows the failure message as an alert', () => {

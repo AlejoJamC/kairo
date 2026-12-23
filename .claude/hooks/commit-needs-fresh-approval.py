@@ -139,7 +139,7 @@ def refused(entries):
     return ids
 
 
-def spent(entries, verb):
+def spent(entries, verb, current_id):
     """History writes of this kind that actually ran since the instruction."""
     never_ran = refused(entries)
     used = 0
@@ -154,7 +154,8 @@ def spent(entries, verb):
                 continue
             if block.get("name") != "Bash":
                 continue
-            if block.get("id") in never_ran:
+            # The call under review is already in the transcript: it is not spent.
+            if block.get("id") == current_id or block.get("id") in never_ran:
                 continue
             command = block.get("input", {}).get("command", "")
             used += sum(1 for m in HISTORY_WRITE.finditer(command) if m.group(1) == verb)
@@ -200,7 +201,7 @@ if allowed == 0:
         "what changed and wait for the explicit order.".format(verb)
     )
 
-used = spent(entries[last_human + 1:], verb)
+used = spent(entries[last_human + 1:], verb, payload.get("tool_use_id"))
 if used >= allowed:
     blocked(
         "Quota spent. The user's last message authorised {0} git {1}(s); {2} "

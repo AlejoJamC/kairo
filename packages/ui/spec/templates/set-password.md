@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Create or reset a password. Source: web v0.5.3, SetPassword.
+Create or reset a password.
 
 ## Variants
 
 - Access shell (auth-card). Modes: new and reset (different title).
-- Card: password field (48px) with password-strength (four bars, label, three requirements), confirmation field, "Guardar y continuar" disabled until the requirements are met.
+- Card: password field (48px) with password-strength (four bars, label, three requirements), confirmation field, save and continue disabled until the requirements are met.
 
 ## States
 
 - **default**: As described in Variants.
 - **hover**: Not applicable.
 - **active**: Bars and requirements update while typing.
-- **disabled**: "Guardar y continuar" until all three requirements are met.
+- **disabled**: Save and continue, until all three requirements are met.
 - **loading**: Action disabled at .6 with `aria-busy`.
 - **error**: Callout `.bad.lg` with `role="alert"` if saving fails.
 

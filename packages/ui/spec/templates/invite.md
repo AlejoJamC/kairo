@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Invitation to join a workspace. Source: web v0.5.3, Invite.
+Invitation to join a workspace.
 
 ## Variants
 
 - Access shell (auth-card), 440px content column.
-- Valid: inviter tile (48px box with a 28px avatar), title "[Nombre] lo invitó a unirse a [Espacio]", card with a `dl` on `surface.sidebar` (workspace, role chip, invited by), read-only email with a note, "Aceptar y crear contraseña" (primary) and "Aceptar con Google" (secondary).
-- Expired: neutral status-panel (clock icon box, "Esta invitación venció", email and workspace note, "Ir a iniciar sesión").
-- Roles that an invitation can carry: Administrador, Supervisor, Agente (the owner is whoever created the workspace).
+- Valid: inviter tile (48px box with a 28px avatar), title that says who invites and to which workspace, card with a `dl` on `surface.sidebar` (workspace, role chip, invited by), read-only email with a note, accept and create a password (primary) and accept with Google (secondary).
+- Expired: neutral status-panel (clock icon box, expired title, email and workspace note, action that goes to sign in).
+- Roles that an invitation can carry: Administrator, Supervisor, Agent (the owner is whoever created the workspace).
 
 ## States
 

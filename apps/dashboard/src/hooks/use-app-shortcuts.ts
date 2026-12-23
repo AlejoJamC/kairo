@@ -34,7 +34,7 @@ function combinationOf(event: KeyboardEvent): CommandId | null {
   if (event.shiftKey) {
     if (key === "?" || key === "/") return "all-commands";
     if (key === "f") return "toggle-ticket-list";
-    if (key === "b") return "toggle-superpowers";
+    if (key === "j") return "toggle-superpowers";
     if (key === "l") return "switch-theme";
     return null;
   }

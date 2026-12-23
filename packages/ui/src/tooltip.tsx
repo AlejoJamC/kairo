@@ -76,6 +76,8 @@ function Tooltip({ label, shortcut, side = 'top', disabled, children }: TooltipP
 
   const show = useCallback((element: Element, delay: number) => {
     clearTimeout(timer.current)
+    // Without room for a pointer the accessible name is enough.
+    if (window.innerWidth < px(tokens['layout.breakpoint-mobile'])) return
     timer.current = setTimeout(() => setAnchor(element.getBoundingClientRect()), delay)
   }, [])
 

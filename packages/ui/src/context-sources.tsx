@@ -1,7 +1,9 @@
 import { tokens } from '@kairo/tokens'
+import { Button } from './button'
 import { Icon } from './icon'
 import { Box, Text } from './layout'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 import { Switch } from './switch'
 
 // What Kairo reads to answer on this ticket, with one switch per source. It
@@ -16,6 +18,10 @@ type ContextSource = {
   on: boolean
   /** Team-only source (internal notes): set apart, and explained while it is on. */
   internal?: boolean
+  /** No content ("nothing published yet"): off and cannot be turned on. */
+  empty?: boolean
+  /** This source could not be read; the others still answer. */
+  failed?: { message: string; retryLabel: string; onRetry: () => void }
 }
 
 type ContextSourcesProps = {
@@ -27,10 +33,13 @@ type ContextSourcesProps = {
   onToggle: (id: string, on: boolean) => void
   /** Shown while an internal source is on. */
   internalNotice: string
+  /** The switches are off while Kairo answers or on a read-only ticket; says why. */
+  disabledReason?: string
 }
 
-function ContextSources({ id, help, sources, onToggle, internalNotice }: ContextSourcesProps) {
+function ContextSources({ id, help, sources, onToggle, internalNotice, disabledReason }: ContextSourcesProps) {
   const internalOn = sources.some((source) => source.internal && source.on)
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box
       id={id}
@@ -46,7 +55,7 @@ function ContextSources({ id, help, sources, onToggle, internalNotice }: Context
       borderBottomColor={tokens['border.default']}
     >
       <Text fontSize={12} lineHeight={17.4} color={tokens['text.tertiary']}>
-        {help}
+        {disabledReason ?? help}
       </Text>
       <Box overflow="hidden" backgroundColor={tokens['surface.panel']} borderWidth={1} borderStyle="solid" borderColor={tokens['border.default']} borderRadius={px(tokens['radius.input'])}>
         {sources.map((source, index) => (
@@ -55,6 +64,7 @@ function ContextSources({ id, help, sources, onToggle, internalNotice }: Context
             display="flex"
             alignItems="center"
             gap={10}
+            minHeight={wide ? undefined : px(tokens['size.nav'])}
             paddingVertical={9}
             paddingHorizontal={12}
             borderTopWidth={index ? 1 : 0}
@@ -66,11 +76,22 @@ function ContextSources({ id, help, sources, onToggle, internalNotice }: Context
               <Text fontSize={12.5} fontWeight={500} color={source.internal ? tokens['color.note-ink'] : tokens['text.primary']}>
                 {source.name}
               </Text>
-              <Text font="mono" fontSize={10.5} color={tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
-                {source.detail}
-              </Text>
+              {source.failed ? (
+                <Box role="alert" display="flex" alignItems="center" gap={6}>
+                  <Text font="mono" fontSize={10.5} color={tokens['color.bad-ink']}>
+                    {source.failed.message}
+                  </Text>
+                  <Button variant="link" size="xs" onPress={source.failed.onRetry}>
+                    {source.failed.retryLabel}
+                  </Button>
+                </Box>
+              ) : (
+                <Text font="mono" fontSize={10.5} color={tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                  {source.detail}
+                </Text>
+              )}
             </Box>
-            <Switch label={source.name} checked={source.on} onCheckedChange={(on) => onToggle(source.id, on)} />
+            <Switch label={source.name} checked={source.on && !source.empty} disabled={!!disabledReason || source.empty} onCheckedChange={(on) => onToggle(source.id, on)} />
           </Box>
         ))}
       </Box>

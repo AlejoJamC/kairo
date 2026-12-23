@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The logotype: the symbol next to the word "Kairo". Source: web v0.5.4 and `packages/ui` (`kairo-logo`).
+The logotype: the symbol next to the word "Kairo". Drawn in `packages/ui` (`kairo-logo`).
 
 ## Variants
 

@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Shows password strength and requirements, under the Password field inside the access card. Source: web v0.5.3, SetPassword.
+Shows password strength and requirements, under the Password field inside the access card.
 
 ## Variants
 
-- Meter: four 4px bars with a 4px gap and `radius.pill`, plus a label in sans 13px `text.secondary`, right aligned (min width 64px: —, débil, aceptable, buena, fuerte). Bars fill in `color.bad` (1), `color.warn` (2) or `color.ok` (3–4); the rest stay `border.strong`. Background transition 0.15s.
-- Requirements: 15px list with an 8px gap, linked to the field with `aria-describedby`. Met: `color.ok` check and `text.primary`; pending: 6px dot in `border.strong` and `text.secondary`. Each carries its state for screen readers (", cumplido" / ", pendiente"). Requirements: at least 8 characters, at least one letter and one number, both passwords match.
+- Meter: four 4px bars with a 4px gap and `radius.pill`, plus a label in sans 13px `text.secondary`, right aligned (min width 64px: —, weak, fair, good, strong). Bars fill in `color.bad` (1), `color.warn` (2) or `color.ok` (3–4); the rest stay `border.strong`. Background transition 0.15s.
+- Requirements: 15px list with an 8px gap, linked to the field with `aria-describedby`. Met: `color.ok` check and `text.primary`; pending: 6px dot in `border.strong` and `text.secondary`. Each carries its state for screen readers (met or pending). Requirements: at least 8 characters, at least one letter and one number, both passwords match.
 - Fields: web field (48px, radius 14px, 15px) with a 13px label.
-- Action: "Guardar y continuar" (`.pbtn.lg`, 48px) stays disabled until the three requirements are met.
+- Action: save and continue (`.pbtn.lg`, 48px) stays disabled until the three requirements are met.
 
 ## States
 

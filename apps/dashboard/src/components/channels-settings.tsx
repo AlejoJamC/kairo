@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
 import { listChannels, deleteChannel, startGmailConnect } from "@kairo/client-core/endpoints";
 import type { AppView } from "@/types";
-import { Box, Callout, Icon, IconButton, IntegrationCard, Spinner, Text } from "@kairo/ui";
+import { Box, Button, Callout, Icon, IntegrationCard, PageFrame, PageHeader, Spinner, Text } from "@kairo/ui";
+import { tokens } from "@kairo/tokens";
 import { formatDate } from "@/lib/date-format";
 
 interface SupportChannel {
@@ -75,39 +76,28 @@ export function ChannelsSettings({ onViewChange }: Props) {
   };
 
   return (
-    <Box flexGrow={1} flexShrink={1} flexBasis="0%" scroll backgroundColor="var(--k-bg)" paddingVertical={32} paddingHorizontal={40}>
-      <Box display="flex" alignItems="center" gap={12} marginBottom={28}>
-        <IconButton label={t("channelsSettings.back")} onPress={() => onViewChange("settings")}>
-          <Icon name="back" size={18} color="var(--k-text-tertiary)" />
-        </IconButton>
-        <Box>
-          <Text tag="h1" fontSize={18} fontWeight={600} margin={0} color="var(--k-text-primary)" display="block">
-            {t("channelsSettings.title")}
-          </Text>
-          <Text tag="p" fontSize={13} color="var(--k-text-tertiary)" marginTop={4} marginHorizontal={0} marginBottom={0} display="block">
-            {t("channelsSettings.subtitle")}
-          </Text>
-        </Box>
+    <PageFrame narrow>
+      <Box display="flex">
+        <Button variant="link" icon={<Icon name="back" size={14} color={tokens["accent.ink"]} />} onPress={() => onViewChange("settings")}>
+          {t("channelsSettings.back")}
+        </Button>
       </Box>
+      <PageHeader title={t("channelsSettings.title")} description={t("channelsSettings.subtitle")} />
 
-      {error && (
-        <Box marginBottom={20}>
-          <Callout tone="error" icon={<Icon name="alert" size={15} color="var(--kairo-color-bad)" />}>{error}</Callout>
-        </Box>
-      )}
+      {error && <Callout tone="error" icon={<Icon name="alert" size={15} color={tokens["color.bad"]} />}>{error}</Callout>}
 
-      <Box display="flex" flexDirection="column" gap={10} marginBottom={20}>
+      <Box display="flex" flexDirection="column" gap={12}>
         {loading ? (
           <Box display="flex" justifyContent="center" padding={32}>
             <Spinner size="lg" />
           </Box>
         ) : channels.length === 0 ? (
           <Box alignItems="center" padding={32}>
-            <Icon name="mail" size={28} color="var(--k-text-tertiary)" marginBottom={8} />
-            <Text tag="p" fontSize={14} color="var(--k-text-secondary)" margin={0} display="block">
+            <Icon name="mail" size={28} color={tokens["text.tertiary"]} marginBottom={8} />
+            <Text tag="p" fontSize={14} color={tokens["text.secondary"]} margin={0} display="block">
               {t("channelsSettings.emptyTitle")}
             </Text>
-            <Text tag="p" fontSize={13} color="var(--k-text-tertiary)" marginTop={4} marginHorizontal={0} marginBottom={0} display="block">
+            <Text tag="p" fontSize={13} color={tokens["text.tertiary"]} marginTop={4} marginHorizontal={0} marginBottom={0} display="block">
               {t("channelsSettings.emptyBody")}
             </Text>
           </Box>
@@ -117,7 +107,7 @@ export function ChannelsSettings({ onViewChange }: Props) {
               key={ch.id}
               name={ch.email_address}
               initial={ch.channel_type.slice(0, 1).toUpperCase()}
-              tileColor="var(--kairo-color-accent)"
+              tileColor={tokens["accent.default"]}
               status={disconnecting === ch.id ? "connecting" : "connected"}
               description={[
                 t("channelsSettings.connectedOn", { type: ch.channel_type, date: formatDate(ch.connected_at) }),
@@ -131,7 +121,7 @@ export function ChannelsSettings({ onViewChange }: Props) {
         <IntegrationCard
           name={t("channelsSettings.gmailName")}
           initial="G"
-          tileColor="var(--kairo-color-accent)"
+          tileColor={tokens["accent.default"]}
           status="available"
           description={t("channelsSettings.gmailDescription")}
           labels={labels}
@@ -140,12 +130,12 @@ export function ChannelsSettings({ onViewChange }: Props) {
         <IntegrationCard
           name={t("channelsSettings.outlookName")}
           initial="O"
-          tileColor="var(--kairo-color-faint)"
+          tileColor={tokens["text.tertiary"]}
           status="soon"
           description={t("channelsSettings.outlookDescription")}
           labels={labels}
         />
       </Box>
-    </Box>
+    </PageFrame>
   );
 }

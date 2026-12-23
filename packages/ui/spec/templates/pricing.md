@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Pricing page. Source of the shape: web v0.5.3, Pricing.
+Pricing page.
 
 ## Variants
 
-- Hero on `surface.sidebar` (padding 96 / 64): d2 title, lead and the period selector `.segc.fseg.lg` (Anual · [ahorro] / Mensual), no shadow.
-- Plan cards (plan-card): variants standard, recommended inverted and custom. Plan names, prices, limits and inclusions are markers: "[Planes, precios e inclusiones — pendiente de referencia]" (the web and the product do not agree yet). Under the grid, "[Moneda e impuestos — pendiente de referencia]".
+- Hero on `surface.sidebar` (padding 96 / 64): d2 title, lead and the period selector `.segc.fseg.lg` (Annual · [savings] / Monthly), no shadow.
+- Plan cards (plan-card): variants standard, recommended inverted and custom. Plan names, prices, limits and inclusions are markers: "[Plans, prices and inclusions — pending reference]" (the web and the product do not agree yet). Under the grid, "[Currency and taxes — pending reference]".
 - Comparison table (pricing-table) with the same markers.
 - FAQ (faq), two-column grid; no plan figures or model names in the answers.
 - Footer.

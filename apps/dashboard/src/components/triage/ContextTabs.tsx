@@ -8,11 +8,12 @@ import { fetchTicketById } from "@kairo/client-core/queries";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { computeTicketOperationalSla, type Ticket } from "@kairo/types";
 import { useActiveView } from "@/hooks/useActiveView";
+import { useClientPanelLabels } from "@/hooks/use-client-panel-labels";
 import { formatCompactDuration, formatDuration, slaDisplay } from "@/lib/sla-display";
 import type { AppView } from "@/types";
-import { ClientPanel, EscalatePanel, type EscalateSignal, type SignalTone, type SourceItem } from "@kairo/ui";
+import { ClientPanel, EscalatePanel, EscalationStatus, type EscalateSignal, type SignalTone, type SourceItem } from "@kairo/ui";
 import type { SimilarTicketRow } from "@/components/ticket-list-helpers";
-import { formatMonthYear } from "@/lib/date-format";
+import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
 
 function viewForStatus(status: string): AppView {
   if (status === "resolved" || status === "ai_resolved" || status === "closed") return "resolved";
@@ -25,7 +26,7 @@ function viewForStatus(status: string): AppView {
 // Client tab
 // ---------------------------------------------------------------------------
 
-export function ClientTabContainer({ loading }: { loading: boolean }) {
+export function ClientTabContainer({ loading, failed, onRetry }: { loading: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useTranslation("dashboard");
   const formatId = useFormatTicketId();
   const clientProfile = useTriageStore((s) => s.clientProfile);
@@ -38,6 +39,7 @@ export function ClientTabContainer({ loading }: { loading: boolean }) {
   const [similarFor, setSimilarFor] = useState<{ ticketId: string; rows: SimilarTicketRow[] } | null>(null);
   const similar = similarFor && similarFor.ticketId === selectedTicketId ? similarFor.rows : [];
   const [now] = useState(() => Date.now());
+  const labels = useClientPanelLabels();
 
   useEffect(() => {
     if (!selectedTicketId) return;
@@ -91,34 +93,34 @@ export function ClientTabContainer({ loading }: { loading: boolean }) {
   });
 
   const plan = clientProfile && clientProfile.clientType !== "unknown" ? clientProfile.clientType.charAt(0).toUpperCase() + clientProfile.clientType.slice(1) : null;
+  const openClients = () => setView("clients");
+  // A draft contact is not a client yet: it has no history to measure.
+  const isClient = !!clientProfile && clientProfile.source !== "draft";
 
   return (
     <ClientPanel
       name={clientProfile?.name ?? clientProfile?.email ?? ticket?.from_name ?? ticket?.from_email ?? t("clientProfile.unknown")}
       email={clientProfile?.email ?? ticket?.from_email}
-      draft={clientProfile?.source === "draft"}
+      draft={clientProfile?.source === "draft" ? {} : null}
+      isNew={isClient && clientProfile.totalTickets <= 1}
+      onOpenRecord={isClient ? openClients : undefined}
       loading={loading}
+      error={failed ? { message: t("clientPanel.error"), detail: t("clientPanel.errorDetail"), retryLabel: t("clientPanel.retry"), onRetry } : undefined}
       account={clientProfile ? {
+        identification: clientProfile.identification ?? null,
+        phone: clientProfile.phone,
         plan,
-        since: clientProfile.clientSince ? formatMonthYear(clientProfile.clientSince) : null,
-        tickets: { value: clientProfile.totalTickets, onOpen: () => setView("clients") },
+        slaLevel: clientProfile.slaLevel ?? null,
+        authorizedEmails: clientProfile.authorizedEmails ?? null,
+        contacts: clientProfile.contacts ?? null,
+        tickets: { value: clientProfile.totalTickets, onOpen: openClients, openLabel: t("clientPanel.openRecord") },
+        outOfSla: isClient && clientProfile.totalTickets > 0
+          ? { breached: clientProfile.slaBreachedCount, text: t("clientPanel.outOfSlaText", { breached: clientProfile.slaBreachedCount, total: clientProfile.totalTickets }) }
+          : null,
       } : null}
       otherTickets={otherTickets}
       similarTickets={similarTickets}
-      labels={{
-        draftBadge: t("clientPanel.draftBadge"),
-        draftNotice: t("clientPanel.draftNotice"),
-        account: t("clientPanel.account"),
-        plan: t("clientPanel.plan"),
-        mrr: t("clientPanel.mrr"),
-        since: t("clientPanel.since"),
-        tickets: t("clientPanel.tickets"),
-        csat: t("clientPanel.csat"),
-        nps: t("clientPanel.nps"),
-        otherTickets: t("clientPanel.otherTickets"),
-        similarTickets: t("clientPanel.similarTickets"),
-        unavailable: t("clientPanel.unavailable"),
-      }}
+      labels={labels}
     />
   );
 }
@@ -140,6 +142,7 @@ export function EscalateTabContainer({ ticket, readOnly }: { ticket: Ticket; rea
   const slaConfig = useTriageStore((s) => s.operationalSlaConfig);
   const setPendingEscalation = useTriageStore((s) => s.setPendingEscalation);
   const updateClassification = useTriageStore((s) => s.updateClassification);
+  const requestComposeNote = useTriageStore((s) => s.requestComposeNote);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -160,11 +163,20 @@ export function EscalateTabContainer({ ticket, readOnly }: { ticket: Ticket; rea
     { id: "confidence", label: t("escalatePanel.confidenceLabel"), value: typeof confidence === "number" ? confidence.toFixed(2) : "—", tone: confidenceTone(confidence) },
   ];
 
-  const headline = [
-    ticket.priority,
-    display && display.status !== "onTime" ? slaValue : null,
-    frustrated ? t(`escalatePanel.sentiment.${ticket.sentiment}`, { defaultValue: ticket.sentiment ?? "" }) : null,
-  ].filter(Boolean).join(" · ");
+  // What argues for escalating: two signals or more say it should be.
+  const reasons = [
+    ticket.priority === "P1" ? ticket.priority : null,
+    frustrated ? t(ticket.sentiment === "aggressive" ? "escalatePanel.reasonSentiment.aggressive" : "escalatePanel.reasonSentiment.frustrated") : null,
+    display && display.status !== "onTime" ? t(`escalatePanel.reasonSla.${display.status}`) : null,
+  ].filter((reason): reason is string => !!reason);
+  const escalated = ticket.status === "escalated";
+  const summary = escalated
+    ? { tone: "escalated" as const, headline: t("escalatePanel.titleEscalated"), explanation: t("escalatePanel.textEscalated") }
+    : readOnly
+      ? { tone: "calm" as const, headline: t("escalatePanel.titleClosed"), explanation: t("escalatePanel.textClosed") }
+      : reasons.length > 1
+        ? { tone: "urgent" as const, headline: t("escalatePanel.titleUrgent"), explanation: `${reasons.join(", ")}.` }
+        : { tone: "calm" as const, headline: t("escalatePanel.titleCalm"), explanation: t("escalatePanel.textCalm") };
 
   const id = ticket.ticket_number ? formatId(ticket.ticket_number) : "";
 
@@ -190,16 +202,20 @@ export function EscalateTabContainer({ ticket, readOnly }: { ticket: Ticket; rea
 
   return (
     <EscalatePanel
-      summary={{ headline, explanation: t("escalatePanel.explanation") }}
+      summary={summary}
       signals={signals}
-      escalatedText={ticket.status === "escalated" ? t("escalatePanel.escalated") : undefined}
-      form={readOnly ? undefined : { reason, onReason: setReason, onSubmit: () => void submit(), submitting, error: error ?? undefined }}
+      escalated={escalated ? (
+        <EscalationStatus
+          addContextLabel={INTERNAL_NOTES_ENABLED ? t("escalatePanel.addContext") : undefined}
+          onAddContext={INTERNAL_NOTES_ENABLED ? requestComposeNote : undefined}
+        />
+      ) : undefined}
+      form={readOnly || escalated ? undefined : { reason, onReason: setReason, onSubmit: () => void submit(), submitting, error: error ?? undefined }}
       labels={{
         to: "",
         reason: t("escalatePanel.reason"),
         reasonPlaceholder: t("escalatePanel.reasonPlaceholder"),
         submit: t("escalatePanel.submit", { id }),
-        note: t("escalatePanel.note"),
         nobody: "",
       }}
     />

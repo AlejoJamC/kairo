@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never carries illustrations. Source: web v0.5.4; wizard variant from web v0.5.3.
+Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never carries illustrations.
 
 ## Variants
 
@@ -10,7 +10,7 @@ Product frame (`.frame`): shows real app UI at 1:1 scale with sample data. Never
 - Section (landing): no browser bar. Inside, a `.mock` grid with real app components: queue (queue-header, ticket-row, segmented) and open ticket (ticket-heading, thread-message, ai-proposal with prop-row and app buttons), or ticket with context (client-panel, source-list of similar cases). Below 980px the grid becomes one column and the side panels hide (`.hide-sm`).
   - It can stand alone in the section or sit on a lilac field (`.cfield.lilac`, padding 32 / 32 / 180). On the field, one or two floating cards (note-card, draft-card) sit at the bottom, 20–28px from the edges, with `shadow.pop`.
   - The mascot note (`.mascot-note`, see section) can sit next to the frame.
-- Wizard (`.frame.bare`): inside the accent side panel of the wizard, the frame is a white card (`surface.page`, no border, `radius.card`) that sticks out 28px past the left edge of the panel (`margin-left: -68px`) with `shadow.pop`. Padding 8px and, inside, only a `.rows-c` list of compact ticket-row: at most three, from most to least urgent (step 1 "Así llegará su bandeja", step 3 "Lo primero en su cola"); in step 2 the rows that enter while scanning ("Recién clasificados", min height 196px, rows enter with `fade`).
+- Wizard (`.frame.bare`): inside the accent side panel of the wizard, the frame is a white card (`surface.page`, no border, `radius.card`) that sticks out 28px past the left edge of the panel (`margin-left: -68px`) with `shadow.pop`. Padding 8px and, inside, only a `.rows-c` list of compact ticket-row: at most three, from most to least urgent (step 1, how the inbox will look; step 3, the first tickets in the queue); in step 2 the rows that enter while scanning (recently classified, min height 196px, rows enter with `fade`).
 - Inside the frame the app rules apply: 13px density, monospace for data, 28px controls with `radius.control`, `shadow.xs` on the AI proposal. The web layer rules (pills, no monospace, no shadows) do not apply to what is inside.
 
 ## States

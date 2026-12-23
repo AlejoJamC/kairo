@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Session handoff from the public web to the app. Source: web v0.5.3, AuthHandoff.
+Session handoff from the public web to the app.
 
 ## Variants
 
 - Full-page `accent.default` with white text: 72px header with the white logo and ES / EN; centered 420px column, 32px gap: 220px mascot, title and subtitle (live region), progress-steps wait variant in a white card.
-- Steps: "Verificando su sesión", "Preparando su espacio de trabajo", "Abriendo Triage" (web) or "Abriendo la app de escritorio" (desktop destination).
-- Finished: "Todo listo" (or "Kairo se abrió en su escritorio"), white button "Ir a Triage" / "Abrir Kairo" (`.pbtn.lg.white`) and the fallback "¿No avanza? Continúe en el navegador".
+- Steps: verifying the session, preparing the workspace, opening Triage (web) or opening the desktop app (desktop destination).
+- Finished: a title that says it is ready (or that Kairo opened on the desktop), the white button that goes to Triage or opens Kairo (`.pbtn.lg.white`) and the fallback to continue in the browser.
 
 ## States
 

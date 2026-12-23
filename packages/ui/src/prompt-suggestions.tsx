@@ -1,7 +1,6 @@
 import { tokens } from '@kairo/tokens'
 import { Icon, type IconName } from './icon'
 import { Box, Pressable, Text } from './layout'
-import { Spinner } from './loading'
 
 // Suggests what to ask the AI. Starters are full-width rows under a header;
 // follow-ups are 28px pills under a finished answer. While a suggestion is
@@ -14,12 +13,10 @@ type PromptStartersProps = {
   title: string
   items: readonly Starter[]
   onPick: (id: string) => void
-  /** id of the suggestion being sent. */
-  pendingId?: string | null
   disabled?: boolean
 }
 
-function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptStartersProps) {
+function PromptStarters({ title, items, onPick, disabled }: PromptStartersProps) {
   return (
     <Box>
       <Text tag="div" display="block" font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']} marginBottom={7}>
@@ -27,7 +24,6 @@ function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptSta
       </Text>
       <Box display="flex" flexDirection="column" gap={7}>
         {items.map((item) => {
-          const pending = pendingId === item.id
           return (
             <Pressable
               key={item.id}
@@ -41,13 +37,13 @@ function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptSta
               borderRadius={9}
               borderWidth={1}
               borderStyle="solid"
-              borderColor={pending ? tokens['accent.line'] : tokens['border.default']}
-              backgroundColor={pending ? tokens['accent.soft'] : tokens['surface.panel']}
+              borderColor={tokens['border.default']}
+              backgroundColor={tokens['surface.panel']}
               textAlign="left"
               fontSize={13}
               color={tokens['text.primary']}
               hoverStyle={disabled ? undefined : { borderColor: tokens['accent.line'], backgroundColor: tokens['accent.soft'] }}
-              opacity={disabled && !pending ? 0.6 : 1}
+              opacity={disabled ? 0.6 : 1}
             >
               <Box width={26} height={26} flexShrink={0} display="flex" alignItems="center" justifyContent="center" borderRadius={7} backgroundColor={tokens['accent.soft']}>
                 <Icon name={item.icon} size={14} color={tokens['accent.ink']} />
@@ -55,7 +51,7 @@ function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptSta
               <Text flexGrow={1} flexShrink={1} flexBasis="0%">
                 {item.text}
               </Text>
-              {pending ? <Spinner /> : <Icon name="right" size={12} color={tokens['text.tertiary']} />}
+              <Icon name="right" size={12} color={tokens['text.tertiary']} />
             </Pressable>
           )
         })}
@@ -67,16 +63,14 @@ function PromptStarters({ title, items, onPick, pendingId, disabled }: PromptSta
 type FollowUpsProps = {
   items: readonly FollowUp[]
   onPick: (id: string) => void
-  pendingId?: string | null
   /** The AI is answering: no new follow-ups. */
   disabled?: boolean
 }
 
-function FollowUps({ items, onPick, pendingId, disabled }: FollowUpsProps) {
+function FollowUps({ items, onPick, disabled }: FollowUpsProps) {
   return (
     <Box display="flex" flexWrap="wrap" gap={6}>
       {items.map((item) => {
-        const pending = pendingId === item.id
         return (
           <Pressable
             key={item.id}
@@ -90,14 +84,14 @@ function FollowUps({ items, onPick, pendingId, disabled }: FollowUpsProps) {
             borderRadius={999}
             borderWidth={1}
             borderStyle="solid"
-            borderColor={pending ? tokens['accent.line'] : tokens['border.default']}
-            backgroundColor={pending ? tokens['accent.soft'] : tokens['surface.panel']}
+            borderColor={tokens['border.default']}
+            backgroundColor={tokens['surface.panel']}
             fontSize={12}
             color={tokens['text.primary']}
             hoverStyle={disabled ? undefined : { borderColor: tokens['accent.line'], backgroundColor: tokens['accent.soft'] }}
-            opacity={disabled && !pending ? 0.6 : 1}
+            opacity={disabled ? 0.6 : 1}
           >
-            {pending ? <Spinner /> : <Icon name="spark" size={10} />}
+            <Icon name="spark" size={10} />
             {item.text}
           </Pressable>
         )

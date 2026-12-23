@@ -1,5 +1,5 @@
 import { tokens } from '@kairo/tokens'
-import { Card } from './card'
+import { SettingsCard } from './settings-row'
 import { Field, FieldInput } from './field'
 import { Box, Text } from './layout'
 import { PriorityGlyph, type PriorityLevel } from './priority-glyph'
@@ -93,7 +93,7 @@ function SlaPolicyCard({ priority, title, values, onChange, readOnly, loading, l
     return values.maximum <= values.escalation
   }
   return (
-    <Card paddingVertical={18} paddingHorizontal={20} display="flex" flexDirection="column" gap={14}>
+    <SettingsCard>
       <Box display="flex" flexWrap="wrap" alignItems="center" gap={8}>
         <PriorityGlyph priority={priority} size={14} label={false} />
         <Text fontSize={14} fontWeight={600} color={tokens['text.primary']}>
@@ -145,7 +145,7 @@ function SlaPolicyCard({ priority, title, values, onChange, readOnly, loading, l
           }}
         />
       )}
-    </Card>
+    </SettingsCard>
   )
 }
 

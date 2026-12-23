@@ -1,3 +1,6 @@
+import type { Database } from "@kairo/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { NO_CLIENT_STATS, summarizeClientTickets } from "@/lib/client-stats";
 import { createClientForRequest } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
@@ -34,34 +37,25 @@ export async function GET(request: Request) {
 
     const clientIds = clientList.map((c) => c.id);
 
-    // Ticket counts + last contact per client
-    const { data: ticketRows } = await supabase
-      .from("tickets")
-      .select("client_id, received_at")
-      .in("client_id", clientIds);
+    // Figures of each client, from its tickets and the SLA of each priority
+    const db = supabase as unknown as SupabaseClient<Database>;
+    const [{ data: ticketRows, error: ticketsError }, { data: slaConfig, error: slaError }] = await Promise.all([
+      db
+        .from("tickets")
+        .select("id, client_id, status, priority, received_at, created_at, first_response_at, resolved_at")
+        .in("client_id", clientIds),
+      db
+        .from("ticket_priority_sla_config")
+        .select("priority, max_response_seconds, min_response_seconds, risk_alert_seconds, escalation_seconds"),
+    ]);
+    if (ticketsError || slaError) {
+      return NextResponse.json({ error: "Failed to fetch clients" }, { status: 500 });
+    }
+    const stats = summarizeClientTickets(ticketRows ?? [], slaConfig ?? []);
 
-    // Build ticket_id → client_id map + ticket stats
-    const ticketCountMap: Record<string, number> = {};
-    const lastContactMap: Record<string, string> = {};
     const ticketToClient: Record<string, string> = {};
     const ticketIds: string[] = [];
-
     for (const t of ticketRows ?? []) {
-      if (!t.client_id) continue;
-      ticketCountMap[t.client_id] = (ticketCountMap[t.client_id] ?? 0) + 1;
-      const prev = lastContactMap[t.client_id];
-      if (!prev || (t.received_at && t.received_at > prev)) {
-        lastContactMap[t.client_id] = t.received_at ?? "";
-      }
-    }
-
-    // Need ticket ids for CSAT lookup — re-query with id
-    const { data: ticketWithIds } = await supabase
-      .from("tickets")
-      .select("id, client_id")
-      .in("client_id", clientIds);
-
-    for (const t of ticketWithIds ?? []) {
       if (t.client_id) { ticketToClient[t.id] = t.client_id; ticketIds.push(t.id); }
     }
 
@@ -85,8 +79,7 @@ export async function GET(request: Request) {
 
     const enriched = clientList.map((c) => ({
       ...c,
-      ticketCount: ticketCountMap[c.id] ?? 0,
-      lastContactAt: lastContactMap[c.id] ?? null,
+      ...(stats.get(c.id) ?? NO_CLIENT_STATS),
       csatAvg: csatSumMap[c.id]
         ? Math.round((csatSumMap[c.id].sum / csatSumMap[c.id].count) * 10) / 10
         : null,

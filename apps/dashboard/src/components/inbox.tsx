@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { fetchInboxTickets } from "@kairo/client-core/queries";
 import { useAuth } from "@kairo/client-core/auth";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
@@ -11,14 +11,21 @@ import { TicketList } from "./ticket-list";
 import { TicketDetail } from "./ticket-detail";
 import { AiAssistant } from "./ai-assistant";
 import type { TicketPriority, PrioritySlaConfig } from "@kairo/types";
-import { Box } from "@kairo/ui";
-import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
+import { QueuePane } from "./queue-pane";
+import { FirstEntryGuide, FirstEntryMoment, InboxClearMoment } from "./triage-moments";
+import { useBreakpoints } from "@/hooks/use-breakpoints";
+import { useFirstEntry } from "@/hooks/use-first-entry";
+import { isTriageActive } from "@kairo/client-core/triage-status";
 
 export function Inbox() {
   const { user, accountId } = useAuth();
-  const { setTickets, setScanning, setOperationalSlaConfig } = useTriageStore();
-
-  const { hidden: listHidden } = useTicketListVisibility();
+  const { setTickets, setScanning, setOperationalSlaConfig, selectTicket } = useTriageStore();
+  const tickets = useTriageStore((state) => state.tickets);
+  const selectedTicketId = useTriageStore((state) => state.selectedTicketId);
+  const { phone } = useBreakpoints();
+  const { facts, guideHidden, hideGuide, check } = useFirstEntry(accountId);
+  const [loaded, setLoaded] = useState(false);
+  const [listShown, setListShown] = useState(false);
 
   useRealtimeTickets();
 
@@ -56,19 +63,31 @@ export function Inbox() {
         console.error("[inbox] Failed to fetch tickets:", error.message, error);
         setTickets([]);
       } else {
+        const untouched = useTriageStore.getState().selectedTicketId === null;
+        const firstEntry = untouched && (await check((data ?? []).length));
         setTickets(data ?? []);
+        // The first entry presents the inbox instead of opening a ticket.
+        if (firstEntry) selectTicket(null);
+        setLoaded(true);
       }
       setScanning(false);
     })();
   }, [user, accountId]);
 
+  // On the phone the first entry is the whole view until the list is asked for.
+  const firstEntry = facts !== null && !(phone && listShown);
+  const clear = loaded && !phone && selectedTicketId === null && !tickets.some((ticket) => isTriageActive(ticket.status));
+  const moment = firstEntry ? <FirstEntryMoment facts={facts} onShowList={() => setListShown(true)} /> : clear ? <InboxClearMoment /> : undefined;
+
   return (
     <>
-      <Box id="ticket-list" display={listHidden ? "none" : "flex"} width={372} flexDirection="column" backgroundColor="var(--kairo-color-surface)" flexShrink={0} borderRightWidth={1} borderRightColor="var(--k-border)" borderStyle="solid">
-        <TicketList />
-      </Box>
-      <TicketDetail />
-      <AiAssistant />
+      {!(phone && firstEntry) && (
+        <QueuePane>
+          <TicketList />
+        </QueuePane>
+      )}
+      <TicketDetail moment={moment} />
+      <AiAssistant intro={facts && !guideHidden ? <FirstEntryGuide facts={facts} onHide={hideGuide} /> : undefined} />
     </>
   );
 }

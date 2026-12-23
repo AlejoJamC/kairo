@@ -3,6 +3,8 @@ import { tokens } from '@kairo/tokens'
 import { ConfidenceRing } from './confidence-ring'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
+import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 import { PriorityGlyph } from './priority-glyph'
 import { CategoryChip } from './category-chip'
 import { VisuallyHidden } from './lib/visually-hidden'
@@ -38,8 +40,12 @@ type TicketRowFullProps = {
   confidenceLabel?: string
   /** Classification failed: an alert icon with this title. */
   failedLabel?: string
-  /** Third line: the last reply with a follow-up link, or a similar-ticket tag. */
+  /** Third line: the last reply with a follow-up link. */
   footer?: ReactNode
+  /** Third line of a ticket with grouped tickets: opens its related history. */
+  similar?: { label: string; onPress: () => void }
+  /** Ring of the row that J and K are on. */
+  keyboardFocus?: boolean
   /** Extra tags after the signals (corrected, group count). */
   extras?: ReactNode
   /** Leading control, for example a selection checkbox. */
@@ -69,6 +75,8 @@ function FullTicketRow({
   confidenceLabel = 'Confidence',
   failedLabel,
   footer,
+  similar,
+  keyboardFocus,
   extras,
   leading,
   selected,
@@ -76,7 +84,8 @@ function FullTicketRow({
   onPress,
   ariaLabel,
 }: TicketRowFullProps) {
-  return (
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
+  const main = (
     <Pressable
       aria-label={ariaLabel ?? `${code} ${subject}`}
       aria-selected={selected}
@@ -85,23 +94,22 @@ function FullTicketRow({
       flexDirection="column"
       gap={5}
       width="100%"
-      padding={12}
-      borderRadius={9}
-      borderWidth={1}
-      borderStyle="solid"
-      borderColor={selected ? tokens['accent.line'] : 'transparent'}
-      backgroundColor={selected ? tokens['accent.soft'] : 'transparent'}
-      hoverStyle={selected ? undefined : { backgroundColor: tokens['surface.hover'] }}
-      opacity={muted ? 0.55 : 1}
+      paddingTop={wide ? 10 : 14}
+      paddingBottom={similar ? 0 : wide ? 10 : 14}
+      paddingLeft={wide ? 10 : 14}
+      paddingRight={wide ? 12 : 14}
+      borderRadius={px(tokens['radius.row'])}
       textAlign="left"
     >
       <Box display="flex" alignItems="center" gap={8}>
         {leading}
         {priority && <PriorityGlyph priority={priority} size={12} />}
-        <Text font="mono" fontSize={11} color={tokens['text.tertiary']}>
-          {code}
-        </Text>
-        <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={13} fontWeight={500} color={tokens['text.primary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+        {wide && (
+          <Text font="mono" fontSize={11} color={tokens['text.tertiary']}>
+            {code}
+          </Text>
+        )}
+        <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={wide ? 13 : 15} fontWeight={500} color={tokens['text.primary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
           {subject}
         </Text>
         {escalated && <Icon name="escalate" size={12} color={tokens['status.escalated']} />}
@@ -114,7 +122,13 @@ function FullTicketRow({
         <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={12} color={tokens['text.secondary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
           {sender}
         </Text>
-        {mention && <Box width={6} height={6} borderRadius={999} backgroundColor={tokens['mentions.unreadDot']} title={mention.label} aria-label={mention.label} role="img" />}
+        {mention && (
+          <Box display="flex" alignItems="center" justifyContent="center" width={16} height={16} flexShrink={0} circle backgroundColor={tokens['accent.default']} title={mention.label} aria-label={mention.label} role="img">
+            <Text fontSize={10} fontWeight={600} lineHeightRatio={1} color={tokens['text.onAccent']} aria-hidden>
+              @
+            </Text>
+          </Box>
+        )}
         {notes && notes.count > 0 && (
           <Text display="inline-flex" alignItems="center" gap={3} font="mono" fontSize={10} paddingHorizontal={5} borderRadius={4} backgroundColor={tokens['notes.background']} color={tokens['notes.label']} title={notes.label}>
             <Icon name="lock" size={9} />
@@ -136,6 +150,42 @@ function FullTicketRow({
       </Box>
       {footer && <Box paddingLeft={22}>{footer}</Box>}
     </Pressable>
+  )
+  return (
+    <Box
+      display="flex"
+      flexDirection="column"
+      width="100%"
+      borderRadius={px(tokens['radius.row'])}
+      borderWidth={1}
+      borderStyle="solid"
+      borderColor={selected ? tokens['accent.line'] : 'transparent'}
+      backgroundColor={selected ? tokens['accent.soft'] : 'transparent'}
+      hoverStyle={selected ? undefined : { backgroundColor: tokens['surface.hover'] }}
+      boxShadow={keyboardFocus ? `inset 0 0 0 2px ${tokens['border.focus']}` : undefined}
+      opacity={muted ? 0.55 : 1}
+    >
+      {main}
+      {similar && (
+        <Box display="flex" paddingTop={5} paddingBottom={wide ? 10 : 14} paddingLeft={wide ? 32 : 36}>
+          <Pressable
+            type="button"
+            onClick={similar.onPress}
+            fontSize={11}
+            paddingVertical={2}
+            paddingHorizontal={8}
+            borderRadius={px(tokens['radius.pill'])}
+            borderWidth={1}
+            borderStyle="dashed"
+            borderColor={tokens['border.strong']}
+            color={tokens['text.secondary']}
+            hoverStyle={{ color: tokens['text.primary'], borderColor: tokens['accent.line'] }}
+          >
+            {similar.label}
+          </Pressable>
+        </Box>
+      )}
+    </Box>
   )
 }
 

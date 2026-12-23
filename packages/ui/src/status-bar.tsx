@@ -3,8 +3,9 @@ import { Kbd } from './kbd'
 import { Box, Text } from './layout'
 import { px } from './lib/units'
 
-// The fixed bar at the bottom of the app: the shortcuts of the current view,
-// a separator, the fixed shortcuts and the engine status on the right.
+// The fixed bar at the foot of the app, straight on the floor of the dashboard:
+// the shortcuts of the current view, the fixed shortcuts and, on the right, the
+// connected inbox.
 
 const BAR_HEIGHT = px(tokens['size.statusbar'])
 
@@ -13,13 +14,13 @@ type StatusBarShortcut = { keys: string; label: string }
 type StatusBarProps = {
   /** Shortcuts of the current view. Whole shortcuts drop out, last to first, when space is short. */
   shortcuts: readonly StatusBarShortcut[]
-  /** Shortcuts that are never cut (⌘K commands, ? all commands). */
+  /** Shortcuts that are never cut (⌘K commands, ⌘/ all commands). */
   pinned?: readonly StatusBarShortcut[]
-  /** Engine status text, for example "Kairo · 6 open". */
-  status: string
-  /** Accessible name of the footer ("Shortcuts and engine status"). */
+  /** The connected inbox; absent without one. */
+  status?: string
+  /** Accessible name of the footer. */
   label?: string
-  /** Engine offline: red dot without pulse and red text. */
+  /** No connection to the inbox: red dot and red text. */
   offline?: boolean
 }
 
@@ -38,18 +39,7 @@ function Shortcut({ shortcut }: { shortcut: StatusBarShortcut }) {
 
 function StatusBar({ shortcuts, pinned = [], status, label, offline }: StatusBarProps) {
   return (
-    <Box
-      tag="footer"
-      aria-label={label}
-      display="flex"
-      alignItems="center"
-      height={BAR_HEIGHT}
-      paddingHorizontal={14}
-      borderTopWidth={1}
-      borderStyle="solid"
-      borderTopColor={tokens['border.default']}
-      backgroundColor={tokens['surface.sidebar']}
-    >
+    <Box tag="footer" aria-label={label} display="flex" alignItems="center" flexShrink={0} height={BAR_HEIGHT} paddingHorizontal={16} overflow="hidden">
       {shortcuts.length > 0 && (
         <>
           {/* Wrapped shortcuts fall below the clipped row, so they leave whole and last first. */}
@@ -67,12 +57,14 @@ function StatusBar({ shortcuts, pinned = [], status, label, offline }: StatusBar
         ))}
       </Box>
       <Box flexGrow={1} minWidth={16} />
-      <Box display="flex" alignItems="center" gap={6} flexShrink={0}>
-        <Box width={6} height={6} circle backgroundColor={offline ? tokens['color.bad'] : tokens['color.ok']} pulse={!offline} aria-hidden />
-        <Text font="mono" fontSize={11} color={offline ? tokens['color.bad-ink'] : tokens['text.tertiary']}>
-          {status}
-        </Text>
-      </Box>
+      {status && (
+        <Box display="flex" alignItems="center" gap={6} flexShrink={0}>
+          <Box width={6} height={6} circle backgroundColor={offline ? tokens['color.bad'] : tokens['color.ok']} aria-hidden />
+          <Text font="mono" fontSize={11} color={offline ? tokens['color.bad-ink'] : tokens['text.tertiary']}>
+            {status}
+          </Text>
+        </Box>
+      )}
     </Box>
   )
 }

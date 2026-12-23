@@ -6,16 +6,16 @@ import { Avatar, Badge, CategoryChip, Chip, PriorityGlyph, UiProvider, avatarCol
 const renderUi = (ui: ReactElement) => render(<UiProvider>{ui}</UiProvider>)
 
 describe('PriorityGlyph', () => {
-  it.each(['P1', 'P2', 'P3'])('shows the %s label and is named for assistive technology', (level) => {
+  it.each(['P1', 'P2', 'P3'])('shows the %s label as text, with the bars as decoration', (level) => {
     renderUi(<PriorityGlyph priority={level} />)
-    expect(screen.getByRole('img', { name: level })).toBeTruthy()
+    expect(screen.queryByRole('img')).toBeNull()
     expect(screen.getByText(level)).toBeTruthy()
   })
 
-  it('can hide the label and still names the glyph', () => {
+  it('says its name when the label is hidden', () => {
     renderUi(<PriorityGlyph priority="P2" label={false} />)
     expect(screen.queryByText('P2')).toBeNull()
-    expect(screen.getByRole('img', { name: 'P2' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Priority P2' }).getAttribute('title')).toBe('Priority P2')
   })
 
   it.each([null, undefined, 'P4', ''])('renders nothing for %s', (value) => {

@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
-import { AccountMenu as AccountMenuPiece, type AccountTheme } from "@kairo/ui";
+import { AccountMenu as AccountMenuPiece } from "@kairo/ui";
 import { useAppCommands } from "@/lib/app-commands";
 import type { AppView } from "@/types";
 
@@ -20,7 +20,8 @@ export function AccountMenu({ collapsed, onViewChange, onOpenShortcuts }: Accoun
   const [open, setOpen] = useState(false);
   const presence = useAppCommands((state) => state.presence);
   const setPresence = useAppCommands((state) => state.setPresence);
-  const [theme, setTheme] = useState<AccountTheme>("light");
+  const theme = useAppCommands((state) => state.theme);
+  const setTheme = useAppCommands((state) => state.setTheme);
 
   // ⌘, opens Settings from anywhere, as the menu advertises.
   useEffect(() => {

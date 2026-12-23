@@ -6,21 +6,22 @@ Suggests what to ask the AI.
 
 ## Variants
 
-- Starter (`.starter`): full-width rows with a 26px icon on `accent.soft`, text and chevron, under "Suggestions". With a ticket (below next-step): three questions specific to that ticket, each with its icon, for example "What does the refund policy say?" · "Find similar resolved cases" · "Summarize Acme's history". Without a ticket (empty state of assistant-turn): the four fixed starters: summarize the ticket and the customer's sentiment, draft a first response, find similar tickets, ask the knowledge base.
-- Follow-up (`.fu`): 28px pills with the 10px spark under a finished answer (make it shorter, back to the full version, draft a first response, group with a similar ticket). After a draft: "Make it shorter", "Offer credit only"; an action follow-up ("Group with KAI-…") opens its answer type.
+- Initial: under "You can also ask" (12px `text.tertiary`), `.fu` pills with one to three questions of that ticket ("How long does the reversal take?", "Has this happened before?"). Without a ticket: "What is due first?" · "What keeps coming up today?".
+- Follow-up (`.fu`): 28px pills under a finished answer (make it shorter, back to the full version, draft a first response, group with a similar ticket). After a draft: "Make it shorter", "Offer credit only"; an action follow-up ("Group with [ID]") opens its answer type.
 
 ## States
 
 - **default**: As described in Variants.
 - **hover**: `accent.line` border, `accent.soft` fill.
-- **active**: Pressed: `accent.soft` fill with `accent.line` border while the question is sent, with `aria-busy`; no spinner.
+- **active**: Sends the question as if the agent had written it.
 - **disabled**: No new follow-ups while the AI is answering.
 - **loading**: Not applicable.
 - **error**: Not applicable.
 
 ## Accessibility
 
-- Real buttons; a group follow-up triggers the action, not a question.
+- Each pill is a `<button>` named by the full question; a group follow-up triggers the action, not a question.
+- Once pressed, focus moves to the ask-box field.
 
 ## Domain value
 
@@ -28,6 +29,6 @@ Each suggestion routes to an answer type: summary, draft, short draft, similar t
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px the pills are 40px with 13px text. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

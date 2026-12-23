@@ -5,6 +5,8 @@ import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
+import { useAssistantChats } from "@kairo/client-core/stores/assistant-chat-store";
+import { useAuth } from "@kairo/client-core/auth";
 import { tokens } from "@kairo/tokens";
 import { CommandPalette, PriorityGlyph, type IconName, type PaletteItem, type PaletteSection } from "@kairo/ui";
 import { COMMAND_GROUPS, COMMANDS, type CommandId } from "@/lib/commands";
@@ -39,11 +41,15 @@ const VIEWS: { id: CommandId; icon: IconName }[] = [
   { id: "go-settings", icon: "settings" },
 ];
 
+const ASK_ASSISTANT = COMMANDS.find((command) => command.id === "ask-assistant")!;
+
 export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, onViewChange }: CommandPaletteHostProps) {
   const { t } = useTranslation(["dashboard"]);
   const formatId = useFormatTicketId();
   const tickets = useTriageStore((state) => state.tickets);
   const selectTicket = useTriageStore((state) => state.selectTicket);
+  const selectedTicketId = useTriageStore((state) => state.selectedTicketId);
+  const { user } = useAuth();
   const { run, stateOf, otherLanguage } = useCommands(view, onViewChange);
   const [query, setQuery] = useState("");
 
@@ -65,7 +71,7 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
             label: label(command.id),
             shortcut: command.keys,
             disabled: state.disabled,
-            note: state.needsTicket ? t("dashboard:commands.onlyInTicket") : undefined,
+            note: state.reason ? t(`dashboard:commands.reasons.${state.reason}`) : undefined,
           };
         }),
       })).filter((section) => section.items.length > 0);
@@ -91,7 +97,7 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
     }));
     const viewItems = VIEWS.filter((entry) => matches(label(entry.id))).map((entry): PaletteItem => ({ id: `command:${entry.id}`, label: label(entry.id), icon: entry.icon }));
 
-    return [
+    const found = [
       { id: "tickets", title: t("dashboard:topChrome.palette.ticketsSection"), items: ticketItems },
       { id: "actions", title: t("dashboard:topChrome.palette.actionsSection"), items: actionItems },
       {
@@ -100,6 +106,8 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
         items: [...viewItems, { id: "scope:commands", label: t("dashboard:commands.seeAll"), shortcut: ["⌘", "/"], quiet: true }],
       },
     ].filter((section) => section.items.length > 0);
+    // The link to every command is not a result.
+    return query.trim() && found.every((section) => section.items.every((item) => item.quiet)) ? [] : found;
     // `label` and `stateOf` change with the language, the open ticket and the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tickets, query, scope, t, stateOf, otherLanguage, formatId]);
@@ -124,6 +132,15 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
   }
 
   const total = COMMANDS.length;
+  const nothingMatches = !!query.trim() && sections.length === 0;
+
+  /** Opens the assistant with what was searched as the question, ready to send. */
+  function askKairo() {
+    const text = query.trim();
+    useAssistantChats.getState().setDraft(`${user?.id ?? "anonymous"}:${selectedTicketId}`, text);
+    close();
+    run("ask-assistant");
+  }
   const firstRunnable = sections.flatMap((section) => section.items).find((item) => !item.disabled && !item.quiet);
 
   return (
@@ -145,13 +162,14 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
         onChange: (value) => onScopeChange(value as PaletteScope),
         summary: scope === "commands" ? t("dashboard:commands.count", { count: total }) : undefined,
       }}
-      emptyText={query.trim() && sections.length === 0 ? t("dashboard:commands.noMatch", { query: query.trim() }) : undefined}
+      emptyText={nothingMatches ? t("dashboard:commands.noMatch", { query: query.trim() }) : undefined}
+      emptyHint={nothingMatches ? t("dashboard:commands.noMatchHint") : undefined}
+      emptyAction={nothingMatches && selectedTicketId && stateOf(ASK_ASSISTANT).disabled === false ? { label: t("dashboard:commands.askKairoInstead"), onPress: askKairo } : undefined}
       labels={{
         dialog: t("dashboard:topChrome.palette.searchTitle"),
         input: t("dashboard:topChrome.palette.searchLabel"),
         placeholder: t("dashboard:commands.placeholder"),
-        runFirst: t("dashboard:topChrome.palette.runFirst"),
-        close: t("dashboard:topChrome.palette.close"),
+        open: t("dashboard:topChrome.palette.open"),
         switchScope: t("dashboard:commands.switchScope"),
         note: t("dashboard:commands.note"),
       }}

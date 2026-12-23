@@ -26,10 +26,10 @@ function PropRow({ label, children, mono, size = 'md', last }: PropRowProps) {
       borderStyle="solid"
       borderBottomColor={tokens['border.default']}
     >
-      <Text width={84} flexShrink={0} fontSize={small ? 12.5 : 13} color={tokens['text.tertiary']}>
+      <Text tag="dt" display="block" width={84} flexShrink={0} fontSize={small ? 12.5 : 13} color={tokens['text.tertiary']}>
         {label}
       </Text>
-      <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} font={mono ? 'mono' : undefined} fontSize={small ? 12.5 : 13} color={tokens['text.primary']}>
+      <Text tag="dd" display="block" margin={0} flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} font={mono ? 'mono' : undefined} fontSize={small ? 12.5 : 13} color={tokens['text.primary']}>
         {empty ? '—' : children}
       </Text>
     </Box>

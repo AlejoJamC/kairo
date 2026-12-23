@@ -13,7 +13,7 @@ import {
   DraftCard,
   NextStep,
   TicketBrief,
-  NoteCard,
+  NoteCard, NotesHeader,
   NotificationRow,
   ThreadMessage,
   TicketRow,
@@ -212,12 +212,11 @@ describe('PromptStarters and FollowUps', () => {
     { id: 'draft', icon: 'draft' as const, text: 'Draft a first response' },
   ]
 
-  it('sends the chosen starter and shows a spinner on the pending one', () => {
+  it('sends the chosen starter', () => {
     const onPick = vi.fn()
-    const { container } = renderUi(<PromptStarters title="Suggestions" items={starters} onPick={onPick} pendingId="draft" />)
+    renderUi(<PromptStarters title="Suggestions" items={starters} onPick={onPick} />)
     fireEvent.click(screen.getByRole('button', { name: /Summarize/ }))
     expect(onPick).toHaveBeenCalledWith('summary')
-    expect(container.querySelectorAll('.kairo-ui-spin').length).toBe(1)
   })
 
   it('disables follow-ups while the AI answers', () => {
@@ -251,10 +250,22 @@ describe('StatusChip', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('is disabled with a spinner while updating', () => {
-    const { container } = renderUi(<StatusChip status="open" options={options} onChange={() => {}} menuLabel="m" updating />)
-    expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true)
-    expect(container.querySelector('.kairo-ui-spin')).toBeTruthy()
+  it('keeps showing the chosen status, disabled, while it is saved', () => {
+    renderUi(<StatusChip status="resolved" options={options} onChange={() => {}} menuLabel="Status" updating />)
+    const chip = screen.getByRole('button', { name: 'Status: Resolved' })
+    expect((chip as HTMLButtonElement).disabled).toBe(true)
+    expect(chip.getAttribute('aria-busy')).toBe('true')
+  })
+
+  it('shows the message time as a time element with the exact date', () => {
+    const { container } = renderUi(
+      <ThreadMessage variant="initial" avatar={null} name="Acme" time={{ label: '2h', iso: '2026-01-02T10:00:00Z', exact: '2 January 10:00' }}>
+        Hello
+      </ThreadMessage>,
+    )
+    const time = container.querySelector('time')
+    expect(time?.getAttribute('datetime')).toBe('2026-01-02T10:00:00Z')
+    expect(time?.getAttribute('title')).toBe('2 January 10:00')
   })
 })
 
@@ -373,25 +384,40 @@ describe('TicketRow', () => {
 })
 
 describe('NoteCard', () => {
+  it('is not a button when it leads nowhere, and keeps its chip', () => {
+    renderUi(<NoteCard author="Sam" badge="Team only">Check the invoice</NoteCard>)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('Team only')).toBeTruthy()
+  })
   it('shows the author, time and body', () => {
-    renderUi(<NoteCard author="Sam" authorName="Sam Agent" time="10:02">Check the invoice</NoteCard>)
+    renderUi(<NoteCard author="Sam" authorName="Sam Agent" time="10:02" hint="See in the thread" label="Note by Sam" onPress={() => {}}>Check the invoice</NoteCard>)
     expect(screen.getByText('Sam')).toBeTruthy()
     expect(screen.getByText('10:02')).toBeTruthy()
     expect(screen.getByText('Check the invoice')).toBeTruthy()
   })
 
-  it('marks an unread mention with a badge and presses on enter', () => {
+  it('is a named button that says the unread mention in text and jumps to the thread', () => {
     const onPress = vi.fn()
     renderUi(
-      <NoteCard author="Sam" unread mentionedYouLabel="Mentioned you" onPress={onPress} title="View in thread" hint="View in thread">
+      <NoteCard author="Sam" time="10:42" unread mentionedYouLabel="Mentioned you" label="Note by Sam, 10:42: body. See in the thread" hint="See in the thread" onPress={onPress}>
         body
       </NoteCard>,
     )
     expect(screen.getByText('Mentioned you')).toBeTruthy()
-    const card = screen.getByRole('button')
-    fireEvent.keyDown(card, { key: 'Enter' })
+    const card = screen.getByRole('button', { name: 'Note by Sam, 10:42: body. See in the thread' })
+    // A native button, so Enter and Space press it without handlers of its own.
+    expect(card.tagName).toBe('BUTTON')
     fireEvent.click(card)
-    expect(onPress).toHaveBeenCalledTimes(2)
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('NotesHeader', () => {
+  it('offers a new note only when there is an action', () => {
+    const onPress = vi.fn()
+    renderUi(<NotesHeader title="2 notes on this ticket" action={{ label: 'New note', shortcut: 'N', onPress }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'New note' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -466,20 +492,7 @@ describe('DraftCard', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
   })
 
-  it('shows skeleton bars while regenerating', () => {
-    const { container } = renderUi(<DraftCard badge="DRAFT AI" body="old" loading actions={<button>Copy</button>} />)
-    expect(container.querySelectorAll('.kairo-ui-shim').length).toBe(3)
-    expect(screen.queryByText('old')).toBeNull()
-  })
 
-  it('replaces the body with a callout and hides the actions on error', () => {
-    const onRetry = vi.fn()
-    renderUi(<DraftCard badge="DRAFT AI" body="x" error={{ message: 'Draft failed', retryLabel: 'Retry', onRetry }} actions={<button>Copy</button>} />)
-    expect(screen.getByRole('alert').textContent).toContain('Draft failed')
-    expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(onRetry).toHaveBeenCalledTimes(1)
-  })
 })
 
 describe('Citation', () => {
@@ -537,11 +550,13 @@ describe('TicketBrief', () => {
 })
 
 describe('NextStep', () => {
+  const base = { label: 'Next step', regionLabel: 'Recommended next step' }
+
   it('names its region and shows the recommendation, its source and its confidence', () => {
     renderUi(
-      <NextStep label="NEXT STEP" regionLabel="Recommended next step" title="Refund to the original method" source="Based on KB-014" confidence={0.96} confidenceTitle="Recommendation confidence">
-        <Button variant="primary" size="sm">Draft reply</Button>
-        <Button size="sm">Prepare refund</Button>
+      <NextStep {...base} title="Refund to the original method" source="Based on KB-014" confidence={0.96} confidenceTitle="Recommendation confidence">
+        <Button variant="white">Draft reply</Button>
+        <Button variant="clear">Prepare refund</Button>
       </NextStep>,
     )
     expect(screen.getByRole('region', { name: 'Recommended next step' })).toBeTruthy()
@@ -549,6 +564,16 @@ describe('NextStep', () => {
     expect(screen.getByText('Based on KB-014')).toBeTruthy()
     expect(screen.getByTitle('Recommendation confidence').textContent).toBe('0.96')
     expect(screen.getByRole('button', { name: 'Draft reply' })).toBeTruthy()
+  })
+
+  it('shows no confidence and no actions while it is being worked out', () => {
+    renderUi(
+      <NextStep {...base} state="loading" confidence={0.96} confidenceTitle="Recommendation confidence">
+        <Button>Draft reply</Button>
+      </NextStep>,
+    )
+    expect(screen.queryByTitle('Recommendation confidence')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })
 

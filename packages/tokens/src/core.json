@@ -401,20 +401,20 @@
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "22px",
+        "fontSize": "24px",
         "fontWeight": 600,
-        "lineHeight": 1.25,
-        "letterSpacing": "-0.015em"
+        "lineHeight": 1.2,
+        "letterSpacing": "-0.02em"
       }
     },
     "pane-title": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.sans}",
-        "fontSize": "16px",
+        "fontSize": "20px",
         "fontWeight": 600,
-        "lineHeight": 1.3,
-        "letterSpacing": "-0.01em"
+        "lineHeight": 1.2,
+        "letterSpacing": "-0.015em"
       }
     },
     "section-title": {
@@ -881,7 +881,17 @@
     "header": {
       "$type": "dimension",
       "$value": "56px",
-      "$description": "Queue and ticket header."
+      "$description": "Queue header."
+    },
+    "ticketbar": {
+      "$type": "dimension",
+      "$value": "52px",
+      "$description": "Ticket bar."
+    },
+    "nav": {
+      "$type": "dimension",
+      "$value": "44px",
+      "$description": "Collapsed sidebar destination, window row and touch target below 720px."
     },
     "statusbar": {
       "$type": "dimension",
@@ -891,7 +901,7 @@
     "web-md": {
       "$type": "dimension",
       "$value": "40px",
-      "$description": "Web md button and web field."
+      "$description": "Web md button (navigation) and the billing period and legal document selectors."
     },
     "web-lg": {
       "$type": "dimension",
@@ -924,6 +934,43 @@
       "$description": "Web fields and plan, access and wizard buttons."
     }
   },
+  "z": {
+    "panel": {
+      "$type": "number",
+      "$value": 0,
+      "$description": "Queue, ticket and context panes."
+    },
+    "sticky": {
+      "$type": "number",
+      "$value": 10,
+      "$description": "Composer, bottom bar and resize handle."
+    },
+    "drawer": {
+      "$type": "number",
+      "$value": 30,
+      "$description": "Drawers; their scrim goes one below."
+    },
+    "menu": {
+      "$type": "number",
+      "$value": 40,
+      "$description": "Popovers and menus."
+    },
+    "palette": {
+      "$type": "number",
+      "$value": 50,
+      "$description": "Command palette and dialogs."
+    },
+    "toast": {
+      "$type": "number",
+      "$value": 60,
+      "$description": "Toast."
+    },
+    "tip": {
+      "$type": "number",
+      "$value": 80,
+      "$description": "Tooltip."
+    }
+  },
   "layout": {
     "sidebar": {
       "$type": "dimension",
@@ -937,13 +984,38 @@
     },
     "queue": {
       "$type": "dimension",
-      "$value": "372px",
-      "$description": "Queue column."
+      "$value": "356px",
+      "$description": "Queue column from the wide breakpoint, and as a drawer below the app breakpoint."
+    },
+    "queue-narrow": {
+      "$type": "dimension",
+      "$value": "320px",
+      "$description": "Queue column between the wide breakpoint and the app breakpoint."
     },
     "context": {
       "$type": "dimension",
       "$value": "344px",
-      "$description": "Context panel."
+      "$description": "Initial width of Superpowers, resized between context-min and context-max."
+    },
+    "editor": {
+      "$type": "dimension",
+      "$value": "440px",
+      "$description": "Editor panel next to the list of Knowledge."
+    },
+    "context-min": {
+      "$type": "dimension",
+      "$value": "320px",
+      "$description": "Narrowest the context panel is resized to."
+    },
+    "context-max": {
+      "$type": "dimension",
+      "$value": "520px",
+      "$description": "Widest the context panel is resized to."
+    },
+    "sidebar-desktop": {
+      "$type": "dimension",
+      "$value": "80px",
+      "$description": "Collapsed sidebar on macOS, around the window controls."
     },
     "settings-nav": {
       "$type": "dimension",
@@ -968,7 +1040,17 @@
     "breakpoint": {
       "$type": "dimension",
       "$value": "980px",
-      "$description": "App panes stack below this width; also the web tablet breakpoint."
+      "$description": "Below this dashboard width the queue is a drawer too; also the web tablet breakpoint."
+    },
+    "breakpoint-wide": {
+      "$type": "dimension",
+      "$value": "1240px",
+      "$description": "Below this dashboard width Superpowers is a drawer."
+    },
+    "breakpoint-mobile": {
+      "$type": "dimension",
+      "$value": "720px",
+      "$description": "Below this dashboard width one view shows at a time."
     },
     "web": {
       "$type": "dimension",

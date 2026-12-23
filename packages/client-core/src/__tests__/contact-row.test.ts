@@ -44,6 +44,7 @@ const baseClient: ClientRowSource & Record<string, unknown> = {
   slaLevel:         "Critical",
   ticketCount:      12,
   csatAvg:          4.8,
+  outOfSlaCount:    2,
   lastContactAt:    "2026-04-20T08:00:00Z",
 };
 
@@ -66,6 +67,7 @@ describe("mapDraftContactToRow", () => {
     expect(row.plan).toBeNull();
     expect(row.slaLevel).toBeNull();
     expect(row.csatAvg).toBeNull();
+    expect(row.outOfSlaCount).toBeNull();
     expect(row.externalSource).toBeNull();
   });
 
@@ -130,6 +132,7 @@ describe("mapClientToRow", () => {
     expect(row.plan).toBe("Enterprise");
     expect(row.slaLevel).toBe("Critical");
     expect(row.csatAvg).toBe(4.8);
+    expect(row.outOfSlaCount).toBe(2);
     expect(row.externalSource).toBeNull();
   });
 

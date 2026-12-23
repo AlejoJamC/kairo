@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
 import { updatePassword } from "@kairo/client-core/queries";
 import type { AppView } from "@/types";
-import { Box, Button, Callout, Card, Field, FieldInput, Icon, PasswordStrength, Text } from "@kairo/ui";
+import { Box, Button, Callout, Field, FieldInput, Icon, PageFrame, PageHeader, PasswordStrength, SettingsCard, Text } from "@kairo/ui";
+import { tokens } from "@kairo/tokens";
 
 interface Props {
   onViewChange: (view: AppView) => void;
@@ -55,38 +56,27 @@ export function ChangePasswordSettings({ onViewChange }: Props) {
   };
 
   return (
-    <Box flexGrow={1} flexShrink={1} flexBasis="0%" scroll backgroundColor="var(--k-surface)" padding={32}>
-      <Box maxWidth={640} marginVertical={0} marginHorizontal="auto">
+    <PageFrame narrow>
+      <Box display="flex">
+        <Button variant="link" icon={<Icon name="back" size={14} color={tokens["accent.ink"]} />} onPress={() => onViewChange("settings")}>
+          {t("dashboard:changePassword.backToSettings")}
+        </Button>
+      </Box>
+      <PageHeader
+        title={hasPassword ? t("dashboard:changePassword.changeTitle") : t("dashboard:changePassword.setTitle")}
+        description={hasPassword ? t("dashboard:changePassword.changeSubtitle") : t("dashboard:changePassword.setSubtitle")}
+      />
 
-        {/* Back + title */}
-        <Box marginBottom={28}>
-          <Box marginBottom={12}>
-            <Button variant="link" icon={<Icon name="back" size={14} color="var(--kairo-color-accent-ink)" />} onPress={() => onViewChange("settings")}>
-              {t("dashboard:changePassword.backToSettings")}
-            </Button>
-          </Box>
-          <Text tag="h1" fontSize={22} fontWeight={600} letterSpacing={-0.22} color="var(--k-text-primary)" font="display" margin={0} display="block">
-            {hasPassword
-              ? t("dashboard:changePassword.changeTitle")
-              : t("dashboard:changePassword.setTitle")}
-          </Text>
-          <Text tag="p" marginTop={4} fontSize={13} color="var(--k-text-tertiary)" display="block">
-            {hasPassword
-              ? t("dashboard:changePassword.changeSubtitle")
-              : t("dashboard:changePassword.setSubtitle")}
-          </Text>
-        </Box>
-
-        <Card paddingVertical={24} paddingHorizontal={24}>
+        <SettingsCard>
           {success ? (
             <Text tag="div" display="flex" flexDirection="column" alignItems="center" gap={12} paddingVertical={32} paddingHorizontal={0} textAlign="center">
-              <Box width={48} height={48} borderRadius={999} backgroundColor="color-mix(in srgb, var(--kairo-color-ok) 8%, transparent)" display="flex" alignItems="center" justifyContent="center">
-                <Icon name="check" size={22} color="var(--kairo-color-ok)" />
+              <Box width={48} height={48} borderRadius={999} display="flex" alignItems="center" justifyContent="center">
+                <Icon name="check" size={22} color={tokens["color.ok"]} />
               </Box>
-              <Text tag="p" fontSize={14} fontWeight={500} color="var(--k-text-primary)" display="block">
+              <Text tag="p" fontSize={14} fontWeight={500} color={tokens["text.primary"]} display="block">
                 {t("dashboard:changePassword.successMessage")}
               </Text>
-              <Text tag="p" fontSize={13} color="var(--k-text-tertiary)" display="block">
+              <Text tag="p" fontSize={13} color={tokens["text.tertiary"]} display="block">
                 {t("dashboard:changePassword.redirecting")}
               </Text>
             </Text>
@@ -105,7 +95,7 @@ export function ChangePasswordSettings({ onViewChange }: Props) {
               </Field>
 
               {/* Requirements */}
-              <Text tag="p" fontSize={13} fontWeight={500} color="var(--k-text-secondary)" display="block">
+              <Text tag="p" fontSize={13} fontWeight={500} color={tokens["text.secondary"]} display="block">
                 {t("dashboard:changePassword.requirements.title")}
               </Text>
               <PasswordStrength
@@ -136,9 +126,7 @@ export function ChangePasswordSettings({ onViewChange }: Props) {
               </Box>
             </Box>
           )}
-        </Card>
-
-      </Box>
-    </Box>
+        </SettingsCard>
+    </PageFrame>
   );
 }

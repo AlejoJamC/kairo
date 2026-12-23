@@ -1,12 +1,12 @@
-export * from './database.js';
-export * from './admin.js';
-export * from './classification.js';
-export * from './operational-sla.js';
-export * from './operational-learning.js';
-export * from './ticket-id.js';
+export * from './database';
+export * from './admin';
+export * from './classification';
+export * from './operational-sla';
+export * from './operational-learning';
+export * from './ticket-id';
 
-import type { Tables } from './database.js';
-import type { OperationalSlaTiming } from './operational-sla.js';
+import type { Tables } from './database';
+import type { OperationalSlaTiming } from './operational-sla';
 
 // KAI-168 — operational SLA by ticket priority. Not a DB column — computed
 // on demand (client or server) from priority/received_at/first_response_at.
@@ -74,4 +74,4 @@ const IS_RESOLVED_STATUS: Record<TicketStatus, boolean> = {
 export const RESOLVED_STATUSES: TicketStatus[] = TICKET_STATUSES.filter(
   (status) => IS_RESOLVED_STATUS[status]
 );
-export * from './industry.js';
+export * from './industry';

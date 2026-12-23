@@ -77,25 +77,29 @@ type AvatarProps = Omit<GetProps<typeof AvatarFrame>, 'size' | 'name'> & {
   /** Accent ring: an unread mention on a note card. */
   ring?: boolean
   presence?: keyof typeof PRESENCE_COLOR
+  /** Accessible name, only when no visible name sits next to it. */
+  label?: string
+  /** White with accent initials, for a blue field such as the sidebar rail. */
+  inverse?: boolean
 }
 
-function Avatar({ name, email, seed, size = 28, soft, ring, presence, ...props }: AvatarProps) {
+function Avatar({ name, email, seed, size = 28, soft, ring, presence, inverse, label, ...props }: AvatarProps) {
   const identity = seed ?? email ?? name ?? ''
   const dot = Math.max(8, Math.round(size * 0.3))
   return (
     <AvatarFrame
       width={size}
       height={size}
-      backgroundColor={soft ? tokens['accent.soft'] : avatarColor(identity)}
+      backgroundColor={inverse ? tokens['text.onAccent'] : soft ? tokens['accent.soft'] : avatarColor(identity)}
       borderWidth={ring || soft ? 2 : 0}
       borderColor={ring ? tokens['accent.default'] : tokens['accent.line']}
-      aria-hidden
+      {...((label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }) as object)}
       {...styleProps(props)}
     >
-      <Initials fontSize={Math.max(9, Math.round(size * 0.4))} color={soft ? tokens['accent.ink'] : tokens['text.onAccent']}>
+      <Initials fontSize={Math.max(9, Math.round(size * 0.4))} color={inverse ? tokens['accent.default'] : soft ? tokens['accent.ink'] : tokens['text.onAccent']}>
         {getInitials(name, email)}
       </Initials>
-      {presence && <Presence width={dot} height={dot} backgroundColor={PRESENCE_COLOR[presence]} />}
+      {presence && <Presence width={dot} height={dot} backgroundColor={PRESENCE_COLOR[presence]} {...(inverse ? { borderColor: tokens['field.blue'] } : null)} />}
     </AvatarFrame>
   )
 }

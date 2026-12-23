@@ -21,6 +21,12 @@ export function formatDateTime(iso: string | null | undefined): string {
   return date ? `${formatDate(iso)} ${pad(date.getHours())}:${pad(date.getMinutes())}` : "—";
 }
 
+/** 22:07 */
+export function formatTime(iso: string | null | undefined): string {
+  const date = parse(iso);
+  return date ? `${pad(date.getHours())}:${pad(date.getMinutes())}` : "—";
+}
+
 /** 06/2026 */
 export function formatMonthYear(iso: string | null | undefined): string {
   const date = parse(iso);

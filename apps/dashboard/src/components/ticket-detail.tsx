@@ -1,6 +1,6 @@
 import { TICKET_DETAIL_ENABLED } from "@/lib/panel-flags";
 import { TicketDecisions } from './ticket-decisions';
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ReplyBar } from "./reply-bar";
 import { TicketHeader, TicketHeadingBlock } from "./ticket-header";
@@ -11,7 +11,9 @@ import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
 import { NoteBody } from "./triage/note-body";
 import { TeamOnlyChip } from "./triage/note-primitives";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
-import { Avatar, Box, Button, Chip, Icon, Pressable, ReadOnlyBar, SlaIndicator, Text, ThreadMessage as ThreadMessageView, ScrollJump } from "@kairo/ui";
+import { useBreakpoints } from "@/hooks/use-breakpoints";
+import { Avatar, Box, Button, Chip, Pane, Pressable, ReadOnlyBar, SlaIndicator, Text, ThreadMessage as ThreadMessageView, ScrollJump, EmptyState, KairoCharacter, KbdGroup } from "@kairo/ui";
+import { tokens } from "@kairo/tokens";
 import { startGmailConnect } from "@kairo/client-core/endpoints";
 import type { Ticket } from "@kairo/types";
 import { computeTicketOperationalSla } from "@kairo/types";
@@ -34,9 +36,8 @@ const HIGHLIGHT_DURATION_MS = 2000;
 // field on the wire — see computeTicketOperationalSla).
 // ---------------------------------------------------------------------------
 
-// Smallest comfortable width for this column — same constant already used as
-// `centerMin` by useResizablePanel (apps/dashboard/src/hooks/use-resizable-panel.ts)
-// to keep this exact column readable when the right panel is dragged wider.
+// Smallest comfortable width for this column: the right panel cannot be dragged
+// past it, and the desktop window is not made narrower.
 export const CENTER_PANEL_MIN_WIDTH = 520;
 
 // Name of the queue the open ticket belongs to, for the breadcrumb of the ticket bar.
@@ -123,7 +124,7 @@ function MessageCard({ message, jumped = false }: { message: ThreadMessage; jump
             <TeamOnlyChip />
             {/* Only exists while the jump highlight is running. */}
             {jumped && (
-              <Text font="mono" fontSize={9.5} color="var(--k-note-label)" backgroundColor="color-mix(in srgb, var(--kairo-color-warn) 16%, transparent)" paddingVertical={2} paddingHorizontal={6} borderRadius={3} letterSpacing={0.38}>
+              <Text font="mono" fontSize={9.5} color={tokens['color.note']} backgroundColor="color-mix(in srgb, var(--kairo-color-warn) 16%, transparent)" paddingVertical={2} paddingHorizontal={6} borderRadius={3} letterSpacing={0.38}>
                 ↳ {t("notes.jumpedFromNotes", "JUMPED FROM NOTES")}
               </Text>
             )}
@@ -148,7 +149,7 @@ function MessageCard({ message, jumped = false }: { message: ThreadMessage; jump
         </Chip>
       )}
       {isOutbound && message.delivery_status === "failed" && message.send_error?.code === "INSUFFICIENT_SCOPE" && (
-        <Pressable type="button" onClick={() => { startGmailConnect(); }} fontSize={10} fontWeight={600} color="var(--k-accent)" textDecoration="underline">
+        <Pressable type="button" onClick={() => { startGmailConnect(); }} fontSize={10} fontWeight={600} color={tokens['color.accent']} textDecoration="underline">
           {t("ticketDetail.reconnectGmail", "Reconnect Gmail to retry")}
         </Pressable>
       )}
@@ -179,8 +180,17 @@ function MessageCard({ message, jumped = false }: { message: ThreadMessage; jump
 // TicketDetail
 // ---------------------------------------------------------------------------
 
-export function TicketDetail() {
-  return TICKET_DETAIL_ENABLED ? <TicketDetailView /> : null;
+export function TicketDetail({ above, moment }: { above?: ReactNode; /** Takes the pane while no ticket is open. */ moment?: ReactNode }) {
+  const { t } = useTranslation("dashboard");
+  const { phone } = useBreakpoints();
+  const selectedTicketId = useTriageStore((state) => state.selectedTicketId);
+  return (
+    // On the phone the list and the ticket take turns.
+    <Pane kind="ticket" label={t("ticketDetail.paneLabel")} hidden={phone && selectedTicketId === null && !moment}>
+      {above}
+      {moment && selectedTicketId === null ? moment : TICKET_DETAIL_ENABLED && <TicketDetailView />}
+    </Pane>
+  );
 }
 
 function TicketDetailView() {
@@ -276,28 +286,28 @@ function TicketDetailView() {
 
   if (!ticket) {
     return (
-      <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={CENTER_PANEL_MIN_WIDTH} display="flex" flexDirection="column" alignItems="center" justifyContent="center" backgroundColor="var(--k-surface)" gap={8}>
-        <Icon name="mail" size={40} color="var(--k-border)" />
-        <Text tag="p" fontSize={13} color="var(--k-text-tertiary)" display="block">
-          {t("ticketDetail.selectPrompt", "Select a ticket to view details")}
-        </Text>
-        {listHidden && (
-          <Box marginTop={6}>
-            <Button keyHint={showList.shortcut} onPress={showList.onShow}>
-              {showList.label}
-            </Button>
+      <EmptyState
+        variant="selection"
+        icon={<KairoCharacter size={64} />}
+        title={t("ticketDetail.selectPrompt")}
+        hint={
+          <Box display="flex" alignItems="center" gap={8}>
+            <KbdGroup keys={["J", "K"]} />
+            <Text fontSize={12.5} color={tokens["text.tertiary"]}>{t("ticketDetail.selectHint")}</Text>
           </Box>
-        )}
-      </Box>
+        }
+        action={listHidden ? <Button keyHint={showList.shortcut} onPress={showList.onShow}>{showList.label}</Button> : undefined}
+      />
     );
   }
 
   const receivedDate = ticket.received_at
     ? formatDateTime(ticket.received_at)
     : null;
+  const senderName = ticket.from_name ?? ticket.from_email ?? t("ticketDetail.unknownSender");
 
   return (
-    <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={CENTER_PANEL_MIN_WIDTH} display="flex" flexDirection="column" overflow="hidden" backgroundColor="var(--k-surface)">
+    <Box flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} minWidth={0} display="flex" flexDirection="column" overflow="hidden">
       <TicketHeader ticket={ticket} queueName={queueName} readOnly={isReadOnly} onOpenNotes={() => requestPanelTab("notes")} />
 
       {/* Scrollable body, with the jump to its end and back to its start */}
@@ -310,11 +320,12 @@ function TicketDetailView() {
 
           {/* Thread: render message cards if available, fallback to legacy body_plain */}
           {threadLoading ? (
-            /* Skeleton while loading */
-            <Box backgroundColor="white" borderWidth={1} borderColor="var(--k-border)" borderRadius={12} paddingVertical={18} paddingHorizontal={20} opacity={0.5} borderStyle="solid">
-              <Box height={14} backgroundColor="var(--k-border)" borderRadius={4} marginBottom={8} width="60%" />
-              <Box height={14} backgroundColor="var(--k-border)" borderRadius={4} width="90%" />
-            </Box>
+            <ThreadMessageView
+              variant="initial"
+              loading
+              avatar={<SenderAvatar name={ticket.from_name} email={ticket.from_email} />}
+              name={senderName}
+            />
           ) : messages.length > 0 ? (
             /* Thread view — N message cards in chronological order */
             <Box display="flex" flexDirection="column" gap={16}>
@@ -335,39 +346,20 @@ function TicketDetailView() {
               ))}
             </Box>
           ) : (
-            /* Fallback — pre-backfill safety net: render legacy body_plain */
-            <>
-              {/* Sender row (legacy) */}
-              <Box display="flex" alignItems="flex-start" gap={10}>
-                <SenderAvatar name={ticket.from_name} email={ticket.from_email} />
-                <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0}>
-                  <Text tag="p" fontSize={13} fontWeight={600} color="var(--k-text-primary)" marginTop={0} marginHorizontal={0} marginBottom={2} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" display="block">
-                    {ticket.from_name ?? ticket.from_email ?? t("ticketDetail.unknownSender", "Unknown sender")}
-                  </Text>
-                  <Text tag="p" fontSize={12} color="var(--k-text-tertiary)" margin={0} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" display="block">
-                    {ticket.from_email && ticket.from_name ? `<${ticket.from_email}>` : ""}
-                    {receivedDate ? ` · ${receivedDate}` : ""}
-                  </Text>
-                </Box>
-              </Box>
-
-              {/* Email body card (legacy) */}
-              <Box backgroundColor="white" borderWidth={1} borderColor="var(--k-border)" borderRadius={12} overflow="hidden" borderStyle="solid">
-                <Text tag="div" paddingTop={18} paddingHorizontal={20} paddingBottom={22} fontSize={14} color="var(--k-text-primary)" lineHeight={23.1} display="block">
-                  {ticket.body_plain ? (
-                    <Text tag="pre" display="block" fontSize={14} lineHeightRatio={1.65} whiteSpace="pre-wrap" wordBreak="break-word" overflowX="hidden" color="var(--k-text-primary)" margin={0}>
-                      {ticket.body_plain}
-                    </Text>
-                  ) : ticket.snippet ? (
-                    <Text tag="p" margin={0} lineHeightRatio={1.65} display="block">{ticket.snippet}</Text>
-                  ) : (
-                    <Text tag="p" margin={0} fontStyle="italic" color="var(--k-text-tertiary)" display="block">
-                      {t("ticketDetail.noBody", "No email body available.")}
-                    </Text>
-                  )}
+            /* A ticket without stored messages shows its own body. */
+            <ThreadMessageView
+              variant="initial"
+              avatar={<SenderAvatar name={ticket.from_name} email={ticket.from_email} />}
+              name={senderName}
+              meta={`${ticket.from_email && ticket.from_name ? `<${ticket.from_email}>` : ""}${receivedDate ? ` · ${receivedDate}` : ""}`}
+              missingBody={t("ticketDetail.noBody")}
+            >
+              {ticket.body_plain ?? ticket.snippet ? (
+                <Text tag="pre" display="block" fontSize={14} lineHeightRatio={1.65} whiteSpace="pre-wrap" wordBreak="break-word" overflowX="hidden" margin={0}>
+                  {ticket.body_plain ?? ticket.snippet}
                 </Text>
-              </Box>
-            </>
+              ) : null}
+            </ThreadMessageView>
           )}
         </Box>
       </Box>

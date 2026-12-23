@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { ensureMotionStyles } from './lib/motion-css'
-import { Spinner } from './loading'
 import { styleProps } from './lib/style-props'
 
 // Turns a setting on or off with immediate effect. Off: border.strong track;
@@ -21,14 +20,14 @@ const Track = styled(View, {
   justifyContent: 'center',
   cursor: 'pointer',
   flexShrink: 0,
-  backgroundColor: { default: tokens['border.strong'], hover: tokens['color.faint'] },
+  backgroundColor: tokens['border.strong'],
   outlineWidth: { 'focus-visible': 2 },
   outlineStyle: { 'focus-visible': 'solid' },
   outlineColor: { 'focus-visible': tokens['border.focus'] },
   outlineOffset: { 'focus-visible': 2 },
   variants: {
     checked: {
-      true: { backgroundColor: { default: tokens['accent.default'], hover: tokens['accent.hover'] },  },
+      true: { backgroundColor: tokens['accent.default'] },
     },
     disabled: {
       true: { opacity: 0.6, cursor: 'not-allowed', pointerEvents: 'none' },
@@ -63,12 +62,11 @@ type SwitchProps = Omit<GetProps<typeof Track>, 'checked' | 'onPress' | 'childre
   onCheckedChange: (checked: boolean) => void
   /** Name of the setting; required ones read "[permission], required". */
   label: string
-  loading?: boolean
   /** Message shown beside the control after a failed save. */
   error?: string
 }
 
-function Switch({ checked, onCheckedChange, label, loading, error, disabled, ...props }: SwitchProps) {
+function Switch({ checked, onCheckedChange, label, error, disabled, ...props }: SwitchProps) {
   useEffect(ensureMotionStyles, [])
   return (
     <Row>
@@ -77,13 +75,12 @@ function Switch({ checked, onCheckedChange, label, loading, error, disabled, ...
         aria-checked={checked}
         aria-label={label}
         checked={checked}
-        disabled={disabled || loading}
+        disabled={disabled}
         onPress={() => onCheckedChange(!checked)}
         {...styleProps(props)}
       >
         <Knob className="kairo-ui-knob" x={checked ? 16 : 0} />
       </Track>
-      {loading && <Spinner />}
       {error && <ErrorText role="alert">{error}</ErrorText>}
     </Row>
   )

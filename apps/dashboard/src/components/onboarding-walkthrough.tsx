@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
@@ -57,10 +58,10 @@ export function OnboardingWalkthrough() {
     >
       <Box display="flex" flexDirection="column" gap={16}>
         {failed && <Callout tone="error">{t("error")}</Callout>}
-        <Text tag="p" display="block" margin={0} fontSize={14} color="var(--k-text-secondary)">{t("intro")}</Text>
+        <Text tag="p" display="block" margin={0} fontSize={14} color={tokens['color.muted']}>{t("intro")}</Text>
         <Box tag="ul" margin={0} paddingLeft={18} display="flex" flexDirection="column" gap={6}>
           {points.map((point) => (
-            <Text key={point} tag="li" fontSize={13.5} color="var(--k-text-secondary)">{point}</Text>
+            <Text key={point} tag="li" fontSize={13.5} color={tokens['color.muted']}>{point}</Text>
           ))}
         </Box>
         <Field label={t("industryLabel")} hint={t("industryHint")}>

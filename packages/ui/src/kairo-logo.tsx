@@ -1,6 +1,7 @@
 import { tokens } from '@kairo/tokens'
 import { KairoMark } from './kairo-mark'
 import { Box, Text } from './layout'
+import { px } from './lib/units'
 
 // The logotype: the symbol and the word "Kairo" (Inter 600, tight tracking). Every measure is a proportion of the symbol height.
 
@@ -32,5 +33,14 @@ function KairoLogo({ size = 24, layout = 'horizontal', onAccent = false }: Kairo
   )
 }
 
-export { KairoLogo }
+/** The symbol in white on a 40px accent plate. */
+function KairoMarkPlate({ label }: { label: string }) {
+  return (
+    <Box display="inline-flex" alignItems="center" justifyContent="center" width={40} height={40} borderRadius={px(tokens['radius.input'])} backgroundColor={tokens['accent.default']}>
+      <KairoMark size={24} ink={tokens['text.onAccent']} label={label} />
+    </Box>
+  )
+}
+
+export { KairoLogo, KairoMarkPlate }
 export type { KairoLogoProps }

@@ -1,48 +1,78 @@
 import { tokens } from '@kairo/tokens'
 import { Avatar } from './avatar'
 import { Badge } from './badge'
-import { Callout } from './callout'
+import { Button, IconButton } from './button'
 import { Chip } from './chip'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { Skeleton } from './loading'
 import { PropRow } from './prop-row'
 import { SourceList, type SourceItem } from './source-list'
+import { px } from './lib/units'
 
-// Client tab of the context panel: who wrote, their account and their other
-// tickets. Sections without rows are not shown.
+// Client tab of Superpowers: who writes, what the client directory holds about
+// them and their other tickets. What has no data takes no row: it is named in
+// one final line.
 
+/** A value that is null has no data; it is named in the final line. */
 type ClientAccount = {
-  plan?: string | null
-  mrr?: string | null
-  since?: string | null
+  identification: string | null
+  phone: string | null
+  /** Plan name; null is a person or company without a plan. */
+  plan: string | null
+  slaLevel: string | null
+  authorizedEmails: readonly string[] | null
+  contacts: readonly { name: string; role?: string | null }[] | null
   /** Ticket count of the client; opens Clients filtered by this client. */
-  tickets?: { value: number; onOpen?: () => void } | null
-  csat?: string | null
-  nps?: string | null
+  tickets?: { value: number; onOpen?: () => void; openLabel?: string } | null
+  /** "1 of 4 tickets past their SLA". */
+  outOfSla?: { breached: number; text: string } | null
 }
 
 type ClientPanelProps = {
   name: string
   email?: string | null
-  /** Draft client: the badge and the notice. */
-  draft?: boolean
+  /** Detected automatically: the badge and the notice. The actions show only with their handlers. */
+  draft?: {
+    onConfirm?: () => void
+    onEdit?: () => void
+    onReject?: () => void
+  } | null
+  /** This is their first message. */
+  isNew?: boolean
+  onOpenRecord?: () => void
+  /** The record in the Clients page closes with this button. */
+  onClose?: () => void
+  /** What can be done with the record in the Clients page. */
+  actions?: readonly { id: string; label: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'ghost'; loading?: boolean; disabled?: boolean }[]
   account?: ClientAccount | null
   otherTickets?: readonly SourceItem[]
   similarTickets?: readonly SourceItem[]
   loading?: boolean
-  /** The account did not load: this text replaces the account data. */
-  error?: string
+  /** The data did not load; the header stays. */
+  error?: { message: string; detail: string; retryLabel: string; onRetry: () => void }
   labels: {
     draftBadge: string
     draftNotice: string
+    confirm: string
+    edit: string
+    notAClient: string
+    openRecord: string
+    /** Accessible name of the close button. */
+    close?: string
     account: string
+    identification: string
+    phone: string
     plan: string
-    mrr: string
-    since: string
+    noPlan: string
+    slaLevel: string
+    authorizedEmails: string
+    contacts: string
     tickets: string
-    csat: string
-    nps: string
+    outOfSla: string
+    /** "No data yet: identification, phone." */
+    noData: (fields: string[]) => string
+    newClient: string
     otherTickets: string
     similarTickets: string
     /** "Client data unavailable." (no account data). */
@@ -50,7 +80,88 @@ type ClientPanelProps = {
   }
 }
 
-function ClientPanel({ name, email, draft, account, otherTickets = [], similarTickets = [], loading, error, labels }: ClientPanelProps) {
+function AccountRows({ account, labels }: { account: ClientAccount; labels: ClientPanelProps['labels'] }) {
+  const emails = account.authorizedEmails?.length ? account.authorizedEmails : null
+  const contacts = account.contacts?.length ? account.contacts : null
+  const tickets = account.tickets
+  const rows = [
+    account.identification && (
+      <PropRow key="identification" label={labels.identification} mono>
+        {account.identification}
+      </PropRow>
+    ),
+    account.phone && (
+      <PropRow key="phone" label={labels.phone} mono>
+        {account.phone}
+      </PropRow>
+    ),
+    <PropRow key="plan" label={labels.plan}>
+      {account.plan ? <Box display="flex"><Chip size="sm">{account.plan}</Chip></Box> : <Text fontSize={12.5} color={tokens['text.tertiary']}>{labels.noPlan}</Text>}
+    </PropRow>,
+    account.slaLevel && (
+      <PropRow key="sla" label={labels.slaLevel}>
+        <Box display="flex"><Chip size="sm">{account.slaLevel}</Chip></Box>
+      </PropRow>
+    ),
+    emails && (
+      <PropRow key="emails" label={labels.authorizedEmails} mono>
+        {emails.map((email) => (
+          <Text key={email} display="block" font="mono" fontSize={11.5} overflow="hidden" textOverflow="ellipsis">
+            {email}
+          </Text>
+        ))}
+      </PropRow>
+    ),
+    contacts && (
+      <PropRow key="contacts" label={labels.contacts}>
+        {contacts.map((contact) => (
+          <Text key={contact.name} display="block" fontSize={12.5}>
+            {contact.role ? `${contact.name} · ${contact.role}` : contact.name}
+          </Text>
+        ))}
+      </PropRow>
+    ),
+    tickets && (
+      <PropRow key="tickets" label={labels.tickets} mono>
+        {tickets.onOpen ? (
+          <Pressable onClick={tickets.onOpen} aria-label={tickets.openLabel} font="mono" color={tokens['accent.ink']} textAlign="left" textDecoration="underline" textUnderlineOffset={2}>
+            {tickets.value}
+          </Pressable>
+        ) : (
+          tickets.value
+        )}
+      </PropRow>
+    ),
+    account.outOfSla && (
+      <PropRow key="outOfSla" label={labels.outOfSla}>
+        <Text fontSize={12.5} color={account.outOfSla.breached > 0 ? tokens['color.bad-ink'] : tokens['text.primary']}>
+          {account.outOfSla.text}
+        </Text>
+      </PropRow>
+    ),
+  ].filter(Boolean)
+  const missing = [
+    !account.identification && labels.identification,
+    !account.phone && labels.phone,
+    !account.slaLevel && labels.slaLevel,
+    !emails && labels.authorizedEmails,
+    !contacts && labels.contacts,
+  ].filter((field): field is string => !!field)
+  return (
+    <>
+      <Box tag="dl" margin={0}>
+        {rows}
+      </Box>
+      {missing.length > 0 && (
+        <Text tag="p" display="block" margin={0} marginTop={8} fontSize={12} color={tokens['text.tertiary']}>
+          {labels.noData(missing)}
+        </Text>
+      )}
+    </>
+  )
+}
+
+function ClientPanel({ name, email, draft, isNew, onOpenRecord, onClose, actions = [], account, otherTickets = [], similarTickets = [], loading, error, labels }: ClientPanelProps) {
   return (
     <Box role="tabpanel" display="flex" flexDirection="column" gap={18} padding={18}>
       <Box display="flex" alignItems="center" gap={12}>
@@ -78,20 +189,57 @@ function ClientPanel({ name, email, draft, account, otherTickets = [], similarTi
                 </Text>
               )}
             </Box>
+            {onOpenRecord && (
+              <IconButton label={labels.openRecord} onPress={onOpenRecord}>
+                <Icon name="clients" size={14} color={tokens['text.tertiary']} />
+              </IconButton>
+            )}
+            {onClose && (
+              <IconButton label={labels.close ?? ''} onPress={onClose}>
+                <Icon name="x" size={14} color={tokens['text.tertiary']} />
+              </IconButton>
+            )}
           </>
         )}
       </Box>
 
+      {actions.length > 0 && !loading && (
+        <Box display="flex" flexWrap="wrap" gap={6}>
+          {actions.map((action) => (
+            <Button key={action.id} size="sm" variant={action.variant ?? 'secondary'} loading={action.loading} disabled={action.disabled} onPress={action.onPress}>
+              {action.label}
+            </Button>
+          ))}
+        </Box>
+      )}
+
       {draft && !loading && (
-        <Callout tone="note" icon={<Icon name="info" size={14} color={tokens['notes.label']} />}>
-          {labels.draftNotice}
-        </Callout>
+        <Box display="flex" flexDirection="column" gap={12} padding={14} borderRadius={px(tokens['radius.card'])} backgroundColor={tokens['notes.background']}>
+          <Text fontSize={12.5} lineHeightRatio={1.5} color={tokens['notes.text']}>
+            {labels.draftNotice}
+          </Text>
+          {(draft.onConfirm || draft.onEdit || draft.onReject) && (
+            <Box display="flex" flexWrap="wrap" gap={6}>
+              {draft.onConfirm && <Button size="sm" variant="primary" onPress={draft.onConfirm}>{labels.confirm}</Button>}
+              {draft.onEdit && <Button size="sm" onPress={draft.onEdit}>{labels.edit}</Button>}
+              {draft.onReject && <Button size="sm" variant="ghost" onPress={draft.onReject}>{labels.notAClient}</Button>}
+            </Box>
+          )}
+        </Box>
+      )}
+
+      {isNew && !loading && !error && (
+        <Text tag="p" display="block" margin={0} fontSize={12.5} lineHeightRatio={1.5} color={tokens['text.secondary']}>
+          {labels.newClient}
+        </Text>
       )}
 
       {error ? (
-        <Text tag="p" display="block" margin={0} fontSize={13} color={tokens['text.tertiary']}>
-          {error}
-        </Text>
+        <Box role="alert" display="flex" flexDirection="column" alignItems="flex-start" gap={6}>
+          <Text fontSize={13} fontWeight={500} color={tokens['text.primary']}>{error.message}</Text>
+          <Text fontSize={12.5} color={tokens['text.tertiary']}>{error.detail}</Text>
+          <Button size="sm" onPress={error.onRetry}>{error.retryLabel}</Button>
+        </Box>
       ) : !loading && !account ? (
         <Text tag="p" display="block" margin={0} fontSize={13} color={tokens['text.tertiary']}>
           {labels.unavailable}
@@ -101,42 +249,22 @@ function ClientPanel({ name, email, draft, account, otherTickets = [], similarTi
           <Text tag="div" role="heading" aria-level={3} display="block" paddingBottom={4} font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']}>
             {labels.account}
           </Text>
-          {loading ? (
-            [labels.plan, labels.mrr, labels.since, labels.tickets, labels.csat, labels.nps].map((label, index) => (
-              <PropRow key={label} label={label} last={index === 5}>
-                <Skeleton height={10} width="40%" />
-              </PropRow>
-            ))
+          {loading || !account ? (
+            <Box tag="dl" margin={0}>
+              {[labels.identification, labels.phone, labels.plan, labels.slaLevel, labels.tickets].map((label, index) => (
+                <PropRow key={label} label={label} last={index === 4}>
+                  <Skeleton height={10} width="40%" />
+                </PropRow>
+              ))}
+            </Box>
           ) : (
-            <>
-              <PropRow label={labels.plan}>{account?.plan ? <Chip size="sm">{account.plan}</Chip> : null}</PropRow>
-              <PropRow label={labels.mrr} mono>
-                {account?.mrr}
-              </PropRow>
-              <PropRow label={labels.since}>{account?.since}</PropRow>
-              <PropRow label={labels.tickets} mono>
-                {account?.tickets &&
-                  (account.tickets.onOpen ? (
-                    <Pressable onClick={account.tickets.onOpen} font="mono" color={tokens['accent.ink']} textAlign="left" textDecoration="underline" textUnderlineOffset={2}>
-                      {account.tickets.value}
-                    </Pressable>
-                  ) : (
-                    account.tickets.value
-                  ))}
-              </PropRow>
-              <PropRow label={labels.csat} mono>
-                {account?.csat}
-              </PropRow>
-              <PropRow label={labels.nps} mono last>
-                {account?.nps}
-              </PropRow>
-            </>
+            <AccountRows account={account} labels={labels} />
           )}
         </Box>
       )}
 
-      <SourceList title={labels.otherTickets} items={otherTickets} />
-      <SourceList title={labels.similarTickets} items={similarTickets} />
+      {!error && <SourceList title={labels.otherTickets} items={otherTickets} />}
+      {!error && <SourceList title={labels.similarTickets} items={similarTickets} />}
     </Box>
   )
 }

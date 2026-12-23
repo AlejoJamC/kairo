@@ -4,6 +4,11 @@ import { reviewDecision, markTicketViewed, getTicketDecisions } from '@kairo/cli
 import { getPlatform } from '@kairo/client-core/config';
 import { Button, EvidencePanel, type EvidenceRow } from "@kairo/ui";
 import { formatDateTime } from "@/lib/date-format";
+import { useTriageStore } from "@kairo/client-core/stores/triage-store";
+import { isTicketReadOnly } from "@kairo/client-core/triage-status";
+import { useClassificationRows } from "@/components/ticket-correction";
+import { useAuth } from '@kairo/client-core/auth';
+import { fetchClassificationDecision, type ClassificationDecision } from '@kairo/client-core/queries';
 
 interface Decision {
   id: string; contract: string; status: string; created_at: string; message_id: string | null;
@@ -21,8 +26,35 @@ function missingEvidence(result: Decision['result']): string[] {
   return [...new Set([...(result.missing ?? []), ...(result.evidence?.missing ?? []),
     ...(evidence?.missing ?? []), ...(evidence?.truncated ? ['truncated_body'] : [])])];
 }
+/** Where the newest classification stands; a confirmation by someone else has no designed wording. */
+function useDecisionState(ticketId: string): 'toReview' | 'approvedByAi' | 'confirmedByYou' | null {
+  const { user } = useAuth();
+  const [found, setFound] = useState<{ ticketId: string; decision: ClassificationDecision | null } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetchClassificationDecision(ticketId)
+      .then((decision) => { if (active) setFound({ ticketId, decision }); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [ticketId]);
+  const decision = found?.ticketId === ticketId ? found.decision : null;
+  if (decision?.status === 'pending') return 'toReview';
+  if (decision?.status === 'auto_approved') return 'approvedByAi';
+  if (decision?.status === 'approved' && decision.reviewedBy === user?.id) return 'confirmedByYou';
+  return null;
+}
+
 export function TicketDecisions({ ticketId }: { ticketId: string }) {
   const { t } = useTranslation('dashboard');
+  const ticket = useTriageStore((state) => state.tickets.find((entry) => entry.id === ticketId) ?? null);
+  const classification = useClassificationRows(ticket, ticket ? isTicketReadOnly(ticket.status) : false);
+  const decisionState = useDecisionState(ticketId);
+  // Approved without a person only when the type has earned it; otherwise it waits for review.
+  const summary = classification.length === 0 ? undefined : decisionState && t(`evidence.${decisionState}`);
+  const decisionRow: EvidenceRow[] = summary ? [{
+    id: 'decision', key: t('evidence.decision'), value: summary,
+    ...(decisionState === 'approvedByAi' ? { sub: t('evidence.earned') } : decisionState === 'toReview' ? { sub: t('evidence.notEarned') } : {}),
+  }] : [];
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [failed, setFailed] = useState(false);
   const [reviewing, setReviewing] = useState<string | null>(null);
@@ -106,14 +138,15 @@ export function TicketDecisions({ ticketId }: { ticketId: string }) {
   return (
     <EvidencePanel
       title={t('decisionWorkflow.title')}
-      summary={loaded && !failed && !decisions.length ? t('decisionWorkflow.empty') : undefined}
-      confidenceLabel={t('decisionWorkflow.title')}
-      rows={rows}
+      confidence={ticket?.classified_at ? (ticket.classification_confidence ?? null) : undefined}
+      confidenceLabel={t('evidence.confidence')}
+      summary={summary ?? undefined}
+      rows={[...classification, ...decisionRow, ...rows]}
+      emptyText={t('decisionWorkflow.empty')}
       expanded={expanded || failed}
       onToggle={() => setExpanded((value) => !value)}
       loading={!loaded}
       error={failed ? { message: t('decisionWorkflow.error'), retryLabel: t('decisionWorkflow.retry'), onRetry: () => setRefresh((value) => value + 1) } : undefined}
-      footer={{ engine: t('decisionWorkflow.engine'), note: t('decisionWorkflow.note') }}
     />
   );
 }

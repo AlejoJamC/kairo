@@ -2,35 +2,34 @@
 
 ## Purpose
 
-Navigation entry in the app sidebar and the settings sub-navigation.
+Navigation entry of the sidebar and of the Settings sub-navigation.
 
 ## Variants
 
-- Sidebar (`.nav`): 30px, 16px icon, label, mono count; live dot (fixed 5px `accent.default` dot, `.live`, it does not pulse) before the count when the current view has tickets and the engine is classifying. Count in `text.tertiary`; in the current view, `accent.ink`; no tickets, no count. The full sidebar is in sidebar.
-- Collapsed sidebar: icon only; the tooltip carries the name and the count ("Triage · 6"). On Triage, when it has tickets, a rail dot (`.rail-dot`): 6px in `accent.default`, 2px ring in `surface.sidebar`, top right of the icon.
-- Settings (`.snav`): 32px, 15px icon, no count.
+- Sidebar (`.rnav`, on `field.blue`): 16px icon and mono count. Collapsed, 44×44 with the 10px count below; `.rnav.sm`, 36px, for the secondary entries. Inside `.rail.wide`, a 36px row with the name in 13.5px/500 and the count on the right.
+- Settings (`.snav`): 32px, padding 0 10px, 13px in `text.secondary`.
+- Count: tickets in the view. Resolved, Knowledge, Clients and Settings carry no count.
 
 ## States
 
-- **default**: `text.secondary`; counts in `text.tertiary` (`sla.overdueText` when there are overdue tickets).
-- **hover**: `surface.hover`, `text.primary`.
-- **active**: Sidebar: `surface.panel` with `border.default` ring and `shadow.xs`. Settings: `surface.hover`.
-- **disabled**: Unavailable view: opacity 0.6, no hover, count hidden.
-- **loading**: Live dot while the view is updating.
-- **error**: Count failed to load: the count shows — in `text.tertiary` with a 5px `color.bad` dot.
+- **default**: As described in Variants.
+- **hover**: `.rnav`: white at 16%. `.snav`: `surface.hover` and `text.primary`.
+- **active**: `.rnav.on`: white plate with `accent.default`. `.snav.on`: `surface.hover`, `text.primary` 500.
+- **disabled**: Not applicable.
+- **loading**: No count until there is data. A view without tickets shows none either.
+- **error**: — in place of the count.
 
 ## Accessibility
 
-- Use `<button>` or `<a>` with `aria-current="page"` on the current view; the sidebar is a `<nav>` with `aria-label`.
-- The count carries visually hidden text ("12 tickets"); the live dot and the rail dot are decorative.
-- Collapsed, `aria-label` keeps the label and the tooltip keeps label and count.
+- `<button>` or `<a>` with `aria-current="page"` on the current view.
+- The accessible name includes the count ("Triage, 9 tickets").
 
 ## Domain value
 
-Sidebar order: Triage, Awaiting customer, Resolved, Escalated, AI Classification, Knowledge, then Clients and Settings. Settings order: Workspace, Team, Integrations, Triage Engine, SLA by priority, Billing, Security, API & Webhooks. Knowledge base articles are managed in the Knowledge view, not in Settings. Triage Engine, Billing and API & Webhooks show the pending marker of empty-state.
+Sidebar order: Triage, Awaiting reply, Resolved, Escalated, AI classification, Knowledge, then Clients and Settings. Settings order: Workspace, Team, Integrations, Triage Engine, SLA by priority, Security, Billing, API & Webhooks. Knowledge is managed in its view, not in Settings. Triage Engine, Billing and API & Webhooks show the pending marker of empty-state.
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the sidebar goes full width, always expanded, and the settings sub-navigation stacks above the content.
+- **web**: Triage app in the browser. Below 980px the Settings sub-navigation becomes a row of pills with horizontal scroll, the current one first; below 720px its entries are 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.
