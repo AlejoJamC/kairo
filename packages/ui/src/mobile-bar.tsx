@@ -140,7 +140,7 @@ function MobileBar({ label, items, more }: MobileBarProps) {
         {items.map((item) => (
           <Destination key={item.id} icon={item.icon} label={item.label} active={item.active} onPress={item.onSelect} />
         ))}
-        <Destination icon="more" label={more.label} active={more.items.some((item) => item.active)} unread={more.unread} unreadLabel={more.unreadLabel} expanded={open} onPress={() => setOpen((value) => !value)} />
+        <Destination icon="dots" label={more.label} active={more.items.some((item) => item.active)} unread={more.unread} unreadLabel={more.unreadLabel} expanded={open} onPress={() => setOpen((value) => !value)} />
       </Box>
       {open && <Sheet label={more.label} items={more.items} onClose={() => setOpen(false)} />}
     </>

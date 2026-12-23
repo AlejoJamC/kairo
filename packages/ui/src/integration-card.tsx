@@ -23,24 +23,16 @@ type IntegrationCardProps = {
   /** Error text, shown instead of the description when the connection is lost. */
   errorMessage?: string
   beta?: boolean
-  labels: { beta: string; soon: string; connect: string; connecting: string; reconnect: string; configure: string; requestAccess: string; requested: string }
+  labels: { beta: string; soon: string; connect: string; connecting: string; configure: string; requestAccess: string; requested: string }
   onConnect?: () => void
-  onReconnect?: () => void
   onConfigure?: () => void
   onRequest?: () => void
 }
 
-function dotColor(status: IntegrationStatus): string | null {
-  if (status === 'connected') return tokens['color.ok']
-  if (status === 'error') return tokens['color.bad']
-  if (status === 'connecting') return tokens['color.warn']
-  return null
-}
-
-function IntegrationCard({ name, initial, tileColor, logo, status, description, errorMessage, beta, labels, onConnect, onReconnect, onConfigure, onRequest }: IntegrationCardProps) {
-  const dot = dotColor(status)
+function IntegrationCard({ name, initial, tileColor, logo, status, description, errorMessage, beta, labels, onConnect, onConfigure, onRequest }: IntegrationCardProps) {
   return (
     <Box
+      tag="article"
       display="flex"
       alignItems="center"
       gap={14}
@@ -70,10 +62,10 @@ function IntegrationCard({ name, initial, tileColor, logo, status, description, 
       </Box>
       <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0}>
         <Box display="flex" alignItems="center" gap={6}>
-          <Text fontSize={14} fontWeight={600} color={tokens['text.primary']}>
+          <Text tag="h3" margin={0} fontSize={14} fontWeight={600} color={tokens['text.primary']}>
             {name}
           </Text>
-          {dot && <Box width={7} height={7} circle backgroundColor={dot} pulse={status === 'connecting'} />}
+          {status === 'connected' && <Box width={7} height={7} circle backgroundColor={tokens['color.ok']} />}
           {status === 'connected' && <VisuallyHidden>connected</VisuallyHidden>}
           {beta && (
             <Text font="mono" fontSize={9.5} fontWeight={600} paddingVertical={1} paddingHorizontal={5} borderRadius={4} backgroundColor={tokens['accent.soft']} color={tokens['accent.ink']}>
@@ -96,8 +88,8 @@ function IntegrationCard({ name, initial, tileColor, logo, status, description, 
           {labels.connecting}
         </Button>
       ) : status === 'error' ? (
-        <Button aria-label={`${labels.reconnect} ${name}`} onPress={onReconnect}>
-          {labels.reconnect}
+        <Button aria-label={`${labels.connect} ${name}`} onPress={onConnect}>
+          {labels.connect}
         </Button>
       ) : status === 'requested' ? (
         <Button disabled aria-label={`${labels.requested} ${name}`}>

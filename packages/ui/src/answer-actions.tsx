@@ -53,7 +53,7 @@ function AnswerActions({ onCopy, rating = null, onRate, onRegenerate, regenerate
         {onCopy && action(labels.copy, 'copy', onCopy)}
         {onRate && action(labels.helpful, 'thumbsUp', () => onRate(rating === 'up' ? null : 'up'), rating === 'up')}
         {onRate && action(labels.notHelpful, 'thumbsDown', () => onRate(rating === 'down' ? null : 'down'), rating === 'down')}
-        {onRegenerate && action(labels.regenerate, 'refresh', onRegenerate, undefined, regenerateDisabled)}
+        {onRegenerate && action(labels.regenerate, 'regenerate', onRegenerate, undefined, regenerateDisabled)}
         {sources && (
           <Text marginLeft="auto" font="mono" fontSize={10.5} color={tokens['text.tertiary']}>
             {sources}

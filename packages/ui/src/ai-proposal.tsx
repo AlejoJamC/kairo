@@ -131,11 +131,15 @@ function AiProposal(props: AiProposalProps) {
           {state === 'loading' && <Skeleton height={10} width="70%" />}
           {state === 'error' && <Callout tone="error">{labels.error}</Callout>}
           {(state === 'ready' || state === 'confirming') &&
-            fields.map((field, index) => (
-              <PropRow key={field.label} label={field.label} size="sm" last={index === fields.length - 1}>
-                {field.value || '—'}
-              </PropRow>
-            ))}
+            (
+            <Box tag="dl" margin={0}>
+              {fields.map((field, index) => (
+                <PropRow key={field.label} label={field.label} size="sm" last={index === fields.length - 1}>
+                  {field.value || '—'}
+                </PropRow>
+              ))}
+            </Box>
+          )}
         </Box>
         <Box display="flex" justifyContent="flex-end" paddingVertical={10} paddingHorizontal={12} backgroundColor={tokens['surface.sunken']}>
           <Actions {...props} />

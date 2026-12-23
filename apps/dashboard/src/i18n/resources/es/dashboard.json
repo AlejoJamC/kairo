@@ -100,7 +100,7 @@
     "similarSuggestion_one": "{{count}} ticket parece referirse al mismo problema. ¿Agruparlos?",
     "similarSuggestion_other": "{{count}} tickets parecen referirse al mismo problema. ¿Agruparlos?",
     "similarAccept": "Agrupar",
-    "similarDismiss": "Descartar",
+    "similarDismiss": "Descartar sugerencia",
     "filterLabel": "Filtrar por prioridad",
     "classify": "Clasificar",
     "countLabel": "{{shown}} de {{open}} tickets abiertos",
@@ -126,7 +126,7 @@
   "sidebar": {
     "triage": "Triage",
     "inProgress": "En Progreso",
-    "pendingClient": "En espera del cliente",
+    "pendingClient": "Esperando al cliente",
     "myTickets": "Mis Tickets",
     "unassigned": "Sin asignar",
     "allTickets": "Todos los Tickets",
@@ -182,16 +182,16 @@
     }
   },
   "awaitingView": {
-    "title": "En espera del cliente",
-    "subtitle": "Tickets donde envió una respuesta y el cliente aún no contesta.",
-    "empty": "Nada en espera.",
+    "title": "Esperando al cliente",
+    "subtitle": "Tickets que el equipo ya respondió y el cliente aún no ha contestado.",
+    "empty": "Nadie le debe una respuesta",
     "lastReply": "Última respuesta",
     "followUp": "Seguimiento",
     "openTicket": "Ver ticket",
     "ticketNumber": "#{{number}}",
     "countLabel_one": "{{count}} ticket en espera del cliente",
     "countLabel_other": "{{count}} tickets en espera del cliente",
-    "emptyHint": "Cuando responda un ticket, permanece aquí hasta que el cliente conteste.",
+    "emptyHint": "Cuando el equipo conteste un ticket, esperará aquí la respuesta del cliente.",
     "followUpDraft": "Hola {{name}}, ¿tuvo oportunidad de revisar nuestra respuesta anterior? Estamos para ayudarle."
   },
   "resolvedView": {
@@ -717,7 +717,7 @@
     "assistantSourceCase": "Caso resuelto",
     "assistantSourceTicket": "Ticket",
     "assistantAccountTagline": "Copiloto de soporte · conoce su cuenta",
-    "assistantAccountIntro": "Pregúnteme por el conocimiento y los tickets de soporte. Respondo con lo que su cuenta ha establecido.",
+    "assistantAccountIntro": "Sin un ticket abierto, Kairo responde sobre su cola y su conocimiento publicado.",
     "assistantAccountStarterKnowledge": "¿Qué dice nuestro conocimiento sobre los problemas más comunes?",
     "assistantAccountStarterRecent": "Resuma los últimos tickets",
     "assistantAccountPlaceholder": "Pregunte por el conocimiento de soporte…",
@@ -949,7 +949,7 @@
   "ticketStatus": {
     "open": "Abierto",
     "in_progress": "Reconocido",
-    "awaiting_customer": "En espera del cliente",
+    "awaiting_customer": "Esperando al cliente",
     "resolved": "Resuelto",
     "ai_resolved": "Resuelto por la IA",
     "escalated": "Escalado",
@@ -979,7 +979,7 @@
   },
   "clientPanel": {
     "draftBadge": "borrador",
-    "draftNotice": "Borrador detectado automáticamente.",
+    "draftNotice": "Kairo creó este cliente a partir del correo. Confirme si los datos son correctos.",
     "account": "Cuenta",
     "plan": "Plan",
     "tickets": "Tickets",
@@ -992,7 +992,7 @@
     "confirm": "Confirmar",
     "edit": "Editar",
     "notAClient": "No es cliente",
-    "openRecord": "Abrir Clientes",
+    "openRecord": "Abrir en Clientes",
     "identification": "Identificación",
     "phone": "Teléfono",
     "noPlan": "Sin plan",
@@ -1000,7 +1000,7 @@
     "authorizedEmails": "Correos autorizados",
     "contacts": "Contactos",
     "outOfSla": "Fuera de ANS",
-    "outOfSlaText": "{{breached}} de {{total}} con el ANS incumplido",
+    "outOfSlaText": "{{breached}} de {{total}} tickets con el ANS incumplido",
     "noData": "Sin datos aún: {{fields}}.",
     "newClient": "Este es su primer mensaje.",
     "error": "No se pudieron cargar los datos del cliente.",
@@ -1027,7 +1027,7 @@
     "reason": "Motivo",
     "reasonPlaceholder": "¿Qué necesita saber la siguiente persona?",
     "submit": "Escalar {{id}}",
-    "error": "No se pudo escalar el ticket. Intente de nuevo.",
+    "error": "No se pudo escalar. Su motivo sigue aquí.",
     "titleUrgent": "Conviene escalarlo",
     "titleCalm": "Sin señales de urgencia",
     "titleEscalated": "Escalado",
@@ -1067,7 +1067,7 @@
       "go": "Ir",
       "search": "Buscar o ejecutar un comando…",
       "go-triage": "Triage",
-      "go-awaiting": "En espera del cliente",
+      "go-awaiting": "Esperando al cliente",
       "go-resolved": "Resuelto",
       "go-escalated": "Escalado",
       "go-ai-review": "Clasificación IA",
@@ -1106,7 +1106,7 @@
       "all-commands": "Todos los comandos",
       "status-open": "Abierto",
       "status-in_progress": "Reconocido",
-      "status-awaiting_customer": "En espera del cliente",
+      "status-awaiting_customer": "Esperando al cliente",
       "status-resolved": "Resuelto"
     },
     "notify": {
@@ -1139,7 +1139,7 @@
       "previous-ticket": "Ticket anterior",
       "search": "Buscar tickets",
       "go-triage": "Triage",
-      "go-awaiting": "En espera del cliente",
+      "go-awaiting": "Esperando al cliente",
       "go-resolved": "Resuelto",
       "go-escalated": "Escalado",
       "go-ai-review": "Clasificación IA",
@@ -1178,10 +1178,11 @@
       "ticket": "solo en un ticket",
       "resolved": "ticket resuelto",
       "noText": "sin texto",
-      "noSimilar": "sin tickets similares abiertos"
+      "noSimilar": "sin coincidencias abiertas"
     },
     "noMatchHint": "Pruebe con el nombre del cliente o el número del ticket.",
-    "askKairo": "Preguntar a Kairo"
+    "askKairo": "Preguntar a Kairo",
+    "askKairoInstead": "Preguntar a Kairo en su lugar"
   },
   "page": {
     "label": "Página"

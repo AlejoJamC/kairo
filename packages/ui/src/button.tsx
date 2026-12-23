@@ -6,7 +6,6 @@ import { styleProps, type StateStyleProps } from './lib/style-props'
 import { px } from './lib/units'
 import { Kbd } from './kbd'
 import { Box } from './layout'
-import { Spinner } from './loading'
 
 // Triggers an action. One primary action per area; secondary actions use the
 // outlined button. Failures never recolor a button: it returns to default and
@@ -171,7 +170,7 @@ function Button({
       })}
       {...styleProps(props)}
     >
-      {loading ? <Spinner onAccent={variant === 'primary'} /> : icon}
+      {icon}
       <LabelText variant={variant} size={size}>
         {loading && loadingLabel ? loadingLabel : children}
       </LabelText>

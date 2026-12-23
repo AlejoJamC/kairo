@@ -28,7 +28,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `filter-pill` | implemented | `FilterPill`, `FilterPillDivider`, `FilterPillGroup`, `FilterPillSelect` | Filters a data page with options that add up or long lists. Mutually exclusive filters with a count use segmented. |
 | `icon` | implemented | `Icon` | Line icons of the system. |
 | `kairo-character` | implemented | `KairoCharacter` | The symbol with a face: the Kairo assistant. It is the illustration of empty states, onboarding, access pages and pages with a message, and the assistant's avatar. Source: `packages/ui` (`kairo-character`). |
-| `kairo-logo` | implemented | `KairoLogo` | The logotype: the symbol next to the word "Kairo". Drawn in `packages/ui` (`kairo-logo`). |
+| `kairo-logo` | implemented | `KairoLogo`, `KairoMarkPlate` | The logotype: the symbol next to the word "Kairo". Drawn in `packages/ui` (`kairo-logo`). |
 | `kairo-mark` | implemented | `KairoMark`, `kairoMarkLayers` | The Kairo symbol: five flat layers, one per letter of KAIRO, always stacked in the same order. It is the brand in the interface, the favicon and the app icon. Source: `packages/ui` (`kairo-mark`). |
 | `kbd` | implemented | `Kbd`, `KbdGroup` | Shows a keyboard shortcut. |
 | `kpi-strip` | implemented | `KpiStrip` | Row of key figures. |

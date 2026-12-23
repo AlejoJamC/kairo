@@ -27,7 +27,7 @@ describe('Button', () => {
     expect(button.getAttribute('aria-disabled')).toBe('true')
   })
 
-  it('shows a spinner and the progress label while loading, and cannot be pressed', () => {
+  it('keeps its size and shows the progress label while loading, with no spinner', () => {
     const { container } = renderUi(
       <Button variant="primary" loading loadingLabel="Saving…">
         Save
@@ -36,7 +36,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Saving…' }) as HTMLButtonElement
     expect(button.disabled).toBe(true)
     expect(button.getAttribute('aria-busy')).toBe('true')
-    expect(container.querySelector('.kairo-ui-spin')).toBeTruthy()
+    expect(container.querySelector('.kairo-ui-spin')).toBeNull()
   })
 
   it('shows the leading icon when idle', () => {

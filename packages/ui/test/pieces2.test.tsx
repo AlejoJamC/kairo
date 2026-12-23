@@ -212,12 +212,11 @@ describe('PromptStarters and FollowUps', () => {
     { id: 'draft', icon: 'draft' as const, text: 'Draft a first response' },
   ]
 
-  it('sends the chosen starter and shows a spinner on the pending one', () => {
+  it('sends the chosen starter', () => {
     const onPick = vi.fn()
-    const { container } = renderUi(<PromptStarters title="Suggestions" items={starters} onPick={onPick} pendingId="draft" />)
+    renderUi(<PromptStarters title="Suggestions" items={starters} onPick={onPick} />)
     fireEvent.click(screen.getByRole('button', { name: /Summarize/ }))
     expect(onPick).toHaveBeenCalledWith('summary')
-    expect(container.querySelectorAll('.kairo-ui-spin').length).toBe(1)
   })
 
   it('disables follow-ups while the AI answers', () => {
@@ -488,20 +487,7 @@ describe('DraftCard', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
   })
 
-  it('shows skeleton bars while regenerating', () => {
-    const { container } = renderUi(<DraftCard badge="DRAFT AI" body="old" loading actions={<button>Copy</button>} />)
-    expect(container.querySelectorAll('.kairo-ui-shim').length).toBe(3)
-    expect(screen.queryByText('old')).toBeNull()
-  })
 
-  it('replaces the body with a callout and hides the actions on error', () => {
-    const onRetry = vi.fn()
-    renderUi(<DraftCard badge="DRAFT AI" body="x" error={{ message: 'Draft failed', retryLabel: 'Retry', onRetry }} actions={<button>Copy</button>} />)
-    expect(screen.getByRole('alert').textContent).toContain('Draft failed')
-    expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(onRetry).toHaveBeenCalledTimes(1)
-  })
 })
 
 describe('Citation', () => {

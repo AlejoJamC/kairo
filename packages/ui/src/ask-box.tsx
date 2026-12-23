@@ -286,7 +286,7 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
               backgroundColor={filled ? tokens['accent.default'] : tokens['surface.hover']}
               hoverStyle={filled ? { opacity: 0.93 } : undefined}
             >
-              <Icon name="escalate" size={15} color={filled ? tokens['text.onAccent'] : tokens['text.tertiary']} />
+              <Icon name="arrowUp" size={15} color={filled ? tokens['text.onAccent'] : tokens['text.tertiary']} />
             </IconButton>
           )}
         </Box>

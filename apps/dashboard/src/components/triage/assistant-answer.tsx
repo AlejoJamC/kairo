@@ -47,7 +47,7 @@ function AnswerText({ answer }: { answer: AssistantAnswer }) {
           {index === blocks.length - 1 && trailing.length > 0 && <> {trailing}</>}
         </Paragraph>
       ) : (
-        <Box key={index} display="flex" flexDirection="column" gap={4}>
+        <Box key={index} tag="ul" margin={0} padding={0} display="flex" flexDirection="column" gap={4}>
           {block.items.map((item, position) => (
             <Bullet key={position}>
               <Text fontSize={13} lineHeightRatio={1.6} color={tokens["text.secondary"]}>{inline(item, named)}</Text>
@@ -74,7 +74,7 @@ function useCopy() {
   };
 }
 
-function AnswerDraft({ draft, readOnly, onInsert }: { draft: NonNullable<AssistantAnswer["draft"]>; readOnly: boolean; onInsert: () => void }) {
+function AnswerDraft({ draft, readOnly, onInsert, onUndoInsert }: { draft: NonNullable<AssistantAnswer["draft"]>; readOnly: boolean; onInsert: () => void; onUndoInsert: () => void }) {
   const { t } = useTranslation("dashboard");
   const { copied, copy } = useCopy();
   const [inserted, setInserted] = useState(false);
@@ -94,7 +94,7 @@ function AnswerDraft({ draft, readOnly, onInsert }: { draft: NonNullable<Assista
             disabled={readOnly}
             title={readOnly ? t("ai.assistantReadOnly") : undefined}
             icon={<Icon name={inserted ? "check" : "plus"} size={12} color={tokens["text.onAccent"]} />}
-            onPress={() => { if (inserted) return; setInserted(true); onInsert(); }}
+            onPress={() => { setInserted(!inserted); if (inserted) onUndoInsert(); else onInsert(); }}
           >
             {inserted ? t("ai.assistantInserted") : t("ai.assistantInsert")}
           </Button>
@@ -104,11 +104,13 @@ function AnswerDraft({ draft, readOnly, onInsert }: { draft: NonNullable<Assista
   );
 }
 
-export function AnswerTurn({ answer, readOnly, onInsert, onRegenerate }: {
+export function AnswerTurn({ answer, readOnly, onInsert, onUndoInsert, onRegenerate }: {
   answer: AssistantAnswer;
   /** The ticket no longer takes replies. */
   readOnly: boolean;
   onInsert: () => void;
+  /** Puts the reply box back as it was before the insert. */
+  onUndoInsert: () => void;
   /** Writes this answer again. Only the latest answer offers it. */
   onRegenerate?: () => void;
 }) {
@@ -120,7 +122,7 @@ export function AnswerTurn({ answer, readOnly, onInsert, onRegenerate }: {
       steps={answer.steps.map((step, index) => ({ id: String(index), label: step.label, detail: step.detail, status: "done" as const }))}
       phase="done"
       stepsLabels={{ thinking: t("ai.assistantThinking"), writing: t("ai.assistantWriting"), done: t("ai.assistantReasoned", { count: answer.steps.length }) }}
-      draft={answer.draft && <AnswerDraft draft={answer.draft} readOnly={readOnly} onInsert={onInsert} />}
+      draft={answer.draft && <AnswerDraft draft={answer.draft} readOnly={readOnly} onInsert={onInsert} onUndoInsert={onUndoInsert} />}
       footer={
         <AnswerActions
           onCopy={() => copy(plainText(answer.prose))}

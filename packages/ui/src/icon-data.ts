@@ -8,6 +8,13 @@ export type IconNode = readonly [tag: 'path' | 'circle' | 'line' | 'polyline' | 
 export const SPARK_PATH = 'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z'
 
 export const iconNodes = {
+  arrowUp: [["path",{"d":"M12 19V5M6 11l6-6 6 6"}]],
+  conversations: [["path",{"d":"M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8M3 3v5h5M12 7v5l3 2"}]],
+  chevronLeft: [["path",{"d":"M15 6l-6 6 6 6"}]],
+  dots: [["path",{"d":"M5 12h.01M12 12h.01M19 12h.01"}]],
+  alertCircle: [["path",{"d":"M12 8v5M12 16.5v.01M12 3a9 9 0 100 18 9 9 0 000-18z"}]],
+  regenerate: [["path",{"d":"M20 11a8 8 0 10-2.3 6.3M20 5v6h-6"}]],
+  noteFold: [["path",{"d":"M5 3h14a2 2 0 012 2v9l-7 7H5a2 2 0 01-2-2V5a2 2 0 012-2zM14 21v-5a2 2 0 012-2h5M7 8h10M7 12h5"}]],
   triage: [["polyline",{"points":"22 12 16 12 14 15 10 15 8 12 2 12"}],["path",{"d":"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"}]],
   awaiting: [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6l4 2"}]],
   resolved: [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m9 12 2 2 4-4"}]],

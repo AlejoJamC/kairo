@@ -164,7 +164,7 @@ export function CommandPaletteHost({ open, scope, onScopeChange, onClose, view, 
       }}
       emptyText={nothingMatches ? t("dashboard:commands.noMatch", { query: query.trim() }) : undefined}
       emptyHint={nothingMatches ? t("dashboard:commands.noMatchHint") : undefined}
-      emptyAction={nothingMatches && selectedTicketId && stateOf(ASK_ASSISTANT).disabled === false ? { label: t("dashboard:commands.askKairo"), onPress: askKairo } : undefined}
+      emptyAction={nothingMatches && selectedTicketId && stateOf(ASK_ASSISTANT).disabled === false ? { label: t("dashboard:commands.askKairoInstead"), onPress: askKairo } : undefined}
       labels={{
         dialog: t("dashboard:topChrome.palette.searchTitle"),
         input: t("dashboard:topChrome.palette.searchLabel"),

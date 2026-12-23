@@ -43,7 +43,7 @@ function QueueNotice({ tone = 'group', children, actionLabel, onAction, actionDi
       backgroundColor={bad ? tokens['color.bad-soft'] : tokens['accent.soft']}
     >
       <Box aria-hidden display="flex" marginTop={bad ? 2 : 0}>
-        <Icon name={bad ? 'alert' : 'link'} size={14} color={bad ? tokens['color.bad-ink'] : tokens['accent.ink']} />
+        <Icon name={bad ? 'alertCircle' : 'link'} size={14} color={bad ? tokens['color.bad-ink'] : tokens['accent.ink']} />
       </Box>
       <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={12.5} lineHeightRatio={1.4} color={tokens['text.primary']}>
         {children}

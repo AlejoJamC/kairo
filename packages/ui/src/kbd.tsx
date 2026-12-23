@@ -62,10 +62,18 @@ type KbdProps = Omit<GetProps<typeof KbdFrame>, 'children'> & {
   children: string
 }
 
+/** ⌘ is Ctrl on Windows and Linux. */
+function keyName(key: string): string {
+  const agent = (globalThis as { navigator?: { userAgent?: string } }).navigator?.userAgent ?? ''
+  const other = /Windows|Linux|X11/.test(agent)
+  if (!other) return key
+  return key === '⌘' ? 'Ctrl' : key.replace('⌘', 'Ctrl+')
+}
+
 function Kbd({ children, size = 'sm', tone, ...props }: KbdProps) {
   return (
-    <KbdFrame size={size} tone={tone} render="kbd" {...styleProps(props)}>
-      <KbdText size={size} tone={tone}>{children}</KbdText>
+    <KbdFrame size={size} tone={tone} render="kbd" aria-hidden {...styleProps(props)}>
+      <KbdText size={size} tone={tone}>{keyName(children)}</KbdText>
     </KbdFrame>
   )
 }

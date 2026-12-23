@@ -173,7 +173,7 @@ function CaseDetail({ backLabel, onBack, code, datum, title, tags, meta, steps, 
   return (
     <Box tag="article" display="flex" flexDirection="column" gap={12}>
       <Box display="flex">
-        <Button size="sm" variant="ghost" icon={<Icon name="back" size={12} color={tokens['text.tertiary']} />} onPress={onBack}>
+        <Button size="sm" variant="ghost" icon={<Icon name="chevronLeft" size={12} color={tokens['text.tertiary']} />} onPress={onBack}>
           {backLabel}
         </Button>
       </Box>

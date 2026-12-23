@@ -14,7 +14,7 @@
     "submitting": "Saving...",
     "successMsg": "Classification updated",
     "errorEmpty": "Select at least one field to correct",
-    "errorGeneric": "Failed to save correction. Try again.",
+    "errorGeneric": "The correction could not be saved. Try again.",
     "correctedBadge": "Corrected",
     "cancel": "Cancel",
     "tones": {
@@ -100,7 +100,7 @@
     "similarSuggestion_one": "{{count}} ticket seems to be about the same issue. Group them?",
     "similarSuggestion_other": "{{count}} tickets seem to be about the same issue. Group them?",
     "similarAccept": "Group",
-    "similarDismiss": "Dismiss",
+    "similarDismiss": "Dismiss suggestion",
     "filterLabel": "Filter by priority",
     "classify": "Classify",
     "countLabel": "{{shown}} of {{open}} open tickets",
@@ -126,13 +126,13 @@
   "sidebar": {
     "triage": "Triage",
     "inProgress": "In Progress",
-    "pendingClient": "Awaiting Reply",
+    "pendingClient": "Awaiting reply",
     "myTickets": "My Tickets",
     "unassigned": "Unassigned",
     "allTickets": "All Tickets",
     "settings": "Settings",
     "escalation": "Escalated",
-    "aiReview": "AI Classification",
+    "aiReview": "AI classification",
     "knowledge": "Knowledge",
     "resolved": "Resolved",
     "clients": "Clients",
@@ -182,21 +182,21 @@
     }
   },
   "awaitingView": {
-    "title": "Awaiting Reply",
-    "subtitle": "Tickets where you sent a reply and the customer has not answered yet.",
-    "empty": "Nothing awaiting.",
+    "title": "Awaiting reply",
+    "subtitle": "Tickets your team answered and the client has not replied to yet.",
+    "empty": "Nobody owes you a reply",
     "lastReply": "Last reply",
     "followUp": "Follow up",
     "openTicket": "View ticket",
     "ticketNumber": "#{{number}}",
-    "countLabel_one": "{{count}} ticket awaiting the customer",
-    "countLabel_other": "{{count}} tickets awaiting the customer",
-    "emptyHint": "When you reply to a ticket, it stays here until the customer answers.",
-    "followUpDraft": "Hi {{name}}, did you get a chance to review our previous reply? We are here to help."
+    "countLabel_one": "{{count}} ticket awaiting the client",
+    "countLabel_other": "{{count}} tickets awaiting the client",
+    "emptyHint": "Once your team answers a ticket, it waits here for the client.",
+    "followUpDraft": "Hi {{name}}, did you get a chance to see our last reply? We are here to help."
   },
   "resolvedView": {
     "title": "Resolved",
-    "subtitle": "Closed tickets, in read-only mode.",
+    "subtitle": "Closed tickets, read only.",
     "empty": "No resolved tickets yet.",
     "ticketNumber": "#{{number}}",
     "countLabel_one": "{{count}} resolved ticket",
@@ -204,10 +204,10 @@
     "emptyHint": "Tickets you resolve appear here in read-only mode."
   },
   "aiReviewView": {
-    "title": "AI Classification",
+    "title": "AI classification",
     "subtitle": "What the AI classified on each ticket. Confirming or rejecting each proposal is how Kairo learns when it can act on its own.",
     "tabPending": "To review",
-    "tabAutoApproved": "Approved by the AI",
+    "tabAutoApproved": "Approved by AI",
     "emptyPending": "Nothing to review.",
     "emptyAutoApproved": "None yet.",
     "proposalTitle": "AI proposal",
@@ -254,7 +254,7 @@
       "first_review": "First review"
     },
     "validation": {
-      "verified": "Quote verified",
+      "verified": "Citation verified",
       "quoteMismatch": "The quote does not match the source",
       "unsupported": "The source does not support everything stated",
       "conflict": "Contradicts something the company already approved"
@@ -267,7 +267,7 @@
     "emptyDrafts": "No drafts",
     "emptyDraftsDescription": "Kairo proposes knowledge from the emails and tickets your team resolves. Proposals arrive here as drafts, with their source.",
     "emptyPublished": "Nothing published yet",
-    "emptyPublishedDescription": "Publish a draft so Kairo uses it when replying.",
+    "emptyPublishedDescription": "Publish a draft so Kairo can use it when it answers.",
     "noResults": "Nothing matches this search.",
     "loadError": "Knowledge could not be loaded.",
     "editDraft": "Edit draft",
@@ -528,10 +528,10 @@
     "escalating": "Escalating…",
     "mentionChipLabel": "Mentioned: {{name}}",
     "modeLabel": "Composer mode",
-    "hintReply": "Sends to {{to}}",
+    "hintReply": "Sent to {{to}}",
     "hintNote": "Visible only to your team",
     "typeAt": "Type @ to mention a teammate",
-    "replyPlaceholder": "Write your reply to {{name}}…",
+    "replyPlaceholder": "Reply to {{name}}…",
     "draftReady": "Kairo has a reply ready.",
     "draftInsert": "Insert",
     "draftDismiss": "Dismiss the draft notice"
@@ -541,12 +541,12 @@
     "new": "New note",
     "you": "You",
     "teamOnly": "TEAM ONLY",
-    "jump": "See in the thread",
+    "jump": "See in thread",
     "jumpedFromNotes": "JUMPED FROM NOTES",
     "mentionedYou": "MENTIONED YOU",
     "mentionedYouIn": "mentioned you in",
     "openAtNote": "Open ticket and jump to note",
-    "privacy": "Internal notes are never sent to or visible to the customer.",
+    "privacy": "Internal notes are never sent to or visible to the client.",
     "unknownMember": "member",
     "headerCount_one": "{{count}} note",
     "headerCount_other": "{{count}} notes",
@@ -563,14 +563,14 @@
     "today": "Today",
     "yesterday": "Yesterday",
     "loadError": "The notes could not be loaded",
-    "loadErrorHint": "They also appear inside the thread.",
-    "noteBy": "Note by {{author}}, {{time}}: {{excerpt}}. See in the thread"
+    "loadErrorHint": "They also appear in the thread.",
+    "noteBy": "Note by {{author}}, {{time}}: {{excerpt}}. See in thread"
   },
   "mention": {
     "header": "Mention",
     "counter": "{{shown}} of {{total}}",
     "more": "+{{count}} more · keep typing to filter",
-    "empty": "Nobody on the team matches",
+    "empty": "No teammates match",
     "willNotify_one": "will be notified",
     "willNotify_other": "will be notified",
     "removeChip": "Remove mention of {{name}}",
@@ -717,14 +717,14 @@
     "assistantSourceCase": "Resolved case",
     "assistantSourceTicket": "Ticket",
     "assistantAccountTagline": "Support copilot · knows your account",
-    "assistantAccountIntro": "Ask me about your support knowledge and tickets. I answer from what your account has established.",
+    "assistantAccountIntro": "With no ticket open, Kairo answers about your queue and your published knowledge.",
     "assistantAccountStarterKnowledge": "What does our knowledge say about the most common issues?",
     "assistantAccountStarterRecent": "Summarize the latest tickets",
     "assistantAccountPlaceholder": "Ask about your support knowledge…",
     "assistantAccountWaiting": "Consulting the account…",
     "account": "Account",
     "assistantStarterKnowledge": "What does the knowledge base say about this ticket?",
-    "assistantAnswering": "Type the next question…",
+    "assistantAnswering": "Write your next question…",
     "assistantContextLabel": "Context",
     "assistantHistory": "Previous conversations",
     "assistantNewConversation": "New conversation",
@@ -762,7 +762,7 @@
     },
     "usedInReply": "Added",
     "allCases": "All cases",
-    "howResolved": "How it was resolved",
+    "howResolved": "How it was solved",
     "published": "published",
     "readArticle": "Read",
     "allArticles": "All articles",
@@ -949,7 +949,7 @@
   "ticketStatus": {
     "open": "Open",
     "in_progress": "Acknowledged",
-    "awaiting_customer": "Awaiting customer",
+    "awaiting_customer": "Awaiting reply",
     "resolved": "Resolved",
     "ai_resolved": "Resolved by AI",
     "escalated": "Escalated",
@@ -979,7 +979,7 @@
   },
   "clientPanel": {
     "draftBadge": "draft",
-    "draftNotice": "Draft detected automatically.",
+    "draftNotice": "Kairo created this client from the email. Confirm that the details are right.",
     "account": "Account",
     "plan": "Plan",
     "tickets": "Tickets",
@@ -992,7 +992,7 @@
     "confirm": "Confirm",
     "edit": "Edit",
     "notAClient": "Not a client",
-    "openRecord": "Open Clients",
+    "openRecord": "Open in Clients",
     "identification": "Identification",
     "phone": "Phone",
     "noPlan": "No plan",
@@ -1000,7 +1000,7 @@
     "authorizedEmails": "Authorized emails",
     "contacts": "Contacts",
     "outOfSla": "Out of SLA",
-    "outOfSlaText": "{{breached}} of {{total}} past their SLA",
+    "outOfSlaText": "{{breached}} of {{total}} tickets past their SLA",
     "noData": "No data yet: {{fields}}.",
     "newClient": "This is their first message.",
     "error": "Client data could not be loaded.",
@@ -1027,7 +1027,7 @@
     "reason": "Reason",
     "reasonPlaceholder": "What does the next person need to know?",
     "submit": "Escalate {{id}}",
-    "error": "The ticket could not be escalated. Try again.",
+    "error": "It could not be escalated. Your reason is still here.",
     "titleUrgent": "Worth escalating",
     "titleCalm": "No urgent signals",
     "titleEscalated": "Escalated",
@@ -1037,8 +1037,8 @@
     "textEscalated": "It is in the Escalated view.",
     "addContext": "Add context",
     "reasonSentiment": {
-      "frustrated": "frustrated customer",
-      "aggressive": "aggressive customer"
+      "frustrated": "frustrated client",
+      "aggressive": "aggressive client"
     },
     "reasonSla": {
       "atRisk": "SLA at risk",
@@ -1067,10 +1067,10 @@
       "go": "Go",
       "search": "Search or run a command…",
       "go-triage": "Triage",
-      "go-awaiting": "Awaiting customer",
+      "go-awaiting": "Awaiting reply",
       "go-resolved": "Resolved",
       "go-escalated": "Escalated",
-      "go-ai-review": "AI Classification",
+      "go-ai-review": "AI classification",
       "go-knowledge": "Knowledge",
       "go-clients": "Clients",
       "go-settings": "Settings",
@@ -1106,7 +1106,7 @@
       "all-commands": "All commands",
       "status-open": "Open",
       "status-in_progress": "Acknowledged",
-      "status-awaiting_customer": "Awaiting customer",
+      "status-awaiting_customer": "Awaiting reply",
       "status-resolved": "Resolved"
     },
     "notify": {
@@ -1139,10 +1139,10 @@
       "previous-ticket": "Previous ticket",
       "search": "Search tickets",
       "go-triage": "Triage",
-      "go-awaiting": "Awaiting customer",
+      "go-awaiting": "Awaiting reply",
       "go-resolved": "Resolved",
       "go-escalated": "Escalated",
-      "go-ai-review": "AI Classification",
+      "go-ai-review": "AI classification",
       "go-knowledge": "Knowledge",
       "go-clients": "Clients",
       "go-settings": "Settings",
@@ -1175,13 +1175,14 @@
     "noMatch": "Nothing matches “{{query}}”",
     "placeholder": "Search tickets or type a command…",
     "reasons": {
-      "ticket": "only in a ticket",
+      "ticket": "only on a ticket",
       "resolved": "resolved ticket",
       "noText": "no text",
-      "noSimilar": "no open similar tickets"
+      "noSimilar": "no open matches"
     },
     "noMatchHint": "Try the client name or the ticket number.",
-    "askKairo": "Ask Kairo"
+    "askKairo": "Ask Kairo",
+    "askKairoInstead": "Ask Kairo instead"
   },
   "page": {
     "label": "Page"
@@ -1219,9 +1220,9 @@
   "inboxClear": {
     "title": "Your inbox is clear.",
     "highlight": "clear.",
-    "text": "Kairo keeps reading {{address}}. What is new appears here, already classified and prioritized.",
-    "awaiting_one": "See the {{count}} awaiting",
-    "awaiting_other": "See the {{count}} awaiting"
+    "text": "Kairo keeps reading {{address}}. New messages show up here, already classified and prioritised.",
+    "awaiting_one": "See the {{count}} awaiting reply",
+    "awaiting_other": "See the {{count}} awaiting reply"
   },
   "gettingStarted": {
     "title": "Getting started",
@@ -1237,7 +1238,7 @@
     "answer": "Answer the first ticket",
     "answerDetail": "With a draft you review.",
     "confirm": "Confirm 3 AI proposals",
-    "confirmDetail": "This is how Kairo learns when it can stop asking.",
+    "confirmDetail": "That is how Kairo learns when it can stop asking.",
     "invite": "Invite your team",
     "inviteDetail": "Notes, mentions and escalations.",
     "keysTitle": "Four keys are enough",

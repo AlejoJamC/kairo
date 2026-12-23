@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
-import { Callout } from './callout'
 import { Icon } from './icon'
 import { Box, Text } from './layout'
 import { Skeleton } from './loading'
@@ -18,14 +17,10 @@ type DraftCardProps = {
   /** Mono source and confidence (web variant). */
   meta?: string
   body: string
-  /** Regenerating: the body becomes skeleton bars and actions are disabled. */
-  loading?: boolean
   /** The AI is writing the answer: shimmer in place of the subject and the body, no tone row, no actions. */
   writing?: boolean
   /** Assistant variant: the tone of the draft; the caller rewrites the body when it changes. */
   tone?: { label: string; groupLabel: string; value: string; options: readonly { value: string; label: string }[]; onChange: (value: string) => void }
-  /** The draft failed: a callout with Retry replaces the body. */
-  error?: { message: string; retryLabel: string; onRetry: () => void }
   variant?: 'assistant' | 'web'
   actions: ReactNode
 }
@@ -33,7 +28,7 @@ type DraftCardProps = {
 /** The widths of the five bars shown while the draft is being written. */
 const WRITING_BARS = ['38%', '96%', '88%', '92%', '54%'] as const
 
-function DraftCard({ badge, heading, meta, body, loading, writing, tone, error, variant = 'assistant', actions }: DraftCardProps) {
+function DraftCard({ badge, heading, meta, body, writing, tone, variant = 'assistant', actions }: DraftCardProps) {
   const web = variant === 'web'
   return (
     <Box fadeIn aria-busy={writing || undefined} borderWidth={1} borderStyle="solid" borderColor={tokens['border.default']} borderRadius={10} backgroundColor={tokens['surface.panel']} overflowX="hidden" overflowY="hidden">
@@ -54,7 +49,7 @@ function DraftCard({ badge, heading, meta, body, loading, writing, tone, error, 
           </Text>
         )}
       </Box>
-      {!web && !writing && !error && tone && (
+      {!web && !writing && tone && (
         <Box display="flex" alignItems="center" gap={8} paddingTop={8} paddingHorizontal={11}>
           <Text fontSize={12} color={tokens['text.tertiary']}>
             {tone.label}
@@ -69,23 +64,13 @@ function DraftCard({ badge, heading, meta, body, loading, writing, tone, error, 
               <Skeleton key={width} height={8} width={width} />
             ))}
           </Box>
-        ) : error ? (
-          <Callout tone="error" actionLabel={error.retryLabel} onAction={error.onRetry}>
-            {error.message}
-          </Callout>
-        ) : loading ? (
-          <Box display="flex" flexDirection="column" gap={8}>
-            <Skeleton height={10} width="90%" />
-            <Skeleton height={10} width="75%" />
-            <Skeleton height={10} width="55%" />
-          </Box>
         ) : (
           <Text tag="div" display="block" whiteSpace="pre-wrap" fontSize={web ? 13.5 : 12.5} lineHeightRatio={1.6} color={tokens['text.primary']}>
             {body}
           </Text>
         )}
       </Box>
-      {!error && !writing && (
+      {!writing && (
         <Box display="flex" alignItems="center" justifyContent="flex-end" gap={8} paddingVertical={8} paddingHorizontal={12} backgroundColor={web ? tokens['surface.sunken'] : undefined} borderTopWidth={web ? 1 : 0} borderStyle="solid" borderTopColor={tokens['border.default']}>
           {actions}
         </Box>

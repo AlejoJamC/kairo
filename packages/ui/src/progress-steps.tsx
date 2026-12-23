@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button } from './button'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
-import { Skeleton, Spinner } from './loading'
+import { Skeleton } from './loading'
 import { KairoCharacter } from './kairo-character'
 import { LIMBS_ASPECT } from './lib/brand-artwork'
 import { px } from './lib/units'
@@ -167,7 +167,7 @@ function ReasoningSteps({ steps, phase, open, onOpenChange, labels }: ReasoningS
         color={tokens['text.tertiary']}
         hoverStyle={{ color: tokens['text.primary'] }}
       >
-        {running ? <Spinner /> : <Icon name="check" size={12} color={tokens['color.ok']} />}
+        {running ? <Box width={12} height={12} circle overflow="hidden"><Skeleton height={12} width={12} /></Box> : <Icon name="check" size={12} color={tokens['color.ok']} />}
         <Text role="status" aria-live="polite">
           {labels[phase]}
         </Text>

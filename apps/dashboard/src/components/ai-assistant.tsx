@@ -35,7 +35,7 @@ const TICKET_MIN =
 const TAB_ICONS: Record<ContextTabId, ReactNode> = {
   client: <Icon name="user" size={18} />,
   assistant: <KairoCharacter size={18} />,
-  notes: <Icon name="noteSheet" size={18} />,
+  notes: <Icon name="noteFold" size={18} />,
   escalate: <Icon name="arrowUpRight" size={18} />,
   similar: <Icon name="layers" size={18} />,
   articles: <Icon name="knowledge" size={18} />,

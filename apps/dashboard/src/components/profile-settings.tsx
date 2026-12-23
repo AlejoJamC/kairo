@@ -29,8 +29,8 @@ function buildNavItems(t: (...args: any[]) => string): { id: SettingsSection; la
     { id: "integrations", label: t("dashboard:settings.nav.integrations"), icon: "layers" },
     { id: "triage",       label: t("dashboard:settings.nav.triage"),       icon: "spark" },
     { id: "sla",          label: t("dashboard:settings.nav.sla"),          icon: "alarm" },
-    { id: "billing",      label: t("dashboard:settings.nav.billing"),      icon: "tag" },
     { id: "security",     label: t("dashboard:settings.nav.security"),     icon: "lock" },
+    { id: "billing",      label: t("dashboard:settings.nav.billing"),      icon: "tag" },
     { id: "api",          label: t("dashboard:settings.nav.api"),          icon: "code" },
   ];
 }

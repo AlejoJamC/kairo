@@ -28,7 +28,7 @@ export function NoteCard({ note, onJump }: NoteCardProps) {
     .map((segment) => (segment.type === "text" ? segment.value : `@${segment.name ?? t("notes.unknownMember", "member")}`))
     .join("")
     .slice(0, EXCERPT_LENGTH);
-  const hint = t("notes.jump", "See in the thread");
+  const hint = t("notes.jump", "See in thread");
 
   return (
     <NoteCardView
@@ -40,7 +40,7 @@ export function NoteCard({ note, onJump }: NoteCardProps) {
       unread={note.mention_unread === true}
       mentionedYouLabel={t("notes.mentionedYou", "MENTIONED YOU")}
       hint={hint}
-      label={t("notes.noteBy", { author, time: time ?? "", excerpt, defaultValue: "Note by {{author}}, {{time}}: {{excerpt}}. See in the thread" })}
+      label={t("notes.noteBy", { author, time: time ?? "", excerpt, defaultValue: "Note by {{author}}, {{time}}: {{excerpt}}. See in thread" })}
       onPress={() => onJump(note.id)}
     >
       <NoteBody body={body} mentions={note.mentions} tag="span" fontSize="inherit" lineHeightRatio={1.55} />

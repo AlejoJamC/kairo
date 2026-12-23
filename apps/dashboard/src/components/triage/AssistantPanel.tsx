@@ -45,12 +45,13 @@ const ProposalSchema = z.object({ suggestion: z.string(), proposalId: z.string()
 // ── Panel ────────────────────────────────────────────────────────────────────
 export function AssistantPanel() {
   const { t } = useTranslation("dashboard");
-  const { selectedTicketId, tickets, setSuggestedReply } = useTriageStore();
+  const { selectedTicketId, tickets, setSuggestedReply, undoSuggestedReply } = useTriageStore();
   const selectedTicket = tickets.find((tk) => tk.id === selectedTicketId) ?? null;
   // Without a ticket the chat exists only while the open-chat flag is on.
   const accountMode = !selectedTicket && ASSISTANT_OPEN_CHAT_ENABLED;
   const focusPending = useAppCommands((state) => state.assistantFocusPending);
   const clearFocus = useAppCommands((state) => state.clearAssistantFocus);
+  const requestFocus = useAppCommands((state) => state.requestAssistantFocus);
   const canGroup = useAppCommands((state) => state.similarGroupAvailable);
   // Without a ticket there is no input to focus: the request ends here.
   useEffect(() => {
@@ -180,6 +181,7 @@ export function AssistantPanel() {
               onPick={(id) => {
                 const picked = questions.find((entry) => entry.id === id);
                 if (picked) ask(t(picked.question));
+                requestFocus();
               }}
             />
           </AssistantEmpty>
@@ -193,6 +195,7 @@ export function AssistantPanel() {
                   answer={turn.answer}
                   readOnly={readOnly}
                   onInsert={() => { if (turn.answer.draft) setSuggestedReply(turn.answer.draft.body); }}
+                  onUndoInsert={undoSuggestedReply}
                   onRegenerate={!busy && !failed && index === turns.length - 1 ? regenerate : undefined}
                 />
               ))}
@@ -233,6 +236,7 @@ export function AssistantPanel() {
               if (id === "group") return useTriageStore.getState().requestTicketMenu("group");
               const picked = TICKET_QUESTIONS.find((entry) => entry.id === id);
               if (picked) ask(t(picked.question));
+              requestFocus();
             },
             labels: {
               list: t("ai.assistantCommands"),

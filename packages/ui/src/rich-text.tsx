@@ -47,7 +47,7 @@ function MentionMark({ children, self }: { children: ReactNode; self?: boolean }
 /** A bullet: a paragraph with a 4px accent dot. */
 function Bullet({ children }: { children: ReactNode }) {
   return (
-    <Box display="flex" alignItems="flex-start" gap={8}>
+    <Box tag="li" display="flex" alignItems="flex-start" gap={8}>
       <Box width={4} height={4} borderRadius={999} marginTop={8} flexShrink={0} backgroundColor={tokens['accent.default']} aria-hidden />
       <Text flexGrow={1} flexShrink={1} flexBasis="0%">
         {children}

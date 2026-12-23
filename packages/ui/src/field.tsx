@@ -7,6 +7,7 @@ import { Icon } from './icon'
 import { Spinner } from './loading'
 import { px } from './lib/units'
 import { styleProps } from './lib/style-props'
+import { useMinWidth } from './lib/use-min-width'
 
 // Text input, select, textarea or range with its label. The label is always a
 // real <label>; hint and error are linked with aria-describedby.
@@ -81,7 +82,9 @@ function textChange({ onChange, onChangeText }: TextChange) {
 }
 
 function FieldInput(props: GetProps<typeof InputFrame>) {
-  return <InputFrame placeholderTextColor={PLACEHOLDER} {...styleProps(props)} {...textChange(props)} />
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
+  const narrow = !wide && (props.size ?? 'app') === 'app'
+  return <InputFrame placeholderTextColor={PLACEHOLDER} {...styleProps(props)} {...textChange(props)} {...(narrow ? { height: 44, fontSize: 16 } : null)} />
 }
 
 function FieldTextarea(props: GetProps<typeof TextareaFrame>) {

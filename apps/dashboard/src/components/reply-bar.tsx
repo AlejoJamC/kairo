@@ -90,6 +90,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   const selectedTicketId = useTriageStore((s) => s.selectedTicketId);
   const tickets = useTriageStore((s) => s.tickets);
   const aiSuggestedReply = useTriageStore((s) => s.aiSuggestedReply);
+  const suggestedReplyUndo = useTriageStore((s) => s.suggestedReplyUndo);
   const clearSuggestedReply = useTriageStore((s) => s.clearSuggestedReply);
   const setSuggestedReply = useTriageStore((s) => s.setSuggestedReply);
   const updateClassification = useTriageStore((s) => s.updateClassification);
@@ -123,6 +124,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   // KAI-232 — @mention autocomplete (note mode only)
   // ---------------------------------------------------------------------------
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const lastInsert = React.useRef<{ before: string; inserted: string } | null>(null);
   const [mentionQuery, setMentionQuery] = React.useState<{ query: string; start: number } | null>(null);
   const [mentionIndex, setMentionIndex] = React.useState(0);
 
@@ -220,7 +222,11 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       return;
     }
     if (!aiSuggestedReply?.trim()) return;
-    setDraft(aiSuggestedReply);
+    setDraft((current) => {
+      lastInsert.current = { before: current, inserted: aiSuggestedReply };
+      return aiSuggestedReply;
+    });
+    requestAnimationFrame(() => textareaRef.current?.focus());
     setShowAiBanner(true);
     setSendError(null);
     setSendSuccess(false);
@@ -228,6 +234,15 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
     // AI drafts are always for reply mode
     setMode("reply");
   }, [aiSuggestedReply, clearSuggestedReply, composerPrefill, setComposerPrefill]);
+
+  // Takes an inserted suggestion back, unless the agent has edited it since.
+  React.useEffect(() => {
+    const insert = lastInsert.current;
+    if (!suggestedReplyUndo || !insert) return;
+    lastInsert.current = null;
+    setDraft((current) => (current === insert.inserted ? insert.before : current));
+    setShowAiBanner(false);
+  }, [suggestedReplyUndo]);
 
   // Reset draft + error when switching between different tickets.
   // Uses a ref to compare previous vs current so we only reset on actual ticket

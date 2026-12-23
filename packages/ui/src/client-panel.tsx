@@ -149,7 +149,9 @@ function AccountRows({ account, labels }: { account: ClientAccount; labels: Clie
   ].filter((field): field is string => !!field)
   return (
     <>
-      {rows}
+      <Box tag="dl" margin={0}>
+        {rows}
+      </Box>
       {missing.length > 0 && (
         <Text tag="p" display="block" margin={0} marginTop={8} fontSize={12} color={tokens['text.tertiary']}>
           {labels.noData(missing)}
@@ -248,11 +250,13 @@ function ClientPanel({ name, email, draft, isNew, onOpenRecord, onClose, actions
             {labels.account}
           </Text>
           {loading || !account ? (
-            [labels.identification, labels.phone, labels.plan, labels.slaLevel, labels.tickets].map((label, index) => (
-              <PropRow key={label} label={label} last={index === 4}>
-                <Skeleton height={10} width="40%" />
-              </PropRow>
-            ))
+            <Box tag="dl" margin={0}>
+              {[labels.identification, labels.phone, labels.plan, labels.slaLevel, labels.tickets].map((label, index) => (
+                <PropRow key={label} label={label} last={index === 4}>
+                  <Skeleton height={10} width="40%" />
+                </PropRow>
+              ))}
+            </Box>
           ) : (
             <AccountRows account={account} labels={labels} />
           )}

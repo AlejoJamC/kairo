@@ -128,6 +128,9 @@ interface TriageStore {
   applyCorrection: (id: string, fields: Partial<Ticket>) => void;
   setScanning: (v: boolean) => void;
   setSuggestedReply: (reply: string | null) => void;
+  /** Counts requests to take back the last inserted suggestion. */
+  suggestedReplyUndo: number;
+  undoSuggestedReply: () => void;
   clearSuggestedReply: () => void;
   setPendingEscalation: (ticketId: string | null) => void;
   setClientProfile: (profile: ClientProfile | null) => void;
@@ -289,6 +292,8 @@ export const useTriageStore = create<TriageStore>((set) => ({
 
   setScanning: (v) => set({ isScanning: v }),
   setSuggestedReply: (reply) => set({ aiSuggestedReply: reply }),
+  suggestedReplyUndo: 0,
+  undoSuggestedReply: () => set((state) => ({ suggestedReplyUndo: state.suggestedReplyUndo + 1 })),
   clearSuggestedReply: () => set({ aiSuggestedReply: null }),
   setPendingEscalation: (ticketId) => set({ pendingEscalation: ticketId }),
   setClientProfile: (profile) => set({ clientProfile: profile }),

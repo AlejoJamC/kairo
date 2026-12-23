@@ -188,4 +188,17 @@ describe("AssistantPanel with a selected ticket", () => {
     fireEvent.click(insert);
     expect(screen.queryByText("ai.assistantInserted")).toBeNull();
   });
+
+  it("takes an inserted draft back when the button is pressed again", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValue(reply([operation("draft_reply", "proposed", { proposal: { suggestion: "Hello", proposalId: "p-1", referencedKbArticles: [] } })]));
+    renderWithProviders(<AssistantPanel />);
+    await ask("Draft a reply.");
+    fireEvent.click(await screen.findByRole("button", { name: "ai.assistantInsert" }));
+    expect(useTriageStore.getState().aiSuggestedReply).toBe("Hello");
+    const undone = useTriageStore.getState().suggestedReplyUndo;
+    fireEvent.click(screen.getByRole("button", { name: "ai.assistantInserted" }));
+    expect(useTriageStore.getState().suggestedReplyUndo).toBe(undone + 1);
+    expect(screen.getByRole("button", { name: "ai.assistantInsert" })).toBeTruthy();
+  });
 });

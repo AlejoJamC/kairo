@@ -81,7 +81,7 @@ function AssistantHeader({ contextLabel, summary, open = false, onOpenChange, co
       <Box flexGrow={1} />
       {history ?? (onHistory && (
         <IconButton label={historyLabel} title={historyLabel} disabled={disabled} onPress={onHistory}>
-          <Icon name="history" size={15} />
+          <Icon name="conversations" size={15} />
         </IconButton>
       ))}
       {onNew && (

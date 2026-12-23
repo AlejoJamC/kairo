@@ -706,21 +706,19 @@ describe('IntegrationCard', () => {
   const labels = { beta: 'BETA', soon: 'Coming soon', connect: 'Connect', connecting: 'Connecting…', reconnect: 'Reconnect', configure: 'Configure', requestAccess: 'Request access', requested: 'Requested' }
   const base = { name: 'Gmail', initial: 'G', tileColor: '#000000', labels }
 
-  it('offers Connect when available and Reconnect on error with the error text', () => {
+  it('offers Connect when available and again after a failure, with the error text', () => {
     const onConnect = vi.fn()
-    const onReconnect = vi.fn()
     const { rerender } = renderUi(<IntegrationCard {...base} status="available" description="Inbox" onConnect={onConnect} />)
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }))
-    expect(onConnect).toHaveBeenCalled()
     rerender(
       <UiProvider>
-        <IntegrationCard {...base} status="error" description="Inbox" errorMessage="Connection lost" onReconnect={onReconnect} />
+        <IntegrationCard {...base} status="error" description="Inbox" errorMessage="Connection lost" onConnect={onConnect} />
       </UiProvider>,
     )
     expect(screen.getByText('Connection lost')).toBeTruthy()
     expect(screen.queryByText('Inbox')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Reconnect Gmail' }))
-    expect(onReconnect).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }))
+    expect(onConnect).toHaveBeenCalledTimes(2)
   })
 
   it('disables the action while connecting and has none when coming soon', () => {
