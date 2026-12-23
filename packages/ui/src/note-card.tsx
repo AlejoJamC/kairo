@@ -11,7 +11,8 @@ import { useMinWidth } from './lib/use-min-width'
 
 // The Notes tab: one card per internal note, grouped by day, with the header
 // that adds a note and the privacy notice. A card is a button that jumps to the
-// note in the thread.
+// note in the thread; without an action it is a fixed sample of one, as in the
+// public web.
 
 type NoteCardProps = {
   authorName?: string | null
@@ -27,47 +28,38 @@ type NoteCardProps = {
   /** Unread mention of you. */
   unread?: boolean
   mentionedYouLabel?: string
-  /** "See in the thread", shown under the body on hover or keyboard focus. */
-  hint: string
-  /** Accessible name: author, time, excerpt and where it leads. */
-  label: string
-  onPress: () => void
-}
+} & (
+  | {
+      onPress: () => void
+      /** "See in the thread", shown under the body on hover or keyboard focus. */
+      hint: string
+      /** Accessible name: author, time, excerpt and where it leads. */
+      label: string
+      badge?: never
+    }
+  | {
+      onPress?: never
+      hint?: never
+      label?: never
+      /** Chip beside the author of a fixed card, for example TEAM ONLY. */
+      badge?: ReactNode
+    }
+)
 
-function NoteCard({ authorName, authorEmail, seed, author, time, children, unread, mentionedYouLabel, hint, label, onPress }: NoteCardProps) {
+function NoteCard({ authorName, authorEmail, seed, author, time, children, unread, mentionedYouLabel, hint, label, onPress, badge }: NoteCardProps) {
   const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const raised = hovered || focused
-  return (
-    <Pressable
-      type="button"
-      aria-label={label}
-      title={hint}
-      onClick={onPress}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      display="flex"
-      alignItems="flex-start"
-      gap={10}
-      width="100%"
-      paddingVertical={10}
-      paddingHorizontal={12}
-      borderWidth={0}
-      borderRadius={px(tokens['radius.card'])}
-      backgroundColor={tokens['notes.background']}
-      boxShadow={unread ? `inset 0 0 0 1.5px ${tokens['accent.default']}` : raised ? `inset 0 0 0 1px ${tokens['notes.border']}` : 'none'}
-      textAlign="left"
-      color={tokens['notes.text']}
-    >
+  const content = (
+    <>
       <Avatar name={authorName} email={authorEmail} seed={seed} size={24} />
       <Box tag="span" display="flex" flexDirection="column" gap={3} flexGrow={1} minWidth={0}>
         <Box tag="span" display="flex" alignItems="center" gap={6} minHeight={24} whiteSpace="nowrap">
           <Text fontSize={12.5} fontWeight={600} color={tokens['notes.text']} overflow="hidden" textOverflow="ellipsis" minWidth={0}>
             {author}
           </Text>
+          {badge}
           {unread && mentionedYouLabel && (
             <Badge variant="mention" alignSelf="center">
               {mentionedYouLabel}
@@ -91,6 +83,36 @@ function NoteCard({ authorName, authorEmail, seed, author, time, children, unrea
           </Box>
         )}
       </Box>
+    </>
+  )
+  const card = {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: 10,
+    width: '100%',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderWidth: 0,
+    borderRadius: px(tokens['radius.card']),
+    backgroundColor: tokens['notes.background'],
+    boxShadow: unread ? `inset 0 0 0 1.5px ${tokens['accent.default']}` : raised ? `inset 0 0 0 1px ${tokens['notes.border']}` : 'none',
+    textAlign: 'left',
+    color: tokens['notes.text'],
+  } as const
+  if (!onPress) return <Box {...card}>{content}</Box>
+  return (
+    <Pressable
+      {...card}
+      type="button"
+      aria-label={label}
+      title={hint}
+      onClick={onPress}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+    >
+      {content}
     </Pressable>
   )
 }

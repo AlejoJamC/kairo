@@ -384,6 +384,11 @@ describe('TicketRow', () => {
 })
 
 describe('NoteCard', () => {
+  it('is not a button when it leads nowhere, and keeps its chip', () => {
+    renderUi(<NoteCard author="Sam" badge="Team only">Check the invoice</NoteCard>)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('Team only')).toBeTruthy()
+  })
   it('shows the author, time and body', () => {
     renderUi(<NoteCard author="Sam" authorName="Sam Agent" time="10:02" hint="See in the thread" label="Note by Sam" onPress={() => {}}>Check the invoice</NoteCard>)
     expect(screen.getByText('Sam')).toBeTruthy()
