@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { tokens } from '@kairo/tokens'
+import { Button } from './button'
 import { Icon, type IconName } from './icon'
+import { KairoMark } from './kairo-mark'
 import { Box, Pressable, Text } from './layout'
 import { useEscape } from './lib/overlay'
 import { px } from './lib/units'
@@ -19,8 +21,10 @@ type MobileEntry = {
 type MobileBarProps = {
   /** Accessible name of the navigation. */
   label: string
-  items: readonly MobileEntry[]
-  more: {
+  items?: readonly MobileEntry[]
+  /** Replaces the destinations: only the name of the app, the account and the way out. */
+  reduced?: { accountName: string; signOutLabel: string; onSignOut: () => void }
+  more?: {
     label: string
     items: readonly MobileEntry[]
     /** Unread total, on the "More" destination. */
@@ -118,8 +122,26 @@ function Sheet({ label, items, onClose }: { label: string; items: readonly Mobil
   )
 }
 
-function MobileBar({ label, items, more }: MobileBarProps) {
+function ReducedBar({ label, accountName, signOutLabel, onSignOut }: { label: string } & NonNullable<MobileBarProps['reduced']>) {
+  return (
+    <Box tag="nav" aria-label={label} display="flex" alignItems="center" gap={10} flexShrink={0} height={60} paddingHorizontal={14} backgroundColor={tokens['surface.panel']} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
+      <KairoMark size={24} />
+      <Text fontSize={15} fontWeight={600} color={tokens['text.primary']}>
+        Kairo
+      </Text>
+      <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={12.5} textAlign="right" color={tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+        {accountName}
+      </Text>
+      <Button variant="secondary" onPress={onSignOut}>
+        {signOutLabel}
+      </Button>
+    </Box>
+  )
+}
+
+function MobileBar({ label, items = [], more, reduced }: MobileBarProps) {
   const [open, setOpen] = useState(false)
+  if (reduced) return <ReducedBar label={label} {...reduced} />
   return (
     <>
       <Box
@@ -140,9 +162,9 @@ function MobileBar({ label, items, more }: MobileBarProps) {
         {items.map((item) => (
           <Destination key={item.id} icon={item.icon} label={item.label} active={item.active} onPress={item.onSelect} />
         ))}
-        <Destination icon="dots" label={more.label} active={more.items.some((item) => item.active)} unread={more.unread} unreadLabel={more.unreadLabel} expanded={open} onPress={() => setOpen((value) => !value)} />
+        {more && <Destination icon="dots" label={more.label} active={more.items.some((item) => item.active)} unread={more.unread} unreadLabel={more.unreadLabel} expanded={open} onPress={() => setOpen((value) => !value)} />}
       </Box>
-      {open && <Sheet label={more.label} items={more.items} onClose={() => setOpen(false)} />}
+      {more && open && <Sheet label={more.label} items={more.items} onClose={() => setOpen(false)} />}
     </>
   )
 }

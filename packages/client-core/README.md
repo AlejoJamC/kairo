@@ -24,7 +24,7 @@ initClientCore({
   bffBaseUrl: "",
   landingUrl: "https://example.com",
   supabaseUrl,
-  supabaseAnonKey,
+  supabasePublishableKey,
   platform: createWebPlatform(),
 });
 ```

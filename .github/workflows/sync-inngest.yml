@@ -1,0 +1,68 @@
+name: Sync Inngest
+
+# Inngest runs the functions as they were registered at the last sync. This runs
+# only when something that decides that registration changes, and by hand when an
+# environment variable that decides it changes in Vercel.
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "apps/api/src/functions/**"
+      - "apps/api/src/index.ts"
+      - "apps/api/src/env.ts"
+      - "apps/api/src/lib/inngest.ts"
+      - "apps/api/src/lib/periodic-executions.ts"
+      - "apps/api/src/lib/cron-interval.ts"
+      - "apps/api/package.json"
+      - "packages/env/index.ts"
+      - "packages/feature-flags/src/flags.ts"
+      - "!apps/api/src/**/*.test.ts"
+      - "!apps/api/src/**/__tests__/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: API environment to sync
+        type: choice
+        options: [dev, staging]
+        default: dev
+
+permissions:
+  statuses: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: sync-inngest-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      TARGET: ${{ inputs.environment || (github.ref_name == 'main' && 'staging' || 'dev') }}
+    steps:
+      - name: Wait for the Vercel deployment
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The branch head is asked for, not this commit: Vercel cancels a build that a newer commit supersedes.
+        run: |
+          for attempt in $(seq 1 60); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME/status?per_page=100" \
+              --jq "[.statuses[] | select(.context == \"Vercel – kairo-api-$TARGET\")][0].state // \"pending\"")
+            case "$state" in
+              success) exit 0 ;;
+              failure | error)
+                echo "The deployment of kairo-api-$TARGET failed: nothing to sync."
+                exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "kairo-api-$TARGET did not finish deploying in 15 minutes."
+          exit 1
+
+      - name: Register the deployed functions
+        env:
+          API_URL: ${{ env.TARGET == 'staging' && 'https://kairo-api-staging.vercel.app' || 'https://kairo-api-zeta.vercel.app' }}
+        run: >-
+          curl --fail-with-body --silent --show-error --max-time 90
+          --retry 3 --retry-delay 10 --retry-all-errors
+          -X PUT "$API_URL/api/inngest"

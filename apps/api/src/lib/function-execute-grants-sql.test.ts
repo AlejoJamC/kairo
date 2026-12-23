@@ -7,7 +7,7 @@ import { fileURLToPath } from "url";
 // Guard for EXECUTE grants on SECURITY DEFINER functions.
 //
 // A SECURITY DEFINER function runs as its owner and bypasses RLS. PostgREST
-// exposes every function in public at /rest/v1/rpc/<name>, and the anon key
+// exposes every function in public at /rest/v1/rpc/<name>, and the publishable key
 // ships in the client bundle, so a definer function executable by PUBLIC,
 // anon or authenticated is callable by anyone. Such a function must either be
 // restricted to service_role or validate its caller with auth.uid().

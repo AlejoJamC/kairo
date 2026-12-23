@@ -82,7 +82,7 @@ jobs:
       - name: Canonical evaluation contracts without inference
         env:
           SUPABASE_URL: http://127.0.0.1:54321
-          SUPABASE_SERVICE_ROLE_KEY: acme-test-key
+          SUPABASE_SECRET_KEY: acme-test-key
         run: bun --no-env-file evals/technical.ts
       - name: SQL guarantees in disposable process memory
         run: bun --no-env-file run test:semantic:sql

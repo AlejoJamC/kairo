@@ -4,6 +4,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ROUTES } from '@/lib/constants';
+import { env } from '@/env';
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -14,7 +15,7 @@ export async function signOut(): Promise<never> {
   const cookieStore = await cookies();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) throw new Error('Missing Supabase configuration');
 

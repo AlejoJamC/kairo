@@ -21,6 +21,7 @@ import { getSimilarTickets, getRelatedHistory, syncGmail, classifyBatch, removeT
 import { fetchTicketById, fetchInboxTickets, fetchBatchJobStatus } from "@kairo/client-core/queries";
 import { useAuth } from "@kairo/client-core/auth";
 import { useAppCommands } from "@/lib/app-commands";
+import { isCommandOffered } from "@/lib/command-availability";
 import { useTicketMenuRequest } from "@/hooks/use-ticket-menu-request";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { Box, Button, Callout, EmptyState, Icon, IconButton, Menu, MenuItem, Popover, PopoverContent, PopoverTrigger, PriorityFilterTabs, PulseDot, QueueHeader, type PriorityLevel, QueueNotice, RelatedDrawer } from "@kairo/ui";
@@ -491,7 +492,7 @@ export function TicketList() {
     <Box display="flex" flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} flexDirection="column" overflow="hidden">
       <QueueHeader
         hideList={hideList}
-        search={{ label: t("topChrome.searchPlaceholder"), onOpen: () => useAppCommands.getState().requestPalette("all") }}
+        search={isCommandOffered("search") ? { label: t("topChrome.searchPlaceholder"), onOpen: () => useAppCommands.getState().requestPalette("all") } : undefined}
         title={t("ticketList.header")}
         count={`${filtered.length}/${activeTickets.length}`}
         countLabel={t("ticketList.countLabel", { shown: filtered.length, open: activeTickets.length })}

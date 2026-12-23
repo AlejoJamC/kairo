@@ -6,7 +6,7 @@ import type { KnowledgeCandidateDeps } from "./knowledge-candidate";
 // The module under test reads the app env at import time; every collaborator
 // that would use it is injected below, so placeholder values are enough.
 process.env["SUPABASE_URL"] ??= "http://localhost:54321";
-process.env["SUPABASE_SERVICE_ROLE_KEY"] ??= "test-service-role-key";
+process.env["SUPABASE_SECRET_KEY"] ??= "test-secret-key";
 const { draftKnowledgeFromTicket } = await import("./knowledge-candidate");
 
 const CANDIDATE: KnowledgeDecision = {

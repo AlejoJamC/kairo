@@ -4,7 +4,7 @@ import { createSessionClient } from '@/lib/supabase/server';
 /**
  * Verifies that the current request has a valid, active admin session.
  * Uses the session client (user JWT) so RLS admin_users_self_read handles
- * access control — no service role key required for the admin check.
+ * access control — no secret key required for the admin check.
  */
 export async function verifyAdminSession(): Promise<AdminUser | null> {
   try {

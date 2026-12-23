@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
@@ -78,7 +79,8 @@ function grow(element: HTMLElement) {
 
 const MENU_ICON = { size: 14, color: tokens['text.tertiary'] } as const
 
-function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, commands, onMention, onAttach, attachments, disabled, autoFocus, onFocused, labels }: AskBoxProps) {
+function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, commands: offered, onMention, onAttach, attachments, disabled, autoFocus, onFocused, labels }: AskBoxProps) {
+  const commands = useKeyboardCommands() ? offered : undefined
   const filled = value.trim().length > 0 && !disabled
   const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const control = wide ? 30 : px(tokens['size.nav'])

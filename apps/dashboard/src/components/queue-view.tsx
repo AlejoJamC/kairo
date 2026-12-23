@@ -5,6 +5,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppCommands } from "@/lib/app-commands";
+import { isCommandOffered } from "@/lib/command-availability";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import type { Ticket } from "@kairo/types";
 import { AiAssistant } from "@/components/ai-assistant";
@@ -68,7 +69,7 @@ export function QueueView({ title, count, countLabel, description, barVariant = 
   return (
     <>
       <QueuePane>
-        <QueueHeader title={title} count={count} countLabel={countLabel} description={description} barVariant={barVariant} bar={bar} hideList={hideList} search={{ label: t("topChrome.searchPlaceholder"), onOpen: () => useAppCommands.getState().requestPalette("all") }} />
+        <QueueHeader title={title} count={count} countLabel={countLabel} description={description} barVariant={barVariant} bar={bar} hideList={hideList} search={isCommandOffered("search") ? { label: t("topChrome.searchPlaceholder"), onOpen: () => useAppCommands.getState().requestPalette("all") } : undefined} />
         <Box flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} scroll display="flex" flexDirection="column" gap={2} paddingTop={8} paddingHorizontal={8} paddingBottom={16}>
           {loading &&
             [0, 1, 2].map((index) => (

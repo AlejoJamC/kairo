@@ -121,7 +121,7 @@ type NotesHeaderProps = {
   /** "3 notes on this ticket". */
   title: string
   /** Absent on a resolved ticket. */
-  action?: { label: string; shortcut: string; onPress: () => void }
+  action?: { label: string; shortcut?: string; onPress: () => void }
 }
 
 function NotesHeader({ title, action }: NotesHeaderProps) {

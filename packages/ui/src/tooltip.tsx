@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import {
   cloneElement,
   useCallback,
@@ -65,6 +66,7 @@ type TooltipProps = {
 }
 
 function Tooltip({ label, shortcut, side = 'top', disabled, children }: TooltipProps) {
+  const keyboard = useKeyboardCommands()
   const id = useId()
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
@@ -127,7 +129,7 @@ function Tooltip({ label, shortcut, side = 'top', disabled, children }: TooltipP
         createPortal(
           <Bubble id={id} role="tooltip" style={placement}>
             <Label>{label}</Label>
-            {shortcut && <Shortcut>{shortcut}</Shortcut>}
+            {shortcut && keyboard && <Shortcut>{shortcut}</Shortcut>}
           </Bubble>,
           document.body,
         )}

@@ -1,16 +1,20 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, mock } from "bun:test";
 
 describe("OAuth PKCE cookies", () => {
   it("carries the verifier from the OAuth redirect into the callback exchange", async () => {
-    const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "NEXT_PUBLIC_APP_URL", "SUPABASE_SERVICE_ROLE_KEY", "SKIP_ENV_VALIDATION"] as const;
+    const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_APP_URL", "SUPABASE_SECRET_KEY", "SKIP_ENV_VALIDATION"] as const;
     const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
     Object.assign(process.env, {
       NEXT_PUBLIC_SUPABASE_URL: "https://acme.com",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-key",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-key",
       NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3000",
-      SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
+      SUPABASE_SECRET_KEY: "test-service-key",
       SKIP_ENV_VALIDATION: "1",
     });
+    // Module mocks outlive their file, so another one may have left a partial env: this one reads process.env.
+    mock.module("@/env", () => ({
+      env: new Proxy({}, { get: (_target, key) => process.env[String(key)] }),
+    }));
     const originalFetch = globalThis.fetch;
     let exchange: Record<string, unknown> | undefined;
     globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
@@ -26,10 +30,11 @@ describe("OAuth PKCE cookies", () => {
       expect(response.status).toBe(307);
       expect(response.cookies.get("kairo-locale")?.value).toBe("es");
       expect(response.cookies.get("kairo-locale")?.path).toBe("/");
-      const verifier = response.cookies.getAll().find((cookie) => cookie.name.endsWith("-code-verifier"));
-      expect(verifier).toBeDefined();
+      // The browser returns every cookie it was given; the library picks its verifier among them.
+      const carried = response.cookies.getAll().filter((cookie) => cookie.value);
+      expect(carried.some((cookie) => cookie.name.endsWith("-code-verifier"))).toBe(true);
       const callback = createBufferedRouteClient(new Request("http://127.0.0.1:3000/auth/callback", {
-        headers: { cookie: `${verifier!.name}=${encodeURIComponent(verifier!.value)}` },
+        headers: { cookie: carried.map((cookie) => `${cookie.name}=${encodeURIComponent(cookie.value)}`).join("; ") },
       }));
       await callback.client.auth.exchangeCodeForSession("test-code");
       expect(typeof exchange?.code_verifier).toBe("string");

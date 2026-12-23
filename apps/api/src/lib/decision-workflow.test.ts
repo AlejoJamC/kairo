@@ -1,7 +1,7 @@
 import { describe, expect, it, mock, beforeEach } from 'bun:test';
 // The workflow modules validate their environment on import; synthetic values keep this suite independent of file order.
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
-process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-service-role-key';
+process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-secret-key';
 delete process.env['EMBEDDING_SIMILARITY_THRESHOLD'];
 delete process.env['KNOWLEDGE_CANDIDATE_LIMIT'];
 const decide = mock(async (_request: Record<string, unknown>): Promise<{data:{value:Record<string,unknown>;modelVersion:string};llmCallId:string}> => ({ data:{ value:{ contribution:{choice:'solution'} },modelVersion:'decision-model' },llmCallId:'decision-call' }));

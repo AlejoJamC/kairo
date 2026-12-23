@@ -12,6 +12,7 @@ Fixed bar at the foot of the app: the shortcuts of the current view and the conn
   - Fixed group: ⌘K commands · ⌘/ all commands (opens command-palette in the Commands scope).
   - Flexible space, at least 16px.
   - State (`.sb-state`): the connected inbox in mono with a fixed 6px `color.ok` dot ("support@acme.com").
+- A shortcut is listed only while its command is offered. With the keyboard commands switched off the bar keeps only the state. In maintenance the bar is not shown.
 - Page views (Clients, Knowledge, Settings): only the fixed group and the state.
 - When space is short, whole shortcuts of the view group drop out, last to first. The fixed group and the state are never cut.
 

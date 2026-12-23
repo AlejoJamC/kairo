@@ -22,10 +22,10 @@ async function run(args: string[], env: Record<string, string | undefined> = pro
 
 const status = JSON.parse(await run(['supabase', 'status', '--output', 'json'])) as Record<string, string>;
 const target = localSupabaseTarget({ ...process.env, RUN_SUPABASE_INTEGRATION: '1',
-  SUPABASE_URL: status['API_URL'], SUPABASE_SERVICE_ROLE_KEY: status['SERVICE_ROLE_KEY'] });
+  SUPABASE_URL: status['API_URL'], SUPABASE_SECRET_KEY: status['SECRET_KEY'] });
 if (!target) throw new Error('The existing local Supabase connection is unavailable');
 const databaseUrl = localSupabaseSqlUrl(status['DB_URL']);
-const env = { ...process.env, SUPABASE_URL: target.url, SUPABASE_SERVICE_ROLE_KEY: status['SERVICE_ROLE_KEY']!,
+const env = { ...process.env, SUPABASE_URL: target.url, SUPABASE_SECRET_KEY: status['SECRET_KEY']!,
   RUN_SUPABASE_INTEGRATION: '1', RUN_SEMANTIC_DURABILITY: withDurability ? '1' : '0', INNGEST_DEV: '1', SUPABASE_DB_URL: databaseUrl, RUN_OLLAMA_EMBEDDING_TESTS: withOllama ? '1' : '0',
   EMBEDDING_PROVIDER: 'ollama', AI_GATEWAY_EMBEDDING_MODEL: '', OLLAMA_BASE_URL: 'http://127.0.0.1:11434',
   OLLAMA_EMBEDDING_MODEL: 'nomic-embed-text-v2-moe', EMBEDDING_DIMENSIONS: '768',

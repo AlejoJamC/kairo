@@ -16,8 +16,8 @@ try {
 const localSupabase = localSupabaseConfig(process.env);
 if (localSupabase) {
   process.env.NEXT_PUBLIC_SUPABASE_URL = localSupabase.url;
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = localSupabase.anonKey;
-  process.env.SUPABASE_SERVICE_ROLE_KEY = localSupabase.serviceRoleKey;
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = localSupabase.publishableKey;
+  process.env.SUPABASE_SECRET_KEY = localSupabase.secretKey;
   process.env.INNGEST_DEV = "1";
 }
 

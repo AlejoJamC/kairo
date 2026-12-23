@@ -2,7 +2,7 @@ import { describe, expect, it, mock } from 'bun:test';
 import type { EmailKnowledgeDeps } from './email-knowledge';
 
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
-process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'test-service-role-key';
+process.env['SUPABASE_SECRET_KEY'] ??= 'test-secret-key';
 const { proposeEmailKnowledge } = await import('./email-knowledge');
 const { withApprovedKnowledge } = await import('./classifier-input');
 

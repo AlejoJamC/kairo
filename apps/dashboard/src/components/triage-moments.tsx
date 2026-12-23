@@ -15,6 +15,7 @@ import type { Ticket } from "@kairo/types";
 import { useActiveView } from "@/hooks/useActiveView";
 import { useInboxAddress } from "@/hooks/use-inbox-address";
 import { normalizeTicketCategory } from "@/lib/ticket-labels";
+import { isCommandOffered } from "@/lib/command-availability";
 
 /** The confirmations after which the third task is done. */
 const CONFIRMATIONS_TARGET = 3;
@@ -107,6 +108,17 @@ export function FirstEntryGuide({ facts, onHide }: { facts: FirstEntryFacts; onH
   const next = steps.find((step) => !step.done)?.id;
   const done = steps.filter((step) => step.done).length;
 
+  const keys = (
+    [
+      ["next-ticket", ["J", "K"], t("gettingStarted.keys.move")],
+      ["acknowledge", ["A"], t("gettingStarted.keys.acknowledge")],
+      ["ask-assistant", ["⌘", "J"], t("gettingStarted.keys.ask")],
+      ["search", ["⌘", "K"], t("gettingStarted.keys.commands")],
+    ] as const
+  )
+    .filter(([command]) => isCommandOffered(command))
+    .map(([, combination, label]) => ({ keys: combination, label }));
+
   return (
     <Box flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} scroll padding={16}>
       <GettingStarted
@@ -114,15 +126,7 @@ export function FirstEntryGuide({ facts, onHide }: { facts: FirstEntryFacts; onH
         progress={`${done}/${steps.length}`}
         loading={address === undefined}
         tasks={steps.map(({ done: isDone, ...step }) => ({ ...step, state: isDone ? "done" : step.id === next ? "next" : "pending" }))}
-        keys={{
-          title: t("gettingStarted.keysTitle"),
-          items: [
-            { keys: ["J", "K"], label: t("gettingStarted.keys.move") },
-            { keys: ["A"], label: t("gettingStarted.keys.acknowledge") },
-            { keys: ["⌘", "J"], label: t("gettingStarted.keys.ask") },
-            { keys: ["⌘", "K"], label: t("gettingStarted.keys.commands") },
-          ],
-        }}
+        keys={keys.length > 0 ? { title: t("gettingStarted.keysTitle"), items: keys } : undefined}
         hideLabel={t("gettingStarted.hide")}
         onHide={onHide}
       />

@@ -20,10 +20,12 @@ import {
   type SystemNotificationEvent,
 } from "@kairo/ui";
 import { useCommands } from "@/hooks/use-commands";
+import { isCommandOffered } from "@/lib/command-availability";
 import { useLocale } from "@/hooks/useLocale";
 import { CONTEXT_TAB_ORDER } from "@/lib/context-tab-order";
 import { useAppCommands } from "@/lib/app-commands";
-import { disableUnhandled, localizeMenu } from "@/lib/desktop-menu";
+import { disableUnhandled, localizeMenu, offeredHandlers, withoutShortcuts } from "@/lib/desktop-menu";
+import { KEYBOARD_COMMANDS_ENABLED, MAINTENANCE_MODE_ENABLED } from "@/lib/panel-flags";
 import { APP_WINDOW_HEIGHT, APP_WINDOW_MIN_HEIGHT, appWindowMinWidth, appWindowWidth } from "@/lib/desktop-window";
 import { subscribeNotifications } from "@/lib/notification-feed";
 import { slaDisplay } from "@/lib/sla-display";
@@ -84,7 +86,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
 
   // ── Native menu ───────────────────────────────────────────────────────────
   const { run } = useCommands(view, onViewChange);
-  const handlers: Record<string, () => void> = {
+  const allHandlers: Record<string, () => void> = {
     settings: () => onViewChange("settings"),
     "sign-out": () => void signOut(),
     sidebar: () => run("toggle-sidebar"),
@@ -119,6 +121,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
     escalate: () => useTriageStore.getState().requestPanelTab("escalate"),
     "internal-note": () => useTriageStore.getState().requestComposeNote(),
   };
+  const handlers = offeredHandlers(allHandlers, isCommandOffered);
   const handlersRef = useRef(handlers);
   useEffect(() => {
     handlersRef.current = handlers;
@@ -144,7 +147,8 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
   const menuJson = useMemo(() => {
     const labels = (i18n.getResourceBundle(i18n.language, "dashboard")?.desktop?.menu ?? {}) as Record<string, string>;
     const labelled = localizeMenu(buildAppMenu(menuState), (id) => labels[id]);
-    return JSON.stringify(disableUnhandled(labelled, new Set(Object.keys(handlers))));
+    const handled = disableUnhandled(labelled, new Set(Object.keys(handlers)));
+    return JSON.stringify(KEYBOARD_COMMANDS_ENABLED ? handled : withoutShortcuts(handled));
     // The menu is a function of the app state it mirrors.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, language, sidebarCollapsed, ticketListHidden, superpowersHidden, contextTab, composerEmpty, selected?.id, selected?.status, selected?.priority, t, i18n]);
@@ -189,6 +193,7 @@ export function DesktopIntegration({ view, onViewChange, sidebarCollapsed }: Des
   });
 
   useEffect(() => {
+    if (MAINTENANCE_MODE_ENABLED) return;
     return subscribeNotifications((rows) => {
       setUnread(rows.filter((row) => !row.read_at).length);
       // The first poll only records what is already there; later polls notify what is new.

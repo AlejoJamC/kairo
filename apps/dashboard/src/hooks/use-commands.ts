@@ -9,7 +9,7 @@ import { COMMANDS, CONTEXT_TABS, GO_VIEWS, PRIORITY_FILTERS, type CommandDef, ty
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
 import { useAppCommands } from "@/lib/app-commands";
-import { SIDEBAR_ENABLED, SUPERPOWERS_ENABLED, WORK_QUEUE_ENABLED } from "@/lib/panel-flags";
+import { isCommandOffered } from "@/lib/command-availability";
 import { useLocale } from "@/hooks/useLocale";
 import type { AppView } from "@/types";
 
@@ -47,9 +47,7 @@ export function useCommands(view: AppView, onViewChange: (view: AppView) => void
       const notApplicable =
         (command.id === "wrong-classification" && !classified) ||
         (command.id === "group-similar" && !similarGroupAvailable) ||
-        (command.id === "toggle-superpowers" && !SUPERPOWERS_ENABLED) ||
-        (command.id === "toggle-ticket-list" && !WORK_QUEUE_ENABLED) ||
-        (command.id === "toggle-sidebar" && !SIDEBAR_ENABLED) ||
+        !isCommandOffered(command.id) ||
         ((command.id === "send" || command.id === "send-resolve") && composerEmpty);
       const reason: CommandState["reason"] = needsTicket ? "ticket"
         : final ? "resolved"

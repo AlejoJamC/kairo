@@ -1,13 +1,16 @@
 // Sidebar — wires the library sidebar to the session: navigation counts, the
 // bell, the account menu, the language and the search entry of the command palette.
 
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@kairo/client-core/auth";
 import type { SidebarCounts } from "@kairo/client-core/hooks/use-sidebar-counts";
-import { AccountMenu } from "@/components/account-menu";
+import { AccountMenu, SignOutMenu } from "@/components/account-menu";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { getPlatform } from "@kairo/client-core/config";
 import { useAppCommands } from "@/lib/app-commands";
+import { isCommandOffered } from "@/lib/command-availability";
+import { KEYBOARD_COMMANDS_ENABLED } from "@/lib/panel-flags";
 import { useLocale } from "@/hooks/useLocale";
 import { VIEW_TO_STATUS } from "@/lib/sidebar-view-status";
 import type { SupportedLanguage } from "@/i18n/types";
@@ -22,6 +25,27 @@ interface SidebarProps {
   activeView: AppView;
   onViewChange: (view: AppView) => void;
   counts: SidebarCounts | null;
+}
+
+/** The rail while the sidebar is off: the name of the app, collapsing and signing out. */
+export function ReducedSidebar() {
+  const { t } = useTranslation(["dashboard", "common"]);
+  // It opens expanded so the name of the app is on screen, and leaves the saved preference alone.
+  const [collapsed, setCollapsed] = useState(false);
+  return (
+    <SidebarPiece
+      collapsed={collapsed}
+      onToggleCollapsed={() => setCollapsed((value) => !value)}
+      groups={[]}
+      account={<SignOutMenu collapsed={collapsed} />}
+      labels={{
+        nav: t("dashboard:sidebar.workspace"),
+        collapse: t("dashboard:sidebar.collapse"),
+        expand: t("dashboard:sidebar.expand"),
+        language: t("common:language"),
+      }}
+    />
+  );
 }
 
 export function Sidebar({ collapsed, onToggle, activeView, onViewChange, counts }: SidebarProps) {
@@ -69,13 +93,13 @@ export function Sidebar({ collapsed, onToggle, activeView, onViewChange, counts 
       collapsed={collapsed}
       onToggleCollapsed={onToggle}
       bell={<NotificationsBell onViewChange={onViewChange} />}
-      search={{
+      search={isCommandOffered("search") ? {
         label: t("dashboard:topChrome.searchPlaceholder"),
         shortLabel: t("dashboard:sidebar.searchShort"),
         shortcut: "⌘K",
         onOpen: () => useAppCommands.getState().requestPalette("all"),
-      }}
-      collapseShortcut={macos ? "⌃⌘S" : undefined}
+      } : undefined}
+      collapseShortcut={macos && KEYBOARD_COMMANDS_ENABLED ? "⌃⌘S" : undefined}
       groups={[mainNav.map(entry), ...(isAdmin ? [adminNav.map(entry)] : [])]}
       language={{
         value: language,

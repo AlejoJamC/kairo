@@ -40,7 +40,7 @@ export function sampleThreads(examples: EvalCase[]) {
 export async function createOnboardingRuntime(examples: EvalCase[], overrides: OnboardingOverrides = {},
   notify: (step: PipelineStep) => void = () => {}, stopped: () => boolean = () => false) {
   process.env['SUPABASE_URL'] ??= 'http://127.0.0.1:54321';
-  process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-eval-storage';
+  process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-eval-storage';
   const storage = onboardingStorage(examples[0]?.lang ?? 'es');
   const steps: PipelineStep[] = [];
   const calls: LlmCallRecord[] = [];

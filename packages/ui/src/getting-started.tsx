@@ -1,3 +1,4 @@
+import { useKeyboardCommands } from './lib/keyboard-commands'
 import { tokens } from '@kairo/tokens'
 import { Button } from './button'
 import { Icon } from './icon'
@@ -107,6 +108,7 @@ function Task({ task }: { task: GettingStartedTask }) {
 }
 
 function GettingStarted({ title, progress, tasks, loading, keys, hideLabel, onHide }: GettingStartedProps) {
+  const keyboard = useKeyboardCommands()
   const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box display="flex" flexDirection="column" gap={20}>
@@ -135,7 +137,7 @@ function GettingStarted({ title, progress, tasks, loading, keys, hideLabel, onHi
           ))}
         </Box>
       )}
-      {wide && keys && (
+      {wide && keyboard && keys && (
         <Box display="flex" flexDirection="column" gap={8}>
           <Text font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']}>
             {keys.title}

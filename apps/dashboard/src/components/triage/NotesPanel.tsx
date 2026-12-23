@@ -7,6 +7,7 @@ import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 import type { ThreadMessage } from "@kairo/client-core/hooks/use-ticket-thread";
 import { Box, EmptyState, NotesDay, NotesFootnote, NotesHeader, NotesSkeleton } from "@kairo/ui";
 import { formatDate } from "@/lib/date-format";
+import { isCommandOffered } from "@/lib/command-availability";
 
 // ---------------------------------------------------------------------------
 // KAI-232 — right-panel "Notes" tab.
@@ -137,7 +138,7 @@ export function NotesPanel({ ticketId, onNewNote }: NotesPanelProps) {
   const header = (
     <NotesHeader
       title={t("notes.onTicket", { count: notes.length, defaultValue: "{{count}} notes on this ticket" })}
-      action={!readOnly && onNewNote ? { label: t("notes.new", "New note"), shortcut: "N", onPress: onNewNote } : undefined}
+      action={!readOnly && onNewNote ? { label: t("notes.new", "New note"), shortcut: isCommandOffered("note") ? "N" : undefined, onPress: onNewNote } : undefined}
     />
   );
 

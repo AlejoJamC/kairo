@@ -25,12 +25,12 @@ import { transitionTicketStatus, TICKET_CREATED_TRIGGER } from "./ticket-transit
 //
 // These write real rows, so they run only against a local Supabase stack
 // and only on explicit opt-in: RUN_SUPABASE_INTEGRATION=1 with SUPABASE_URL
-// and SUPABASE_SERVICE_ROLE_KEY pointing at it. Otherwise every block is
+// and SUPABASE_SECRET_KEY pointing at it. Otherwise every block is
 // skipped. `.env.local` (the linked project) is never read.
 //
 // emitTicketActivity (lib/ticket-events.ts) hardcodes a dependency on the
 // lib/supabase.ts singleton, which validates SUPABASE_URL /
-// SUPABASE_SERVICE_ROLE_KEY via @kairo/env at import time and throws if
+// SUPABASE_SECRET_KEY via @kairo/env at import time and throws if
 // they're missing — and several other test files in this suite already
 // call bun:test's mock.module("./supabase.js" /* their relative path */,
 // ...) to stub that singleton out process-wide for their own unit tests
@@ -59,7 +59,7 @@ import { transitionTicketStatus, TICKET_CREATED_TRIGGER } from "./ticket-transit
 // Writes rows: runs only against a local stack, on explicit opt-in (see test-support/local-supabase).
 const target = localSupabaseTarget();
 const describeLocal = target ? describe : describe.skip;
-const admin = target ? createClient(target.url, target.serviceRoleKey) : (null as never);
+const admin = target ? createClient(target.url, target.secretKey) : (null as never);
 
 // Must run before importing ./ticket-events.js — see the top-of-file note.
 if (target) mock.module("./supabase.js", () => ({ supabase: admin }));

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { ROUTES } from '@/lib/constants';
+import { env } from '@/env';
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -37,7 +38,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
     return NextResponse.redirect(new URL(ROUTES.LOGIN, request.url));

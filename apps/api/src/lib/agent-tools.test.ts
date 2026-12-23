@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 // Application modules validate their environment on import; synthetic values keep this suite independent of file order.
 process.env['SUPABASE_URL'] ??= 'http://localhost:54321';
-process.env['SUPABASE_SERVICE_ROLE_KEY'] ??= 'synthetic-service-role-key';
+process.env['SUPABASE_SECRET_KEY'] ??= 'synthetic-secret-key';
 const { sharedAgentTools, contractTools, formatInstant, localizeInstants, durationText } = await import('./agent-tools');
 const { AssistantRequestSchema } = await import('./ticket-assistant');
 const { memoryDb } = await import('../test-support/memory-db');
