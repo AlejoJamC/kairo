@@ -13,7 +13,7 @@ import { approvedWorkflowKnowledge, enqueueWorkflowKnowledge } from './workflow-
 import { sharedAgentTools } from './agent-tools.js';
 
 const target = localSupabaseTarget();
-const admin = target ? createClient(target.url, target.serviceRoleKey, { auth: { persistSession: false } }) : null!;
+const admin = target ? createClient(target.url, target.secretKey, { auth: { persistSession: false } }) : null!;
 const vector = [1, ...Array<number>(767).fill(0)];
 const space = { provider: 'synthetic', model: 'acme', dimensions: 768 };
 const embed = mock(async (_text: string) => vector);

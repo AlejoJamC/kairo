@@ -7,7 +7,7 @@ const localSupabase = localSupabaseConfig(process.env);
 export const env = createEnv({
     server: {
         SUPABASE_URL: z.string().url(),
-        SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+        SUPABASE_SECRET_KEY: z.string().min(1),
         INTELLIGENCE_PROVIDER: z.enum(["ollama", "gateway", "anthropic", "jev"]).default("ollama"),
         // Provider for features that generate text (reply suggestions, knowledge drafts). Defaults to INTELLIGENCE_PROVIDER, or ollama when that is jev.
         TEXT_PROVIDER: z.enum(["ollama", "gateway", "anthropic"]).optional(),
@@ -105,13 +105,15 @@ export const env = createEnv({
     clientPrefix: "VITE_",
     client: {
         VITE_SUPABASE_URL: z.string().url().optional(),
-        VITE_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+        VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
     },
-    runtimeEnv: localSupabase ? {
+    // The older names are still read where an environment has not been renamed.
+    runtimeEnv: {
         ...process.env,
-        SUPABASE_URL: localSupabase.url,
-        SUPABASE_SERVICE_ROLE_KEY: localSupabase.serviceRoleKey,
-    } : process.env,
+        SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY,
+        VITE_SUPABASE_PUBLISHABLE_KEY: process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY,
+        ...(localSupabase ? { SUPABASE_URL: localSupabase.url, SUPABASE_SECRET_KEY: localSupabase.secretKey } : {}),
+    },
     skipValidation: !!process.env.SKIP_ENV_VALIDATION,
     emptyStringAsUndefined: true,
 });

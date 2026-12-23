@@ -95,7 +95,7 @@ export async function GET(request: Request) {
 
   const admin = createBaseClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
-    env.SUPABASE_SERVICE_ROLE_KEY,
+    env.SUPABASE_SECRET_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } }
   );
 

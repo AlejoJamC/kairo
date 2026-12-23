@@ -59,7 +59,7 @@ initClientCore({
   bffBaseUrl: "",
   landingUrl: "http://localhost:3000",
   supabaseUrl: "http://localhost",
-  supabaseAnonKey: "preview",
+  supabasePublishableKey: "preview",
   platform: createWebPlatform(),
 });
 

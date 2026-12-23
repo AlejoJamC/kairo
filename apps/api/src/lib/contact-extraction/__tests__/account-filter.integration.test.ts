@@ -10,7 +10,7 @@ import type { Candidate } from '../types.js';
 // (RUN_SUPABASE_INTEGRATION=1). Otherwise every block is skipped.
 const target = localSupabaseTarget();
 const describeLocal = target ? describe : describe.skip;
-const admin = target ? createClient(target.url, target.serviceRoleKey, { auth: { persistSession: false } }) : (null as never);
+const admin = target ? createClient(target.url, target.secretKey, { auth: { persistSession: false } }) : (null as never);
 
 const FIXTURE_PLAN_CODE = 'contact-extraction-fixture';
 const FIXTURE_ACCOUNT_SLUG = 'contact-extraction-fixture';

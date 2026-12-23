@@ -52,7 +52,7 @@ try {
   if (!loopback.has(api.hostname) || api.protocol !== 'http:' || api.port !== '54321' ||
       api.username || api.password || api.pathname !== '/' || api.search || api.hash ||
       !loopback.has(db.hostname) || !['postgres:', 'postgresql:'].includes(db.protocol) ||
-      db.port !== '54322' || db.pathname !== '/postgres' || !local.ANON_KEY || !local.SERVICE_ROLE_KEY) {
+      db.port !== '54322' || db.pathname !== '/postgres' || !local.PUBLISHABLE_KEY || !local.SECRET_KEY) {
     throw new Error('Invalid local target');
   }
 } catch {
@@ -72,7 +72,7 @@ if (command === 'reset') {
 }
 
 if (command === 'reset-wizard') {
-  const headers = { apikey: local.SERVICE_ROLE_KEY, Authorization: `Bearer ${local.SERVICE_ROLE_KEY}` };
+  const headers = { apikey: local.SECRET_KEY, Authorization: `Bearer ${local.SECRET_KEY}` };
   try {
     const updateUrl = new URL('/rest/v1/accounts', local.API_URL);
     updateUrl.searchParams.set('id', 'not.is.null');
@@ -97,7 +97,7 @@ if (command === 'reset-wizard') {
 
 async function googleConfigured(expectedClientId) {
   const response = await fetch(new URL('/auth/v1/settings', local.API_URL), {
-    headers: { apikey: local.ANON_KEY }, signal: AbortSignal.timeout(5000),
+    headers: { apikey: local.PUBLISHABLE_KEY }, signal: AbortSignal.timeout(5000),
   });
   const settings = await response.json();
   if (!response.ok || settings.external?.google !== true) return false;
@@ -187,14 +187,14 @@ const child = spawn(resolve(root, 'node_modules/.bin/turbo'), [
     NODE_ENV: 'development',
     FEATURE_FLAG_LOCAL_SUPABASE: 'true',
     LOCAL_SUPABASE_URL: local.API_URL,
-    LOCAL_SUPABASE_ANON_KEY: local.ANON_KEY,
-    LOCAL_SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY,
+    LOCAL_SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY,
+    LOCAL_SUPABASE_SECRET_KEY: local.SECRET_KEY,
     SUPABASE_URL: local.API_URL,
-    SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY,
+    SUPABASE_SECRET_KEY: local.SECRET_KEY,
     NEXT_PUBLIC_SUPABASE_URL: local.API_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY,
     VITE_SUPABASE_URL: local.API_URL,
-    VITE_SUPABASE_ANON_KEY: local.ANON_KEY,
+    VITE_SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY,
     VITE_API_BASE_URL: '',
     VITE_BFF_BASE_URL: '',
     VITE_LANDING_URL: 'http://127.0.0.1:3000',

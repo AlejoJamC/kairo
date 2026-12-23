@@ -6,10 +6,7 @@ const testFallbackEnv = {
     import.meta.env.VITE_SUPABASE_URL ??
     process.env.VITE_SUPABASE_URL ??
     "http://localhost:54321",
-  VITE_SUPABASE_ANON_KEY:
-    import.meta.env.VITE_SUPABASE_ANON_KEY ??
-    process.env.VITE_SUPABASE_ANON_KEY ??
-    "test-anon-key",
+  VITE_SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
   VITE_LANDING_URL:
     import.meta.env.VITE_LANDING_URL ?? process.env.VITE_LANDING_URL ?? "",
   VITE_API_BASE_URL:
@@ -35,7 +32,7 @@ export const env = createEnv({
   clientPrefix: "VITE_",
   client: {
     VITE_SUPABASE_URL: z.string().url(),
-    VITE_SUPABASE_ANON_KEY: z.string().min(1),
+    VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
     VITE_LANDING_URL: z.string().default(""),
     // Origins serving /api/* and /bff/*. Empty = same origin as the app (web build).
     VITE_API_BASE_URL: z.string().default(""),
@@ -47,5 +44,10 @@ export const env = createEnv({
   runtimeEnv: {
     ...testFallbackEnv,
     ...import.meta.env,
+    // The older name is still read where an environment has not been renamed.
+    VITE_SUPABASE_PUBLISHABLE_KEY:
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY ||
+      testFallbackEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
   },
 });

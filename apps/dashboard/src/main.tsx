@@ -24,7 +24,7 @@ initClientCore({
   bffBaseUrl: env.VITE_BFF_BASE_URL,
   landingUrl: env.VITE_LANDING_URL,
   supabaseUrl: env.VITE_SUPABASE_URL,
-  supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY,
+  supabasePublishableKey: env.VITE_SUPABASE_PUBLISHABLE_KEY,
   platform: createPlatform(),
 })
 

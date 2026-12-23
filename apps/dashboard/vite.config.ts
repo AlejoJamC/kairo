@@ -30,7 +30,7 @@ export default defineConfig(() => {
   return {
   define: localSupabase ? {
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(localSupabase.url),
-    'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(localSupabase.anonKey),
+    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(localSupabase.publishableKey),
   } : {},
   // The web build is served under /dashboard/ by the landing app; other hosts
   // (desktop shell, standalone hosting) override it with DASHBOARD_BASE_PATH.

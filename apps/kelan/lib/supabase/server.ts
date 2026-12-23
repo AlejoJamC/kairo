@@ -1,19 +1,20 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Database } from '@kairo/types';
+import { env } from '@/env';
 
 /**
  * Session client — reads the authenticated user from the request cookies.
- * Uses the anon key; subject to RLS.
+ * Uses the publishable key; subject to RLS.
  *
- * Phase 2 note: cross-tenant dashboard queries will need a service role client.
+ * Phase 2 note: cross-tenant dashboard queries will need a secret key client.
  * Add it here when needed, gated behind verifyAdminSession().
  */
 export async function createSessionClient() {
   const cookieStore = await cookies();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
     throw new Error('Missing Supabase anon configuration');

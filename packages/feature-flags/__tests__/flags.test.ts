@@ -6,13 +6,19 @@ describe("local Supabase selector", () => {
     NODE_ENV: "development",
     FEATURE_FLAG_LOCAL_SUPABASE: "true",
     LOCAL_SUPABASE_URL: "http://127.0.0.1:54321",
-    LOCAL_SUPABASE_ANON_KEY: "local-anon-key",
-    LOCAL_SUPABASE_SERVICE_ROLE_KEY: "local-service-key",
+    LOCAL_SUPABASE_PUBLISHABLE_KEY: "local-publishable-key",
+    LOCAL_SUPABASE_SECRET_KEY: "local-secret-key",
   };
 
   it("selects the local stack only when explicitly enabled", () => {
-    expect(localSupabaseConfig(local)).toEqual({ url: local.LOCAL_SUPABASE_URL, anonKey: local.LOCAL_SUPABASE_ANON_KEY, serviceRoleKey: local.LOCAL_SUPABASE_SERVICE_ROLE_KEY });
+    expect(localSupabaseConfig(local)).toEqual({ url: local.LOCAL_SUPABASE_URL, publishableKey: local.LOCAL_SUPABASE_PUBLISHABLE_KEY, secretKey: local.LOCAL_SUPABASE_SECRET_KEY });
     expect(localSupabaseConfig({ ...local, FEATURE_FLAG_LOCAL_SUPABASE: "false" })).toBeNull();
+  });
+
+  it("still reads the older key names", () => {
+    const older = { ...local, LOCAL_SUPABASE_PUBLISHABLE_KEY: undefined, LOCAL_SUPABASE_SECRET_KEY: undefined,
+      LOCAL_SUPABASE_ANON_KEY: "older-public", LOCAL_SUPABASE_SERVICE_ROLE_KEY: "older-server" };
+    expect(localSupabaseConfig(older)).toMatchObject({ publishableKey: "older-public", secretKey: "older-server" });
   });
 
   it("ignores the selector in deployed environments", () => {
@@ -21,7 +27,7 @@ describe("local Supabase selector", () => {
   });
 
   it("rejects incomplete or non-local configuration", () => {
-    expect(() => localSupabaseConfig({ ...local, LOCAL_SUPABASE_ANON_KEY: "" })).toThrow();
+    expect(() => localSupabaseConfig({ ...local, LOCAL_SUPABASE_PUBLISHABLE_KEY: "" })).toThrow();
     for (const url of ["https://acme.com", "http://127.0.0.1:54322", "http://127.0.0.1:54321/path"]) {
       expect(() => localSupabaseConfig({ ...local, LOCAL_SUPABASE_URL: url })).toThrow();
     }

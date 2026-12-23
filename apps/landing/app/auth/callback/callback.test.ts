@@ -2,13 +2,13 @@ import { describe, it, expect } from "bun:test";
 
 describe("OAuth PKCE cookies", () => {
   it("carries the verifier from the OAuth redirect into the callback exchange", async () => {
-    const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "NEXT_PUBLIC_APP_URL", "SUPABASE_SERVICE_ROLE_KEY", "SKIP_ENV_VALIDATION"] as const;
+    const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_APP_URL", "SUPABASE_SECRET_KEY", "SKIP_ENV_VALIDATION"] as const;
     const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
     Object.assign(process.env, {
       NEXT_PUBLIC_SUPABASE_URL: "https://acme.com",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-key",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-key",
       NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3000",
-      SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
+      SUPABASE_SECRET_KEY: "test-service-key",
       SKIP_ENV_VALIDATION: "1",
     });
     const originalFetch = globalThis.fetch;

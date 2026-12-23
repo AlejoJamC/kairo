@@ -43,12 +43,12 @@ architecture rationale.
 | Variable | Required | Description |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon/public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Service role key — server only, never public |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key |
+| `SUPABASE_SECRET_KEY` | Yes | Secret key — server only, never public |
 | `NEXT_PUBLIC_KELAN_URL` | Yes | Full URL of this app (`http://localhost:3002` locally) |
 | `KELAN_ADMIN_EMAILS` | No | Comma-separated email allowlist (optional safeguard) |
 
-> **Security:** `SUPABASE_SERVICE_ROLE_KEY` bypasses ALL Row Level Security.
+> **Security:** `SUPABASE_SECRET_KEY` bypasses ALL Row Level Security.
 > It must never be prefixed with `NEXT_PUBLIC_` and must never be sent to
 > the browser.
 
@@ -100,8 +100,8 @@ Configure a **separate Vercel project** (not the same project as `apps/landing`)
 
 **Environment variables to set in Vercel dashboard:**
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY`
 - `NEXT_PUBLIC_KELAN_URL` → `https://kelan.holakairo.com`
 
 > **Recommended:** Enable Vercel password protection on this project before

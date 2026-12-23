@@ -59,7 +59,7 @@ import { transitionTicketStatus, TICKET_CREATED_TRIGGER } from "./ticket-transit
 // Writes rows: runs only against a local stack, on explicit opt-in (see test-support/local-supabase).
 const target = localSupabaseTarget();
 const describeLocal = target ? describe : describe.skip;
-const admin = target ? createClient(target.url, target.serviceRoleKey) : (null as never);
+const admin = target ? createClient(target.url, target.secretKey) : (null as never);
 
 // Must run before importing ./ticket-events.js — see the top-of-file note.
 if (target) mock.module("./supabase.js", () => ({ supabase: admin }));

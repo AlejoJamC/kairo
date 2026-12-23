@@ -29,7 +29,7 @@ import { localSupabaseTarget } from "../../test-support/local-supabase.js";
 // Writes rows: runs only against a local stack, on explicit opt-in (see test-support/local-supabase).
 const target = localSupabaseTarget();
 const describeLocal = target ? describe : describe.skip;
-const admin = target ? createClient(target.url, target.serviceRoleKey) : (null as never);
+const admin = target ? createClient(target.url, target.secretKey) : (null as never);
 
 // Must run before importing lib/ticket-events.js — its emit functions read
 // the lib/supabase.js singleton at call time.

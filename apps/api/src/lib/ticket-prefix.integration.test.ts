@@ -9,7 +9,7 @@ import { localSupabaseTarget } from "../test-support/local-supabase.js";
 
 const target = localSupabaseTarget();
 const describeLocal = target ? describe : describe.skip;
-const admin = target ? createClient(target.url, target.serviceRoleKey, { auth: { persistSession: false } }) : (null as never);
+const admin = target ? createClient(target.url, target.secretKey, { auth: { persistSession: false } }) : (null as never);
 
 async function derive(name: string | null): Promise<string> {
   const { data, error } = await admin.rpc("derive_ticket_prefix", { p_name: name });

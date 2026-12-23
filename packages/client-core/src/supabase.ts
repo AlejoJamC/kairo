@@ -7,8 +7,8 @@ let client: ReturnType<typeof createSupabaseClient<Database>> | null = null;
 export function createClient() {
   if (client) return client;
 
-  const { supabaseUrl, supabaseAnonKey, platform } = getClientConfig();
-  client = createSupabaseClient<Database>(supabaseUrl, supabaseAnonKey, {
+  const { supabaseUrl, supabasePublishableKey, platform } = getClientConfig();
+  client = createSupabaseClient<Database>(supabaseUrl, supabasePublishableKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
