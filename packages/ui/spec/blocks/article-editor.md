@@ -2,40 +2,40 @@
 
 ## Purpose
 
-Writes or edits one knowledge base article.
+Editor of one knowledge item: review a Kairo proposal (draft), edit what is published or, as the secondary path, write a new article. A 440px panel next to knowledge-list: it is reviewed without losing the list.
 
 ## Variants
 
-- Page view `.page.narrow` opened from knowledge-list.
-- Top bar (flex, 8px gap): ghost button with a left arrow + "Knowledge" (back to the list) · flexible space · Discard (secondary, `size.control-lg`) · Save (primary, `size.control-lg`).
-- Body (grid `minmax(0, 1fr) 280px`, 24px gap):
-  - Main column (12px gap): title in `.field.title` (20/1.3/600, placeholder "Article title") · content in `textarea.field.body` (14/1.65, 16 rows, grows with the text, placeholder "Write the content. Kairo uses it as a source when answering.").
-  - Side column: a card with padding 4px 16px and prop-row entries: Published (switch; off means draft and Kairo does not cite it) · Review: "to review" (`color.warn` dot) or "reviewed" (`color.ok` dot) with `.state`; when to review, a secondary button of `size.control-sm` "Mark as reviewed" below · Tags: removable chips and a `size.control-sm` field "Add tag" (↵ adds) · Updated: mono date in `text.tertiary`. Under the card, a neutral callout: "Kairo cites an article only when it is published and relevant to the ticket (threshold 0.80)."
-- Blank: empty title and content, Published off, no Review and no Updated.
-- Existing: with its values.
-- Read only (not Owner or Admin): fields read-only, switch disabled, no Discard and no Save.
+- Column with padding 18px 16px and a 14px gap; actions fixed at the foot.
+  1. State and class: "draft" (`.tag.draft`) or "published" · class in a chip: business fact · policy · exception · article.
+  2. Title (field) and content (`textarea.field.body`, 14/1.65).
+  3. Where it comes from: the citation of the email or ticket in a block on `surface.sunken`, with its citation, and the validation: "Citation verified" in `color.ok-ink`, or the warning in `sla.alertLabel`: the citation does not match the source, the source does not support everything stated, or it contradicts something the company already approved. A hand-written article says "Written by [Name]".
+  4. Foot (`border.default` top border): draft, Discard · Save · Publish; published, Save.
+- Draft (Kairo proposal): with Source and Validation; actions Discard · Save · Publish.
+- Published: with its values; action Save.
+- New article (secondary path): empty title and content, class "article", no Source or Validation; actions Discard · Save · Publish.
 
 ## States
 
 - **default**: As described in Variants.
-- **hover**: Only the controls.
-- **active**: Focused fields as in field.
-- **disabled**: Save is disabled while there are no changes or the title or content is missing.
-- **loading**: On open, `.shim` in the title (24px at 50%) and in the content (five 12px bars); on save, Save shows `.spin`.
-- **error**: If saving fails, a bad callout with `role="alert"` above the body ("The article could not be saved. Try again."). On success, a toast says "Article saved" and the view returns to the list. Leaving with unsaved changes asks in a popover anchored to "Knowledge": "Discard the changes?" + "Discard" in `color.bad-ink`.
+- **hover**: Controls only.
+- **active**: Fields in focus as field.
+- **disabled**: Save and Publish stay disabled while the title or content is missing; Save also while there are no changes.
+- **loading**: On open, `.shim` in the title (24px at 50%) and in the content (five 12px bars); on save or publish, the button is disabled (opacity .6) with `aria-busy="true"`, keeping its size.
+- **error**: If saving or publishing fails, a bad callout above the body ("It could not be saved. Try again.", `role="alert"`). On success a toast says "Saved" or "Published" and the view returns to the list. Leaving with unsaved changes, and discarding a draft, ask for confirmation in a popover anchored to the foot: "Discard the changes?" + "Discard" in `color.bad-ink`.
 
 ## Accessibility
 
-- A visually hidden `<h1>` "Edit article" or "Add article"; the title field carries `aria-label` "Article title".
-- Every property has its label; the switch is `role="switch"` with `aria-checked` and `aria-label="Published"`.
+- The panel is an `<aside>` named "Edit draft", "Edit knowledge" or "New article".
+- Every property has its label; the validation is text.
 - ⌘↵ saves; esc does not leave the editor.
 
 ## Domain value
 
-An Acme Admin writes the refund policy, tags it billing, publishes it, and from then on the assistant can cite it.
+A person decides what Kairo may reuse: drafts become knowledge only when someone publishes them. The four roles can edit, publish and discard.
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint`, one column: the properties card goes under the content.
+- **web**: Triage app in the browser. From 720 to 1239px it is a 440px drawer; below 720px, full screen. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

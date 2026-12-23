@@ -225,3 +225,24 @@ describe("getNumericFlag('ticket_acknowledgement_window_hours')", () => {
     expect(getNumericFlag("ticket_acknowledgement_window_hours")).toBe(48);
   });
 });
+
+describe("periodic executions flag", () => {
+  const key = "FEATURE_FLAG_ENABLE_PERIODIC_EXECUTIONS";
+
+  it("is off unless the variable is exactly true", () => {
+    const previous = process.env[key];
+    try {
+      delete process.env[key];
+      expect(getFlag("enable_periodic_executions")).toBe(false);
+      for (const value of ["", "invalid", "false", "1"]) {
+        process.env[key] = value;
+        expect(getFlag("enable_periodic_executions")).toBe(false);
+      }
+      process.env[key] = "true";
+      expect(getFlag("enable_periodic_executions")).toBe(true);
+    } finally {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    }
+  });
+});

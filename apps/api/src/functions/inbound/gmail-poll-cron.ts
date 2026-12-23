@@ -16,6 +16,7 @@ import { inngest } from "../../lib/inngest.js";
 import { supabase } from "../../lib/supabase.js";
 import { getNumericFlag } from "@kairo/feature-flags";
 import { buildIntervalCronExpression } from "../../lib/cron-interval.js";
+import { isDisabledScheduledRun } from "../../lib/periodic-executions.js";
 
 const intervalMinutes = Math.max(
   1,
@@ -36,7 +37,8 @@ export const gmailPollCron = inngest.createFunction(
     retries: 0,
     triggers: [{ cron: CRON_EXPRESSION }],
   },
-  async ({ step, logger }) => {
+  async ({ event, step, logger }) => {
+    if (isDisabledScheduledRun(event)) return { fannedOut: 0 };
     const activeIntegrations = await step.run("list-active-gmail-integrations", async () => {
       const { data, error } = await supabase
         .from("channel_integrations")

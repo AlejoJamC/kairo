@@ -127,7 +127,7 @@ export function buildAppMenu(state: AppMenuState): AppMenuGroup[] {
       items: [
         { kind: 'checkbox', id: 'sidebar', label: 'Sidebar', checked: state.sidebarExpanded, shortcut: '⌃⌘S', accelerator: 'Ctrl+Cmd+S' },
         { kind: 'checkbox', id: 'ticket-list', label: 'Ticket list', checked: state.ticketListShown, shortcut: '⌘⇧F', accelerator: 'CmdOrCtrl+Shift+F', disabled: !queueViews.includes(state.view) },
-        { kind: 'checkbox', id: 'superpowers', label: 'Superpowers', checked: state.superpowersShown, shortcut: '⌘⇧B', accelerator: 'CmdOrCtrl+Shift+B', disabled: !queueViews.includes(state.view) },
+        { kind: 'checkbox', id: 'superpowers', label: 'Superpowers', checked: state.superpowersShown, shortcut: '⌘⇧J', accelerator: 'CmdOrCtrl+Shift+J', disabled: !queueViews.includes(state.view) },
         submenu('context', 'Context', contextTabs.map((tab, index) =>
           item(`context-${tab.id}`, tab.label, { checked: state.contextTab === tab.id, shortcut: `⌘${index + 1}`, accelerator: `CmdOrCtrl+${index + 1}`, disabled: !state.ticketOpen }),
         )),

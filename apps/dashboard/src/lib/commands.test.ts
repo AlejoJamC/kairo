@@ -27,9 +27,9 @@ describe("commands", () => {
     expect(Object.values(CONTEXT_TABS)).toEqual(["client", "assistant", "notes", "escalate", "similar", "articles"]);
   });
 
-  it("shows or hides Superpowers with ⌘⇧B in the queue views", () => {
+  it("shows or hides Superpowers with ⌘⇧J in the queue views", () => {
     const command = COMMANDS.find((entry) => entry.id === "toggle-superpowers");
-    expect(command?.keys?.join("")).toBe("⌘⇧B");
+    expect(command?.keys?.join("")).toBe("⌘⇧J");
     expect(command?.queue).toBe(true);
   });
 

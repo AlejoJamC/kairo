@@ -1,6 +1,6 @@
-import { askAccountAssistant, askAssistant, getAssistantModel } from "@kairo/client-core/endpoints";
+import { askAccountAssistant, askAssistant } from "@kairo/client-core/endpoints";
 import { z } from "zod";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { EMPTY_CHAT, useAssistantChats, type AssistantAnswer, type AssistantTurn as ChatTurn } from "@kairo/client-core/stores/assistant-chat-store";
@@ -45,12 +45,14 @@ const ProposalSchema = z.object({ suggestion: z.string(), proposalId: z.string()
 // ── Panel ────────────────────────────────────────────────────────────────────
 export function AssistantPanel() {
   const { t } = useTranslation("dashboard");
-  const { selectedTicketId, tickets, setSuggestedReply } = useTriageStore();
+  const { selectedTicketId, tickets, setSuggestedReply, undoSuggestedReply } = useTriageStore();
   const selectedTicket = tickets.find((tk) => tk.id === selectedTicketId) ?? null;
   // Without a ticket the chat exists only while the open-chat flag is on.
   const accountMode = !selectedTicket && ASSISTANT_OPEN_CHAT_ENABLED;
   const focusPending = useAppCommands((state) => state.assistantFocusPending);
   const clearFocus = useAppCommands((state) => state.clearAssistantFocus);
+  const requestFocus = useAppCommands((state) => state.requestAssistantFocus);
+  const canGroup = useAppCommands((state) => state.similarGroupAvailable);
   // Without a ticket there is no input to focus: the request ends here.
   useEffect(() => {
     if (focusPending && !selectedTicket && !accountMode) clearFocus();
@@ -63,18 +65,6 @@ export function AssistantPanel() {
   const { turns, busy, draft, failed, replacing } = chat;
   const openChat = useAssistantChats((state) => state.open);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [modelName, setModelName] = useState<string | undefined>(undefined);
-
-  // The model in use is named from the first moment, not only after the first answer.
-  useEffect(() => {
-    let cancelled = false;
-    getAssistantModel()
-      .then(async (response) => (response.ok ? z.object({ model: z.string() }).parse(await response.json()).model : undefined))
-      .then((name) => { if (!cancelled && name) setModelName(name); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, []);
-
   // Each ticket keeps its own conversation: switching loads the one already there instead of starting over.
   useEffect(() => { openChat(chatKey); }, [chatKey, openChat]);
 
@@ -104,7 +94,6 @@ export function AssistantPanel() {
       if (!response.ok) throw new Error('Assistant request failed');
       const result = AssistantResponseSchema.parse(await response.json());
       if (abort.signal.aborted) return;
-      setModelName(result.model);
       const draftOperation = [...result.operations].reverse().find((operation) => operation.tool === 'draft_reply' && operation.result.status === 'proposed');
       const proposal = ProposalSchema.safeParse(draftOperation?.result.data['proposal']);
       const answer: AssistantAnswer = {
@@ -159,8 +148,8 @@ export function AssistantPanel() {
     return (
       <Text tag="div" display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap={8} height="100%" paddingVertical={32} paddingHorizontal={16} textAlign="center">
         <AssistantMark size={30} />
-        <Text tag="p" fontSize={13} fontWeight={600} color="var(--k-text-secondary)" margin={0} display="block">{t("ai.assistantNoTicketTitle")}</Text>
-        <Text tag="p" fontSize={11} color="var(--k-text-tertiary)" margin={0} lineHeight={16.5} display="block">{t("ai.assistantNoTicketBody")}</Text>
+        <Text tag="p" fontSize={13} fontWeight={600} color={tokens['color.muted']} margin={0} display="block">{t("ai.assistantNoTicketTitle")}</Text>
+        <Text tag="p" fontSize={11} color={tokens['color.faint']} margin={0} lineHeight={16.5} display="block">{t("ai.assistantNoTicketBody")}</Text>
       </Text>
     );
   }
@@ -192,6 +181,7 @@ export function AssistantPanel() {
               onPick={(id) => {
                 const picked = questions.find((entry) => entry.id === id);
                 if (picked) ask(t(picked.question));
+                requestFocus();
               }}
             />
           </AssistantEmpty>
@@ -205,6 +195,7 @@ export function AssistantPanel() {
                   answer={turn.answer}
                   readOnly={readOnly}
                   onInsert={() => { if (turn.answer.draft) setSuggestedReply(turn.answer.draft.body); }}
+                  onUndoInsert={undoSuggestedReply}
                   onRegenerate={!busy && !failed && index === turns.length - 1 ? regenerate : undefined}
                 />
               ))}
@@ -235,12 +226,17 @@ export function AssistantPanel() {
           autoFocus={focusPending}
           onFocused={clearFocus}
           answering={busy}
-          model={modelName}
           commands={selectedTicket ? {
-            items: TICKET_QUESTIONS.map((entry) => ({ id: entry.id, icon: entry.icon, command: `/${t(entry.command)}`, description: t(entry.help) })),
+            items: [
+              ...TICKET_QUESTIONS.map((entry) => ({ id: entry.id, icon: entry.icon, command: `/${t(entry.command)}`, description: t(entry.help) })),
+              // Only when there is a similar ticket to group with.
+              ...(canGroup ? [{ id: "group", icon: "link" as const, command: `/${t("ai.assistantCommandGroup")}`, description: t("ai.assistantCommandGroupHelp") }] : []),
+            ],
             onChoose: (id) => {
+              if (id === "group") return useTriageStore.getState().requestTicketMenu("group");
               const picked = TICKET_QUESTIONS.find((entry) => entry.id === id);
               if (picked) ask(t(picked.question));
+              requestFocus();
             },
             labels: {
               list: t("ai.assistantCommands"),
@@ -248,6 +244,8 @@ export function AssistantPanel() {
               navigate: t("ai.assistantCommandsNavigate"),
               choose: t("ai.assistantCommandsChoose"),
               close: t("ai.assistantCommandsClose"),
+              noMatch: (command) => t("ai.assistantCommandsNoMatch", { command }),
+              noMatchHint: t("ai.assistantCommandsNoMatchHint"),
             },
           } : undefined}
           labels={{
@@ -264,7 +262,6 @@ export function AssistantPanel() {
             mention: t("ai.assistantMention"),
             commands: t("ai.assistantCommandsTitle"),
             attach: t("ai.assistantAttach"),
-            model: t("ai.assistantModelRow"),
           }}
         />
       </Box>

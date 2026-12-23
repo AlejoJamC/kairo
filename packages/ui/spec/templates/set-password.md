@@ -6,27 +6,28 @@ Create or reset a password.
 
 ## Variants
 
-- Modes: new and reset (different title). Password field with strength meter and requirements, confirmation field, Save and continue.
+- Access shell (auth-card). Modes: new and reset (different title).
+- Card: password field (48px) with password-strength (four bars, label, three requirements), confirmation field, save and continue disabled until the requirements are met.
 
 ## States
 
-- **default**: Empty form.
+- **default**: As described in Variants.
 - **hover**: Not applicable.
-- **active**: Not applicable.
-- **disabled**: Save and continue disabled until requirements are met.
-- **loading**: Not applicable.
-- **error**: Expired link or failed save: a bad callout above Save and continue; a mismatch uses the password strength error state.
+- **active**: Bars and requirements update while typing.
+- **disabled**: Save and continue, until all three requirements are met.
+- **loading**: Action disabled at .6 with `aria-busy`.
+- **error**: Callout `.bad.lg` with `role="alert"` if saving fails.
 
 ## Accessibility
 
-- See password-strength.
+- Requirements linked with `aria-describedby`; met or pending is written in text.
 
 ## Domain value
 
-Account access after an invitation or a reset link.
+Set a password after an invitation or a reset.
 
 ## Platforms
 
 - **web**: Public web (no session).
 - **desktop**: Not part of the desktop app design.
-- **mobile**: Designed. Below 720px the page margin is 16px, grids collapse to one column and hide-sm elements are hidden.
+- **mobile**: Designed. Below 860px the access shell becomes one column with the panel as a 200px strip (150px mascot, no sentence).

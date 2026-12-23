@@ -43,6 +43,7 @@ const mockMessages = [
   },
 ];
 
+vi.mock('@kairo/client-core/auth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock("@/lib/panel-flags", () => ({ TICKET_DETAIL_ENABLED: true, SIDEBAR_ENABLED: true, WORK_QUEUE_ENABLED: true, SUPERPOWERS_ENABLED: true }));
 
 vi.mock("react-i18next", () => ({

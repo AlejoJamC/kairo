@@ -2,17 +2,19 @@
 
 ## Purpose
 
-The Kairo symbol: five flat layers, one per letter of KAIRO, always stacked in the same order. It is the brand in the interface, the favicon and the app icon.
+The Kairo symbol: five flat layers, one per letter of KAIRO, always stacked in the same order. It is the brand in the interface, the favicon and the app icon. Source: `packages/ui` (`kairo-mark`).
 
 ## Variants
 
-- Five layers (color): stacked back to front I, O, K, A, R. Fixed brand artwork, never themed: K `#F97316`, A `#FFCE2B`, I the same yellow lightened to 62% (`#FFE17C`), O `#7C5CFF`, R the same violet lightened to 60% (`#B09DFF`).
-- Three-layer cut: O, K and A only, drawn with the same paths. For heights where five layers blur.
-- Size is the symbol height; the width is 1.124 times the height. Five layers from 32px tall, the cut below it, down to 16px. `layers="auto"` applies that rule; `3` or `5` force a version.
-- One ink: the layers merge into one silhouette in a single color (`ink`): the text color (`currentColor`), `accent.default`, or white on the accent and on dark. It always draws the full silhouette, at any size.
-- Backgrounds: white, light gray, accent and dark. The colored symbol is the same on all of them.
-- Plates, in static files only: app icon on `accent.default`, light (white with a 1px `border.default` inset) and dark (`#0C0C0E`), corner radius 22.5% of the side, symbol 74% of the side wide. Favicon 16px uses the cut and 32px the five layers; the dark favicon is a 32px dark plate with the cut; apple-touch is 180px, a full-bleed accent square that iOS rounds. macOS is a white plate of 824 in a 1024 canvas with a soft shadow; Windows has no plate and draws the symbol directly; iOS and Android use the accent plate with the symbol on its own layer. `bun run brand:assets` writes the web and desktop files from this component; the mobile files follow the same rules when the app has its own build.
-- Never: change the colors, stretch or deform, add outlines or shadows, rotate.
+- Five layers (color): back to front I, O, K, A, R. Fixed brand art, never themed: K #F97316, A #FFCE2B, I the same yellow lightened 62% (#FFE17C), O #7C5CFF, R the same violet lightened 60% (#B09DFF). File: `kairo-mark.svg`.
+- Three-layer cut: only O, K and A, same strokes, for heights where five layers blur. File: `kairo-mark-cut.svg`.
+- Size is the symbol height; width is 1.124 times the height. Five layers from 24px tall, as in the logo and the app headers; below 24px, the cut, down to 16px.
+- Minimum: the symbol alone never goes below 16px (favicon); next to the word it never goes below 24px (see kairo-logo).
+- One ink: the layers merge into a single-color silhouette: the text color, `accent.default`, or white on `accent.default` and on dark. Always the full silhouette, at any size. File: `kairo-mark-ink.svg`.
+- Backgrounds: white, light gray, `accent.default` and dark. The color symbol is the same on all of them.
+- Plates (static files only): app icon on `accent.default`, light (white with a 1px inner `border.default`) and dark (#0C0C0E), corner radius 22.5% of the side, symbol at 74% of the side width. 16px favicon with the cut and 32px with five layers; dark favicon is a 32px dark plate with the cut; 180px apple-touch, full-bleed `accent.default` square.
+- The five layers are also the shapes of the organic pattern of the public web (see section).
+- Never: change the colors, stretch or distort, add outlines or shadows, rotate.
 
 ## States
 
@@ -25,15 +27,15 @@ The Kairo symbol: five flat layers, one per letter of KAIRO, always stacked in t
 
 ## Accessibility
 
-- Decorative by default (`aria-hidden`). Pass `label` when the symbol alone names the brand (role `img`).
-- When it sits inside a link or button, the control gets its name from visible text or its own label, never from the symbol.
+- Decorative by default (`aria-hidden`). With `role="img"` and an `aria-label` when the symbol alone names the brand.
+- Inside a link or button, the control takes its name from its visible text or its own label, never from the symbol.
 
 ## Domain value
 
-Brand of the product: sidebar header, auth and wizard headers, favicons, app icons.
+Sidebar and window-chrome headers (24px), kairo-logo, access and wizard headers, the dock-badge and system-notification icon, favicons.
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web.
+- **web**: Triage app in the browser and public web.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Same artwork; the app has no designed screen yet.
+- **mobile**: Same art; no screen designed yet.

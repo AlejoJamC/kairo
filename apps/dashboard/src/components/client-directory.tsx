@@ -7,14 +7,14 @@ import { useDraftContacts } from "@kairo/client-core/hooks/use-draft-contacts";
 import { mapClientToRow, type ContactRow } from "@kairo/client-core/contact-row";
 import { confirmDraft, bulkConfirmByOrganization } from "@kairo/client-core/draft-actions";
 import type { Client } from "@/types";
-import { Box, Button, Callout, DataTable, Dialog, FilterPill, FilterPillDivider, FilterPillGroup, FilterPillSelect, Icon, KpiStrip, PageFrame, PageHeader, PageSearch, PageToolbar, Skeleton, Text, Toast } from "@kairo/ui";
+import { tokens } from "@kairo/tokens";
+import { Button, Callout, DataTable, Dialog, FilterPillSelect, Icon, KpiStrip, PageFrame, PageHeader, PageSearch, PageToolbar, Pane, Segmented, Text, Toast } from "@kairo/ui";
 import { useContactColumns } from "@/components/clients/contact-columns";
-import { clientKpis, mapRow } from "@/components/clients/contact-helpers";
-import { ContactDetailDrawer } from "@/components/clients/contact-detail-drawer";
+import { mapRow } from "@/components/clients/contact-helpers";
+import { ClientRecord } from "@/components/clients/client-record";
 import { CONTACT_DETAIL_DRAWER_ENABLED } from "@/lib/panel-flags";
 
-type StatusFilter = "all" | "drafts" | "confirmed" | "rejected";
-type PlanFilter   = "all" | "Enterprise" | "Pro" | "Starter" | "churn-risk";
+type Tab = "all" | "outOfSla" | "drafts";
 
 // ---------------------------------------------------------------------------
 // ClientDirectory
@@ -27,19 +27,19 @@ export function ClientDirectory() {
   // Clients (BFF)
   const [clients, setClients]       = useState<Client[]>([]);
   const [clientsLoading, setClientsLoading] = useState(true);
+  const [clientsFailed, setClientsFailed] = useState(false);
 
   // Drafts (Supabase direct, polling)
   const { drafts, error: draftsError, loading: draftsLoading, retry: retryDrafts } = useDraftContacts(accountId);
 
   // UI state
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("drafts");
-  const [planFilter, setPlanFilter]     = useState<PlanFilter>("all");
+  const [tab, setTab]                   = useState<Tab>("all");
   const [orgFilter, setOrgFilter]       = useState<string>("all");
   const [search, setSearch]             = useState("");
   const [formOpen, setFormOpen]         = useState(false);
   const [editingClient, setEditing]     = useState<Client | null>(null);
   const [deleting, setDeleting]         = useState<string | null>(null);
-  const [selectedRow, setSelectedRow]   = useState<ContactRow | null>(null);
+  const [selectedId, setSelectedId]     = useState<string | null>(null);
   // Optimistic removed draft ids (removed on quick confirm/reject, restored on polling error)
   const [optimisticRemovedIds, setOptimisticRemovedIds] = useState<Set<string>>(() => new Set());
   // Bulk confirm modal state
@@ -85,20 +85,23 @@ export function ClientDirectory() {
   // -------------------------------------------------------------------------
   // Fetch clients on mount
   // -------------------------------------------------------------------------
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    const fetchClients = async () => {
-      try {
-        const res  = await listClients();
-        const data = await res.json();
+    let cancelled = false;
+    listClients()
+      .then((res) => {
+        if (!res.ok) throw new Error("clients_unavailable");
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
         setClients((data.clients as Record<string, unknown>[]).map(mapRow));
-      } catch {
-        // leave empty on error — clients are secondary for this view
-      } finally {
-        setClientsLoading(false);
-      }
-    };
-    fetchClients();
-  }, []);
+        setClientsFailed(false);
+      })
+      .catch(() => { if (!cancelled) setClientsFailed(true); })
+      .finally(() => { if (!cancelled) setClientsLoading(false); });
+    return () => { cancelled = true; };
+  }, [attempt]);
 
   // -------------------------------------------------------------------------
   // Unified rows (clients + drafts)
@@ -137,38 +140,21 @@ export function ClientDirectory() {
     ).length;
   }, [allRows, orgFilter]);
 
+  // The removed drafts leave the list until the next poll brings their new state.
+  const listedRows = useMemo(() => allRows.filter((r) => !optimisticRemovedIds.has(r.id)), [allRows, optimisticRemovedIds]);
+  const draftRows = useMemo(() => listedRows.filter((r) => r.source === "draft" && r.status === "proposed"), [listedRows]);
+  const outOfSlaRows = useMemo(() => listedRows.filter((r) => (r.outOfSlaCount ?? 0) > 0), [listedRows]);
+
   // -------------------------------------------------------------------------
-  // Filter pipeline: status → org → plan → search → optimistic removes
+  // Filter pipeline: tab → organization (drafts) → search
   // -------------------------------------------------------------------------
   const filteredRows = useMemo(() => {
-    let rows = allRows;
+    let rows = tab === "drafts" ? draftRows : tab === "outOfSla" ? outOfSlaRows : listedRows;
 
-    // 1. Status filter
-    if (statusFilter === "drafts") {
-      rows = rows.filter((r) => r.source === "draft" && r.status === "proposed");
-    } else if (statusFilter === "confirmed") {
-      rows = rows.filter((r) => r.source === "client" || (r.source === "draft" && r.status === "confirmed"));
-    } else if (statusFilter === "rejected") {
-      rows = rows.filter((r) => r.source === "draft" && r.status === "rejected");
-    }
-    // "all" → no filter
-
-    // 2. Org filter (applies when an org is selected)
-    if (orgFilter !== "all") {
+    if (tab === "drafts" && orgFilter !== "all") {
       rows = rows.filter((r) => r.organization === orgFilter);
     }
 
-    // 3. Plan filter (only applicable when viewing confirmed/all clients)
-    const planFiltersActive = statusFilter === "all" || statusFilter === "confirmed";
-    if (planFiltersActive && planFilter !== "all") {
-      if (planFilter === "churn-risk") {
-        rows = rows.filter((r) => r.slaLevel === "Critical");
-      } else {
-        rows = rows.filter((r) => r.plan === planFilter);
-      }
-    }
-
-    // 4. Search (client-side, applies to the already status-filtered set)
     if (search.trim()) {
       const q = search.toLowerCase();
       rows = rows.filter(
@@ -180,13 +166,12 @@ export function ClientDirectory() {
       );
     }
 
-    // 5. Optimistic removes (confirmed/rejected rows removed from current view until next poll)
-    if (optimisticRemovedIds.size > 0) {
-      rows = rows.filter((r) => !optimisticRemovedIds.has(r.id));
-    }
-
     return rows;
-  }, [allRows, statusFilter, orgFilter, planFilter, search, optimisticRemovedIds]);
+  }, [tab, listedRows, draftRows, outOfSlaRows, orgFilter, search]);
+
+  const selectedRow = listedRows.find((r) => r.id === selectedId) ?? null;
+  const clientOf = (row: ContactRow) => clients.find((c) => c.id === row.id.replace("client:", "")) ?? null;
+  const editClient = (client: Client) => { setEditing(client); setFormOpen(true); };
 
   // -------------------------------------------------------------------------
   // Draft quick action handlers
@@ -228,13 +213,18 @@ export function ClientDirectory() {
   const handleSaved = (saved: Client) => {
     setClients((prev) => {
       const idx = prev.findIndex((c) => c.id === saved.id);
-      if (idx >= 0) { const next = [...prev]; next[idx] = saved; return next; }
+      if (idx >= 0) {
+        // The saved record carries no ticket figures: they stay as loaded.
+        const { ticketCount, openTicketCount, outOfSlaCount, lastContactAt, csatAvg } = prev[idx]!;
+        const next = [...prev];
+        next[idx] = { ...saved, ticketCount, openTicketCount, outOfSlaCount, lastContactAt, csatAvg };
+        return next;
+      }
       return [...prev, saved].sort((a, b) => a.name.localeCompare(b.name));
     });
   };
 
-  const handleDelete = async (clientId: string, name: string, e?: React.MouseEvent) => {
-    e?.stopPropagation();
+  const handleDelete = async (clientId: string, name: string) => {
     if (!window.confirm(t("actions.confirmDelete", { name }))) return;
     setDeleting(clientId);
     try {
@@ -246,139 +236,112 @@ export function ClientDirectory() {
 
   const columns = useContactColumns({
     deletingId: deleting,
+    rowActions: !CONTACT_DETAIL_DRAWER_ENABLED,
     onEdit: (row) => {
-      const client = clients.find((c) => c.id === row.id.replace("client:", "")) ?? null;
-      if (client) { setEditing(client); setFormOpen(true); }
+      const client = clientOf(row);
+      if (client) editClient(client);
     },
     onDelete: (row) => {
-      const client = clients.find((c) => c.id === row.id.replace("client:", ""));
+      const client = clientOf(row);
       if (client) void handleDelete(client.id, client.name);
     },
     onQuickConfirm: (row) => void handleQuickConfirm(row),
   });
 
-  // -------------------------------------------------------------------------
-  // Loading state (first load only)
-  // -------------------------------------------------------------------------
-  const isFirstLoad = clientsLoading && draftsLoading;
-  if (isFirstLoad) {
-    return (
-      <PageFrame>
-        <PageHeader title={t("title")} count={null} />
-        {[1, 2, 3].map((i) => (
-          <Skeleton key={i} height={56} borderRadius={i === 2 ? 0 : 12} />
-        ))}
-      </PageFrame>
-    );
-  }
-
-  // -------------------------------------------------------------------------
-  // Status filter definitions
-  // -------------------------------------------------------------------------
-  const STATUS_FILTERS: { key: StatusFilter; labelKey: "filters.statusAll" | "filters.statusDrafts" | "filters.statusConfirmed" | "filters.statusRejected" }[] = [
-    { key: "all",       labelKey: "filters.statusAll" },
-    { key: "drafts",    labelKey: "filters.statusDrafts" },
-    { key: "confirmed", labelKey: "filters.statusConfirmed" },
-    { key: "rejected",  labelKey: "filters.statusRejected" },
+  const loading = clientsLoading || draftsLoading;
+  const count = loading || clientsFailed ? null : listedRows.length;
+  const kpis = [
+    { label: t("kpi.clients"), value: count },
+    { label: t("kpi.openTickets"), value: clientsFailed ? null : clients.reduce((sum, c) => sum + c.openTicketCount, 0) },
+    { label: t("kpi.outOfSla"), value: clientsFailed ? null : outOfSlaRows.length },
+    { label: t("kpi.drafts"), value: draftsError ? null : draftRows.length },
   ];
 
-  const PLAN_FILTERS: { key: PlanFilter; label: string }[] = [
-    { key: "Enterprise", label: "Enterprise" },
-    { key: "Pro",        label: "Pro" },
-    { key: "Starter",    label: "Starter" },
-    { key: "churn-risk", label: "Riesgo de churn" },
-  ];
-
-  const showPlanFilters = statusFilter === "all" || statusFilter === "confirmed";
-
-  // -------------------------------------------------------------------------
-  // Empty state message
-  // -------------------------------------------------------------------------
   function emptyMessage() {
-    if (search.trim()) return t("empty.noResults");
-    if (statusFilter === "drafts") return t("empty.noDrafts");
-    if (statusFilter === "confirmed") return t("empty.noConfirmed");
-    if (statusFilter === "rejected") return t("empty.noRejected");
+    if (search.trim() || tab === "outOfSla") return t("empty.filtered");
+    if (tab === "drafts") return t("empty.noDrafts");
     return t("empty.noClients");
   }
 
   return (
-    <PageFrame>
-      <PageHeader
-        title={t("title")}
-        count={clientsLoading ? null : allRows.length}
-        countLabel={t("countLabel", { count: allRows.length })}
-      />
-
-      <KpiStrip items={clientKpis(clients)} loading={clientsLoading} />
-
-      {/* Draft polling error banner */}
-      {draftsError && (
-        <Callout tone="error" icon={<Icon name="alert" size={14} />} actionLabel={t("retry")} onAction={retryDrafts}>
-          {t("errorMessage")}
-        </Callout>
-      )}
-
-      <PageToolbar>
-        <FilterPillGroup label={t("filters.status")}>
-          {STATUS_FILTERS.map(({ key, labelKey }) => (
-            <FilterPill key={key} kind="tab" active={statusFilter === key} onPress={() => setStatusFilter(key)}>
-              {t(labelKey)}
-            </FilterPill>
-          ))}
-        </FilterPillGroup>
-        {(orgList.length >= 2 || showPlanFilters) && <FilterPillDivider />}
-        {orgList.length >= 2 && (
-          <FilterPillSelect
-            label={t("filters.organization")}
-            value={orgFilter}
-            onValueChange={setOrgFilter}
-            options={[{ value: "all", label: t("filters.allOrganizations") }, ...orgList.map((org) => ({ value: org, label: org }))]}
+    <>
+      <Pane kind="page" label={t("title")}>
+        <PageFrame>
+          <PageHeader
+            title={t("title")}
+            count={count}
+            countLabel={count === null ? undefined : t("countLabel", { count })}
+            description={t("description")}
+            action={
+              <Button variant="primary" size="lg" icon={<Icon name="plus" size={13} color={tokens["color.on-accent"]} />} onPress={() => { setEditing(null); setFormOpen(true); }}>
+                {t("addClient")}
+              </Button>
+            }
           />
-        )}
-        {showPlanFilters && (
-          <FilterPillGroup label={t("filters.plan")} semantics="group">
-            {PLAN_FILTERS.map(({ key, label }) => (
-              <FilterPill key={key} active={planFilter === key} onPress={() => setPlanFilter(planFilter === key ? "all" : key)}>
-                {label}
-              </FilterPill>
-            ))}
-          </FilterPillGroup>
-        )}
-        {orgFilter !== "all" && statusFilter === "drafts" && proposedCountForOrg > 0 && (
-          <Button variant="primary" size="lg" onPress={() => setBulkModalOpen(true)}>
-            {t("actions.bulkConfirmButton", { org: orgFilter })}
-          </Button>
-        )}
-      </PageToolbar>
 
-      <PageToolbar>
-        <PageSearch label={t("search.label")} placeholder={t("search.placeholder")} value={search} onChange={setSearch} />
-        <Box flexGrow={1} />
-        <Button size="lg" icon={<Icon name="download" size={13} />}>{t("actions.export")}</Button>
-        <Button variant="primary" size="lg" icon={<Icon name="plus" size={13} color="var(--kairo-color-on-accent)" />} onPress={() => { setEditing(null); setFormOpen(true); }}>
-          {t("addClient")}
-        </Button>
-      </PageToolbar>
+          <KpiStrip items={kpis} loading={loading} />
 
-      <DataTable
-        label={t("title")}
-        columns={columns}
-        rows={filteredRows}
-        rowKey={(row) => row.id}
-        onRowClick={CONTACT_DETAIL_DRAWER_ENABLED ? setSelectedRow : undefined}
-        isNewRow={(row) => newIds.has(row.id)}
-        emptyLabel={emptyMessage()}
-      />
+          {/* Draft polling error banner */}
+          {draftsError && (
+            <Callout tone="error" icon={<Icon name="alert" size={14} />} actionLabel={t("retry")} onAction={retryDrafts}>
+              {t("errorMessage")}
+            </Callout>
+          )}
+
+          <PageToolbar>
+            <Segmented<Tab>
+              label={t("tabs.label")}
+              value={tab}
+              onChange={setTab}
+              items={[
+                { value: "all", label: t("tabs.all"), count },
+                { value: "outOfSla", label: t("tabs.outOfSla"), count: loading || clientsFailed ? null : outOfSlaRows.length },
+                { value: "drafts", label: t("tabs.drafts"), count: loading || draftsError ? null : draftRows.length },
+              ]}
+            />
+            {tab === "drafts" && orgList.length >= 2 && (
+              <FilterPillSelect
+                label={t("filters.organization")}
+                value={orgFilter}
+                onValueChange={setOrgFilter}
+                options={[{ value: "all", label: t("filters.allOrganizations") }, ...orgList.map((org) => ({ value: org, label: org }))]}
+              />
+            )}
+            {tab === "drafts" && orgFilter !== "all" && proposedCountForOrg > 0 && (
+              <Button variant="primary" size="lg" onPress={() => setBulkModalOpen(true)}>
+                {t("actions.bulkConfirmButton", { org: orgFilter })}
+              </Button>
+            )}
+            <PageSearch label={t("search.label")} placeholder={t("search.placeholder")} value={search} onChange={setSearch} />
+          </PageToolbar>
+
+          <DataTable
+            label={t("title")}
+            columns={columns}
+            rows={filteredRows}
+            rowKey={(row) => row.id}
+            onRowClick={CONTACT_DETAIL_DRAWER_ENABLED ? (row) => setSelectedId(row.id) : undefined}
+            selectedKey={selectedRow?.id ?? null}
+            isNewRow={(row) => newIds.has(row.id)}
+            loading={loading}
+            error={clientsFailed ? { message: t("errors.load"), retryLabel: t("retry"), onRetry: () => { setClientsLoading(true); setAttempt((n) => n + 1); } } : undefined}
+            emptyLabel={emptyMessage()}
+          />
+        </PageFrame>
+      </Pane>
 
       {CONTACT_DETAIL_DRAWER_ENABLED && selectedRow && (
-        <ContactDetailDrawer
+        <ClientRecord
+          key={selectedRow.id}
           row={selectedRow}
-          client={selectedRow.source === "client" ? clients.find((c) => c.id === selectedRow.id.replace("client:", "")) ?? null : null}
-          onClose={() => setSelectedRow(null)}
+          client={selectedRow.source === "client" ? clientOf(selectedRow) : null}
+          deleting={deleting === selectedRow.id.replace("client:", "")}
+          onClose={() => setSelectedId(null)}
+          onEditClient={editClient}
+          onDeleteClient={(client) => void handleDelete(client.id, client.name)}
           onOptimisticRemove={(id) => {
             setOptimisticRemovedIds((prev) => new Set([...prev, id]));
-            setSelectedRow(null);
+            setSelectedId(null);
           }}
           onOptimisticRestore={(id) => {
             setOptimisticRemovedIds((prev) => {
@@ -401,7 +364,7 @@ export function ClientDirectory() {
           <Button variant="primary" loading={bulkConfirming} onPress={handleBulkConfirm}>{t("actions.confirm")}</Button>
         </>}
       >
-        <Text tag="p" display="block" margin={0} fontSize={13} color="var(--k-text-secondary)" lineHeight={19.5}>
+        <Text tag="p" display="block" margin={0} fontSize={13} color={tokens["text.secondary"]} lineHeight={19.5}>
           {t("actions.bulkConfirmModalBody", { count: proposedCountForOrg })}
         </Text>
       </Dialog>
@@ -414,6 +377,6 @@ export function ClientDirectory() {
         onClose={() => setFormOpen(false)}
         onSaved={handleSaved}
       />
-    </PageFrame>
+    </>
   );
 }

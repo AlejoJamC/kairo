@@ -10,8 +10,6 @@ import {
   AuthCard,
   AuthFooter,
   AuthHeader,
-  BenefitCard,
-  BentoCard,
   ChoiceCard,
   ChoiceGroup,
   CommandPalette,
@@ -23,18 +21,34 @@ import {
   MentionChip,
   MentionMenu,
   PermissionList,
+  LegalItem,
+  LegalList,
+  LegalNotice,
+  LegalPage,
+  LegalSection,
+  LegalSummary,
   PlanCard,
   PricingTable,
   ProductFrame,
   ProgressSteps,
   ReasoningSteps,
+  ClosingButton,
+  ColorField,
+  Highlight,
+  MascotNote,
+  PersonaCard,
   Section,
+  SectionBenefits,
+  SectionDots,
+  SectionFeatures,
+  SectionResult,
+  SectionTiles,
   SectionHeader,
+  SectionSteps,
   SiteFooter,
   StatusBar,
   StatusPanel,
   Stepper,
-  TierCard,
   TopNav,
   UiProvider,
   UserTurn,
@@ -186,7 +200,6 @@ describe('ReasoningSteps', () => {
 describe('AiProposal', () => {
   const props = {
     title: 'AI proposal',
-    model: 'model-x',
     fields: [
       { label: 'Type', value: 'Support' },
       { label: 'Category', value: null },
@@ -242,7 +255,6 @@ describe('AskBox', () => {
     mention: 'Mention ticket or article',
     commands: 'Commands',
     attach: 'Attach file',
-    model: 'Model',
   }
   const base = { value: '', onChange: vi.fn(), onSend: vi.fn(), labels }
 
@@ -303,14 +315,14 @@ describe('AskBox', () => {
     expect(onStop).toHaveBeenCalledTimes(2)
   })
 
-  it('opens the Add menu from + with its rows and leaves out the chips, the model chip and the hint', () => {
-    renderUi(<AskBox {...base} model="kairo-1" onMention={vi.fn()} onAttach={vi.fn()} commands={{ items: [{ id: 'a', command: '/a', description: 'A', icon: 'summary' }], onChoose: vi.fn(), labels: { list: 'Commands list', title: 'COMMANDS', navigate: 'navigate', choose: 'choose', close: 'close' } }} />)
+  it('opens the Add menu from + with its three rows', () => {
+    renderUi(<AskBox {...base} onMention={vi.fn()} onAttach={vi.fn()} commands={{ items: [{ id: 'a', command: '/a', description: 'A', icon: 'summary' }], onChoose: vi.fn(), labels: { list: 'Commands list', title: 'COMMANDS', navigate: 'navigate', choose: 'choose', close: 'close' } }} />)
     const plus = screen.getByRole('button', { name: 'Add context, commands or model' })
     expect(plus.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(plus)
     expect(plus.getAttribute('aria-expanded')).toBe('true')
     const menu = screen.getByRole('menu', { name: 'Add' })
-    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Mention ticket or article@', 'Commands/', 'Attach file', 'Modelkairo-1'])
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Mention ticket or article@', 'Commands/', 'Attach file'])
   })
 
   it('opens the commands from the Add menu and chooses one', () => {
@@ -329,7 +341,7 @@ describe('AskBox', () => {
   it('disables the rows that have no action', () => {
     renderUi(<AskBox {...base} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add context, commands or model' }))
-    for (const name of [/Mention/, /Commands/, /Attach/, /Model/]) {
+    for (const name of [/Mention/, /Commands/, /Attach/]) {
       expect(screen.getByRole('menuitem', { name }).getAttribute('aria-disabled')).toBe('true')
     }
   })
@@ -601,13 +613,13 @@ describe('EvidencePanel', () => {
     title: 'Decisions and evidence',
     confidence: 0.94,
     confidenceLabel: 'Confidence',
+    summary: 'To review',
     rows: [
-      { id: 'type', key: 'Classified', value: 'Support', sub: 'billing question' },
+      { id: 'type', key: 'Type', value: 'Support', sub: 'billing question' },
       { id: 'route', key: 'Decision', value: 'Route to billing', routing: true },
     ],
     expanded: true,
     onToggle: vi.fn(),
-    footer: { engine: 'Triage Intelligence', note: 'typed decision · no generated reasoning text' },
   }
 
   it('toggles through the header button and lists typed rows', () => {
@@ -619,10 +631,27 @@ describe('EvidencePanel', () => {
     expect(onToggle).toHaveBeenCalled()
   })
 
-  it('hides the rows when collapsed and keeps the footer', () => {
+  it('hides the rows when collapsed and keeps the decision in the header', () => {
     renderUi(<EvidencePanel {...base} expanded={false} />)
     expect(screen.queryByText('Route to billing')).toBeNull()
-    expect(screen.getByText('Triage Intelligence')).toBeTruthy()
+    expect(screen.getByText('To review')).toBeTruthy()
+  })
+
+  it('replaces the value with its options and saves the chosen one at once', () => {
+    const onOpenChange = vi.fn()
+    const onChoose = vi.fn()
+    const correct = { label: 'Correct', cancelLabel: 'Cancel', ariaLabel: 'Correct classification', options: [{ value: 'lead', label: 'Prospect' }], onOpenChange, onChoose }
+    const { rerender } = renderUi(<EvidencePanel {...base} rows={[{ id: 'type', key: 'Type', value: 'Support', correct: { ...correct, open: false } }]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Correct classification' }))
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    rerender(
+      <UiProvider>
+        <EvidencePanel {...base} rows={[{ id: 'type', key: 'Type', value: 'Support', correct: { ...correct, open: true } }]} />
+      </UiProvider>,
+    )
+    expect(screen.queryByText('Support')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Prospect' }))
+    expect(onChoose).toHaveBeenCalledWith('lead')
   })
 
   it('replaces the rows with an alert and Retry when the trace is unavailable', () => {
@@ -636,7 +665,7 @@ describe('EvidencePanel', () => {
 })
 
 describe('CommandPalette', () => {
-  const labels = { dialog: 'Command palette', input: 'Search', placeholder: 'Type a command', runFirst: 'run first', close: 'close' }
+  const labels = { dialog: 'Command palette', input: 'Search', placeholder: 'Type a command', open: 'open' }
   const sections = [
     { id: 'tickets', title: 'Tickets', items: [{ id: 't1', label: 'Refund request', meta: 'KAI-1' }] },
     { id: 'actions', title: 'Actions', items: [{ id: 'resolve', label: 'Resolve', shortcut: ['R'] as const }] },
@@ -677,21 +706,19 @@ describe('IntegrationCard', () => {
   const labels = { beta: 'BETA', soon: 'Coming soon', connect: 'Connect', connecting: 'Connecting…', reconnect: 'Reconnect', configure: 'Configure', requestAccess: 'Request access', requested: 'Requested' }
   const base = { name: 'Gmail', initial: 'G', tileColor: '#000000', labels }
 
-  it('offers Connect when available and Reconnect on error with the error text', () => {
+  it('offers Connect when available and again after a failure, with the error text', () => {
     const onConnect = vi.fn()
-    const onReconnect = vi.fn()
     const { rerender } = renderUi(<IntegrationCard {...base} status="available" description="Inbox" onConnect={onConnect} />)
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }))
-    expect(onConnect).toHaveBeenCalled()
     rerender(
       <UiProvider>
-        <IntegrationCard {...base} status="error" description="Inbox" errorMessage="Connection lost" onReconnect={onReconnect} />
+        <IntegrationCard {...base} status="error" description="Inbox" errorMessage="Connection lost" onConnect={onConnect} />
       </UiProvider>,
     )
     expect(screen.getByText('Connection lost')).toBeTruthy()
     expect(screen.queryByText('Inbox')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Reconnect Gmail' }))
-    expect(onReconnect).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }))
+    expect(onConnect).toHaveBeenCalledTimes(2)
   })
 
   it('disables the action while connecting and has none when coming soon', () => {
@@ -885,19 +912,42 @@ describe('Public web pieces', () => {
     expect(container.querySelectorAll('summary').length).toBe(2)
   })
 
-  it('feature cards render their content', () => {
+  it('landing steps and benefits render their content', () => {
     renderUi(
       <>
-        <BentoCard title="Accountable AI" text="Every decision is typed." span={4}>
-          <span>piece</span>
-        </BentoCard>
-        <TierCard color="#000000" tier="Tier 1" title="Static rules" text="Free." metricLabel="Cost" metricValue="$0" />
-        <BenefitCard icon="zap" title="Fast" text="Seconds." />
+        <SectionSteps items={[{ title: 'Connect', text: 'One click.', chip: 'You' }, { title: 'Triage', text: 'Seconds.' }]} />
+        <SectionBenefits items={[{ title: 'Fast', text: 'Seconds.' }]} />
       </>,
     )
-    expect(screen.getByRole('heading', { name: 'Accountable AI' })).toBeTruthy()
-    expect(screen.getByText('$0')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Connect' })).toBeTruthy()
+    expect(screen.getByText('You')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Fast' })).toBeTruthy()
+    expect(screen.getAllByRole('listitem').length).toBe(3)
+  })
+
+  it('landing blocks render their content and name the product pieces', () => {
+    const press = vi.fn()
+    renderUi(
+      <>
+        <Highlight>understands</Highlight>
+        <ColorField field="lilac" label="Inbox on a phone" />
+        <SectionDots items={['One', 'Two']} />
+        <SectionFeatures items={[{ title: 'Triage', text: 'P1 to P3.', marker: 'orange' }]} />
+        <SectionTiles items={[{ title: 'Connect', text: 'Starts here.', tone: 'blue' }, { title: 'Settings', text: 'Optional.', tone: 'white' }]} />
+        <SectionResult lead="The result:">more control.</SectionResult>
+        <MascotNote lead="More than email.">Useful information.</MascotNote>
+        <ClosingButton onPress={press}>Request a demo</ClosingButton>
+        <PersonaCard title="The buyer" items={[{ term: 'What they do', detail: 'Signs up.' }]} />
+      </>,
+    )
+    expect(screen.getByText('understands')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Inbox on a phone' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'The buyer' })).toBeTruthy()
+    expect(screen.getByText('What they do').tagName).toBe('DT')
+    expect(screen.getByText('Signs up.').tagName).toBe('DD')
+    fireEvent.click(screen.getByText('Request a demo'))
+    expect(press).toHaveBeenCalled()
+    expect(screen.getAllByRole('listitem').length).toBe(5)
   })
 
   it('SiteFooter has one navigation landmark per column', () => {
@@ -916,6 +966,37 @@ describe('Public web pieces', () => {
     expect(screen.getByRole('navigation', { name: 'Product' })).toBeTruthy()
     expect(screen.getByRole('navigation', { name: 'Legal' })).toBeTruthy()
     expect(screen.getByText('web 1.0')).toBeTruthy()
+  })
+
+  it('legal page names the current tab and links the table of contents to its sections', () => {
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+    const { container } = renderUi(
+      <LegalPage
+        tabs={[{ id: 'privacy', label: 'Privacy', href: '/privacy' }, { id: 'terms', label: 'Terms', href: '/terms' }]}
+        current="terms"
+        tabsLabel="Legal documents"
+        title="Terms"
+        updated="Last updated"
+        tocLabel="On this page"
+        tocNav="Contents"
+        toc={[{ id: 'a', title: 'First' }]}
+        lead={<LegalNotice>Accepted together.</LegalNotice>}
+      >
+        <LegalSection id="a" title="First">
+          <LegalList><LegalItem>One</LegalItem></LegalList>
+        </LegalSection>
+      </LegalPage>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Terms' })).toBeTruthy()
+    expect(container.querySelector('a[aria-current="page"]')?.textContent).toBe('Terms')
+    expect(container.querySelector('nav[aria-label="Contents"] a')?.getAttribute('href')).toBe('#a')
+    expect(container.querySelector('section#a')).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('LegalSummary lists its points', () => {
+    renderUi(<LegalSummary title="In short" points={['One', 'Two']} note="Not the full text." />)
+    expect(screen.getAllByRole('listitem').length).toBe(2)
   })
 
   it('PlanCard marks the recommended plan and lists inclusions', () => {
@@ -941,7 +1022,8 @@ describe('Public web pieces', () => {
     )
     expect(container.querySelector('table')).toBeTruthy()
     expect(container.querySelectorAll('th[scope="col"]').length).toBe(3)
-    expect(container.querySelectorAll('th[scope="row"]').length).toBe(3)
+    expect(container.querySelectorAll('th[scope="row"]').length).toBe(2)
+    expect(container.querySelectorAll('th[scope="rowgroup"]').length).toBe(1)
     expect(screen.getAllByLabelText('Included').length).toBe(2)
     expect(screen.getByLabelText('Not included')).toBeTruthy()
   })

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { styled, Stack, Text } from '@tamagui/core'
+import { styled, View, Text } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { Icon } from './icon'
 import { ensureMotionStyles } from './lib/motion-css'
@@ -11,7 +11,7 @@ import { domProps, useEscape, useFocusScope } from './lib/overlay'
 // leaving the current view. Entered from the right in 160ms (no slide with
 // prefers-reduced-motion). esc, the close button and a scrim press close it.
 
-const Scrim = styled(Stack, {
+const Scrim = styled(View, {
   name: 'DrawerScrim',
   position: 'fixed' as never,
   top: 0,
@@ -23,7 +23,7 @@ const Scrim = styled(Stack, {
   backgroundColor: tokens['surface.scrim'],
 })
 
-const Panel = styled(Stack, {
+const Panel = styled(View, {
   name: 'Drawer',
   height: '100%',
   width: px(tokens['layout.context']),
@@ -35,7 +35,7 @@ const Panel = styled(Stack, {
   outlineWidth: 0,
 })
 
-const Header = styled(Stack, {
+const Header = styled(View, {
   name: 'DrawerHeader',
   flexDirection: 'row',
   alignItems: 'center',
@@ -51,25 +51,24 @@ const Title = styled(Text, {
   fontSize: 16,
   fontWeight: '600',
   letterSpacing: -0.16,
-  lineHeight: 21,
+  lineHeight: '21px',
   color: tokens['text.primary'],
 })
 
-const CloseButton = styled(Stack, {
+const CloseButton = styled(View, {
   name: 'DrawerClose',
-  tag: 'button',
+  render: 'button',
   alignItems: 'center',
   justifyContent: 'center',
   width: 28,
   height: 28,
   borderRadius: px(tokens['radius.control']),
   borderWidth: 0,
-  backgroundColor: 'transparent',
+  backgroundColor: { default: 'transparent', hover: tokens['surface.hover'] },
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: tokens['surface.hover'] },
 })
 
-const Body = styled(Stack, {
+const Body = styled(View, {
   name: 'DrawerBody',
   flex: 1,
   padding: 18,
@@ -77,7 +76,7 @@ const Body = styled(Stack, {
   overflow: 'scroll' as never,
 })
 
-const Footer = styled(Stack, {
+const Footer = styled(View, {
   name: 'DrawerFooter',
   flexShrink: 0,
   flexDirection: 'row',
@@ -131,7 +130,7 @@ function DrawerLayer({ onClose, title, footer, closeLabel, children }: Omit<Draw
         tabIndex={-1}
       >
         <Header>
-          <Title id={titleId} tag="h2">
+          <Title id={titleId} render="h2">
             {title}
           </Title>
           <CloseButton aria-label={closeLabel} data-kairo-close="" onPress={onClose}>

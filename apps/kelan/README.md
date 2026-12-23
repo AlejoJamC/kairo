@@ -57,12 +57,12 @@ architecture rationale.
 All schema changes use the Supabase CLI workflow (see `supabase/SKILL.md`):
 
 ```bash
-# From repo root — apply pending migrations
-supabase db push
+# From repo root — apply pending migrations to the linked project
+supabase db push --remote
 
-# Regenerate types after migration
-supabase db dump --schema public > supabase/schema.sql 2>/dev/null
-supabase gen types typescript --schema public > packages/types/src/database.ts 2>/dev/null
+# Refresh the schema snapshot and types after migration
+supabase db dump --remote --schema public -f supabase/schema.sql
+supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts
 ```
 
 Kelan-specific migrations:
@@ -96,13 +96,13 @@ Configure a **separate Vercel project** (not the same project as `apps/landing`)
 | Build command | `cd ../.. && turbo build --filter=@kairo/kelan` |
 | Output directory | `.next` |
 | Node version | 20.x |
-| Domain | `kelan.alejojamc.com` |
+| Domain | `kelan.dev.holakairo.com` (dev), `kelan.pruebas.holakairo.com` (staging), `kelan.holakairo.com` (production) |
 
 **Environment variables to set in Vercel dashboard:**
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `NEXT_PUBLIC_KELAN_URL` → `https://kelan.alejojamc.com`
+- `NEXT_PUBLIC_KELAN_URL` → `https://kelan.holakairo.com`
 
 > **Recommended:** Enable Vercel password protection on this project before
 > the first deploy (ADR-018 Security section).
@@ -110,7 +110,7 @@ Configure a **separate Vercel project** (not the same project as `apps/landing`)
 ## Auth Flow
 
 ```
-1. Admin visits kelan.alejojamc.com
+1. Admin visits kelan.holakairo.com
 2. Clicks "Sign in with Google"
 3. Supabase Auth handles OAuth (same project, same Google client as Kairo)
 4. Callback at /auth/callback:

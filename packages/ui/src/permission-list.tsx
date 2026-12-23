@@ -42,7 +42,7 @@ type PermissionListProps = {
 function PermissionRows({ items, onChange, requirementLabels }: Pick<PermissionListProps, 'items' | 'onChange' | 'requirementLabels'>) {
   return (
     <>
-      {items.map((item, index) => {
+      {items.map((item) => {
         const requirement = requirementLabels ? (item.required ? requirementLabels.required : requirementLabels.optional) : undefined
         return (
           <Box
@@ -51,23 +51,20 @@ function PermissionRows({ items, onChange, requirementLabels }: Pick<PermissionL
             alignItems="center"
             gap={12}
             paddingVertical={12}
-            paddingHorizontal={16}
-            borderTopWidth={index === 0 ? 0 : 1}
-            borderStyle="solid"
-            borderTopColor={tokens['border.default']}
+            paddingHorizontal={20}
           >
             <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0}>
-              <Text tag="div" display="block" fontSize={13.5} fontWeight={500} color={tokens['text.primary']}>
+              <Text tag="div" display="block" fontSize={15} fontWeight={500} color={tokens['text.primary']}>
                 {item.name}
               </Text>
               {item.description && (
-                <Text tag="div" display="block" fontSize={12} color={tokens['text.secondary']}>
+                <Text tag="div" display="block" fontSize={13} color={tokens['text.secondary']}>
                   {item.description}
                 </Text>
               )}
             </Box>
             {requirement && (
-              <Text font="mono" fontSize={10.5} color={tokens['text.tertiary']}>
+              <Text fontSize={13} color={tokens['text.secondary']}>
                 {requirement}
               </Text>
             )}
@@ -90,11 +87,8 @@ function PermissionList({ label, provider, items, onChange, requirementLabels, c
   useEffect(ensureMotionStyles, [])
 
   const card = {
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: tokens['border.default'],
     borderRadius: px(tokens['radius.card']),
-    backgroundColor: tokens['surface.panel'],
+    backgroundColor: tokens['surface.sidebar'],
     overflow: 'hidden',
   } as const
 
@@ -110,20 +104,17 @@ function PermissionList({ label, provider, items, onChange, requirementLabels, c
           alignItems="center"
           gap={8}
           width="100%"
-          minHeight={44}
-          paddingHorizontal={16}
+          minHeight={56}
+          paddingHorizontal={20}
           textAlign="left"
-          borderBottomWidth={open ? 1 : 0}
-          borderStyle="solid"
-          borderBottomColor={tokens['border.default']}
           hoverStyle={{ backgroundColor: tokens['surface.hover'] }}
           focusVisibleStyle={{ outlineWidth: 2, outlineStyle: 'solid', outlineColor: tokens['border.focus'], outlineOffset: -2 }}
         >
           <Icon name={collapsed.icon} size={13} color={tokens['text.tertiary']} />
-          <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={13} color={tokens['text.secondary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+          <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={15} color={tokens['text.secondary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
             {collapsed.text}
           </Text>
-          <Text flexShrink={0} font="mono" fontSize={10.5} color={tokens['text.tertiary']} whiteSpace="nowrap">
+          <Text flexShrink={0} fontSize={13} color={tokens['text.secondary']} whiteSpace="nowrap">
             {collapsed.state}
           </Text>
           <Box className="kairo-ui-chev" aria-hidden flexShrink={0} display="flex" transform={open ? 'rotate(90deg)' : 'none'}>
@@ -141,12 +132,12 @@ function PermissionList({ label, provider, items, onChange, requirementLabels, c
 
   return (
     <Box {...card}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" paddingVertical={10} paddingHorizontal={16} backgroundColor={tokens['surface.sunken']} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
-        <Text font="mono" fontSize={10.5} letterSpacing={0.6} textTransform="uppercase" color={tokens['text.tertiary']}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" paddingVertical={14} paddingHorizontal={20}>
+        <Text fontSize={15} fontWeight={600} color={tokens['text.primary']}>
           {label}
         </Text>
         {provider && (
-          <Text font="mono" fontSize={10.5} color={tokens['text.tertiary']}>
+          <Text fontSize={13} color={tokens['text.secondary']}>
             {provider}
           </Text>
         )}

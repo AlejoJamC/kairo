@@ -5,6 +5,8 @@ import { Box, Field, FieldSelect, FieldTextarea } from "@kairo/ui";
 import { useTranslation } from "@/lib/i18n";
 import { industryFromSelect, type OnboardingSettings } from "@/lib/onboarding-settings";
 
+const CONTEXT_MAX_LENGTH = 2500;
+
 interface Props {
   settings: OnboardingSettings;
   onChange: (settings: OnboardingSettings) => void;
@@ -16,8 +18,8 @@ export function OnboardingSettingsFields({ settings, onChange, disabled }: Props
   const { t, locale } = useTranslation();
   const s = t.wizard.setup;
   return (
-    <Box display="flex" flexDirection="column" gap={16}>
-      <Field label={s.industryLabel} hint={s.industryHint} size="web">
+    <Box display="flex" flexDirection="column" gap={20}>
+      <Field label={s.industryLabel} hint={s.industryHint} size="webLg">
         <FieldSelect
           value={settings.industry ?? ""}
           onValueChange={(value) => onChange({ ...settings, industry: industryFromSelect(value) })}
@@ -30,12 +32,12 @@ export function OnboardingSettingsFields({ settings, onChange, disabled }: Props
           <option value="other">{s.industryOther}</option>
         </FieldSelect>
       </Field>
-      <Field label={s.contextLabel} hint={s.contextHint} size="web">
+      <Field label={s.contextLabel} hint={s.contextHint} size="webLg" counter={`${settings.businessContext.length} / ${CONTEXT_MAX_LENGTH}`}>
         <FieldTextarea
           value={settings.businessContext}
           onChangeText={(businessContext: string) => onChange({ ...settings, businessContext })}
           placeholder={s.contextPlaceholder}
-          maxLength={2500}
+          maxLength={CONTEXT_MAX_LENGTH}
           rows={3}
           disabled={disabled}
         />

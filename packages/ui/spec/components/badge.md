@@ -6,12 +6,12 @@ Small status or count marker. The badge family.
 
 ## Variants
 
-- Count (`.badge`): 16px pill, `accent.default`, mono 10px/600. The notification bell uses 15px on `color.bad` (`.bell-count`, see sidebar); the same number is the desktop app icon counter (see dock-badge).
-- Team only (`.team`): mono 9.5px/500 uppercase on `notes.background` with a lock icon. As a button (`button.team`, `size.chip`, 10.5px) for "+ NEW NOTE" in note-card and "1 NOTE" in ticket-bar.
+- Count (`.badge`): 16px pill, `accent.default`, mono 10px/600. The notification bell uses 15px on `field.yellow` with `color.on-field` text (`.bell-count`, see sidebar and mobile-bar): red is kept for overdue SLAs; the same number is the desktop app icon counter (see dock-badge).
+- Team only (`.team`): mono 9.5px/500 uppercase on `notes.background` with a lock icon. As a button (`button.team`, `size.chip`, 10.5px) for "2 NOTES" in ticket-bar.
 - AI (`.aibadge`): mono 9.5px/500 uppercase on `accent.soft` in `accent.ink` with the spark (DRAFT, NEW).
 - Draft client (`.tag.draft`): "draft" in lowercase, mono 10.5px, `notes.label` on `notes.background` with `notes.border` inset.
-- Outline (`.tag.outline`), sent reply (`.tag.sent`), beta (`.tag.beta`).
-- Mentioned you: 16px, `accent.default` solid, mono 9px/600.
+- Outline (`.tag.outline`, article tags in case-card), sent reply (`.tag.sent`, "sent"), beta (`.tag.beta`).
+- Mention (`.tag.me`): "MENTIONED YOU", solid `accent.default`, mono 9px/600. In note-card, while it is unread.
 - Escalated (`.esc`): 20px pill, mono 9.5px/500 uppercase, text and 9px arrow in `escalation.text`, 1px inset ring in `escalation.border`, no fill: "ESCALATED".
 
 ## States
@@ -35,6 +35,6 @@ Internal is amber (notes scale), AI is accent, escalation is mood. Nothing amber
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web.
+- **web**: Triage app in the browser and the public web. Below 720px it is the same.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Mobile companion app: same badge family and tokens. The count badge grows to 18px with mono 11px; team, AI, draft and escalated badges appear only inside rows and are never tap targets.
+- **mobile**: `.badge`, `.esc` and `.tag.draft` keep the same shape. The rest: Not designed.

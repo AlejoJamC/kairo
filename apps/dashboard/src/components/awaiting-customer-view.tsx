@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import { useTranslation } from "react-i18next";
 import { useStatusTickets } from "@kairo/client-core/hooks/use-status-tickets";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
@@ -60,10 +61,10 @@ export function AwaitingCustomerView({ onViewChange: _onViewChange }: AwaitingCu
       onOpen={openThread}
       footer={(ticket) => (
         <Box display="flex" alignItems="center" gap={8} paddingLeft={22} width="100%">
-          <Text font="mono" fontSize={9.5} letterSpacing={0.57} textTransform="uppercase" color="var(--k-text-tertiary)">
+          <Text font="mono" fontSize={9.5} letterSpacing={0.57} textTransform="uppercase" color={tokens['color.faint']}>
             {t("awaitingView.lastReply")}
           </Text>
-          <Text fontSize={12} color="var(--k-text-secondary)">
+          <Text fontSize={12} color={tokens['color.muted']}>
             {relativeTime(ticket.last_response_at)}
           </Text>
           <Box flexGrow={1} />

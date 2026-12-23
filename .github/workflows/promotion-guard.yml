@@ -1,0 +1,80 @@
+name: Promotion guard
+
+# main only receives promotion pull requests from this repository's develop
+# branch, opened by an author listed in the MAIN_PROMOTION_AUTHORS repository
+# variable (comma-separated GitHub logins). Any other pull request against main
+# is closed and gets a failing promotion-guard status.
+#
+# pull_request_target runs this file as it exists on main, so a pull request
+# cannot change the check it is judged by. The job never checks out or runs
+# code from the pull request.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+    branches: [main]
+
+permissions:
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: promotion-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          ALLOWED_AUTHORS: ${{ vars.MAIN_PROMOTION_AUTHORS }}
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const allowed = (process.env.ALLOWED_AUTHORS || '')
+              .split(',')
+              .map((login) => login.trim().toLowerCase())
+              .filter(Boolean);
+
+            const problems = [];
+            if (pr.head.repo?.full_name !== `${owner}/${repo}`) {
+              problems.push('the source branch must belong to this repository, not a fork');
+            }
+            if (pr.head.ref !== 'develop') {
+              problems.push('the source branch must be develop');
+            }
+            if (!allowed.includes(pr.user.login.toLowerCase())) {
+              problems.push('the author is not allowed to promote to main');
+            }
+
+            const ok = problems.length === 0;
+            await github.rest.repos.createCommitStatus({
+              owner,
+              repo,
+              sha: pr.head.sha,
+              context: 'promotion-guard',
+              state: ok ? 'success' : 'failure',
+              description: ok
+                ? 'Promotion from develop by an allowed author'
+                : problems.join('; ').slice(0, 140),
+            });
+
+            if (ok) return;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pr.number,
+              body: [
+                'This pull request was closed because `main` only receives promotions from `develop` made by the maintainers.',
+                '',
+                `Reason: ${problems.join('; ')}.`,
+                '',
+                'Please open your pull request against `develop` instead. See CONTRIBUTING.md.',
+              ].join('\n'),
+            });
+            await github.rest.pulls.update({ owner, repo, pull_number: pr.number, state: 'closed' });
+            core.setFailed(problems.join('; '));

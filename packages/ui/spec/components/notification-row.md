@@ -2,25 +2,27 @@
 
 ## Purpose
 
-One entry in the activity popover.
+One entry in the activity popover, opened from the bell of the sidebar.
 
 ## Variants
 
-- Activity: 7px event dot, who 500 + what + mono target in `accent.ink`, mono time, unread dot.
-- Mention: 26px avatar, "[name] mentioned you in [target]", excerpt on `notes.background`.
+- Popover (380px) header: "Activity" 600 · unread count · "Mark as read" (`.qbtn`) · segmented All / @mentions, with an `accent.default` dot when there are unread mentions.
+- Activity (`.nrow`): 7px event dot · who 500 + what + mono target in `accent.ink` · mono time · unread dot on the right.
+- Mention: 26px avatar · "Mention from [name] in [target]" and time · excerpt on `notes.background`.
 
 ## States
 
 - **default**: As described in Variants.
 - **hover**: `surface.hover`.
-- **active**: Not applicable.
-- **disabled**: Not applicable.
-- **loading**: Not applicable.
-- **error**: Not applicable.
+- **active**: Opens the ticket, marks it as read and lowers the total of the bell.
+- **disabled**: "Mark as read" at .6 when everything is read.
+- **loading**: Rows with `.shim` bars; the bell shows no number. Empty: a 500 title and an explanation in `text.tertiary`, centered.
+- **error**: "They could not be loaded" with Retry; the bell shows "!".
 
 ## Accessibility
 
-- Rows are buttons; the popover is a dialog with `aria-label`.
+- The popover is `role="dialog"` named "Activity"; on close, focus returns to the bell.
+- Rows are buttons; "unread" goes in their accessible name, not only in the dot.
 
 ## Domain value
 
@@ -28,6 +30,6 @@ SLA breaches and mentions from teammates.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px it is a sheet opened from "More" in mobile-bar, with rows of at least 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

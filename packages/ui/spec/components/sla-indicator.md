@@ -28,7 +28,7 @@ Shows the first-response SLA of a ticket: how much time is left or how long sinc
 ## Accessibility
 
 - The clock icon is decorative; the time is text. The compact variant carries `title` and visually hidden text with the full phrase of the state; the full variant is text.
-- Text colors meet 4.5:1: `sla.atRiskText` 5.02:1, `sla.escalationText` 5.18:1, `sla.overdueText` 5.53:1 on `surface.panel`. The bar is decorative.
+- Text colors meet 4.5:1: `sla.atRiskText` 5.02:1, `sla.escalationText` 5.18:1, `sla.overdueText` 5.53:1 on `surface.panel`. In the dark theme, `sla.atRiskText` 10.18:1 and `sla.escalationText` 8.19:1. The bar is decorative.
 - State changes are not announced live: the queue is not an `aria-live` region.
 
 ## Domain value
@@ -37,6 +37,6 @@ SLA per priority in calendar minutes, 24/7. A P1 from support@acme.com turns at 
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the full variant may wrap to two lines (phrase on top, note and bar below).
+- **web**: Triage app in the browser. Below 720px the full variant may wrap to two lines (phrase on top, note and bar below).
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Mobile companion app: compact variant only, with a 14px clock and the mono 12px time, in the four SLA states with the same text tokens. The full variant and the scale are not used.
+- **mobile**: Compact variant only, with the same four states, in the ticket row. The rest: Not designed.

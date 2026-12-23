@@ -1,235 +1,184 @@
 import { useState } from 'react'
 import { tokens } from '@kairo/tokens'
-import { Button } from './button'
+import { Badge } from './badge'
+import { Button, IconButton } from './button'
 import { Callout } from './callout'
 import { Chip } from './chip'
-import { Field, FieldInput } from './field'
 import { Icon } from './icon'
 import { Box, Text } from './layout'
 import { Skeleton } from './loading'
 import { PlainInput, PlainTextarea } from './plain'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
-import { PropRow } from './prop-row'
-import { Switch } from './switch'
 import { px } from './lib/units'
+import type { KnowledgeValidation } from './knowledge-list'
 
-// Writes or edits one knowledge base article: title and content on the left,
-// properties on the right. A read-only editor shows the same fields locked.
-
-type ArticleDraft = {
-  title: string
-  content: string
-  published: boolean
-  /** Existing articles only. */
-  review?: 'review' | 'reviewed' | null
-  tags: readonly string[]
-  /** Formatted date; existing articles only. */
-  updated?: string
-}
+// The editor of one knowledge item, next to the list: what Kairo proposes is
+// reviewed with its source and published, or discarded, by a person.
 
 type ArticleEditorProps = {
-  value: ArticleDraft
-  onChange: (patch: Partial<ArticleDraft>) => void
-  /** Hidden heading: "Edit article" or "Add article". */
-  heading: string
-  readOnly?: boolean
+  published: boolean
+  /** Class chip, "Policy". */
+  classLabel: string | null
+  title: string
+  content: string
+  onChange: (patch: { title?: string; content?: string }) => void
+  /** The citations the proposal comes from; empty for what a person wrote. */
+  quotes?: readonly string[]
+  /** The citations could not be loaded. */
+  quotesError?: string
+  validation?: KnowledgeValidation | null
+  /** Other warnings of the review. */
+  notes?: readonly string[]
   loading?: boolean
-  /** Save is disabled while there are no changes or the title or content is missing. */
-  canSave: boolean
   saving?: boolean
-  /** Unsaved changes: leaving asks first. */
-  dirty?: boolean
-  /** The save failed: callout above the body. */
+  publishing?: boolean
+  canSave: boolean
+  canPublish: boolean
+  /** Unsaved changes: closing asks first. */
+  dirty: boolean
   error?: string
   onSave: () => void
-  onBack: () => void
-  onDiscard: () => void
-  /** Without it the review state shows no "Mark as reviewed" button. */
-  onMarkReviewed?: () => void
+  /** Drafts only. */
+  onPublish?: () => void
+  /** Discards a draft, after asking. */
+  onDiscard?: () => void
+  /** Removes a published item. */
+  onDelete?: () => void
+  onClose: () => void
   labels: {
-    back: string
-    discard: string
-    save: string
     title: string
+    content: string
     titlePlaceholder: string
     contentPlaceholder: string
+    draft: string
     published: string
-    review: string
-    reviewStates: { review: string; reviewed: string }
-    markReviewed: string
-    tags: string
-    addTag: string
-    removeTag: (tag: string) => string
-    updated: string
+    source: string
     note: string
-    discardChanges: string
-    confirmDiscard: string
+    save: string
+    publish: string
+    discard: string
+    delete: string
+    close: string
+    /** "Discard the changes?" */
+    confirm: string
+    confirmAction: string
   }
 }
 
-function ArticleEditor({ value, onChange, heading, readOnly, loading, canSave, saving, dirty, error, onSave, onBack, onDiscard, onMarkReviewed, labels }: ArticleEditorProps) {
-  const [tag, setTag] = useState('')
-  const [leaving, setLeaving] = useState(false)
-  const addTag = () => {
-    const next = tag.trim()
-    if (next && !value.tags.includes(next)) onChange({ tags: [...value.tags, next] })
-    setTag('')
+type Pending = 'close' | 'discard' | null
+
+const FIELD = {
+  width: '100%',
+  color: tokens['text.primary'],
+  backgroundColor: tokens['surface.sunken'],
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: tokens['border.default'],
+  borderRadius: px(tokens['radius.field']),
+  outlineWidth: 0,
+  focusStyle: { borderColor: tokens['accent.line'], boxShadow: `0 0 0 3px ${tokens['accent.soft']}` },
+} as const
+
+function ArticleEditor({ published, classLabel, title, content, onChange, quotes = [], quotesError, validation, notes = [], loading, saving, publishing, canSave, canPublish, dirty, error, onSave, onPublish, onDiscard, onDelete, onClose, labels }: ArticleEditorProps) {
+  const [pending, setPending] = useState<Pending>(null)
+  const busy = saving || publishing
+  const run = () => {
+    const action = pending
+    setPending(null)
+    if (action === 'close') onClose()
+    else if (action === 'discard') onDiscard?.()
   }
-  const back = (
-    <Button
-      variant="ghost"
-      icon={<Icon name="back" size={13} />}
-      onPress={() => (dirty ? setLeaving(true) : onBack())}
-    >
-      {labels.back}
-    </Button>
-  )
   return (
-    <>
-      <Text tag="h1" position="absolute" width={1} height={1} overflowX="hidden" overflowY="hidden" opacity={0} margin={0}>
-        {heading}
-      </Text>
-      <Box display="flex" alignItems="center" gap={8}>
-        <Popover open={leaving} onOpenChange={setLeaving}>
-          <PopoverTrigger>{back}</PopoverTrigger>
-          <PopoverContent label={labels.discardChanges} align="start">
-            <Box padding={12} display="flex" flexDirection="column" gap={8}>
-              <Text fontSize={12.5} color={tokens['text.primary']}>
-                {labels.discardChanges}
+    <Box
+      display="flex"
+      flexDirection="column"
+      flexGrow={1}
+      minHeight={0}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && canSave && !busy) {
+          event.preventDefault()
+          onSave()
+        }
+      }}
+    >
+      <Box display="flex" flexDirection="column" gap={14} flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} scroll paddingVertical={18} paddingHorizontal={16}>
+        <Box display="flex" alignItems="center" gap={8}>
+          {published ? <Chip size="sm">{labels.published}</Chip> : <Badge variant="draft">{labels.draft}</Badge>}
+          {classLabel && <Chip size="sm">{classLabel}</Chip>}
+          <Box flexGrow={1} />
+          <IconButton label={labels.close} onPress={() => (dirty ? setPending('close') : onClose())}>
+            <Icon name="x" size={14} color={tokens['text.tertiary']} />
+          </IconButton>
+        </Box>
+        {error && <Callout tone="error">{error}</Callout>}
+        {loading ? (
+          <>
+            <Skeleton height={24} width="50%" />
+            {[0, 1, 2, 3, 4].map((index) => (
+              <Skeleton key={index} height={12} />
+            ))}
+          </>
+        ) : (
+          <>
+            <PlainInput aria-label={labels.title} value={title} placeholder={labels.titlePlaceholder} onChange={(event) => onChange({ title: event.target.value })} paddingVertical={8} paddingHorizontal={12} fontSize={15} fontWeight={600} {...FIELD} />
+            <PlainTextarea aria-label={labels.content} value={content} placeholder={labels.contentPlaceholder} rows={9} resize="vertical" onChange={(event) => onChange({ content: event.target.value })} paddingVertical={10} paddingHorizontal={12} fontSize={14} lineHeight={23} {...FIELD} />
+          </>
+        )}
+        {(quotes.length > 0 || quotesError || validation || notes.length > 0) && (
+          <Box display="flex" flexDirection="column" gap={6}>
+            <Text tag="h3" margin={0} fontSize={13} fontWeight={600} color={tokens['text.primary']}>
+              {labels.source}
+            </Text>
+            {quotesError && <Callout tone="error">{quotesError}</Callout>}
+            {quotes.map((quote, index) => (
+              <Text key={index} tag="blockquote" display="block" margin={0} paddingVertical={12} paddingHorizontal={14} borderRadius={px(tokens['radius.card'])} backgroundColor={tokens['surface.sunken']} whiteSpace="pre-wrap" fontSize={13} lineHeightRatio={1.55} color={tokens['text.secondary']}>
+                {quote}
               </Text>
-              <Button variant="ghost" onPress={() => { setLeaving(false); onBack() }}>
-                {labels.confirmDiscard}
-              </Button>
+            ))}
+            {validation && (
+              <Box display="flex" alignItems="center" gap={6}>
+                <Icon name={validation.tone === 'ok' ? 'check' : 'alert'} size={12} color={tokens[validation.tone === 'ok' ? 'color.ok-ink' : 'sla.alertLabel']} />
+                <Text fontSize={12.5} color={tokens[validation.tone === 'ok' ? 'color.ok-ink' : 'sla.alertLabel']}>{validation.text}</Text>
+              </Box>
+            )}
+            {notes.map((note) => (
+              <Text key={note} fontSize={12} color={tokens['text.tertiary']}>{note}</Text>
+            ))}
+          </Box>
+        )}
+        <Callout>{labels.note}</Callout>
+      </Box>
+      <Box display="flex" alignItems="center" gap={6} paddingVertical={12} paddingHorizontal={16} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
+        <Popover open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+          <PopoverTrigger>
+            {published ? (
+              onDelete ? <Button variant="ghost" disabled={busy} onPress={onDelete}>{labels.delete}</Button> : <Box />
+            ) : onDiscard ? (
+              <Button disabled={busy} onPress={() => setPending('discard')}>{labels.discard}</Button>
+            ) : (
+              <Box />
+            )}
+          </PopoverTrigger>
+          <PopoverContent label={labels.confirm} align="start" side="top">
+            <Box padding={12} display="flex" flexDirection="column" gap={8}>
+              <Text fontSize={12.5} color={tokens['text.primary']}>{labels.confirm}</Text>
+              <Button variant="ghost" onPress={run}>{labels.confirmAction}</Button>
             </Box>
           </PopoverContent>
         </Popover>
         <Box flexGrow={1} />
-        {!readOnly && (
-          <>
-            <Button size="lg" onPress={onDiscard}>
-              {labels.discard}
-            </Button>
-            <Button variant="primary" size="lg" disabled={!canSave} loading={saving} onPress={onSave}>
-              {labels.save}
-            </Button>
-          </>
+        <Button variant={published ? 'primary' : 'secondary'} disabled={!canSave || publishing} loading={saving} onPress={onSave}>
+          {labels.save}
+        </Button>
+        {!published && onPublish && (
+          <Button variant="primary" disabled={!canPublish || saving} loading={publishing} onPress={onPublish}>
+            {labels.publish}
+          </Button>
         )}
       </Box>
-      {error && <Callout tone="error">{error}</Callout>}
-      <Box grid gridTemplateColumns="minmax(0, 1fr) 280px" gap={24}>
-        <Box display="flex" flexDirection="column" gap={12} minWidth={0}>
-          {loading ? (
-            <>
-              <Skeleton height={24} width="50%" />
-              {[0, 1, 2, 3, 4].map((index) => (
-                <Skeleton key={index} height={12} />
-              ))}
-            </>
-          ) : (
-            <>
-              <PlainInput
-                aria-label={labels.title}
-                value={value.title}
-                readOnly={readOnly}
-                placeholder={labels.titlePlaceholder}
-                onChange={(event) => onChange({ title: event.target.value })}
-                width="100%"
-                paddingVertical={8}
-                paddingHorizontal={12}
-                fontSize={20}
-                fontWeight={600}
-                lineHeight={26}
-                color={tokens['text.primary']}
-                backgroundColor={readOnly ? tokens['surface.hover'] : tokens['surface.sunken']}
-                borderWidth={1}
-                borderStyle="solid"
-                borderColor={tokens['border.default']}
-                borderRadius={px(tokens['radius.field'])}
-                outlineWidth={0}
-                focusStyle={{ borderColor: tokens['accent.line'], boxShadow: `0 0 0 3px ${tokens['accent.soft']}` }}
-              />
-              <PlainTextarea
-                aria-label={labels.title}
-                value={value.content}
-                readOnly={readOnly}
-                placeholder={labels.contentPlaceholder}
-                rows={16}
-                onChange={(event) => onChange({ content: event.target.value })}
-                width="100%"
-                paddingVertical={10}
-                paddingHorizontal={12}
-                fontSize={14}
-                lineHeight={23}
-                color={tokens['text.primary']}
-                backgroundColor={readOnly ? tokens['surface.hover'] : tokens['surface.sunken']}
-                borderWidth={1}
-                borderStyle="solid"
-                borderColor={tokens['border.default']}
-                borderRadius={px(tokens['radius.field'])}
-                outlineWidth={0}
-                resize="vertical"
-                focusStyle={{ borderColor: tokens['accent.line'], boxShadow: `0 0 0 3px ${tokens['accent.soft']}` }}
-              />
-            </>
-          )}
-        </Box>
-        <Box display="flex" flexDirection="column" gap={12}>
-          <Box paddingVertical={4} paddingHorizontal={16} borderWidth={1} borderStyle="solid" borderColor={tokens['border.default']} borderRadius={px(tokens['radius.card'])} backgroundColor={tokens['surface.panel']}>
-            <PropRow label={labels.published}>
-              <Switch checked={value.published} disabled={readOnly} label={labels.published} onCheckedChange={(published) => onChange({ published })} />
-            </PropRow>
-            {value.review && (
-              <Box paddingVertical={8} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
-                <PropRow label={labels.review} last>
-                  <Box display="flex" alignItems="center" gap={6}>
-                    <Box width={6} height={6} circle backgroundColor={value.review === 'review' ? tokens['color.warn'] : tokens['color.ok']} aria-hidden />
-                    <Text font="mono" fontSize={12} color={tokens['text.tertiary']}>
-                      {labels.reviewStates[value.review]}
-                    </Text>
-                  </Box>
-                </PropRow>
-                {value.review === 'review' && !readOnly && onMarkReviewed && (
-                  <Button size="sm" onPress={onMarkReviewed}>
-                    {labels.markReviewed}
-                  </Button>
-                )}
-              </Box>
-            )}
-            <Box paddingVertical={10} display="flex" flexDirection="column" gap={8}>
-              <Text fontSize={13} color={tokens['text.tertiary']}>
-                {labels.tags}
-              </Text>
-              <Box display="flex" flexWrap="wrap" gap={4}>
-                {value.tags.map((entry) => (
-                  <Chip key={entry} size="sm" onPress={readOnly ? undefined : () => onChange({ tags: value.tags.filter((t) => t !== entry) })} aria-label={labels.removeTag(entry)}>
-                    {entry}
-                  </Chip>
-                ))}
-              </Box>
-              {!readOnly && (
-                <Field label={labels.addTag} hideLabel>
-                  <FieldInput
-                    placeholder={labels.addTag}
-                    value={tag}
-                    height={px(tokens['size.control-sm'])}
-                    onChangeText={setTag}
-                    onKeyPress={(event: { nativeEvent: { key: string } }) => event.nativeEvent.key === 'Enter' && addTag()}
-                  />
-                </Field>
-              )}
-            </Box>
-            {value.updated && (
-              <PropRow label={labels.updated} mono last>
-                <Text color={tokens['text.tertiary']}>{value.updated}</Text>
-              </PropRow>
-            )}
-          </Box>
-          <Callout>{labels.note}</Callout>
-        </Box>
-      </Box>
-    </>
+    </Box>
   )
 }
 
 export { ArticleEditor }
-export type { ArticleDraft, ArticleEditorProps }
+export type { ArticleEditorProps }

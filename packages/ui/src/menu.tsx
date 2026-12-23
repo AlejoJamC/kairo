@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { domProps } from './lib/overlay'
 import { px } from './lib/units'
@@ -7,15 +7,15 @@ import { px } from './lib/units'
 // List of options inside a popover. Arrow keys, Home and End move between
 // items; enter or space selects. The destructive item goes last.
 
-const List = styled(Stack, {
+const List = styled(View, {
   name: 'Menu',
   padding: 4,
   minWidth: 180,
 })
 
-const Item = styled(Stack, {
+const Item = styled(View, {
   name: 'MenuItem',
-  tag: 'button',
+  render: 'button',
   flexDirection: 'row',
   alignItems: 'center',
   gap: 10,
@@ -23,10 +23,8 @@ const Item = styled(Stack, {
   paddingHorizontal: 10,
   borderWidth: 0,
   borderRadius: px(tokens['radius.control']),
-  backgroundColor: 'transparent',
+  backgroundColor: { default: 'transparent', hover: tokens['surface.hover'], focus: tokens['surface.hover'] },
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: tokens['surface.hover'] },
-  focusStyle: { backgroundColor: tokens['surface.hover'] },
   variants: {
     rich: { true: { minHeight: 40 } },
     disabled: { true: { opacity: 0.6, cursor: 'default', pointerEvents: 'none' } },
@@ -50,14 +48,14 @@ const Section = styled(Text, {
   paddingHorizontal: 10,
   paddingTop: 8,
   paddingBottom: 4,
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 10.5,
   letterSpacing: 0.63,
   textTransform: 'uppercase',
   color: tokens['text.tertiary'],
 })
 
-const Divider = styled(Stack, {
+const Divider = styled(View, {
   name: 'MenuDivider',
   height: 1,
   marginVertical: 4,

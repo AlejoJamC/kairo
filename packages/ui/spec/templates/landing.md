@@ -2,31 +2,36 @@
 
 ## Purpose
 
-Public home page.
+Public landing page.
 
 ## Variants
 
-- Top nav; hero with announcement chip, d1 title, lead, Connect Gmail (lg) and secondary CTA, product frame with the real app; channel strip; How it works (four pipeline tiers); In every ticket (bento); Earned trust (dark band); Why Kairo; Your data; final CTA; footer.
+- Top nav (top-nav).
+- Hero (see section): text column with d1 in two lines, lead, highlighted sentence and the two pill buttons (request a demo, with an arrow, and see how it works); blue stage panel with the character with limbs and two floating cards of real app pieces.
+- Sections built from the blocks of section: steps (`ol.steps-a`), problem list (`ul.dots`), feature list (`ul.flist`), product frames on lilac panels with floating note and draft cards, who it is for with two persona-card items (buyer and operator), benefits on the violet band, the introduction to Kairo on the orange band, implementation tiles, result line with the mascot, mascot note.
+- Closing band (blue) with d1 and white `.hl`, lead and the `.ctab` closing button; large mascot on the right.
+- Footer (footer).
+- Product claims follow the product: Kairo orders the channels through which customers write to a company, learns its business and helps its team answer well. Today the channel is email and WhatsApp is in development. The AI proposes and a person decides; it never sends email or resolves tickets on its own.
 
 ## States
 
-- **default**: As described in Variants.
+- **default**: As described in Variants. Product pieces animate once when they enter the viewport; text does not animate except the hero title lines.
 - **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
-- **loading**: Not applicable.
+- **loading**: Not applicable. With `prefers-reduced-motion: reduce` everything appears in its final state.
 - **error**: Not applicable.
 
 ## Accessibility
 
-- One h1; sections with headings in order; product frame described with `aria-label`.
+- One `<h1>` (the hero title); decorative shapes and mascots `aria-hidden`; product pieces in fields are `role="img"` with an `aria-label`.
 
 ## Domain value
 
-Read-only by default; first value in 60 seconds; the human stays at the center.
+Explains to a buyer, in a few minutes, what Kairo does and who it is for: B2B first, also custom corporate contracts and independent professionals; any customer channel that needs constant human attention, regardless of industry or company size.
 
 ## Platforms
 
-- **web**: Public web (no session).
+- **web**: Public web (no session). Breakpoints at 1080, 980 and 720px.
 - **desktop**: Not part of the desktop app design.
-- **mobile**: Designed. Below 720px the page margin is 16px, grids collapse to one column and hide-sm elements are hidden.
+- **mobile**: Designed. Below 980px the menu collapses and grids go to one column; below 720px 16px margins and smaller display sizes.

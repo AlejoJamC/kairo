@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { getDashboardUrl } from '@/lib/api-config';
 import { useTranslation } from '@/lib/i18n';
-import { AuthPage } from '@/components/auth-page';
 import { AppLink } from '@/components/app-link';
-import { AuthCard, Box, Field, FieldInput, GoogleMark } from '@kairo/ui';
+import { AccessShell } from '@/components/access-shell';
+import { AuthCard, Field, FieldInput, GoogleMark, Icon } from '@kairo/ui';
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -56,19 +56,16 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthPage>
+    <AccessShell>
       <AuthCard
+        sheet
         title={t.login.title}
         subtitle={t.login.subtitle}
-        providers={[{ id: 'google', label: t.login.googleButton, icon: <GoogleMark />, onPress: () => router.push('/wizard') }]}
+        providers={[
+          { id: 'google', label: t.login.googleButton, icon: <GoogleMark />, onPress: () => router.push('/wizard') },
+          { id: 'sso', label: t.login.ssoButton, icon: <Icon name="lock" size={16} />, onPress: () => undefined },
+        ]}
         dividerLabel={t.login.emailDivider}
-        aside={
-          <Box alignItems="flex-end">
-            <AppLink href="/set-password" fontSize={12} color="var(--kairo-color-accent)" font="mono">
-              {t.login.forgotPassword}
-            </AppLink>
-          </Box>
-        }
         error={error ?? undefined}
         submitLabel={t.login.signIn}
         loading={loading}
@@ -84,13 +81,21 @@ export default function LoginPage() {
           </>
         }
       >
-        <Field label={t.login.emailLabel} size="web">
+        <Field label={t.login.emailLabel} size="webLg">
           <FieldInput value={email} onChangeText={setEmail} placeholder={t.login.emailPlaceholder} autoComplete="email" inputMode="email" readOnly={loading} />
         </Field>
-        <Field label={t.login.passwordLabel} size="web">
+        <Field
+          label={t.login.passwordLabel}
+          size="webLg"
+          labelAside={
+            <AppLink href="/set-password" fontSize={13} color="var(--kairo-color-accent)">
+              {t.login.forgotPassword}
+            </AppLink>
+          }
+        >
           <FieldInput secureTextEntry value={password} onChangeText={setPassword} placeholder="••••••••" autoComplete="current-password" readOnly={loading} />
         </Field>
       </AuthCard>
-    </AuthPage>
+    </AccessShell>
   );
 }

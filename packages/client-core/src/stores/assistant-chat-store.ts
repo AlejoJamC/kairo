@@ -11,7 +11,7 @@ export interface AssistantAnswer {
   model?: string;
   prose: ({ type: "p"; text: string } | { type: "bullets"; items: string[] })[];
   draft?: { subject: string; body: string };
-  citations?: { kind: "kb" | "ticket"; id: string; title: string; meta: string }[];
+  citations?: { kind: "kb" | "ticket"; id: string; title: string; meta: string; ref?: string; excerpt?: string }[];
 }
 export type AssistantTurn =
   | { id: number; role: "u"; text: string }

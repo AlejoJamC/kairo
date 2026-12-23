@@ -1,8 +1,9 @@
 # Kairo
 
 ## What is Kairo
-Kairo puts a company's support email in order, learns the business, and helps
-the team answer well. It connects to Gmail, classifies incoming emails, orders
+Kairo puts in order the channels through which customers write to a company,
+learns the business, and helps the team answer well. Today it connects to Gmail
+(WhatsApp is in development), classifies incoming emails, orders
 the inbox and keeps what the company learns while serving its customers. The
 AI proposes and a person decides.
 
@@ -136,8 +137,10 @@ Webapp translation files: `apps/dashboard/src/i18n/resources/{en,es}/*.json`
 - Gmail OAuth scopes — changes affect existing connected accounts
 
 ## Branch Strategy
-- `main` — production
-- `feature/[spec-name]` — one branch per spec
+- `develop` — default branch; all work is integrated here and every pull request targets it
+- `main` — stable versions only, through promotion pull requests from `develop` opened by a maintainer (Promote workflow)
+- `vX.Y.Z` tags on `main` — released versions, created by the Release workflow; production is deployed from them
+- `feature/[spec-name]` — one branch per spec, created from `develop`
 
 ## Common Commands
 
@@ -149,11 +152,11 @@ Webapp translation files: `apps/dashboard/src/i18n/resources/{en,es}/*.json`
 | `bun run eval:pipeline` | Run 50 .eml files through classification pipeline → `scripts/eval/data/output/pipeline_output_50.csv` |
 | `bun run eval:pipeline-jev` | Run the same corpus through `classifyEmailWithJev` → `scripts/eval/data/output/jev/pipeline_output.csv`, read by `eval:metrics jev` |
 | `bun run eval:metrics` | Join ground truth + pipeline output → `eval_report.json` + `eval_report.md` (requires both input files) |
-| `supabase db diff --schema public` | Check for uncommitted schema changes |
+| `supabase db diff --remote --schema public` | Check the linked project for schema drift |
 | `supabase migration new <name>` | Create a new migration file |
-| `supabase db push` | Apply migrations to the local/remote DB |
-| `supabase db dump --schema public > supabase/schema.sql 2>/dev/null` | Snapshot current schema |
-| `supabase gen types typescript --schema public > packages/types/src/database.ts 2>/dev/null` | Regenerate TS types from DB |
+| `supabase db push` | Apply migrations to the local DB (`--remote` for the linked project) |
+| `supabase db dump --remote --schema public -f supabase/schema.sql` | Snapshot the linked project's schema |
+| `supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts` | Regenerate TS types from the linked project |
 
 ## How Agents Should Work on This Repo
 

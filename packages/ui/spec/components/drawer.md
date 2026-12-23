@@ -8,7 +8,8 @@ Side panel that slides over the page to show secondary detail without leaving th
 
 - Base: right-side panel, width `layout.context` (344px), full height, on `surface.panel` with a `border.default` left border and `shadow.pop`, over a `surface.scrim` overlay. Header of `size.header` (56px) with the title in the `pane-title` style and a close icon button; scrollable body with 18px padding; optional footer with a `border.default` top border.
 - History: chronological list of ticket events (replies, notes, status changes); each row shows the event text in 13px and the time in mono 11px `text.tertiary`, separated by `border.default` dividers.
-- Contact: 38px avatar, name, email (example: Acme, support@acme.com), prop rows for plan, tickets and since, and the contact actions in the footer.
+- Contact: 38px avatar, name, email (example: Acme, support@acme.com), prop rows for plan and tickets, and the contact actions in the footer.
+- In the dashboard, Superpowers (below 1240px), the queue (below 980px) and the client record use the drawer behavior with the pane they already have. The related history of the queue is related-drawer.
 
 ## States
 

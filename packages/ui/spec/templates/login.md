@@ -2,31 +2,33 @@
 
 ## Purpose
 
-Sign in.
+Sign-in page of the public web.
 
 ## Variants
 
-- Auth card with Google and SSO providers, email and password, forgot-password link, Sign in, link to start free.
+- Access shell (auth-card): accent panel on the left with the white logo, the mascot and the sentence; right column with ES / EN, content and footer.
+- Title and subtitle; access card with continue with Google and continue with SSO (48px, on `surface.sidebar`), "or with your email", email and password fields (48px) with the forgotten password link, error callout `.bad.lg`, sign in (48px primary, full width).
+- Under the card: the link to create an account.
 
 ## States
 
-- **default**: Empty form.
+- **default**: As described in Variants.
 - **hover**: Not applicable.
-- **active**: Not applicable.
-- **disabled**: Not applicable.
-- **loading**: Auth card loading state while signing in.
-- **error**: Error callout: the email or password do not match.
+- **active**: Field focus; ↵ submits.
+- **disabled**: Sign in, while the email or the password is missing.
+- **loading**: Sign in disabled at .6 with `aria-busy`; fields read-only. No spinner.
+- **error**: Callout `.bad.lg` with `role="alert"`: the email or the password does not match; it asks to check them and try again.
 
 ## Accessibility
 
-- See auth-card.
+- One `<h1>`; labeled fields with autocomplete; error announced as alert.
 
 ## Domain value
 
-Work email, for example support@acme.com.
+Sign in to the workspace. Example: support@acme.com at Acme.
 
 ## Platforms
 
 - **web**: Public web (no session).
-- **desktop**: Sign-in window of the desktop app: auth-card desktop variant, with the continue-in-your-browser state for Google and SSO and no link to start free.
-- **mobile**: Designed. Below 720px the page margin is 16px, grids collapse to one column and hide-sm elements are hidden.
+- **desktop**: The desktop app has its own sign-in window (see auth-card, desktop).
+- **mobile**: Designed. Below 860px the access shell becomes one column with the panel as a 200px strip (150px mascot, no sentence).

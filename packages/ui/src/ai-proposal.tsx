@@ -1,4 +1,5 @@
 import { tokens } from '@kairo/tokens'
+import { useMinWidth } from './lib/use-min-width'
 import { Button } from './button'
 import { Callout } from './callout'
 import { ConfidenceRing } from './confidence-ring'
@@ -17,8 +18,6 @@ type ProposalState = 'ready' | 'loading' | 'confirming' | 'error'
 
 type AiProposalProps = {
   title: string
-  /** Model name in mono. */
-  model?: string
   fields: readonly ProposalField[]
   /** 0 to 1; shown as a confidence chip. */
   confidence?: number | null
@@ -29,27 +28,29 @@ type AiProposalProps = {
   onConfirm: () => void
   onReject: () => void
   onRetry?: () => void
+  /** Saving the answer failed; the strip stays and says so above the buttons. */
+  saveError?: string
   labels: { confirm: string; reject: string; retry: string; error: string; confidence: string }
   /** Shortcuts carried in the button titles, for example "R" and "⌘↵". */
   shortcuts?: { confirm?: string; reject?: string }
 }
 
-function Actions({ state, onConfirm, onReject, onRetry, labels, shortcuts }: Pick<AiProposalProps, 'state' | 'onConfirm' | 'onReject' | 'onRetry' | 'labels' | 'shortcuts'>) {
+function Actions({ state, onConfirm, onReject, onRetry, labels, shortcuts, buttonHeight }: Pick<AiProposalProps, 'state' | 'onConfirm' | 'onReject' | 'onRetry' | 'labels' | 'shortcuts'> & { buttonHeight?: number }) {
   const loading = state === 'loading'
   const confirming = state === 'confirming'
   return (
     <Box display="flex" alignItems="center" gap={8} flexShrink={0}>
       {state === 'error' && onRetry && (
-        <Button variant="secondary" onPress={onRetry}>
+        <Button height={buttonHeight} variant="secondary" onPress={onRetry}>
           {labels.retry}
         </Button>
       )}
       {state !== 'error' && (
-        <Button variant="primary" icon={<Icon name="check" size={13} color={tokens['text.onAccent']} />} disabled={loading} loading={state === 'confirming'} shortcut={shortcuts?.confirm} onPress={onConfirm}>
+        <Button height={buttonHeight} variant="primary" icon={<Icon name="check" size={13} color={tokens['text.onAccent']} />} disabled={loading} loading={state === 'confirming'} shortcut={shortcuts?.confirm} onPress={onConfirm}>
           {labels.confirm}
         </Button>
       )}
-      <Button variant="secondary" icon={<Icon name="x" size={13} />} disabled={loading || confirming} shortcut={shortcuts?.reject} onPress={onReject}>
+      <Button height={buttonHeight} variant="secondary" icon={<Icon name="x" size={13} />} disabled={loading || confirming} shortcut={shortcuts?.reject} onPress={onReject}>
         {labels.reject}
       </Button>
     </Box>
@@ -104,7 +105,9 @@ function FieldChips({ fields, state, labels }: Pick<AiProposalProps, 'fields' | 
 }
 
 function AiProposal(props: AiProposalProps) {
-  const { title, model, fields, confidence, confidenceLabel, state = 'ready', variant = 'strip', labels } = props
+  const { title, fields, confidence, confidenceLabel, state = 'ready', variant = 'strip', saveError, labels } = props
+  // Narrow screens: 44px buttons.
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const ring = <ConfidenceRing value={confidence} label={confidenceLabel} showValue size={14} />
 
   if (variant === 'compact') {
@@ -128,11 +131,15 @@ function AiProposal(props: AiProposalProps) {
           {state === 'loading' && <Skeleton height={10} width="70%" />}
           {state === 'error' && <Callout tone="error">{labels.error}</Callout>}
           {(state === 'ready' || state === 'confirming') &&
-            fields.map((field, index) => (
-              <PropRow key={field.label} label={field.label} size="sm" last={index === fields.length - 1}>
-                {field.value || '—'}
-              </PropRow>
-            ))}
+            (
+            <Box tag="dl" margin={0}>
+              {fields.map((field, index) => (
+                <PropRow key={field.label} label={field.label} size="sm" last={index === fields.length - 1}>
+                  {field.value || '—'}
+                </PropRow>
+              ))}
+            </Box>
+          )}
         </Box>
         <Box display="flex" justifyContent="flex-end" paddingVertical={10} paddingHorizontal={12} backgroundColor={tokens['surface.sunken']}>
           <Actions {...props} />
@@ -147,11 +154,8 @@ function AiProposal(props: AiProposalProps) {
       flexDirection="column"
       gap={10}
       paddingVertical={14}
-      paddingHorizontal={24}
-      borderBottomWidth={1}
-      borderStyle="solid"
-      borderBottomColor={tokens['border.default']}
-      backgroundColor={tokens['surface.panel']}
+      paddingHorizontal={20}
+      backgroundColor={tokens['accent.soft']}
       role="region"
       aria-label={title}
     >
@@ -160,11 +164,6 @@ function AiProposal(props: AiProposalProps) {
         <Text fontWeight={600} color={tokens['text.primary']}>
           {title}
         </Text>
-        {model && (
-          <Text font="mono" fontSize={11} color={tokens['text.tertiary']}>
-            {model}
-          </Text>
-        )}
       </Box>
       <Box display="flex" alignItems="center" gap={6} flexWrap="wrap">
         <FieldChips fields={fields} state={state} labels={labels} />
@@ -177,7 +176,12 @@ function AiProposal(props: AiProposalProps) {
           </Box>
         )}
       </Box>
-      <Actions {...props} />
+      {saveError && (
+        <Text role="alert" fontSize={12} color={tokens['color.bad-ink']}>
+          {saveError}
+        </Text>
+      )}
+      <Actions {...props} buttonHeight={wide ? undefined : 44} />
     </Box>
   )
 }

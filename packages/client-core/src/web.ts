@@ -87,5 +87,11 @@ export function createWebPlatform(): PlatformPorts {
       },
     },
     authHandoff: { takeHandoffTokens: async () => handoff },
+    tabTitle: {
+      setCount: (count) => {
+        const base = document.title.replace(/^\(\d+\+?\) /, "");
+        document.title = count > 0 ? `(${count >= 100 ? "99+" : count}) ${base}` : base;
+      },
+    },
   };
 }

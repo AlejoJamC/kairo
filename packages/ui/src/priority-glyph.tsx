@@ -1,5 +1,7 @@
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
+import { styleProps } from './lib/style-props'
+import { createContext, useContext } from 'react'
 
 // Three ascending bars for the ticket priority, optionally followed by the
 // mono label. P1 lights three bars, P2 two, P3 one; the rest use the track
@@ -15,7 +17,7 @@ const COLOR: Record<PriorityLevel, string> = {
 }
 const BAR_HEIGHT = [5, 9, 13] as const
 
-const GlyphFrame = styled(Stack, {
+const GlyphFrame = styled(View, {
   name: 'PriorityGlyph',
   flexDirection: 'row',
   alignItems: 'center',
@@ -23,20 +25,20 @@ const GlyphFrame = styled(Stack, {
   flexShrink: 0,
 })
 
-const Bars = styled(Stack, {
+const Bars = styled(View, {
   name: 'PriorityBars',
   flexDirection: 'row',
   alignItems: 'flex-end',
 })
 
-const Bar = styled(Stack, {
+const Bar = styled(View, {
   name: 'PriorityBar',
   borderRadius: 1,
 })
 
 const Label = styled(Text, {
   name: 'PriorityLabel',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 11,
   fontWeight: '600',
   color: tokens['text.secondary'],
@@ -54,14 +56,19 @@ function isLevel(value: string | null | undefined): value is PriorityLevel {
   return value === 'P1' || value === 'P2' || value === 'P3'
 }
 
+const PriorityNames = createContext((level: PriorityLevel): string => `Priority ${level}`)
+/** Gives priorities shown without their text a localized accessible name. */
+const PriorityNameProvider = PriorityNames.Provider
+
 function PriorityGlyph({ priority, size = 14, label = true, ...props }: PriorityGlyphProps) {
+  const nameOf = useContext(PriorityNames)
   const level = priority?.toUpperCase()
   if (!isLevel(level)) return null
   const unit = size / 14
 
   return (
-    <GlyphFrame role="img" aria-label={level} {...props}>
-      <Bars height={size} gap={unit}>
+    <GlyphFrame {...((label ? {} : { role: 'img', 'aria-label': nameOf(level), title: nameOf(level) }) as object)} {...styleProps(props)}>
+      <Bars height={size} gap={unit} aria-hidden>
         {BAR_HEIGHT.map((height, index) => (
           <Bar
             key={index}
@@ -76,5 +83,5 @@ function PriorityGlyph({ priority, size = 14, label = true, ...props }: Priority
   )
 }
 
-export { PriorityGlyph }
+export { PriorityGlyph, PriorityNameProvider }
 export type { PriorityGlyphProps }

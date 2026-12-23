@@ -22,6 +22,12 @@ if (localSupabase) {
 }
 
 const nextConfig: NextConfig = {
+  // next dev writes managed agent instructions to AGENTS.md by default; the
+  // root AGENTS.md is the repository's only agent instruction file.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   trailingSlash: true,
   allowedDevOrigins: ["127.0.0.1"],
   // The UI packages ship TypeScript source.

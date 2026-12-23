@@ -1,6 +1,13 @@
 ## ⛔ NEVER commit or push without an explicit instruction
 **NEVER run `git commit`, `git push`, or any destructive git command unless the user explicitly says "commit" or "push" in that message. Implementing code does NOT mean commit. Finishing a task does NOT mean commit. Wait. Always wait for the explicit order.**
 
+### ⛔ An authorised commit is one plain command
+
+- Everything is checked before the order arrives: working directory, files to include, tests and commit message rules. The order is not the moment to investigate.
+- Stage in its own call (`git add <paths>`), then run one `git commit` call with nothing else in it: no `cd`, no `;` or `&&` chains, no `git status`, `git log` or any other command.
+- If a hook refuses the commit, do not retry and do not work around it: report its message and stop.
+- The only additional steps are the remote database ones that the migrations section requires on a commit.
+
 ---
 
 ## ⛔ ABSOLUTE PROHIBITION — customer and evaluation data must never leave its private location
@@ -49,7 +56,7 @@ bare id and strip it.
 - When a spec or task says "create X file" — verify it doesn't already exist first.
 
 ## Project
-Kairo puts a company's support email in order, learns the business, and helps the team answer well. Monorepo: dashboard (Vite+React19), landing (Next.js 15), api (Bun+Hono), mobile (Expo). See `PROJECT.md` for full architecture, conventions, and boundaries.
+Kairo puts in order the channels through which customers write to a company, learns the business, and helps the team answer well. Monorepo: dashboard (Vite+React19), landing (Next.js 15), api (Bun+Hono), mobile (Expo). See `PROJECT.md` for full architecture, conventions, and boundaries.
 
 ## ⛔ Environment files
 
@@ -65,6 +72,9 @@ Kairo puts a company's support email in order, learns the business, and helps th
 
 - **Kairo is not a CRM, a helpdesk add-on or a complement to Zendesk-style platforms.** Its customers have neither the time nor the interest to configure tools or pay someone to configure them: value must appear from the connected inbox with zero setup.
 - **The differentiator is unlocking each company's own business knowledge from its support.** Triage is the entry point, not the product.
+- **Kairo is multichannel.** Gmail is the channel built today and WhatsApp is in development. Describe Kairo by the customer channels it attends, never as a single support inbox and never as all of a company's communications.
+- **B2B first, one qualifier.** A customer is anyone with a channel through which their customers write that needs at least one person attending it constantly. Industry and company size never qualify or disqualify; the size that matters is the team attending the channel, and it has no ceiling. Custom corporate contracts and independent individuals (B2C) enter by the same rule. Never write copy, docs or defaults that tie Kairo to a company size, an industry or a seat ceiling.
+- **Two moments: buyer and operator.** The account owner buys and spends minutes in Kairo; the team attending the channel operates it all day. They are roles, not necessarily different people. The product and its palette are designed for the operator.
 - **BYOK is an optional per-account switch, off by default.** Kairo's own keys are the default; when an account turns BYOK on, its model costs reach it directly. Kairo only offers models from its evaluated pool. Never make BYOK mandatory or require per-account manual setup.
 - **The Vercel AI SDK is the agent framework that orchestrates the intelligence pipelines.** Each workflow runs as an SDK agent with shared tools (conversation and knowledge retrieval, typed judgments, embeddings, proposal writes); deterministic code resolves lookups, SLA, permissions, eligibility and transitions; Inngest provides durability and retries. Never propose demoting the SDK to a side role or replacing it.
 - **Onboarding is the first value premise.** When an inbox is connected, Tier 1 processes the most recent `FAST_PATH_SCAN_SIZE` emails, newest first, one after another. It is never a random sample.
@@ -93,15 +103,22 @@ Kairo puts a company's support email in order, learns the business, and helps th
 - For file-based specifications, move the existing specification from `specs/pending/` to `specs/done/` and add a brief implementation summary only when the work and required validation are complete.
 - Keep long-running task progress concise and free of customer or evaluation data. Do not introduce a separate agent instruction file to persist progress.
 
-## ⛔ A prompt version moves once per change, counted against `main`
+## ⛔ Branches and pull requests
 
-The version in a prompt heading (`# Name — v1.Y.Z` in `packages/intelligence/prompts/<id>/{en,es}.md`) records what reached `main`, not how many edits it took to get there. The meaning of `Y` and `Z` is in `packages/intelligence/prompts/README.md`.
+- `develop` is the default branch and the base of all work. `main` only receives promotion pull requests from `develop`, opened by a maintainer.
+- An agent bases its work on `develop` and opens pull requests only against `develop`. It never opens a pull request against `main`, never merges a pull request, and never pushes to `develop` or `main`.
+- An agent never changes repository settings, rulesets, `.github/CODEOWNERS` or the workflows under `.github/workflows/` without an explicit instruction in that message.
+- An agent never runs the Promote or Release workflows and never creates, moves or deletes `v*` tags.
 
-- Before editing a prompt, read its version on `main` (`git show main:<path>`). The whole change moves it **at most one step** from that value: `Z` for rules, thresholds, definitions, wording or ordering; `Y` (resetting `Z`) only for a block replaced whole or a model output field or class removed. `X` stays 1.
+## ⛔ A prompt version moves once per change, counted against `develop`
+
+The version in a prompt heading (`# Name — v1.Y.Z` in `packages/intelligence/prompts/<id>/{en,es}.md`) records what reached `develop`, not how many edits it took to get there. The meaning of `Y` and `Z` is in `packages/intelligence/prompts/README.md`.
+
+- Before editing a prompt, read its version on `develop` (`git show develop:<path>`). The whole change moves it **at most one step** from that value: `Z` for rules, thresholds, definitions, wording or ordering; `Y` (resetting `Z`) only for a block replaced whole or a model output field or class removed. `X` stays 1.
 - Editing a prompt again in a change that is not merged never bumps it again. The step for the change is already taken: edit the text and leave the number.
-- A prompt that does not exist on `main` is new, and its version is `1.0.0` for the whole change however many times it is edited before the merge.
+- A prompt that does not exist on `develop` is new, and its version is `1.0.0` for the whole change however many times it is edited before the merge.
 - EN and ES always show the same version.
-- Before finishing a change that touches a prompt, run `git diff main -- packages/intelligence/prompts | grep '^[-+]# '` and confirm each prompt moved at most one step from `main`.
+- Before finishing a change that touches a prompt, run `git diff develop -- packages/intelligence/prompts | grep '^[-+]# '` and confirm each prompt moved at most one step from `develop`.
 
 ## ⛔ Nothing is published that was not asked for
 
@@ -122,6 +139,15 @@ One component library and one set of design values serve every client (web dashb
 - **Views never touch the platform or the backend.** No `fetch`, `localStorage`, `window.location`, `navigator.clipboard` or Supabase in a view: use `@kairo/client-core` endpoints, queries, hooks and the platform ports.
 - **Enforcement.** ESLint runs against a baseline (`apps/dashboard/eslint-suppressions.json`) that may only shrink: never add to it, and run `eslint --prune-suppressions` after fixing violations. An editor hook lints each dashboard file right after it is written. CI runs typecheck, tests, lint, boundaries, the catalog check and `ui:metrics`.
 - **Reference.** `bun run ui:metrics` reports the remaining gap against the specification; `bun run ui:catalog` regenerates the catalog after a piece or its spec changes.
+
+## ⛔ All UI comes from the design system
+
+Breaking any of these is a violation of the design system. Report it as that, never as an oversight.
+
+- Every screen or page a person sees, in any client, is rendered from `@kairo/ui`. This includes HTML served by code that cannot run React, such as the desktop shell: generate it from the library with a script, commit the output and add a test that fails when it is stale. Never hand-write its markup, styles, colors or artwork.
+- A logo, card, panel or form block with markup of its own is a piece, not a screen. It lives in `packages/ui` and is exported from `src/index.ts`, even when a single app uses it. An app supplies only strings, routes, data and handlers.
+- Every exported module in `packages/ui/src` has its specification in `packages/ui/spec`. A shared helper without one lives in `src/lib` and is exported by name.
+- Work is not reported as validated until every step of the `verify` job, and of the `desktop` job when `apps/desktop` changed, in `.github/workflows/ci.yml` has run locally and passed. A subset of the steps is not validation.
 
 ## Feature documentation
 
@@ -212,20 +238,21 @@ migration, that is the moment the remote steps are allowed, as part of
 processing that commit — not before.
 
 Before ANY migration task:
-1. `supabase db diff --linked --schema public 2>/dev/null` — drift check, read-only
+1. `supabase db diff --remote --schema public 2>/dev/null` — drift check, read-only
 2. `supabase migration new <descriptive_name>`
 3. Write SQL into the generated file
 4. Wire the code, write the tests, typecheck. **Stop here and report.**
 
 Once the user says "commit", and only then:
-5. `supabase db push --linked`
-6. `supabase db dump --linked --schema public > supabase/schema.sql 2>/dev/null`
-7. `supabase gen types typescript --linked --schema public > packages/types/src/database.ts 2>/dev/null`
+5. `supabase db push --remote`
+6. `supabase db dump --remote --schema public -f supabase/schema.sql`
+7. `supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts`
 8. Commit `schema.sql` + `database.ts` + migration file together
 
-`--linked` on every command: without it they target the local stack on 54322.
-`2>/dev/null` on every redirect: with a bare `>` the CLI's logs land inside the
-file and `gen types` truncates it to 0 bytes.
+`--remote` on every command: without it they target the local stack on 54322.
+`gen types` has no file flag: it writes to a temporary file and replaces
+`database.ts` only on success, because a failed run behind a bare `>` leaves the
+file empty. `db diff` and `db dump` need Docker running.
 
 ### Additional gate: validate locally before the approved remote stage
 

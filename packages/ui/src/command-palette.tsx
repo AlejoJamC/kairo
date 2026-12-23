@@ -1,7 +1,9 @@
 import { createPortal } from 'react-dom'
+import { useMinWidth } from './lib/use-min-width'
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
+import { Button } from './button'
 import { Icon, type IconName } from './icon'
 import { Kbd } from './kbd'
 import { Box, Pressable, Text } from './layout'
@@ -71,17 +73,23 @@ type CommandPaletteProps = {
   }
   /** Shown instead of the results when nothing matches ("Nothing matches "…""). */
   emptyText?: string
-  labels: { dialog: string; input: string; placeholder: string; runFirst: string; close: string; switchScope?: string; note?: string }
+  /** What to try, under the empty line. */
+  emptyHint?: string
+  /** A way out of an empty result ("Ask Kairo"). */
+  emptyAction?: { label: string; onPress: () => void }
+  labels: { dialog: string; input: string; placeholder: string; open: string; switchScope?: string; note?: string }
   /** Overrides the portal target (tests, shells). */
   container?: HTMLElement | null
 }
 
 const SECTION_LABEL = { font: 'mono', fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: tokens['text.tertiary'] } as const
 
-function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, searching, scope, emptyText, labels }: Omit<CommandPaletteProps, 'open' | 'container'>) {
+function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, searching, scope, emptyText, emptyHint, emptyAction, labels }: Omit<CommandPaletteProps, 'open' | 'container'>) {
   const ref = useRef<HTMLElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const inputId = useId()
+  // Narrow screens: 8px from the edges, taller rows and no keys.
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   useEscape(onClose)
   useFocusScope(ref, true)
   useEffect(() => {
@@ -94,7 +102,7 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
       right={0}
       bottom={0}
       left={0}
-      zIndex={60}
+      zIndex={tokens['z.palette']}
       backgroundColor={tokens['surface.scrim']}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -106,16 +114,16 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
         aria-modal
         aria-label={labels.dialog}
         position="absolute"
-        top={110}
+        top={wide ? 'clamp(56px, 14%, 120px)' : 8}
         left="50%"
-        width="min(600px, 92%)"
+        width={wide ? 'min(600px, calc(100% - 32px))' : 'calc(100% - 16px)'}
         transform="translateX(-50%)"
         overflow="hidden"
-        borderRadius={px(tokens['radius.dialog'])}
+        borderRadius={px(tokens['radius.block'])}
         backgroundColor={tokens['surface.panel']}
         boxShadow={tokens['shadow.pop']}
       >
-        <Box display="flex" alignItems="center" gap={10} height={50} paddingHorizontal={16} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
+        <Box display="flex" alignItems="center" gap={12} height={56} paddingHorizontal={18} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
           <Icon name="search" size={16} color={tokens['text.tertiary']} />
           <Text tag="label" htmlFor={inputId} position="absolute" width={1} height={1} overflow="hidden" opacity={0}>
             {labels.input}
@@ -140,12 +148,13 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
             flexGrow={1}
             borderWidth={0}
             backgroundColor="transparent"
-            fontSize={15}
+            fontSize={16}
             color={tokens['text.primary']}
             outlineWidth={0}
             focusStyle={{ outlineWidth: 0 }}
           />
           {searching && <Spinner />}
+          {wide && <Kbd alignSelf="center" aria-hidden>esc</Kbd>}
         </Box>
         {scope && (
           <Box display="flex" alignItems="center" gap={8} paddingVertical={8} paddingHorizontal={12} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
@@ -158,6 +167,16 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
           {emptyText && sections.every((section) => !section.loading && !section.error && section.items.length === 0) && (
             <Text tag="div" display="block" paddingVertical={22} paddingHorizontal={16} textAlign="center" fontSize={12.5} color={tokens['text.tertiary']}>
               {emptyText}
+              {emptyHint && (
+                <Text tag="span" display="block" paddingTop={4}>
+                  {emptyHint}
+                </Text>
+              )}
+              {emptyAction && (
+                <Box display="flex" justifyContent="center" paddingTop={10}>
+                  <Button onPress={emptyAction.onPress}>{emptyAction.label}</Button>
+                </Box>
+              )}
             </Text>
           )}
           {sections.map((section) => (
@@ -193,7 +212,7 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
                       alignItems="center"
                       gap={10}
                       width="100%"
-                      height={section.dense ? 34 : 38}
+                      height={wide ? (section.dense ? 34 : 38) : 44}
                       paddingHorizontal={16}
                       textAlign="left"
                       fontSize={13.5}
@@ -226,7 +245,7 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
                           {item.meta}
                         </Text>
                       )}
-                      {item.shortcut && (
+                      {wide && item.shortcut && (
                         <Box display="flex" alignItems="center" gap={3} aria-hidden>
                           {item.shortcut.map((key, index) => <Kbd key={`${key}-${index}`} alignSelf="center">{key}</Kbd>)}
                         </Box>
@@ -238,28 +257,26 @@ function Layer({ onClose, query, onQueryChange, sections, activeId, onSelect, se
             </Box>
           ))}
         </Box>
-        <Box display="flex" alignItems="center" gap={14} height={36} paddingHorizontal={16} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']} backgroundColor={tokens['surface.sunken']}>
-          <Box display="flex" alignItems="center" gap={6}>
-            <Kbd>↵</Kbd>
-            <Text fontSize={11.5} color={tokens['text.tertiary']}>{labels.runFirst}</Text>
-          </Box>
-          {scope && labels.switchScope && (
+        {wide && (
+          <Box display="flex" alignItems="center" gap={14} paddingVertical={6} paddingHorizontal={11} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']} backgroundColor={tokens['surface.sunken']}>
             <Box display="flex" alignItems="center" gap={6}>
-              <Kbd>tab</Kbd>
-              <Text fontSize={11.5} color={tokens['text.tertiary']}>{labels.switchScope}</Text>
+              <Kbd>↵</Kbd>
+              <Text fontSize={10.5} color={tokens['text.tertiary']}>{labels.open}</Text>
             </Box>
-          )}
-          <Box display="flex" alignItems="center" gap={6}>
-            <Kbd>esc</Kbd>
-            <Text fontSize={11.5} color={tokens['text.tertiary']}>{labels.close}</Text>
+            {scope && labels.switchScope && (
+              <Box display="flex" alignItems="center" gap={6}>
+                <Kbd>tab</Kbd>
+                <Text fontSize={10.5} color={tokens['text.tertiary']}>{labels.switchScope}</Text>
+              </Box>
+            )}
+            {labels.note && (
+              <>
+                <Box flexGrow={1} />
+                <Text fontSize={10.5} color={tokens['text.tertiary']}>{labels.note}</Text>
+              </>
+            )}
           </Box>
-          {labels.note && (
-            <>
-              <Box flexGrow={1} />
-              <Text fontSize={11} color={tokens['text.tertiary']}>{labels.note}</Text>
-            </>
-          )}
-        </Box>
+        )}
       </Box>
     </Box>
   )

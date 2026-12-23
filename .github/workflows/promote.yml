@@ -1,0 +1,81 @@
+name: Promote
+
+# Promotes develop to main: opens the develop -> main pull request (or reuses the
+# open one), waits for the required checks and merges it with a merge commit, so
+# develop and main keep the same history.
+#
+# Runs with PROMOTION_TOKEN, a fine-grained token of an author listed in
+# MAIN_PROMOTION_AUTHORS (this repository only; Contents and Pull requests:
+# read and write; Commit statuses: read). The automatic GITHUB_TOKEN cannot be used: a pull request it
+# opens does not start CI, and this repository does not let Actions create
+# pull requests.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: contains(format(',{0},', vars.MAIN_PROMOTION_AUTHORS), format(',{0},', github.actor))
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ secrets.PROMOTION_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Open or reuse the promotion pull request
+        id: pr
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The PROMOTION_TOKEN secret is not set."
+            exit 1
+          fi
+
+          ahead=$(gh api "repos/$GH_REPO/compare/main...develop" --jq '.ahead_by')
+          if [ "$ahead" = "0" ]; then
+            echo "develop has nothing that main does not already have."
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          number=$(gh pr list --base main --head develop --state open --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            sha=$(gh api "repos/$GH_REPO/commits/develop" --jq '.sha')
+            url=$(gh pr create --base main --head develop \
+              --title "Promote develop to main" \
+              --body "Promotion of develop at $sha ($ahead commits ahead of main).")
+            number=${url##*/}
+          fi
+          echo "Promotion pull request: #$number"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Merge when the required checks pass
+        if: steps.pr.outputs.number != ''
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -uo pipefail
+          for attempt in $(seq 1 140); do
+            if gh pr merge "$PR" --merge; then
+              echo "Merged #$PR into main."
+              exit 0
+            fi
+            gh pr checks "$PR" --required > /dev/null 2>&1
+            status=$?
+            # 1 = a required check failed; the first minutes are skipped while checks register.
+            if [ "$status" -eq 1 ] && [ "$attempt" -gt 6 ]; then
+              gh pr checks "$PR" --required || true
+              echo "::error::A required check failed on #$PR. Fix it on develop and run Promote again."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::#$PR did not become mergeable in time."
+          exit 1

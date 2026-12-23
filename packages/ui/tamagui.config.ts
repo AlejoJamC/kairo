@@ -1,4 +1,4 @@
-import { createFont, createTamagui, createTokens, createTheme } from '@tamagui/core'
+import { createFont, createTamagui, createTokens } from '@tamagui/core'
 import { tokens as designTokens } from '@kairo/tokens'
 
 // ---------------------------------------------------------------------------
@@ -34,7 +34,6 @@ const tokens = createTokens({
     // Utility
     white:         '#ffffff',
     black:         '#000000',
-    transparent:   'rgba(0,0,0,0)',
   },
 
 
@@ -50,7 +49,6 @@ const tokens = createTokens({
     6:    32,
     7:    48,
     8:    64,
-    true: 16,
   },
 
   // ─── Size ───────────────────────────────────────────────────────────────
@@ -64,7 +62,6 @@ const tokens = createTokens({
     6:    32,
     7:    48,
     8:    64,
-    true: 16,
   },
 
   // ─── Radii ──────────────────────────────────────────────────────────────
@@ -75,7 +72,6 @@ const tokens = createTokens({
     input: 6,
     inner: 8,
     card:  12,
-    true:  8,
   },
 
   // ─── Z-index ────────────────────────────────────────────────────────────
@@ -86,7 +82,6 @@ const tokens = createTokens({
     3:    300,
     4:    400,
     5:    500,
-    true: 100,
   },
 })
 
@@ -191,7 +186,7 @@ const monoFont = createFont({
 // ($color.<name>) so Tamagui resolves them at runtime. String literals are used
 // for values that don't map to a named token above (e.g. overlay).
 
-const lightTheme = createTheme({
+const lightTheme = {
   background:        tokens.color.background,
   backgroundHover:   tokens.color.surface,
   backgroundPress:   tokens.color.surface2,
@@ -208,7 +203,7 @@ const lightTheme = createTheme({
   success:           tokens.color.success,
   warning:           tokens.color.warning,
   danger:            tokens.color.danger,
-})
+}
 
 // ─── Final config ────────────────────────────────────────────────────────────
 
@@ -246,6 +241,10 @@ const tamaguiConfig = createTamagui({
     bg: 'backgroundColor',
     br: 'borderRadius',
   } as const,
+  settings: {
+    // Components position their absolute children, as they did before Tamagui made static the default.
+    defaultPosition: 'relative',
+  },
 })
 
 export type AppConfig = typeof tamaguiConfig

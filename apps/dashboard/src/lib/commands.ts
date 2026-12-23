@@ -55,7 +55,7 @@ export const COMMANDS: readonly CommandDef[] = [
   { id: "go-settings", group: "goTo", keys: ["⌘", ","] },
   { id: "toggle-sidebar", group: "view", keys: ["⌃", "⌘", "S"] },
   { id: "toggle-ticket-list", group: "view", keys: ["⌘", "⇧", "F"], queue: true },
-  { id: "toggle-superpowers", group: "view", keys: ["⌘", "⇧", "B"], queue: true },
+  { id: "toggle-superpowers", group: "view", keys: ["⌘", "⇧", "J"], queue: true },
   ...CONTEXT_TAB_ORDER.map((tab, index): CommandDef => ({ id: `context-${tab}`, group: "view", keys: ["⌘", String(index + 1)], ticket: true })),
   { id: "filter-all", group: "view", keys: ["P", "0"], triage: true },
   { id: "filter-p1", group: "view", keys: ["P", "1"], triage: true },

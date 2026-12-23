@@ -2,11 +2,17 @@
 
 ## Purpose
 
-Plan comparison table.
+Plan comparison table (`.ptab`): a real `<table>` inside `.ptab-wrap`.
 
 ## Variants
 
-- Table with sticky header, group rows in the `label` style, feature column at 32% in `text.secondary`, mono values, — when not included, ok check when included. Recommended column on `accent.soft`.
+- Plan names, figures and inclusions are markers: "[Plans, prices and inclusions — pending reference]" (see plan-card).
+- Keeps its row lines: each cell has a `border.default` bottom border. 15px cells with 16px padding; header in 17px/600, not sticky.
+- Header: the first cell carries a `.sr` "Function"; then one `th scope="col"` per plan.
+- Group rows (`tr.grp`): `th colspan scope="rowgroup"` in 17px/600 `text.primary`, 32px top padding, no bottom line.
+- Rows: the function in `th scope="row"`, 400, `text.secondary` (32% of the width); values in sans 15px. "—" in `text.tertiary` when it does not apply; a 16px `color.ok` check (`role="img"`, "Included") when included.
+- Recommended plan: its whole column (`th` and `td` with `.pro`) sits on `surface.sidebar`.
+- Legal variant (subprocessors in legal): 15px, 14×16 cells, 15px header, not sticky, values in `text.tertiary`.
 
 ## States
 
@@ -19,14 +25,14 @@ Plan comparison table.
 
 ## Accessibility
 
-- Real `<table>` with `scope`; the first header cell has a screen-reader label.
+- Real table semantics: column headers, row headers and row groups with `scope`.
 
 ## Domain value
 
-Compares tickets per month, pipeline tiers, replies, team and access, support and compliance.
+Compares what each plan includes once the product decides its plans.
 
 ## Platforms
 
-- **web**: Public web (no session).
+- **web**: Public web (no session). Pricing and legal.
 - **desktop**: Not part of the desktop app design.
-- **mobile**: Designed. The table scrolls horizontally inside its container (min 760px).
+- **mobile**: Designed. Below 720px the table keeps a 720px min width and `.ptab-wrap` scrolls horizontally.

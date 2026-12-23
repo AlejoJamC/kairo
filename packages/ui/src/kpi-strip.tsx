@@ -2,11 +2,13 @@ import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Box, Pressable, Text } from './layout'
 import { Skeleton } from './loading'
+import { useMinWidth } from './lib/use-min-width'
+import { px } from './lib/units'
 
 // Row of key figures. A missing value shows as a dash, never a sample number;
 // while loading each value is a skeleton bar; on error the values show a dash
 // and one line with a retry action appears under the strip. The web variant is
-// the onboarding count: mono figures that rise with the scan, no skeleton.
+// the onboarding count: large figures that rise with the scan, no skeleton.
 
 type KpiItem = {
   label: string
@@ -23,47 +25,62 @@ type KpiStripProps = {
   error?: string
   retryLabel?: string
   onRetry?: () => void
-  /** web: the onboarding wizard's counts (mono 30px, cells 20×22, left dividers). */
+  /** web: the onboarding wizard's counts, three blocks on the sidebar surface with 56px figures. */
   variant?: 'app' | 'web'
 }
 
 function KpiStrip({ items, loading, error, retryLabel = 'Retry', onRetry, variant = 'app' }: KpiStripProps) {
   const web = variant === 'web'
-  return (
-    <Box>
-      <Box
-        grid
-        gridTemplateColumns={`repeat(${items.length}, 1fr)`}
-        borderWidth={1}
-        borderStyle="solid"
-        borderColor={tokens['border.default']}
-        borderRadius={12}
-        backgroundColor={tokens['surface.panel']}
-        overflowX="hidden"
-      >
-        {items.map((item, index) => (
+  const wide = useMinWidth(720)
+  if (web) {
+    return (
+      <Box grid gridTemplateColumns={`repeat(${items.length}, minmax(0, 1fr))`} gap={8}>
+        {items.map((item) => (
           <Box
             key={item.label}
-            paddingVertical={web ? 20 : 16}
-            paddingHorizontal={web ? 22 : 18}
-            borderRightWidth={!web && index < items.length - 1 ? 1 : 0}
-            borderLeftWidth={web && index > 0 ? 1 : 0}
-            borderStyle="solid"
-            borderRightColor={tokens['border.default']}
-            borderLeftColor={tokens['border.default']}
+            display="flex"
+            flexDirection="column"
+            gap={8}
+            paddingVertical={wide ? 20 : 16}
+            paddingHorizontal={wide ? 24 : 16}
+            backgroundColor={tokens['surface.sidebar']}
+            borderRadius={px(tokens['radius.card'])}
           >
-            <Text tag="div" display="block" font="mono" fontSize={10.5} letterSpacing={0.63} textTransform="uppercase" color={tokens['text.tertiary']}>
+            <Text fontSize={15} color={tokens['text.secondary']}>
               {item.label}
             </Text>
-            <Box marginTop={6} height={web ? 36 : 29} display="flex" alignItems="center">
-              {loading && !web ? (
+            <Text fontSize={wide ? 56 : 36} lineHeight={wide ? 56 : 36} fontWeight={600} letterSpacing={wide ? -2.24 : -1.44} color={item.urgent ? tokens['color.bad-ink'] : tokens['text.primary']}>
+              {error || item.value === null || item.value === undefined ? '—' : item.value}
+            </Text>
+          </Box>
+        ))}
+      </Box>
+    )
+  }
+  return (
+    <Box>
+      <Box grid gridTemplateColumns={`repeat(${wide ? items.length : 2}, minmax(0, 1fr))`} gap={8}>
+        {items.map((item) => (
+          // The name comes first in the document and reads under its figure.
+          <Box
+            key={item.label}
+            display="flex"
+            flexDirection="column-reverse"
+            justifyContent="flex-end"
+            gap={4}
+            paddingVertical={16}
+            paddingHorizontal={18}
+            borderRadius={px(tokens['radius.dialog'])}
+            backgroundColor={tokens['surface.sidebar']}
+          >
+            <Text tag="div" display="block" fontSize={12.5} color={tokens['text.secondary']}>
+              {item.label}
+            </Text>
+            <Box height={29} display="flex" alignItems="center">
+              {loading ? (
                 <Skeleton width={60} height={22} />
-              ) : web ? (
-                <Text font="mono" fontSize={30} fontWeight={500} letterSpacing={-0.9} color={item.urgent ? tokens['color.bad-ink'] : tokens['text.primary']}>
-                  {error || item.value === null || item.value === undefined ? '—' : item.value}
-                </Text>
               ) : (
-                <Text fontSize={24} fontWeight={600} letterSpacing={-0.48} lineHeightRatio={1.2} color={item.urgent ? tokens['color.bad-ink'] : tokens['text.primary']}>
+                <Text fontSize={24} fontWeight={600} letterSpacing={-0.48} lineHeightRatio={1.2} fontVariant={['tabular-nums']} color={item.urgent ? tokens['color.bad-ink'] : tokens['text.primary']}>
                   {error || item.value === null || item.value === undefined ? '—' : item.value}
                 </Text>
               )}

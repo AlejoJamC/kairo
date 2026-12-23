@@ -157,7 +157,7 @@ describe('TicketBar', () => {
         ticketId="KAI-106"
         position={{ index: 1, total: 6 }}
         notes={{ count: 1, label: '1 NOTE', ariaLabel: 'View 1 internal notes', onOpen }}
-        escalatedLabel="ESCALATED"
+        escalated={{ label: 'ESCALATED', onOpen: () => {} }}
         labels={labels}
       />,
     )
@@ -273,12 +273,12 @@ describe('QueueHeader', () => {
 })
 
 describe('Sidebar and AccountMenu', () => {
-  const entry = (id: string, active = false) => ({ id, icon: 'triage' as const, label: id, active, count: active ? 4 : undefined, countLabel: '4 tickets', onSelect: vi.fn() })
-  const labels = { nav: 'Workspace', collapse: 'Collapse sidebar', expand: 'Expand sidebar', language: 'Language' }
+  const entry = (id: string, active = false) => ({ id, icon: 'triage' as const, label: id, active, count: active ? 4 : undefined, countLabel: active ? '4 tickets' : undefined, onSelect: vi.fn() })
+  const labels = { nav: 'Sidebar', collapse: 'Collapse sidebar', expand: 'Expand sidebar', language: 'Language' }
   const base = {
     onToggleCollapsed: vi.fn(),
     bell: <SidebarBell label="Notifications" count={3} unreadLabel="3 unread" hasMention />,
-    search: { label: 'Search or run a command…', shortcut: '⌘K', onOpen: vi.fn() },
+    search: { label: 'Search or run a command', shortLabel: 'Search', shortcut: '⌘K', onOpen: vi.fn() },
     groups: [[entry('Triage', true), entry('Resolved')], [entry('Settings')]],
     language: { value: 'es', options: [{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }], onChange: vi.fn() },
     account: <button>Account</button>,
@@ -287,38 +287,37 @@ describe('Sidebar and AccountMenu', () => {
 
   it('is a named navigation with the current view marked, a search and the bell count', () => {
     renderUi(<Sidebar {...base} collapsed={false} />)
-    expect(screen.getByRole('navigation', { name: 'Workspace' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^Triage/ }).getAttribute('aria-current')).toBe('page')
+    expect(screen.getByRole('navigation', { name: 'Sidebar' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Triage, 4 tickets' }).getAttribute('aria-current')).toBe('page')
     expect(screen.getByRole('button', { name: 'Notifications, 3 unread' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Search or run a command…' }))
+    const search = screen.getByRole('button', { name: 'Search or run a command' })
+    expect(search.textContent).toContain('Search')
+    fireEvent.click(search)
     expect(base.search.onOpen).toHaveBeenCalled()
   })
 
-  it('collapses to icons and toggles with the named button', async () => {
-    renderUi(<Sidebar {...base} collapsed />)
-    fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+  it('collapses to icons and toggles with the named button and its shortcut', async () => {
+    renderUi(<Sidebar {...base} collapseShortcut="⌃⌘S" collapsed />)
+    const expand = screen.getByRole('button', { name: 'Expand sidebar' })
+    expect(expand.getAttribute('aria-keyshortcuts')).toBe('Control+Meta+S')
+    fireEvent.click(expand)
     expect(base.onToggleCollapsed).toHaveBeenCalled()
-    fireEvent.focus(screen.getByRole('button', { name: 'Search or run a command…' }))
+    fireEvent.focus(screen.getByRole('button', { name: 'Search or run a command' }))
     expect((await screen.findByRole('tooltip')).textContent).toContain('⌘K')
   })
 
-  it('on macOS holds the collapse button in the footer with its shortcut and a shorter search label', async () => {
-    renderUi(
-      <WindowChromeProvider macos>
-        <Sidebar {...base} search={{ ...base.search, shortLabel: 'Search or run…' }} collapseShortcut="⌃⌘S" collapsed={false} />
-      </WindowChromeProvider>,
-    )
-    const collapse = screen.getByRole('button', { name: 'Collapse sidebar' })
-    expect(collapse.getAttribute('aria-keyshortcuts')).toBe('Control+Meta+S')
-    fireEvent.focus(collapse)
-    expect((await screen.findByRole('tooltip')).textContent).toContain('⌃⌘S')
-    expect(screen.getByRole('button', { name: 'Search or run a command…' }).textContent).toContain('Search or run…')
+  it('names the count in the tooltip of a collapsed destination', async () => {
+    renderUi(<Sidebar {...base} collapsed />)
+    fireEvent.focus(screen.getByRole('button', { name: 'Triage, 4 tickets' }))
+    expect((await screen.findByRole('tooltip')).textContent).toContain('Triage, 4 tickets')
   })
 
-  it('shows the name and count in the tooltip of a collapsed item and a dot on the flagged one', async () => {
-    renderUi(<Sidebar {...base} groups={[[{ ...entry('Triage', true), dot: true }, entry('Resolved')], [entry('Settings')]]} collapsed />)
-    fireEvent.focus(screen.getByRole('button', { name: 'Triage' }))
-    expect((await screen.findByRole('tooltip')).textContent).toContain('Triage · 4')
+  it('switches language only after showing the options', () => {
+    renderUi(<Sidebar {...base} collapsed />)
+    fireEvent.click(screen.getByRole('button', { name: 'Language, ES' }))
+    expect(base.language.onChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'English' }))
+    expect(base.language.onChange).toHaveBeenCalledWith('en')
   })
 
   function Harness() {
@@ -367,33 +366,60 @@ describe('Sidebar and AccountMenu', () => {
 describe('ClientPanel', () => {
   const labels = {
     draftBadge: 'draft',
-    draftNotice: 'Draft detected automatically.',
+    draftNotice: 'Kairo created this client from the email.',
+    confirm: 'Confirm',
+    edit: 'Edit',
+    notAClient: 'Not a client',
+    openRecord: 'Open record in Clients',
     account: 'ACCOUNT',
+    identification: 'Identification',
+    phone: 'Phone',
     plan: 'Plan',
-    mrr: 'MRR',
-    since: 'Since',
+    noPlan: 'No plan',
+    slaLevel: 'Contract SLA',
+    authorizedEmails: 'Authorized emails',
+    contacts: 'Contact people',
     tickets: 'Tickets',
-    csat: 'CSAT',
-    nps: 'NPS',
+    outOfSla: 'Out of SLA',
+    noData: (fields: string[]) => `No data yet: ${fields.join(', ')}.`,
+    newClient: 'This is their first message.',
     otherTickets: 'OTHER TICKETS',
     similarTickets: 'SIMILAR TICKETS',
     unavailable: 'Client data unavailable.',
   }
+  const empty = { identification: null, phone: null, plan: null, slaLevel: null, authorizedEmails: null, contacts: null }
 
-  it('shows the account rows with dashes and the draft badge and notice', () => {
-    renderUi(<ClientPanel name="Acme" email="support@acme.com" draft account={{ plan: 'Pro', tickets: { value: 2 } }} labels={labels} />)
+  it('names what has no data in one line instead of empty rows', () => {
+    renderUi(<ClientPanel name="Acme" account={{ ...empty, authorizedEmails: ['support@acme.com'] }} labels={labels} />)
+    expect(screen.getByText('support@acme.com')).toBeTruthy()
+    expect(screen.getByText('No plan')).toBeTruthy()
+    expect(screen.getByText('No data yet: Identification, Phone, Contract SLA, Contact people.')).toBeTruthy()
+    expect(screen.queryByText('—')).toBeNull()
+  })
+
+  it('shows the draft notice with only the actions that have a handler', () => {
+    const onConfirm = vi.fn()
+    renderUi(<ClientPanel name="Acme" draft={{ onConfirm }} account={empty} labels={labels} />)
     expect(screen.getByText('draft')).toBeTruthy()
-    expect(screen.getByText('Draft detected automatically.')).toBeTruthy()
-    expect(screen.getByText('ACCOUNT')).toBeTruthy()
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(onConfirm).toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Not a client' })).toBeNull()
   })
 
   it('opens the client tickets from the count and hides empty sections', () => {
     const onOpen = vi.fn()
-    renderUi(<ClientPanel name="Acme" account={{ tickets: { value: 5, onOpen } }} labels={labels} />)
-    fireEvent.click(screen.getByRole('button', { name: '5' }))
+    renderUi(<ClientPanel name="Acme" account={{ ...empty, tickets: { value: 5, onOpen, openLabel: 'Open 5 tickets in Clients' } }} labels={labels} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open 5 tickets in Clients' }))
     expect(onOpen).toHaveBeenCalled()
     expect(screen.queryByText('OTHER TICKETS')).toBeNull()
+  })
+
+  it('keeps the header and offers Retry when the data does not load', () => {
+    const onRetry = vi.fn()
+    renderUi(<ClientPanel name="Acme" error={{ message: 'Client data could not be loaded', detail: 'The ticket is still complete on the left.', retryLabel: 'Retry', onRetry }} labels={labels} />)
+    expect(screen.getByText('Acme')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalled()
   })
 
   it('says the client data is unavailable without an account', () => {
@@ -431,7 +457,7 @@ describe('EscalatePanel', () => {
         summary={summary}
         signals={signals}
         labels={labels}
-        escalatedText="This ticket is escalated."
+        escalated={<span>This ticket is escalated.</span>}
         form={{ targets: [], target: '', onTarget: vi.fn(), reason: '', onReason: vi.fn(), onSubmit: vi.fn() }}
       />,
     )
@@ -607,119 +633,103 @@ describe('SlaPolicyCard', () => {
 })
 
 describe('KnowledgeList and ArticleEditor', () => {
-  const labels = {
-    add: 'Add article',
-    filters: 'Status',
-    search: 'Search articles',
-    article: 'Article',
-    tags: 'Tags',
-    state: 'State',
-    updated: 'Updated',
-    states: { published: 'published', draft: 'draft', review: 'to review' },
-    emptyTitle: 'No articles yet',
-    emptyDescription: 'Write the first one.',
-    noResults: 'No article matches these filters.',
-  }
-  const base = {
+  const list = {
     title: 'Knowledge',
-    total: 2,
-    description: 'Articles Kairo can cite.',
-    filters: [{ id: 'all', label: 'All', count: 2 }],
-    filter: 'all',
-    onFilter: vi.fn(),
+    total: 1,
+    description: 'What Kairo proposes to keep.',
+    addLabel: 'New article',
+    onAdd: vi.fn(),
+    tabs: [{ value: 'drafts', label: 'Drafts', count: 1 }],
+    tab: 'drafts',
+    onTab: vi.fn(),
+    tabsLabel: 'Knowledge',
     query: '',
     onQuery: vi.fn(),
-    onOpen: vi.fn(),
-    labels,
+    searchLabel: 'Search by title or content',
+    noResults: 'Nothing matches this search.',
+    columns: { knowledge: 'Knowledge', kind: 'Class', source: 'Source', validation: 'Validation', date: 'Date' },
   }
-  const article = { id: 'a1', title: 'Refund policy', preview: 'Refunds within 14 days.', tags: ['billing', 'policy', 'extra'], state: 'published' as const, updated: '2026-01-02' }
+  const row = { id: 'a1', title: 'Refund policy', preview: 'Refunds within 14 days.', classLabel: 'Policy', source: 'Email', validation: { tone: 'ok' as const, text: 'Quote verified' }, date: '02/01/2026' }
 
-  it('lists articles, opens one and hides Add article without permission', () => {
-    const { rerender } = renderUi(<KnowledgeList {...base} canEdit onAdd={vi.fn()} articles={[article]} />)
-    expect(screen.getByRole('button', { name: 'Add article' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('row', { name: /Refund policy, published/ }))
-    expect(base.onOpen).toHaveBeenCalledWith('a1')
-    expect(screen.getByText('+1')).toBeTruthy()
-    rerender(
-      <UiProvider>
-        <KnowledgeList {...base} canEdit={false} onAdd={vi.fn()} articles={[article]} />
-      </UiProvider>,
-    )
-    expect(screen.queryByRole('button', { name: 'Add article' })).toBeNull()
+  it('lists items with their class, source and validation and opens one', () => {
+    const onOpen = vi.fn()
+    renderUi(<KnowledgeList {...list} rows={[row]} onOpen={onOpen} />)
+    expect(screen.getByRole('table', { name: 'Knowledge' })).toBeTruthy()
+    for (const text of ['Policy', 'Email', 'Quote verified']) expect(screen.getByText(text)).toBeTruthy()
+    fireEvent.click(screen.getByText('Refund policy'))
+    expect(onOpen).toHaveBeenCalledWith('a1')
   })
 
-  it('shows the empty state, the no-results row and the retry on error', () => {
-    const { rerender } = renderUi(<KnowledgeList {...base} canEdit onAdd={vi.fn()} articles={[]} empty />)
-    expect(screen.getByText('No articles yet')).toBeTruthy()
+  it('shows the empty tab, the search without results and the retry on error', () => {
+    const { rerender } = renderUi(<KnowledgeList {...list} rows={[]} onOpen={vi.fn()} empty={{ title: 'No drafts', description: 'Proposals arrive here.' }} />)
+    expect(screen.getByText('No drafts')).toBeTruthy()
+    expect(screen.queryByRole('table')).toBeNull()
     rerender(
       <UiProvider>
-        <KnowledgeList {...base} canEdit onAdd={vi.fn()} articles={[]} />
+        <KnowledgeList {...list} rows={[]} onOpen={vi.fn()} />
       </UiProvider>,
     )
-    expect(screen.getByText('No article matches these filters.')).toBeTruthy()
+    expect(screen.getByText('Nothing matches this search.')).toBeTruthy()
     const onRetry = vi.fn()
     rerender(
       <UiProvider>
-        <KnowledgeList {...base} canEdit onAdd={vi.fn()} articles={[]} error={{ message: 'The articles could not be loaded.', retryLabel: 'Retry', onRetry }} />
+        <KnowledgeList {...list} rows={[]} onOpen={vi.fn()} error={{ message: 'Knowledge could not be loaded.', retryLabel: 'Retry', onRetry }} />
       </UiProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(onRetry).toHaveBeenCalled()
   })
 
-  const editorLabels = {
-    back: 'Knowledge',
-    discard: 'Discard',
-    save: 'Save',
-    title: 'Article title',
-    titlePlaceholder: 'Article title',
+  const labels = {
+    title: 'Title',
+    content: 'Content',
+    titlePlaceholder: 'Title',
     contentPlaceholder: 'Write the content.',
-    published: 'Published',
-    review: 'Review',
-    reviewStates: { review: 'to review', reviewed: 'reviewed' },
-    markReviewed: 'Mark as reviewed',
-    tags: 'Tags',
-    addTag: 'Add tag',
-    removeTag: (tag: string) => `Remove ${tag}`,
-    updated: 'Updated',
-    note: 'Kairo cites an article only when it is published.',
-    discardChanges: 'Discard the changes?',
-    confirmDiscard: 'Discard',
+    draft: 'draft',
+    published: 'published',
+    source: 'Where it comes from',
+    note: 'Only published knowledge is used.',
+    save: 'Save',
+    publish: 'Publish',
+    discard: 'Discard',
+    delete: 'Delete',
+    close: 'Close',
+    confirm: 'Discard the changes?',
+    confirmAction: 'Yes, discard',
   }
-  const value = { title: 'Refund policy', content: 'Refunds.', published: false, review: 'review' as const, tags: ['billing'], updated: '2026-01-02' }
+  const editor = { published: false, classLabel: 'Policy', title: 'Refund policy', content: 'Refunds.', canSave: true, canPublish: true, dirty: false, labels }
 
-  it('edits the fields, saves and marks as reviewed', () => {
+  it('edits a draft, saves with the keyboard and publishes', () => {
     const onChange = vi.fn()
     const onSave = vi.fn()
-    const onMarkReviewed = vi.fn()
-    renderUi(<ArticleEditor value={value} onChange={onChange} heading="Edit article" canSave onSave={onSave} onBack={vi.fn()} onDiscard={vi.fn()} onMarkReviewed={onMarkReviewed} labels={editorLabels} />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Edit article')
-    fireEvent.change(screen.getByLabelText('Article title', { selector: 'input' }), { target: { value: 'New title' } })
-    expect(onChange).toHaveBeenCalledWith({ title: 'New title' })
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as reviewed' }))
-    expect(onMarkReviewed).toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(onSave).toHaveBeenCalled()
+    const onPublish = vi.fn()
+    const onClose = vi.fn()
+    renderUi(<ArticleEditor {...editor} quotes={['Refunds take five days.']} validation={{ tone: 'ok', text: 'Quote verified' }} onChange={onChange} onSave={onSave} onPublish={onPublish} onDiscard={vi.fn()} onClose={onClose} />)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Refunds' } })
+    expect(onChange).toHaveBeenCalledWith({ title: 'Refunds' })
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Content' }), { key: 'Enter', metaKey: true })
+    expect(onSave).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    expect(onPublish).toHaveBeenCalled()
+    expect(screen.getByText('Refunds take five days.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalled()
   })
 
-  it('locks the fields and removes Save and Discard when read-only', () => {
-    renderUi(<ArticleEditor value={value} onChange={vi.fn()} heading="Edit article" readOnly canSave={false} onSave={vi.fn()} onBack={vi.fn()} onDiscard={vi.fn()} labels={editorLabels} />)
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull()
-  })
-
-  it('asks before leaving with unsaved changes', () => {
-    const onBack = vi.fn()
-    renderUi(<ArticleEditor value={value} onChange={vi.fn()} heading="Edit article" dirty canSave onSave={vi.fn()} onBack={onBack} onDiscard={vi.fn()} labels={editorLabels} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Knowledge' }))
-    expect(onBack).not.toHaveBeenCalled()
-    expect(screen.getByText('Discard the changes?')).toBeTruthy()
-    const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: 'Discard' })
-    fireEvent.click(confirm)
-    expect(onBack).toHaveBeenCalled()
+  it('asks before discarding a draft and before leaving with changes', () => {
+    const onDiscard = vi.fn()
+    const onClose = vi.fn()
+    renderUi(<ArticleEditor {...editor} dirty onChange={vi.fn()} onSave={vi.fn()} onDiscard={onDiscard} onClose={onClose} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(onDiscard).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, discard' }))
+    expect(onDiscard).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, discard' }))
+    expect(onClose).toHaveBeenCalled()
   })
 })
-
 describe('Composer', () => {
   const labels = { modeGroup: 'Composer mode', reply: 'Reply', note: 'Internal note', textarea: 'Reply', placeholder: '', send: 'Send', sending: 'Sending…', retry: 'Retry', sendOptions: 'More send options' }
 
@@ -755,7 +765,10 @@ describe('Composer', () => {
         value="Hello"
         onChange={vi.fn()}
         onSend={onSend}
-        sendOptions={[{ id: 'send-resolve', label: 'Send and resolve', onSelect: onResolve }]}
+        sendOptions={[
+          { id: 'send', label: 'Send and await customer', shortcut: '⌘↵', onSelect: onSend },
+          { id: 'send-resolve', label: 'Send and resolve', shortcut: '⌘⇧↵', onSelect: onResolve },
+        ]}
         labels={labels}
       />,
     )

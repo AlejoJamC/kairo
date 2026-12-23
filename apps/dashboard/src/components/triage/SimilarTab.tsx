@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { getRelatedHistory } from "@kairo/client-core/endpoints";
-import { Box, Button, Icon, Skeleton, Text } from "@kairo/ui";
+import { useFormatTicketId } from "@kairo/client-core/hooks/use-ticket-id";
+import { isTicketReadOnly } from "@kairo/client-core/triage-status";
+import { Box, CaseCard, CaseCardSkeleton, CaseDetail, EmptyState } from "@kairo/ui";
 import { formatDate } from "@/lib/date-format";
 
 interface SimilarCase {
@@ -16,20 +18,18 @@ interface SimilarCase {
   similarity:         number | null;
 }
 
-function formatSim(s: number | null): string | null {
-  return s === null ? null : `${Math.round(s * 100)}%`;
-}
-
 export function SimilarTab({ ticketId }: { ticketId: string | null }) {
   const { t } = useTranslation("dashboard");
+  const formatId = useFormatTicketId();
   const setSuggestedReply = useTriageStore((s) => s.setSuggestedReply);
+  const status = useTriageStore((s) => s.tickets.find((ticket) => ticket.id === ticketId)?.status);
+  const readOnly = status ? isTicketReadOnly(status) : false;
 
   // The result is kept with the ticket it belongs to, so another ticket never shows it.
   const [loaded, setLoaded] = useState<{ ticketId: string; cases: SimilarCase[] } | null>(null);
-  const [expanded, setExpanded] = useState<{ ticketId: string; caseId: string } | null>(null);
+  const [opened, setOpened] = useState<{ ticketId: string; caseId: string } | null>(null);
   const loading = !!ticketId && loaded?.ticketId !== ticketId;
   const cases = loaded && loaded.ticketId === ticketId ? loaded.cases : [];
-  const expandedCase = expanded && expanded.ticketId === ticketId ? expanded.caseId : null;
 
   useEffect(() => {
     if (!ticketId) return;
@@ -46,65 +46,49 @@ export function SimilarTab({ ticketId }: { ticketId: string | null }) {
   if (loading) {
     return (
       <Box display="flex" flexDirection="column" gap={8}>
-        <Skeleton height={80} borderRadius={8} />
-        <Skeleton height={80} borderRadius={8} />
+        <CaseCardSkeleton />
+        <CaseCardSkeleton />
       </Box>
     );
   }
 
-  if (cases.length === 0) {
+  if (cases.length === 0) return <EmptyState title={t("ai.noSimilarCases")} />;
+
+  const title = (entry: SimilarCase) => entry.subject ?? `${t("ai.resolvedOn")} ${formatDate(entry.resolved_at)}`;
+  const datum = (entry: SimilarCase) => (entry.similarity === null ? undefined : { kind: "similarity" as const, value: entry.similarity, label: t("ai.similarity") });
+  const use = (entry: SimilarCase) =>
+    !readOnly && entry.resolution_summary
+      ? { label: t("ai.useInReply"), addedLabel: t("ai.usedInReply"), onPress: () => setSuggestedReply(entry.resolution_summary!) }
+      : undefined;
+  const open = opened && opened.ticketId === ticketId ? cases.find((entry) => entry.id === opened.caseId) : undefined;
+
+  if (open) {
     return (
-      <Text tag="p" fontSize={12} color="var(--k-text-tertiary)" fontStyle="italic" margin={0} display="block">
-        {t("ai.noSimilarCases")}
-      </Text>
+      <CaseDetail
+        backLabel={t("ai.allCases")}
+        onBack={() => setOpened(null)}
+        code={formatId(open.ticket_number)}
+        datum={datum(open)}
+        title={title(open)}
+        meta={open.resolved_at ? `${t("ai.resolvedOn")} ${formatDate(open.resolved_at)}` : undefined}
+        steps={open.resolution_summary ? { label: t("ai.howResolved"), items: [open.resolution_summary] } : undefined}
+        use={use(open)}
+      />
     );
   }
 
   return (
     <Box display="flex" flexDirection="column" gap={8}>
-      <Text tag="p" fontSize={11} color="var(--k-text-tertiary)" font="mono" marginTop={0} marginHorizontal={0} marginBottom={4} display="block">
-        {cases.length} {t("ai.resolvedCases")}
-      </Text>
-      {cases.map((c) => (
-        <Box key={c.id} padding={12} borderWidth={1} borderColor="var(--k-border)" borderRadius={8} display="flex" flexDirection="column" gap={4} borderStyle="solid">
-          <Box display="flex" alignItems="center" justifyContent="space-between" gap={8}>
-            <Text font="mono" fontSize={11} color="var(--k-text-tertiary)">
-              {t("ai.ticketNumber", { number: c.ticket_number })}
-            </Text>
-            {formatSim(c.similarity) && (
-              <Text font="mono" fontSize={11} color="var(--kairo-color-ok)" flexShrink={0}>
-                {formatSim(c.similarity)} sim
-              </Text>
-            )}
-          </Box>
-          {c.subject && (
-            <Text tag="p" fontSize={13} fontWeight={500} color="var(--k-text-primary)" lineHeight={17.55} margin={0} display="block">
-              {c.subject}
-            </Text>
-          )}
-          {c.resolved_at && (
-            <Text tag="p" fontSize={11} font="mono" color="var(--k-text-tertiary)" margin={0} display="block">
-              {t("ai.resolvedOn")} {formatDate(c.resolved_at)}
-            </Text>
-          )}
-          {c.resolution_summary && (
-            <>
-              <Button variant="link" size="sm" iconEnd={<Icon name="right" size={11} color="var(--kairo-color-accent-ink)" />} onPress={() => setExpanded(expandedCase === c.id || !ticketId ? null : { ticketId, caseId: c.id })}>
-                {expandedCase === c.id ? t("ai.hideResolution") : t("ai.viewResolution")}
-              </Button>
-              {expandedCase === c.id && (
-                <>
-                  <Text tag="p" marginTop={4} borderRadius={6} backgroundColor="var(--k-surface)" paddingVertical={8} paddingHorizontal={10} fontSize={12} lineHeight={18.6} color="var(--k-text-secondary)" display="block">
-                    {c.resolution_summary}
-                  </Text>
-                  <Button variant="link" size="sm" icon={<Icon name="note" size={12} color="var(--kairo-color-accent-ink)" />} onPress={() => setSuggestedReply(c.resolution_summary!)}>
-                    {t("ai.useInReply")}
-                  </Button>
-                </>
-              )}
-            </>
-          )}
-        </Box>
+      {cases.map((entry) => (
+        <CaseCard
+          key={entry.id}
+          code={formatId(entry.ticket_number)}
+          datum={datum(entry)}
+          title={title(entry)}
+          summary={entry.resolution_summary ?? undefined}
+          read={entry.resolution_summary && ticketId ? { label: t("ai.viewResolution"), onPress: () => setOpened({ ticketId, caseId: entry.id }) } : undefined}
+          use={use(entry)}
+        />
       ))}
     </Box>
   );

@@ -1,3 +1,4 @@
+import { tokens } from "@kairo/tokens";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { TemplatePicker, type TemplatePreviewVars } from "./template-picker";
@@ -14,7 +15,9 @@ import {
   removeMentionToken,
 } from "@kairo/client-core/note-mentions";
 import { TeamOnlyChip } from "./triage/note-primitives";
-import { Box, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, PlainTextarea, Text, type SendOption } from "@kairo/ui";
+import { Box, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, PlainTextarea, Text, type SendOption, SuggestedReplyNotice } from "@kairo/ui";
+import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
+import { useReplyDraft } from "@/hooks/use-reply-draft";
 import { useAuth } from "@kairo/client-core/auth";
 import type { ThreadMessage } from "@kairo/client-core/hooks/use-ticket-thread";
 import type { TicketStatus } from "@kairo/types";
@@ -87,11 +90,16 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   const selectedTicketId = useTriageStore((s) => s.selectedTicketId);
   const tickets = useTriageStore((s) => s.tickets);
   const aiSuggestedReply = useTriageStore((s) => s.aiSuggestedReply);
+  const suggestedReplyUndo = useTriageStore((s) => s.suggestedReplyUndo);
   const clearSuggestedReply = useTriageStore((s) => s.clearSuggestedReply);
+  const setSuggestedReply = useTriageStore((s) => s.setSuggestedReply);
   const updateClassification = useTriageStore((s) => s.updateClassification);
   const requestPanelTab = useTriageStore((s) => s.requestPanelTab);
 
   const ticket = tickets.find((t) => t.id === selectedTicketId) ?? null;
+  const replyDraft = useReplyDraft(selectedTicketId);
+  const { hidden: superpowersHidden } = useSuperpowersVisibility();
+  const contextTab = useAppCommands((s) => s.contextTab);
   const currentStatus = ticket?.status ?? "open";
 
   // KAI-115: client-side template variable context (best-effort; server does authoritative render)
@@ -116,6 +124,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   // KAI-232 — @mention autocomplete (note mode only)
   // ---------------------------------------------------------------------------
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const lastInsert = React.useRef<{ before: string; inserted: string } | null>(null);
   const [mentionQuery, setMentionQuery] = React.useState<{ query: string; start: number } | null>(null);
   const [mentionIndex, setMentionIndex] = React.useState(0);
 
@@ -213,7 +222,11 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       return;
     }
     if (!aiSuggestedReply?.trim()) return;
-    setDraft(aiSuggestedReply);
+    setDraft((current) => {
+      lastInsert.current = { before: current, inserted: aiSuggestedReply };
+      return aiSuggestedReply;
+    });
+    requestAnimationFrame(() => textareaRef.current?.focus());
     setShowAiBanner(true);
     setSendError(null);
     setSendSuccess(false);
@@ -221,6 +234,15 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
     // AI drafts are always for reply mode
     setMode("reply");
   }, [aiSuggestedReply, clearSuggestedReply, composerPrefill, setComposerPrefill]);
+
+  // Takes an inserted suggestion back, unless the agent has edited it since.
+  React.useEffect(() => {
+    const insert = lastInsert.current;
+    if (!suggestedReplyUndo || !insert) return;
+    lastInsert.current = null;
+    setDraft((current) => (current === insert.inserted ? insert.before : current));
+    setShowAiBanner(false);
+  }, [suggestedReplyUndo]);
 
   // Reset draft + error when switching between different tickets.
   // Uses a ref to compare previous vs current so we only reset on actual ticket
@@ -463,14 +485,14 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   ];
 
   const aiBanner = showAiBanner && !isNote ? (
-    <Box marginBottom={10} borderWidth={1} borderColor="var(--kairo-color-accent-line)" borderRadius={10} overflow="hidden" backgroundColor="var(--k-accent-subtle)" borderStyle="solid">
+    <Box marginBottom={10} borderWidth={1} borderColor="var(--kairo-color-accent-line)" borderRadius={10} overflow="hidden" backgroundColor={tokens['color.accent-soft']} borderStyle="solid">
       {/* Card header */}
       <Box display="flex" alignItems="center" justifyContent="space-between" paddingTop={7} paddingHorizontal={10} paddingBottom={6} borderBottomWidth={1} borderBottomColor="var(--kairo-color-accent-line)" borderStyle="solid">
         <Box display="flex" alignItems="center" gap={8}>
-          <Text fontSize={10} fontWeight={700} paddingVertical={2} paddingHorizontal={7} borderRadius={999} backgroundColor="var(--k-accent)" color="white" letterSpacing={0.5}>
+          <Text fontSize={10} fontWeight={700} paddingVertical={2} paddingHorizontal={7} borderRadius={999} backgroundColor={tokens['color.accent']} color={tokens['text.onAccent']} letterSpacing={0.5}>
             ✦ {t("replyBar.aiBadge", "AI DRAFT")}
           </Text>
-          <Text fontSize={11} color="var(--k-text-tertiary)">
+          <Text fontSize={11} color={tokens['color.faint']}>
             {t("replyBar.aiDraftSource", "generated from similar cases + KB")}
           </Text>
         </Box>
@@ -491,7 +513,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
           if (sendSuccess) setSendSuccess(false);
         }} onKeyDown={(e) => {
           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void handleSend(false); }
-        }} width="100%" rows={4} resize="none" borderWidth={0} backgroundColor="transparent" paddingVertical={10} paddingHorizontal={12} fontSize={13} lineHeight={20.8} color="var(--k-text-primary)" outlineWidth={0} />
+        }} width="100%" rows={4} resize="none" borderWidth={0} backgroundColor="transparent" paddingVertical={10} paddingHorizontal={12} fontSize={13} lineHeight={20.8} color={tokens['color.text']} outlineWidth={0} />
     </Box>
   ) : undefined;
 
@@ -576,12 +598,24 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
               />
             );
           })}
-          <Text fontSize={11.5} color="var(--k-text-tertiary)">
+          <Text fontSize={11.5} color={tokens['color.faint']}>
             {t("replyBar.typeAt")}
           </Text>
         </>
       }
       banner={aiBanner}
+      notice={
+        // Only while the field is empty and the Assistant, which offers the same draft, is out of view.
+        replyDraft.draft && !isNote && !draft.trim() && (superpowersHidden || contextTab !== "assistant") ? (
+          <SuggestedReplyNotice
+            title={t("replyBar.draftReady")}
+            insertLabel={t("replyBar.draftInsert")}
+            onInsert={() => { setSuggestedReply(replyDraft.draft!.text); replyDraft.dismiss(); }}
+            dismissLabel={t("replyBar.draftDismiss")}
+            onDismiss={replyDraft.dismiss}
+          />
+        ) : undefined
+      }
       actions={lifecycleActions}
       sendOptions={sendOptions}
       counter={isNote && draft.length >= NOTE_COUNTER_THRESHOLD ? { text: `${draft.length} / ${NOTE_MAX_LENGTH}`, over: draft.length >= NOTE_MAX_LENGTH } : undefined}

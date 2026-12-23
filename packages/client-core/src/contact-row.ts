@@ -29,6 +29,7 @@ export interface ContactRow {
   plan: string | null;
   slaLevel: string | null;
   csatAvg: number | null;
+  outOfSlaCount: number | null;
 
   // Only meaningful for source='draft' with origin='external_synced'
   externalSource: string | null;
@@ -70,6 +71,7 @@ export function mapDraftContactToRow(row: DraftContactRow): ContactRow {
     plan: null,
     slaLevel: null,
     csatAvg: null,
+    outOfSlaCount: null,
     externalSource: row.external_source ?? null,
   };
 }
@@ -85,6 +87,7 @@ export interface ClientRowSource {
   plan: string | null;
   slaLevel: string | null;
   csatAvg: number | null;
+  outOfSlaCount: number;
 }
 
 export function mapClientToRow(client: ClientRowSource): ContactRow {
@@ -101,6 +104,7 @@ export function mapClientToRow(client: ClientRowSource): ContactRow {
     plan: client.plan ?? null,
     slaLevel: client.slaLevel ?? null,
     csatAvg: client.csatAvg ?? null,
+    outOfSlaCount: client.outOfSlaCount,
     externalSource: null,
   };
 }

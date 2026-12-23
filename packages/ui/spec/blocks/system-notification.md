@@ -8,7 +8,7 @@ Native operating-system notification that the desktop app sends when something n
 
 - The system draws it (app icon, title "Kairo", time); this spec defines when it is sent, what it says and its actions.
 - Sent for two events only; every other activity event stays in the sidebar bell:
-  - Mention: a teammate mentions you in an internal note. First line "[Name] mentioned you in [ID]"; body: the note excerpt, up to two lines, mentions as plain text ("@Name"); actions "Open ticket" (default, also on click) and "Mark read".
+  - Mention: a teammate mentions the person in an internal note. First line "Mention from [Name] in [ID]"; body: the note excerpt, up to two lines, mentions as plain text ("@Name"); actions "Open ticket" (default, also on click) and "Mark read".
   - SLA at risk: the "SLA" chip of sla-indicator in its state + "SLA at risk on [ID] · 40m left"; body "[Subject] · [Client]"; click opens the ticket.
   - SLA escalating: the "SLA" chip of sla-indicator in its state + "SLA almost breached on [ID] · escalates in 12m"; body "[Subject] · [Client]"; click opens the ticket.
   - SLA overdue: the "SLA" chip of sla-indicator in the overdue state + "First response overdue on [ID]"; body "[Subject] · [Client]"; click opens the ticket.

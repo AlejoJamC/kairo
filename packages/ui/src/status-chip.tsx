@@ -1,7 +1,7 @@
 import { tokens } from '@kairo/tokens'
 import { Icon } from './icon'
+import { Kbd } from './kbd'
 import { Box, Pressable, Text } from './layout'
-import { Spinner } from './loading'
 import { Menu, MenuItem } from './menu'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
@@ -21,7 +21,7 @@ type StatusKey =
 const COLOR: Record<StatusKey, string> = {
   open: tokens['status.open'],
   awaiting_customer: tokens['status.awaiting_customer'],
-  in_progress: tokens['status.in_progress'],
+  in_progress: tokens['accent.default'],
   resolved: tokens['status.resolved'],
   ai_resolved: tokens['status.ai_resolved'],
   escalated: tokens['status.escalated'],
@@ -29,7 +29,12 @@ const COLOR: Record<StatusKey, string> = {
   closed: tokens['status.closed'],
 }
 
-type StatusOption = { status: StatusKey; label: string }
+type StatusOption = {
+  status: StatusKey
+  label: string
+  /** Key that sets this status without opening the menu ("A"). */
+  shortcut?: string
+}
 
 type StatusChipProps = {
   status: StatusKey
@@ -38,7 +43,7 @@ type StatusChipProps = {
   /** Final status: a lock and this text replace the menu. */
   readOnlyLabel?: string
   readOnly?: boolean
-  /** Updating: the glyph becomes a spinner and the chip is disabled. */
+  /** Saving: the chip already shows the new value and is disabled. */
   updating?: boolean
   /** Accessible name of the menu. */
   menuLabel: string
@@ -48,7 +53,7 @@ type StatusChipProps = {
 
 function Glyph({ status }: { status: StatusKey }) {
   return (
-    <Box width={12} height={12} borderRadius={999} borderWidth={2} borderStyle="solid" borderColor={COLOR[status]} backgroundColor="transparent" aria-hidden />
+    <Box width={7} height={7} circle backgroundColor={COLOR[status]} aria-hidden />
   )
 }
 
@@ -71,6 +76,8 @@ function StatusChip({ status, options, onChange, readOnly, readOnlyLabel, updati
       <PopoverTrigger>
         <Pressable
           disabled={updating}
+          aria-busy={updating || undefined}
+          aria-label={`${menuLabel}: ${current}`}
           display="inline-flex"
           alignItems="center"
           gap={6}
@@ -87,12 +94,12 @@ function StatusChip({ status, options, onChange, readOnly, readOnlyLabel, updati
           hoverStyle={{ borderColor: tokens['border.strong'] }}
           opacity={updating ? 0.6 : 1}
         >
-          {updating ? <Spinner /> : <Glyph status={status} />}
+          <Glyph status={status} />
           {current}
           <Icon name="down" size={11} color={tokens['text.tertiary']} />
         </Pressable>
       </PopoverTrigger>
-      <PopoverContent role="menu" label={menuLabel} width={210}>
+      <PopoverContent role="menu" label={menuLabel} width={236}>
         <Menu label={menuLabel}>
           {options.map((option) => (
             <MenuItem
@@ -100,6 +107,7 @@ function StatusChip({ status, options, onChange, readOnly, readOnlyLabel, updati
               label={option.label}
               current={option.status === status}
               icon={<Glyph status={option.status} />}
+              shortcut={option.shortcut ? <Kbd>{option.shortcut}</Kbd> : undefined}
               onSelect={() => onChange(option.status)}
             />
           ))}

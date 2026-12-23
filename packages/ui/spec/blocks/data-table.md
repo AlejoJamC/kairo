@@ -6,28 +6,30 @@ Data table of a page.
 
 ## Variants
 
-- Card with horizontal scroll; header row in the `label` style; rows with a top border, 12×18 padding, min 820px. Main cell: 32px avatar, name 500, mono sub-line, draft badge.
+- A real `<table>` (`.dtab`), with no card around. Header in 12px/500 `text.tertiary` with a `border.default` bottom line, the only line of the table; rows with padding 10px 12px and `radius.row` at both ends.
+- Clients columns: Client (32px avatar, name 500, mono email and "draft" when it applies) · Plan ("No plan" when none; the plan names are not decided) · Contract SLA level · Tickets · Out of SLA (`color.bad-ink` above 0) · Last contact. No value: —.
+- Above: segmented (All · Out of SLA · Drafts) and a 300px pill search on the right.
+- Choosing a row opens the record next to it, in a `layout.context` panel with client-panel: "See their tickets" and "Edit".
 
 ## States
 
 - **default**: As described in Variants.
-- **hover**: Rows that open a record take `surface.hover` and a pointer cursor.
-- **active**: Not applicable.
+- **hover**: Row on `surface.hover`.
+- **active**: The chosen row on `accent.soft`.
 - **disabled**: Not applicable.
-- **loading**: Six skeleton rows: a 32px skeleton circle and two bars in the main cell, one bar per other column.
-- **error**: The body is replaced by a centered 13px `color.bad-ink` message with Retry (secondary); filters stay usable.
+- **loading**: Rows with `.shim` bars. Empty: "No client matches these filters." centered in `text.tertiary`.
+- **error**: "The clients could not be loaded." with Retry.
 
 ## Accessibility
 
-- Header cells are visible text; the table scrolls inside its card, not the page.
-- Tertiary text stays at 4.5:1 or more on `surface.hover` and on `accent.soft`, so labels and metadata keep AA contrast on hover, inside the segmented track and on selected rows.
+- `<th scope="col">` in the header and `<th scope="row">` on the name.
 
 ## Domain value
 
-Clients: Plan, MRR, Tickets, CSAT, Last contact. Empty: "No clients match these filters."
+Clients: who writes to Acme and who is out of SLA.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. From 980 to 1239px the record is a drawer; below 980px Contract SLA level hides; below 720px only name and last contact, no header. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

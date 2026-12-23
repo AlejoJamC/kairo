@@ -2,69 +2,48 @@
 
 import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AuthPage } from '@/components/auth-page';
-import { Box, Spinner, StatusPanel, Text } from "@kairo/ui";
+import { StatusPanel } from '@kairo/ui';
+import { AccessShell } from '@/components/access-shell';
+import { AppLink } from '@/components/app-link';
+import { useTranslation } from '@/lib/i18n';
+import { authErrorReason } from '@/lib/auth-error';
 
-type ErrorType = 'duplicate_email' | 'oauth_error' | 'session_error' | string;
-
-const ERROR_CONTENT: Record<string, { title: string; body: string; cta?: string; ctaHref?: string }> = {
-  duplicate_email: {
-    title: 'Account already exists',
-    body:  'An account with this email address already exists and uses a password to sign in. ' +
-           'Please sign in with your password. Once logged in, you can add Google as a ' +
-           'sign-in method from your account settings.',
-    cta:     'Sign in with password',
-    ctaHref: '/login',
-  },
-  session_error: {
-    title: 'Sign-in failed',
-    body:  'We couldn\'t complete the sign-in process. This can happen if the link expired or was already used. Please try again.',
-    cta:     'Try again',
-    ctaHref: '/wizard',
-  },
-  oauth_error: {
-    title: 'Sign-in error',
-    body:  'Something went wrong during Google sign-in. Please try again.',
-    cta:     'Try again',
-    ctaHref: '/wizard',
-  },
-};
-
-function AuthErrorContent() {
+function AuthError() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const type = (searchParams.get('type') ?? 'oauth_error') as ErrorType;
-  const description = searchParams.get('description');
-
-  const content = ERROR_CONTENT[type] ?? ERROR_CONTENT.oauth_error!;
-  const href = content.ctaHref ?? '/login';
+  const params = useSearchParams();
+  const { t } = useTranslation();
+  const e = t.authError;
+  const { reason, code } = authErrorReason(params.get('type'), params.get('description'));
+  const content = {
+    accessDenied: { title: e.accessDeniedTitle, description: e.accessDeniedDesc, action: e.retry },
+    linkExpired: { title: e.linkExpiredTitle, description: e.linkExpiredDesc, action: e.newLink },
+    duplicate: { title: e.duplicateTitle, description: e.duplicateDesc, action: e.signIn },
+    unknown: { title: e.unknownTitle, description: e.unknownDesc, action: e.retry },
+  }[reason];
 
   return (
-    <AuthPage>
-      <StatusPanel
-          tone="error"
-          title={content.title}
-          description={content.body}
-          action={{ label: content.cta ?? 'Back to sign in', onPress: () => router.push(href) }}
-          secondary={{ label: 'Back to home', onPress: () => router.push('/') }}
-          // Raw description only for generic errors.
-          errorCode={description && type === 'oauth_error' ? decodeURIComponent(description) : type}
-        />
-    </AuthPage>
+    <StatusPanel
+      tone="error"
+      title={content.title}
+      description={content.description}
+      action={{ label: content.action, onPress: () => router.push('/login') }}
+      secondary={{ label: e.home, onPress: () => router.push('/') }}
+      errorCode={`${e.code} ${code}`}
+      support={
+        <AppLink href="/#contacto" fontSize={13} color="var(--kairo-color-accent)">
+          {e.support}
+        </AppLink>
+      }
+    />
   );
 }
 
 export default function AuthErrorPage() {
   return (
-    <Suspense fallback={
-      <Box minHeight="100vh" display="flex" alignItems="center" justifyContent="center" backgroundColor="var(--kairo-color-sunk)">
-        <Box display="flex" alignItems="center" gap={8}>
-          <Spinner />
-          <Text fontSize={14} color="var(--kairo-color-faint)">Loading…</Text>
-        </Box>
-      </Box>
-    }>
-      <AuthErrorContent />
-    </Suspense>
+    <AccessShell maxWidth={460}>
+      <Suspense>
+        <AuthError />
+      </Suspense>
+    </AccessShell>
   );
 }

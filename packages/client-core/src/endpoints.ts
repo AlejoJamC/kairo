@@ -55,6 +55,8 @@ export const createTicketGroup = (name: string) =>
   apiCall("/api/v1/ticket-groups", post({ name }));
 export const assignTicketsToGroup = (groupId: string, ticketIds: string[]) =>
   apiCall(`/api/v1/ticket-groups/${groupId}/tickets`, post({ ticket_ids: ticketIds }));
+export const removeTicketFromGroup = (groupId: string, ticketId: string) =>
+  apiCall(`/api/v1/ticket-groups/${groupId}/tickets/${ticketId}`, { method: "DELETE" });
 
 // ── Decisions and knowledge workflow ───────────────────────────────────────
 export const getTicketDecisions = (ticketId: string) =>
@@ -66,6 +68,8 @@ export const reviewDecision = (ticketId: string, decisionId: string, accept: boo
 export const getKnowledgeDrafts = () => apiCall("/api/v1/workflow/knowledge");
 export const reviewKnowledge = (articleId: string, body: unknown) =>
   apiCall(`/api/v1/workflow/knowledge/${articleId}/review`, post(body));
+export const createKbArticle = (body: { title: string; content: string; tags: string[]; is_published: boolean }) =>
+  apiCall("/api/v1/kb-articles", post(body));
 export const getKbEvidence = (articleId: string) =>
   apiCall(`/api/v1/kb-articles/${articleId}/evidence`);
 

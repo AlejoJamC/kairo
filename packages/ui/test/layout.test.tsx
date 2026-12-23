@@ -49,13 +49,13 @@ describe('Box', () => {
 
   it('applies the web-only CSS properties through its own style', () => {
     renderUi(
-      <Box gridTemplateColumns="1fr 2fr" transition="background 0.1s" overflowX="hidden" lineHeightRatio={1.5} boxSizing="content-box">
+      <Box gridTemplateColumns="1fr 2fr" transition="background-color 0.1s" overflowX="hidden" lineHeightRatio={1.5} boxSizing="content-box">
         grid
       </Box>,
     )
     const style = screen.getByText('grid').getAttribute('style') ?? ''
     expect(style).toContain('grid-template-columns: 1fr 2fr')
-    expect(style).toContain('transition: background 0.1s')
+    expect(style).toContain('transition: background-color 0.1s')
     expect(style).toContain('overflow-x: hidden')
     expect(style).toContain('line-height: 1.5')
     expect(style).toContain('box-sizing: content-box')
@@ -63,9 +63,9 @@ describe('Box', () => {
 
   it('clamps text to a number of lines', () => {
     renderUi(<Text lineClamp={2}>long</Text>)
-    const style = screen.getByText('long').getAttribute('style') ?? ''
-    expect(style).toContain('-webkit-line-clamp: 2')
-    expect(style).toContain('overflow: hidden')
+    const element = screen.getByText('long')
+    expect(element.style.getPropertyValue('-webkit-line-clamp')).toBe('2')
+    expect(element.style.overflow).toBe('hidden')
   })
 
   it('adds the entrance and pulse motion classes and injects their styles', () => {
@@ -100,7 +100,9 @@ describe('Text', () => {
 
   it('accepts a relative font size', () => {
     renderUi(<Text fontSize="0.9em">sized</Text>)
-    expect(screen.getByText('sized').className).toMatch(/_fs-0\S*9em/)
+    const sizeClass = screen.getByText('sized').className.split(' ').find((name) => name.startsWith('_fs-'))
+    const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+    expect(rules).toContain(`.${sizeClass} { font-size: 0.9em; }`)
   })
 })
 

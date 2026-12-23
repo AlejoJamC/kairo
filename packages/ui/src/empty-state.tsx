@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
-import { styled, Stack, Text, type GetProps } from '@tamagui/core'
+import { styled, View, Text, type GetProps } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { PulseDot } from './loading'
+import { styleProps } from './lib/style-props'
 
 // Explains an empty view and the next step. Text only: a mono glyph or a
 // caller-provided icon, never an illustration or emoji.
 
-const Frame = styled(Stack, {
+const Frame = styled(View, {
   name: 'EmptyState',
   alignItems: 'center',
   justifyContent: 'center',
@@ -15,6 +16,8 @@ const Frame = styled(Stack, {
   variants: {
     variant: {
       list: {},
+      // The ticket pane with no ticket selected: the character and a larger title.
+      selection: { gap: 12, flexGrow: 1 },
       pending: {
         paddingVertical: 56,
         borderWidth: 1,
@@ -29,7 +32,7 @@ const Frame = styled(Stack, {
 
 const Glyph = styled(Text, {
   name: 'EmptyStateGlyph',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 22,
   color: tokens['border.strong'],
   variants: {
@@ -48,7 +51,7 @@ const Title = styled(Text, {
 const Description = styled(Text, {
   name: 'EmptyStateDescription',
   fontSize: 12.5,
-  lineHeight: 19,
+  lineHeight: '19px',
   color: tokens['text.tertiary'],
   textAlign: 'center',
   maxWidth: 260,
@@ -56,12 +59,12 @@ const Description = styled(Text, {
 
 const Pending = styled(Text, {
   name: 'EmptyStatePending',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 12,
   color: tokens['text.tertiary'],
 })
 
-const DescriptionRow = styled(Stack, {
+const DescriptionRow = styled(View, {
   name: 'EmptyStateDescriptionRow',
   flexDirection: 'row',
   alignItems: 'center',
@@ -99,19 +102,19 @@ function EmptyState({
   const role = tone === 'error' ? 'alert' : undefined
   if (variant === 'pending') {
     return (
-      <Frame variant="pending" role={role} {...props}>
+      <Frame variant="pending" role={role} {...styleProps(props)}>
         <Pending>{`[${title}]`}</Pending>
       </Frame>
     )
   }
   return (
-    <Frame variant="list" role={role} {...(scanning ? { 'aria-live': 'polite' as const } : null)} {...props}>
+    <Frame variant={variant} role={role} {...(scanning ? { 'aria-live': 'polite' as const } : null)} {...styleProps(props)}>
       {icon ?? (
         <Glyph tone={tone} aria-hidden>
           {glyph ?? (tone === 'error' ? '!' : '◌')}
         </Glyph>
       )}
-      <Title>{title}</Title>
+      <Title fontSize={variant === 'selection' ? 15 : 14}>{title}</Title>
       {description && (
         <DescriptionRow>
           {scanning && <PulseDot />}

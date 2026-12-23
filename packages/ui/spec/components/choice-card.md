@@ -7,8 +7,9 @@ Selects one option among two or more available options of equal weight, each wit
 ## Variants
 
 - Button of 88px minimum height, padding 14px, radius input, in a three-column grid; 20px icon (stroke 1.7), name, availability in mono.
+- Below the grid, a mono 10.5px note for the channels that do not fit.
 - Where it is used: no screen in the public web or the app uses it. It is kept for a choice between two or more available options, for example several connectable email providers.
-- Not used in the onboarding wizard: step 1 has a single available channel, connected with a primary button; channels that are not available go in a mono note below it. Not used on the landing page either: its channel strip is chip items, not a choice.
+- Not used in the onboarding wizard: step 1 has a single available channel, connected with a primary button; channels that are not available go in a `.wz-note` below it (sans 15px `text.secondary`: WhatsApp, in development). Not used on the landing page either: its channel strip is chip items, not a choice.
 
 ## States
 

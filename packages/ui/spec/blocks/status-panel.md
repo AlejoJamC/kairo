@@ -2,33 +2,34 @@
 
 ## Purpose
 
-Single-action status card.
+Single-action status card: access error (AuthError) or expired invitation. It sits in the right column of the access shell (auth-card).
 
 ## Variants
 
-- Card max 440px with `shadow.pop`: 44px icon box, 22px title, description, primary action and Back to home.
-- Error: alert icon in `color.bad-ink` on `color.bad-soft`; footer on `surface.sunken` with the error code in mono and Contact support.
-- Neutral: icon box (for example an expired invitation), centered, one secondary action.
+- Card `.card.acard`, max 420px: white, no border, no shadow, radius 24px. Top (padding 40×32×32, 20px gap): 48px icon box with radius 14px · title `.a-h1` (24px/600, `text-wrap: balance`) · description `.a-sub` (15px `text.secondary`) · main action `.pbtn.lg` + back to the home page `.gbtn.lg`, 48px, full width.
+- Footer (errors only): padding 16×32, background `surface.sidebar` at 70% over `surface.page`, the code in sans 13px `text.secondary` ("[code] · ref [ID]") and a 13px `.lnk` to contact support.
+- Error: alert icon in `color.bad-ink` on `color.bad` at 10%, and `role="alert"` on the card. Reasons: access denied, link expired, domain not allowed, unknown; each brings its title, description, code and action.
+- Neutral: `.a-ibox` 48px on `surface.sidebar` (for example a clock for an expired invitation), centered content (padding 40×32), `.a-note` with the email and workspace, and one action `.gbtn.lg` that goes to sign in.
 
 ## States
 
 - **default**: As described in Variants.
-- **hover**: Button hovers.
+- **hover**: Not applicable.
 - **active**: Not applicable.
 - **disabled**: Not applicable.
 - **loading**: Not applicable.
-- **error**: Error variant with `role="alert"`. Reasons: access denied, link expired, domain not allowed, unknown.
+- **error**: Not applicable.
 
 ## Accessibility
 
-- Error card uses `role="alert"`.
+- Error card is `role="alert"`; the title is the page `<h1>`.
 
 ## Domain value
 
-Authentication errors and expired invitations.
+Authentication errors and expired invitations, always with a way forward.
 
 ## Platforms
 
 - **web**: Public web (no session).
 - **desktop**: Not part of the desktop app design.
-- **mobile**: Designed. Below 720px the page margin is 16px, grids collapse to one column and hide-sm elements are hidden.
+- **mobile**: Designed. Below 860px the access shell becomes one column with the panel as a 200px strip.

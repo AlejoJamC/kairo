@@ -100,7 +100,7 @@ export const env = createEnv({
         FEATURE_FLAG_ENABLE_DETECTION_UI: z.string().optional(),
         // KAI-245: platform-wide fallback for {{privacy_url}} in transactional emails
         // when accounts.privacy_url is not set per-tenant.
-        PRIVACY_URL: z.string().url().default("https://kairo.alejojamc.com/privacy/"),
+        PRIVACY_URL: z.string().url().default("https://dev.holakairo.com/privacy/"),
     },
     clientPrefix: "VITE_",
     client: {

@@ -36,6 +36,9 @@ export default defineConfig(() => {
   // (desktop shell, standalone hosting) override it with DASHBOARD_BASE_PATH.
   base: process.env.DASHBOARD_BASE_PATH ?? '/dashboard/',
   envDir: '../../',
+  // The Tamagui plugin sets envPrefix to its own prefix, which replaces Vite's
+  // default; keep VITE_ so the dashboard still receives its variables.
+  envPrefix: ['VITE_', 'TAMAGUI_'],
   plugins: [
     redirectBaseWithoutSlash(process.env.DASHBOARD_BASE_PATH ?? '/dashboard/'),
     react(),
@@ -45,9 +48,11 @@ export default defineConfig(() => {
     }),
   ],
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
+    alias: [
+      // Colors come from CSS variables, so the theme can change while the app runs.
+      { find: /^@kairo\/tokens$/, replacement: path.resolve(__dirname, '../../packages/tokens/generated/tokens.themed.ts') },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
   },
   server: {
     port: 5173,

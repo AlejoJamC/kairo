@@ -27,6 +27,7 @@ import { gmailPollCron } from "./functions/inbound/gmail-poll-cron.js";
 import { operationalSlaEscalationCron } from "./functions/operational-sla/escalation-check-cron.js";
 import { classificationRetrySweep } from "./functions/pipeline/classification-retry-sweep.js";
 import { autoApprovalRecomputeCron } from "./functions/pipeline/auto-approval-recompute-cron.js";
+import { periodicExecutionsEnabled, periodicFunctions } from "./lib/periodic-executions.js";
 import { health } from "./routes/v1/health.js";
 import { tickets } from "./routes/v1/tickets.js";
 import { ticketGroups } from "./routes/v1/ticket-groups.js";
@@ -81,7 +82,9 @@ app.use(
   "/api/inngest",
   serve({
     client: inngest,
-    functions: [semanticIndexing, decisionWorkflows, businessSynthesis, tier1FastPath, tier2StartGate, tier2Background, tier3Deferred, batchClassify, incrementalSync, contactExtraction, threadDedupeBackfill, outboundMessageSend, gmailPoll, gmailPollCron, operationalSlaEscalationCron, classificationRetrySweep, autoApprovalRecomputeCron, knowledgeCandidate, emailKnowledge],
+    functions: [semanticIndexing, decisionWorkflows, businessSynthesis, tier1FastPath, tier2StartGate, tier2Background, tier3Deferred, batchClassify, incrementalSync, contactExtraction, threadDedupeBackfill, outboundMessageSend, gmailPoll, classificationRetrySweep, knowledgeCandidate, emailKnowledge,
+      // Scheduled-only functions: registered only while periodic executions are on.
+      ...periodicFunctions([gmailPollCron, operationalSlaEscalationCron, autoApprovalRecomputeCron])],
   })
 );
 
@@ -113,7 +116,7 @@ if (process.env["NODE_ENV"] !== "test") {
   }
   if (classificationModel.status === "unverified") {
     console.warn(`[startup] Classification model not verified: ${classificationModel.reason}`);
-  } else {
+  } else if (periodicExecutionsEnabled()) {
     await inngest.send({ name: "classification/retry.requested", data: { reason: "startup" } })
       .catch((err: unknown) => console.warn(`[startup] Classification retry request not sent: ${err instanceof Error ? err.message : String(err)}`));
   }

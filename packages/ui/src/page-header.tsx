@@ -6,6 +6,8 @@ import { Icon } from './icon'
 import { Box, Text } from './layout'
 import { PlainInput } from './plain'
 import { VisuallyHidden } from './lib/visually-hidden'
+import { SettingsNavRow } from './lib/settings-nav-row'
+import { useMinWidth } from './lib/use-min-width'
 import { px } from './lib/units'
 import { useWindowChrome } from './window-chrome'
 
@@ -21,6 +23,7 @@ type PageFrameProps = {
 
 function PageFrame({ narrow, children }: PageFrameProps) {
   const macosWindow = useWindowChrome()
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} minHeight={0} scroll backgroundColor={tokens['surface.page']}>
       {macosWindow && <Box dragRegion height={14} />}
@@ -29,9 +32,9 @@ function PageFrame({ narrow, children }: PageFrameProps) {
         flexDirection="column"
         gap={narrow ? 20 : 22}
         maxWidth={px(tokens[narrow ? 'layout.settings' : 'layout.page'])}
-        paddingTop={narrow ? 36 : 32}
-        paddingHorizontal={narrow ? 44 : 36}
-        paddingBottom={narrow ? 56 : 48}
+        paddingTop={!wide ? 20 : narrow ? 36 : 32}
+        paddingHorizontal={!wide ? 16 : narrow ? 44 : 36}
+        paddingBottom={!wide ? 32 : narrow ? 56 : 48}
       >
         {children}
       </Box>
@@ -93,23 +96,24 @@ type PageSearchProps = {
 }
 
 function PageSearch({ label, value, onChange, placeholder }: PageSearchProps) {
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   return (
     <Box
       display="flex"
       alignItems="center"
       gap={8}
       height={px(tokens['size.control-lg'])}
-      width="min(420px, 100%)"
-      minWidth={240}
-      paddingHorizontal={11}
-      borderRadius={px(tokens['radius.field'])}
+      width={wide ? 300 : '100%'}
+      marginLeft={wide ? 'auto' : 0}
+      paddingHorizontal={12}
+      borderRadius={px(tokens['radius.pill'])}
       borderWidth={1}
       borderStyle="solid"
       borderColor={tokens['border.default']}
       backgroundColor={tokens['surface.panel']}
       focusWithinStyle={{ borderColor: tokens['accent.line'], boxShadow: `0 0 0 3px ${tokens['accent.soft']}` }}
     >
-      <Icon name="search" size={13} color={tokens['text.tertiary']} />
+      <Icon name="search" size={14} color={tokens['text.tertiary']} />
       <PlainInput
         aria-label={label}
         value={value}
@@ -159,8 +163,21 @@ type SettingsNavProps = {
   children: ReactNode
 }
 
-/** Column of the Settings sub-navigation: nav-item entries of the settings variant. */
+/**
+ * The Settings sub-navigation: nav-item entries of the settings variant, in a
+ * column, or in a row of pills above the content below the app breakpoint.
+ */
 function SettingsNav({ title, children }: SettingsNavProps) {
+  const column = useMinWidth(px(tokens['layout.breakpoint']))
+  if (!column) {
+    return (
+      <SettingsNavRow.Provider value>
+        <Box tag="nav" aria-label={title} display="flex" flexDirection="row" gap={4} flexShrink={0} overflowX="auto" paddingTop={14} paddingBottom={4} paddingHorizontal={16} backgroundColor={tokens['surface.panel']}>
+          {children}
+        </Box>
+      </SettingsNavRow.Provider>
+    )
+  }
   return (
     <Box
       tag="nav"

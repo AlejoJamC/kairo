@@ -4,6 +4,16 @@
 // Dashboard right panel tabs are now build-time flags (VITE_FF_*) — see .env.example
 //
 // Runtime-overrideable flags (server-only, via FEATURE_FLAG_<UPPER_SNAKE> env vars):
+//   enable_periodic_executions   — master switch for every execution that no person
+//                                  asked for: the scheduled (cron) functions and the
+//                                  automatic request sent when the API starts. OFF
+//                                  by default and when the variable does not exist: with
+//                                  it off, no schedule is registered with Inngest and
+//                                  nothing runs on its own. Work started by a person
+//                                  (connecting an inbox, syncing, approving) is not
+//                                  affected. The schedules are registered when the API
+//                                  starts, so a new value needs a deploy and an Inngest
+//                                  sync to take effect.
 //   enable_detection_ui          — KAI-201: show real-time detection step in onboarding wizard
 //   enable_contact_extraction    — KAI-225: emit `tickets/ticket.created` to trigger the
 //                                  contact-extraction worker (creates draft_contact rows from
@@ -111,6 +121,7 @@ export type FeatureFlags = typeof FLAGS;
 const ENV_PREFIX = "FEATURE_FLAG_";
 
 const FLAG_DEFAULTS = {
+  enable_periodic_executions: false,
   enable_embeddings: true,
   enable_embedding_generation: true,
   enable_embedding_indexing: true,

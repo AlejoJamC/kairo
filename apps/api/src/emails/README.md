@@ -36,7 +36,7 @@ Regla del botón Enviar: si la acción es solo enviar → `agent-reply.html`; si
 | `{{ticket_subject}}` | `tickets.subject` |
 | `{{help_center_url}}` | `accounts.help_center_url` (override por tenant). Sin fallback de plataforma — no existe centro de ayuda hoy. Si está vacía, el bloque del footer se oculta vía `kairo:if` |
 | `{{status_url}}` | `accounts.status_url` (override por tenant). Sin fallback de plataforma — no existe página de estado hoy. Si está vacía, el bloque del footer se oculta vía `kairo:if` |
-| `{{privacy_url}}` | `accounts.privacy_url` (override por tenant), fallback a `env.PRIVACY_URL` (`https://kairo.alejojamc.com/privacy/`, página de privacidad de Kairo). Siempre tiene valor — nunca se oculta |
+| `{{privacy_url}}` | `accounts.privacy_url` (override por tenant), fallback a `env.PRIVACY_URL` (`https://dev.holakairo.com/privacy/`, página de privacidad de Kairo). Siempre tiene valor — nunca se oculta |
 | `{{unsubscribe_url}}` | `accounts.unsubscribe_url` (override por tenant). Sin fallback de plataforma — no existe flujo de unsubscribe hoy. Si está vacía, el bloque del footer se oculta vía `kairo:if` |
 | ~~`{{ticket_url}}`~~ | **Eliminado (KAI-248 Grupo 3).** No existía portal de cliente; resolvía a un `mailto:` con el token `[<prefix>-n]`. El botón mailto se quitó de **todos** los templates y se reemplazó por el bloque "Responde directamente a este correo", que aprovecha el threading nativo de Gmail sin un CTA redundante. La variable, su tipo y su resolución se eliminaron de `emails/urls.ts`, `emails/types.ts` y los callers |
 

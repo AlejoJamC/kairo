@@ -6,18 +6,20 @@ Floating surface for menus and small anchored dialogs; the base of every menu of
 
 ## Variants
 
-- Popover (`.pop`): `surface.panel`, `border.default`, radius card, `shadow.pop`, absolutely positioned. Padding 6px; rows are menu items (see menu); sections with a `label` header and `border.default` dividers; the destructive action last, in `color.bad-ink`, after a divider.
+- Popover (`.pop`): `surface.panel`, `border.default`, radius card, `shadow.pop`, absolutely positioned. It closes when the palette opens. Layer `z.menu`. Padding 6px; rows are menu items (see menu); sections with a `label` header and `border.default` dividers; the destructive action last, in `color.bad-ink`, after a divider.
 - Uses, each defined in its own spec:
-  - Status menu, 210px: status-chip.
-  - Priority menu, 170px: ticket-heading.
-  - Correct the classification, 290px: reclassify-popover.
+  - Status menu, 236px: status-chip.
+  - Priority menu, 252px: ticket-heading.
+  - Correct the classification, 320px: reclassify-popover.
   - Activity, 380px: notification-row.
-  - Account, 270px: account-menu.
-  - Mention, 300px: mention-menu.
+  - Account, 272px: account-menu.
+  - Mention, 320px: mention-menu.
   - Person options, 200px: member-row.
-  - More send options, 220px: button (split send).
-  - Language with the sidebar collapsed, 160px, opening to the right of the globe: sidebar.
-  - Ticket switcher with the ticket list hidden, `layout.queue` wide: ticket-bar.
+  - Ways to send, 268px: button (split send).
+  - Language, 180px, to the right of the bar: sidebar.
+  - Quick reply, 340px: composer.
+  - Previous conversations, 300px: conversation-list.
+  - Source preview, 300px: citation.
 
 ## States
 
@@ -25,7 +27,7 @@ Floating surface for menus and small anchored dialogs; the base of every menu of
 - **hover**: Menu item takes `surface.hover` with `text.primary`.
 - **active**: Open; the current option `.on` and the keyboard-highlighted one `.hl`.
 - **disabled**: An unavailable option in `text.tertiary` at opacity 0.6, no hover, `aria-disabled="true"`.
-- **loading**: When the content comes from the server, one row with a spinner and "Loading…" in `text.tertiary`.
+- **loading**: When the content comes from the server, `.shim` skeleton rows in place of the real rows (see loading). Never "Loading…".
 - **error**: One row in 12.5px `text.tertiary` with the problem ("Could not be loaded."); the popover does not close by itself.
 
 ## Accessibility
@@ -40,6 +42,6 @@ Classification correction lets the agent fix the AI; every correction teaches Tr
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below `layout.breakpoint` the width is capped at the available width minus 20px and the popover repositions to stay inside the window.
+- **web**: Triage app in the browser. Below 720px the sidebar menus become bottom sheets and rows are 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

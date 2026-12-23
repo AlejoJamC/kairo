@@ -32,4 +32,4 @@ Status, priority, presence and account menus; command palette results.
 
 - **web**: Triage app in the browser.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

@@ -1,22 +1,24 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { IconButton } from './button'
+import { Callout } from './callout'
 import { Icon } from './icon'
 import { Kbd } from './kbd'
-import { Box, Pressable, Text } from './layout'
-import { Menu, MenuItem, MenuSeparator } from './menu'
+import { Box } from './layout'
+import { Menu, MenuItem } from './menu'
 import { PlainTextarea } from './plain'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Resizer } from './resizer'
 import { SlashCommands, slashOptionId, type SlashCommand, type SlashCommandsLabels } from './slash-commands'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 
 // The input to ask the AI, fixed at the bottom of the assistant panel: one row
-// with + (the Add menu), the field and send. Enter sends, Shift+Enter adds a
+// with + (the Add menu), the field and send; what is added goes above the field. Enter sends, Shift+Enter adds a
 // line. While an answer is running the field stays editable, send becomes Stop
 // and Esc stops it; no new question can be sent until it ends. The field grows
-// with its content up to 120px. The agent can drag the bar on top of the card
+// with its content up to 180px. The agent can drag the bar on top of the card
 // to set its own height (ASK_HEIGHT); until then the height follows the content.
 
 /**
@@ -35,14 +37,16 @@ type AskBoxProps = {
   /** The last question was not sent. The text is kept. */
   error?: boolean
   onRetry?: () => void
-  /** Name of the model, shown in the Add menu. */
-  model?: string
   /** Commands offered while the text starts with "/" or when Commands is chosen in the Add menu; choosing one clears the text. */
   commands?: { items: readonly SlashCommand[]; onChoose: (id: string) => void; labels: SlashCommandsLabels }
   /** Adds a mention to the text. The row of the Add menu is disabled without it. */
   onMention?: () => void
   /** Attaches a file. The row of the Add menu is disabled without it. */
   onAttach?: () => void
+  /** What was added from the + menu, as attachment chips above the field. */
+  attachments?: ReactNode
+  /** No channel connected: the whole box is off; the placeholder says why. */
+  disabled?: boolean
   /** Moves the focus to the field (Cmd+J); `onFocused` tells the caller it happened. */
   autoFocus?: boolean
   onFocused?: () => void
@@ -63,20 +67,21 @@ type AskBoxProps = {
     mention: string
     commands: string
     attach: string
-    model: string
   }
 }
 
 function grow(element: HTMLElement) {
   const target = element as HTMLTextAreaElement
   target.style.height = 'auto'
-  target.style.height = `${Math.min(120, Math.max(ASK_HEIGHT.min, target.scrollHeight))}px`
+  target.style.height = `${Math.min(180, Math.max(ASK_HEIGHT.min, target.scrollHeight))}px`
 }
 
 const MENU_ICON = { size: 14, color: tokens['text.tertiary'] } as const
 
-function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, model, commands, onMention, onAttach, autoFocus, onFocused, labels }: AskBoxProps) {
-  const filled = value.trim().length > 0
+function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, commands, onMention, onAttach, attachments, disabled, autoFocus, onFocused, labels }: AskBoxProps) {
+  const filled = value.trim().length > 0 && !disabled
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
+  const control = wide ? 30 : px(tokens['size.nav'])
   const field = useRef<HTMLTextAreaElement>(null)
   const [focused, setFocused] = useState(false)
   const [highlighted, setHighlighted] = useState(0)
@@ -91,6 +96,8 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
   // "/" as the first character asks for a command by name; a space ends it.
   const typingCommand = value.startsWith('/') && !/\s/.test(value)
   const matches = !commands ? [] : typingCommand ? commands.items.filter((item) => item.command.startsWith(value)) : listed && !value ? commands.items : []
+  // A command nobody has: the menu says so, and ↵ sends it as a question.
+  const unmatched = typingCommand && !!commands && matches.length === 0 && !!commands.labels.noMatch && !answering && !dismissed
   const menuOpen = !answering && !dismissed && matches.length > 0
   const current = Math.min(highlighted, Math.max(0, matches.length - 1))
   useEffect(() => {
@@ -103,7 +110,6 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
     setListed(false)
     commands?.onChoose(id)
   }
-  const lit = focused || filled
   useEffect(() => {
     if (!autoFocus) return
     field.current?.focus()
@@ -163,23 +169,33 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
   }
   const hasCommands = !!commands && commands.items.length > 0
   return (
-    <Box position="relative">
-      {menuOpen && commands && (
+    <Box position="relative" display="flex" flexDirection="column" gap={8} opacity={disabled ? 0.6 : 1}>
+      {(menuOpen || unmatched) && commands && (
         // Opens upward, over the box.
         <Box position="absolute" left={0} right={0} bottom="100%" marginBottom={8} zIndex={10}>
-          <SlashCommands id={listId} commands={matches} active={current} onActiveChange={setHighlighted} onChoose={choose} labels={commands.labels} />
+          <SlashCommands id={listId} commands={matches} active={current} onActiveChange={setHighlighted} onChoose={choose} typed={value} labels={commands.labels} />
+        </Box>
+      )}
+      {error && (
+        <Callout tone="error" actionLabel={onRetry ? labels.retry : undefined} onAction={onRetry}>
+          {labels.error}
+        </Callout>
+      )}
+      {attachments && (
+        <Box display="flex" flexWrap="wrap" gap={6}>
+          {attachments}
         </Box>
       )}
       <Box
         borderWidth={1}
         borderStyle="solid"
-        borderColor={lit ? tokens['accent.line'] : tokens['border.default']}
-        borderRadius={px(tokens['radius.card'])}
-        backgroundColor={tokens['surface.panel']}
-        boxShadow={lit ? `0 0 0 3px ${tokens['accent.soft']}` : tokens['shadow.xs']}
+        borderColor={focused ? tokens['accent.line'] : tokens['border.default']}
+        borderRadius={wide ? px(tokens['radius.block']) : 28}
+        backgroundColor={disabled ? tokens['surface.sunken'] : tokens['surface.panel']}
+        boxShadow={focused ? `0 0 0 3px ${tokens['accent.soft']}` : undefined}
         overflow="hidden"
       >
-        {labels.resize && (
+        {wide && labels.resize && (
           <Box marginBottom={-4}>
             <Resizer
               orientation="horizontal"
@@ -193,22 +209,10 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
             />
           </Box>
         )}
-        {error && (
-          <Box role="alert" display="flex" gap={8} paddingTop={6} paddingHorizontal={12}>
-            <Text fontSize={12} color={tokens['color.bad-ink']}>
-              {labels.error}
-            </Text>
-            {onRetry && (
-              <Pressable type="button" onClick={onRetry} fontSize={12} color={tokens['color.bad-ink']} textDecoration="underline">
-                {labels.retry}
-              </Pressable>
-            )}
-          </Box>
-        )}
         <Box display="flex" alignItems="flex-end" gap={4} padding={5}>
           <Popover open={addOpen} onOpenChange={setAddOpen}>
             <PopoverTrigger>
-              <IconButton label={labels.add} title={labels.add} width={30} height={30} backgroundColor={addOpen ? tokens['surface.hover'] : undefined}>
+              <IconButton label={labels.add} title={labels.add} width={control} height={control} borderRadius={px(tokens['radius.pill'])} disabled={disabled} backgroundColor={addOpen ? tokens['surface.hover'] : undefined}>
                 <Icon name="plus" size={16} />
               </IconButton>
             </PopoverTrigger>
@@ -229,19 +233,6 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
                   onSelect={() => fromMenu(showCommands)}
                 />
                 <MenuItem label={labels.attach} icon={<Icon name="clip" {...MENU_ICON} />} disabled={!onAttach} onSelect={() => onAttach && fromMenu(onAttach)} />
-                <MenuSeparator />
-                <MenuItem
-                  label={labels.model}
-                  icon={<Icon name="layers" {...MENU_ICON} />}
-                  disabled
-                  shortcut={
-                    model ? (
-                      <Text font="mono" fontSize={11} color={tokens['text.tertiary']}>
-                        {model}
-                      </Text>
-                    ) : undefined
-                  }
-                />
               </Menu>
             </PopoverContent>
           </Popover>
@@ -250,6 +241,7 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
             aria-label={labels.textarea}
             placeholder={answering ? (labels.answeringPlaceholder ?? labels.placeholder) : labels.placeholder}
             value={value}
+            disabled={disabled}
             onFocus={() => setFocused(true)}
             onBlur={() => {
               setFocused(false)
@@ -266,20 +258,20 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
             flexShrink={1}
             flexBasis="0%"
             minWidth={0}
-            minHeight={ASK_HEIGHT.min}
-            paddingVertical={5}
+            minHeight={wide ? ASK_HEIGHT.min : control}
+            paddingVertical={wide ? 5 : 10}
             paddingHorizontal={4}
             borderWidth={0}
             backgroundColor="transparent"
-            fontSize={13.5}
-            lineHeight={20.25}
+            fontSize={wide ? 13.5 : 16}
+            lineHeight={wide ? 20.25 : 24}
             color={tokens['text.primary']}
             resize="none"
             // The card's halo is the focus mark; a native "auto" ring ignores a zero width.
             outlineStyle="none"
           />
           {answering ? (
-            <IconButton label={labels.stop} title={`${labels.stop} · esc`} onPress={onStop} width={30} height={30} backgroundColor={tokens['surface.hover']}>
+            <IconButton label={labels.stop} title={`${labels.stop} · esc`} onPress={onStop} width={control} height={control} borderRadius={px(tokens['radius.pill'])} backgroundColor={tokens['surface.hover']}>
               <Icon name="square" size={11} color={tokens['text.secondary']} fill={tokens['text.secondary']} />
             </IconButton>
           ) : (
@@ -288,12 +280,13 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, mo
               title={`${labels.send} · ↵`}
               disabled={!filled}
               onPress={onSend}
-              width={30}
-              height={30}
+              width={control}
+              height={control}
+              borderRadius={px(tokens['radius.pill'])}
               backgroundColor={filled ? tokens['accent.default'] : tokens['surface.hover']}
               hoverStyle={filled ? { opacity: 0.93 } : undefined}
             >
-              <Icon name="escalate" size={15} color={filled ? tokens['text.onAccent'] : tokens['text.tertiary']} />
+              <Icon name="arrowUp" size={15} color={filled ? tokens['text.onAccent'] : tokens['text.tertiary']} />
             </IconButton>
           )}
         </Box>

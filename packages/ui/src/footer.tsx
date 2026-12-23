@@ -12,62 +12,58 @@ type FooterColumn = { title: string; links: readonly FooterLink[] }
 type SiteFooterProps = {
   brand: ReactNode
   description: string
-  /** Optional mono line under the description. */
-  note?: string
   columns: readonly FooterColumn[]
   copyright: string
-  /** Web version in mono. */
+  /** Language selector, at the end of the bottom bar. */
+  language?: ReactNode
+  /** Web version, next to the selector. */
   version?: string
 }
 
 function LinkText({ link }: { link: FooterLink }) {
   return (
-    <Text tag="a" href={link.href} fontSize={13.5} color={tokens['text.secondary']} textDecoration="none" hoverStyle={{ color: tokens['text.primary'] }}>
+    <Text tag="a" href={link.href} display="flex" alignItems="center" minHeight={32} fontSize={15} color={tokens['text.secondary']} textDecoration="none" hoverStyle={{ color: tokens['text.primary'] }}>
       {link.label}
     </Text>
   )
 }
 
-function SiteFooter({ brand, description, note, columns, copyright, version }: SiteFooterProps) {
+function SiteFooter({ brand, description, columns, copyright, language, version }: SiteFooterProps) {
   const tablet = useMinWidth(720)
   const desktop = useMinWidth(980)
   return (
-    <Box tag="footer" backgroundColor={tokens['surface.sidebar']} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
-      <Box maxWidth={1200} marginHorizontal="auto" paddingVertical={tablet ? 56 : 40} paddingHorizontal={tablet ? 32 : 16}>
-        <Box grid gridTemplateColumns={desktop ? `2fr repeat(${columns.length}, 1fr)` : '1fr'} gap={desktop ? 32 : 28}>
-          <Box>
+    <Box tag="footer" backgroundColor={tokens['surface.sidebar']}>
+      <Box maxWidth={1200} marginHorizontal="auto" paddingTop={48} paddingHorizontal={tablet ? 32 : 16}>
+        <Box grid gridTemplateColumns={desktop ? `minmax(0, 2fr) repeat(${columns.length}, minmax(0, 1fr))` : 'repeat(2, minmax(0, 1fr))'} columnGap={desktop ? 40 : 24} rowGap={desktop ? 40 : 28}>
+          <Box gridColumn={desktop ? undefined : '1 / -1'} display="flex" flexDirection="column" gap={14}>
             {brand}
-            <Text tag="p" display="block" margin={0} marginTop={12} maxWidth={280} fontSize={13.5} lineHeightRatio={1.55} color={tokens['text.secondary']}>
+            <Text tag="p" display="block" margin={0} maxWidth={320} fontSize={15} lineHeightRatio={1.55} color={tokens['text.secondary']}>
               {description}
             </Text>
-            {note && (
-              <Text tag="div" display="block" marginTop={20} font="mono" fontSize={11} color={tokens['text.tertiary']}>
-                {note}
-              </Text>
-            )}
           </Box>
           {columns.map((column) => (
-            <Box key={column.title} tag="nav" aria-label={column.title}>
-              <Text tag="div" display="block" marginBottom={12} font="mono" fontSize={10.5} letterSpacing={0.6} textTransform="uppercase" color={tokens['text.tertiary']}>
+            <Box key={column.title} tag="nav" aria-label={column.title} display="flex" flexDirection="column" gap={4}>
+              <Text tag="div" display="block" marginBottom={6} fontSize={15} fontWeight={600} color={tokens['text.primary']}>
                 {column.title}
               </Text>
-              <Box display="flex" flexDirection="column" gap={8}>
-                {column.links.map((link) => (
-                  <LinkText key={link.label} link={link} />
-                ))}
-              </Box>
+              {column.links.map((link) => (
+                <LinkText key={link.label} link={link} />
+              ))}
             </Box>
           ))}
         </Box>
-        <Box display="flex" flexWrap="wrap" gap={8} justifyContent="space-between" marginTop={40} paddingTop={20} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
-          <Text fontSize={12.5} color={tokens['text.tertiary']}>
+        <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={12} paddingTop={32} paddingBottom={32}>
+          <Text fontSize={13} color={tokens['text.secondary']}>
             {copyright}
           </Text>
-          {version && (
-            <Text font="mono" fontSize={11.5} color={tokens['text.tertiary']}>
-              {version}
-            </Text>
-          )}
+          <Box display="flex" alignItems="center" gap={16}>
+            {language}
+            {version && (
+              <Text fontSize={13} color={tokens['text.secondary']}>
+                {version}
+              </Text>
+            )}
+          </Box>
         </Box>
       </Box>
     </Box>

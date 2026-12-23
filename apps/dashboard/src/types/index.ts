@@ -83,6 +83,8 @@ export interface Client {
   slaLevel: SlaLevel | null;
   // computed fields returned by the enriched BFF query
   ticketCount: number;
+  openTicketCount: number;
+  outOfSlaCount: number;
   csatAvg: number | null;
   lastContactAt: string | null;
 }

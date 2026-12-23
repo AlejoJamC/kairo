@@ -4,11 +4,15 @@ import { screen, waitFor, fireEvent } from '@testing-library/react';
 import { renderWithProviders as render } from '@/test/render-with-providers';
 import { TicketDecisions } from './ticket-decisions';
 import { apiCall } from '@kairo/client-core/api-client';
+import { useTriageStore } from '@kairo/client-core/stores/triage-store';
+vi.mock('@kairo/client-core/auth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@kairo/client-core/api-client', () => ({ apiCall:vi.fn() }));
+const classificationDecision = vi.fn();
+vi.mock('@kairo/client-core/queries', () => ({ fetchClassificationDecision: (...args: unknown[]) => classificationDecision(...args) }));
 vi.mock('react-i18next', () => ({ useTranslation:() => ({ t:(key:string) => key }) }));
 const decision = { id:'decision',contract:'knowledge_impact',status:'pending_human_review',created_at:'2026-01-01T00:00:00Z',message_id:'message',
   result:{ contribution:'solution',authorization:'human_review',execution:'not_executed',analysis:{ observations:[{ dimension:'solution',statement:'A recovery procedure is available.',status:'supported',citations:[{sourceId:'version',quote:'Use account recovery.'}]}],missing:['The account reference is missing.'],waitingOn:null,resumeWhen:null },sources:[{id:'article',version:'version',content:'Use account recovery.'}] } };
-beforeEach(() => { vi.mocked(apiCall).mockReset(); vi.mocked(apiCall).mockImplementation(async url => new Response(url.endsWith('/viewed') ? null : JSON.stringify({decisions:[decision]}),{status:url.endsWith('/viewed') ? 204 : 200})); });
+beforeEach(() => { classificationDecision.mockReset().mockResolvedValue(null); vi.mocked(apiCall).mockReset(); vi.mocked(apiCall).mockImplementation(async url => new Response(url.endsWith('/viewed') ? null : JSON.stringify({decisions:[decision]}),{status:url.endsWith('/viewed') ? 204 : 200})); });
 describe('ticket decision evidence', () => {
   it.each(['evidence', 'decision'] as const)('shows initial classification gaps from %s without a knowledge result', async source => {
     const evidence = { missing: ['full_body'], truncated: true };
@@ -47,5 +51,18 @@ describe('ticket decision evidence', () => {
     render(<TicketDecisions ticketId="ticket" />);
     await screen.findByRole('alert');
     expect(apiCall).toHaveBeenCalledTimes(1);
+  });
+  it.each([
+    ['pending', null, 'evidence.toReview', 'evidence.notEarned'],
+    ['auto_approved', null, 'evidence.approvedByAi', 'evidence.earned'],
+    ['approved', 'u1', 'evidence.confirmedByYou', null],
+  ])('states the decision of a %s classification', async (status, reviewedBy, value, reason) => {
+    classificationDecision.mockResolvedValue({ status, reviewedBy });
+    useTriageStore.setState({ tickets: [{ id: 'ticket', status: 'open', ticket_type: 'support', category: 'billing', priority: 'P1', classified_at: '2026-01-01T00:00:00Z' }] as never });
+    render(<TicketDecisions ticketId="ticket" />);
+    fireEvent.click(await screen.findByRole('button', { name: /decisionWorkflow.title/ }));
+    expect((await screen.findAllByText(value)).length).toBeGreaterThan(0);
+    if (reason) expect(screen.getByText(reason)).toBeInTheDocument();
+    useTriageStore.setState({ tickets: [] });
   });
 });

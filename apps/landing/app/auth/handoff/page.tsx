@@ -21,7 +21,9 @@ import { createClient } from '@/lib/supabase/client';
 import { getDashboardUrl } from '@/lib/api-config';
 import { useTranslation } from '@/lib/i18n';
 import { DESKTOP_PARAM, PORT_PARAM, desktopTarget, isDesktopDestination, parsePort } from '@/lib/desktop-signin';
-import { Box, Icon, ProgressSteps, Text, type ProgressStep } from "@kairo/ui";
+import { AppLink } from '@/components/app-link';
+import { LangToggle } from '@/components/lang-toggle';
+import { HandoffShell, KairoLogo, ProgressSteps, type ProgressStep } from '@kairo/ui';
 
 type Stage = 'verify' | 'prepare' | 'open' | 'done' | 'failed';
 
@@ -34,7 +36,7 @@ export default function AuthHandoffPage() {
 }
 
 function Handoff() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const h = t.handoff;
   const search = useSearchParams();
   const desktop = isDesktopDestination(search.get(DESKTOP_PARAM));
@@ -42,7 +44,10 @@ function Handoff() {
   const [stage, setStage] = useState<Stage>('verify');
   const [failedAt, setFailedAt] = useState<Stage>('verify');
   const [attempt, setAttempt] = useState(0);
-  const target = useRef<string | null>(null);
+  const [targets, setTargets] = useState<{ app: string; web: string } | null>(null);
+  // Read when the target is built, without restarting the hand-off on a language change.
+  const language = useRef(locale);
+  language.current = locale;
 
   const go = useCallback(async () => {
     let current: Stage = 'verify';
@@ -54,18 +59,16 @@ function Handoff() {
 
       current = 'prepare';
       setStage('prepare');
-      const dashboardUrl = getDashboardUrl();
-      // The desktop app gets the session through its kairo:// link; the browser app through the URL hash.
-      target.current =
-        desktop
-          ? desktopTarget(port, { access_token: session.access_token, refresh_token: session.refresh_token })
-          : `${dashboardUrl}#access_token=${encodeURIComponent(session.access_token)}&refresh_token=${encodeURIComponent(session.refresh_token)}`;
+      const tokens = { access_token: session.access_token, refresh_token: session.refresh_token };
+      const web = `${getDashboardUrl()}#access_token=${encodeURIComponent(tokens.access_token)}&refresh_token=${encodeURIComponent(tokens.refresh_token)}`;
+      // The desktop app gets the session through its loopback address or kairo:// link; the browser app through the URL hash.
+      const app = desktop ? desktopTarget(port, tokens, language.current) : web;
+      setTargets({ app, web });
 
       current = 'open';
       setStage('open');
-      window.location.href = target.current;
-      // The page stays open after handing the session to the desktop app.
-      if (desktop) setStage('done');
+      window.location.href = app;
+      setStage('done');
     } catch {
       setFailedAt(current);
       setStage('failed');
@@ -88,34 +91,37 @@ function Handoff() {
     return { id, label: labels[id] ?? '', status };
   });
 
+  const done = stage === 'done';
+  const title = failed ? h.errorTitle : !done ? h.title : desktop ? h.desktopDoneTitle : h.doneTitle;
+  const subtitle = failed ? undefined : !done ? h.subtitle : desktop ? h.desktopDoneSubtitle : h.doneSubtitle;
+
   return (
-    <Box minHeight="100vh" display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap={20} paddingHorizontal={16} backgroundColor="var(--kairo-color-side)">
+    <HandoffShell
+      brand={<AppLink href="/" aria-label={t.login.homeLabel}><KairoLogo size={24} onAccent /></AppLink>}
+      language={<LangToggle />}
+      links={[
+        { label: t.login.terms, href: '/terms' },
+        { label: t.login.privacy, href: '/privacy' },
+      ]}
+      copyright={t.login.copyright}
+      version={t.home.footerVersion}
+    >
       <ProgressSteps
-        title={failed ? h.errorTitle : stage === 'done' ? h.desktopDoneTitle : h.title}
-        subtitle={failed ? undefined : stage === 'done' ? h.desktopDoneSubtitle : h.subtitle}
+        title={title}
+        subtitle={subtitle}
         steps={steps}
         doneLabel={h.ready}
         retryLabel={h.retry}
         onRetry={() => setAttempt((value) => value + 1)}
-        cta={stage === 'done' ? { label: h.ctaDesktop, onPress: () => { window.location.href = target.current ?? getDashboardUrl(); } } : undefined}
-        fallback={failed || !target.current ? undefined : { label: desktop ? h.fallbackDesktop : h.fallbackLink, href: target.current }}
+        cta={done && targets ? { label: desktop ? h.ctaDesktop : h.cta, onPress: () => { window.location.href = targets.app; } } : undefined}
+        fallback={
+          failed
+            ? { label: h.backToSignIn, href: '/login' }
+            : targets
+              ? { question: desktop ? h.fallbackQuestionDesktop : h.fallbackQuestion, label: h.fallbackLink, href: targets.web }
+              : undefined
+        }
       />
-      {failed && (
-        <Text tag="a" href="/login" fontSize={13} color="var(--kairo-color-accent-ink)">
-          {h.backToSignIn}
-        </Text>
-      )}
-      <Box display="flex" gap={18} paddingTop={24}>
-        <Box display="inline-flex" alignItems="center" gap={6}>
-          <Icon name="lock" size={10} color="var(--kairo-color-faint)" />
-          <Text font="mono" fontSize={11} color="var(--kairo-color-faint)">
-            {h.secure}
-          </Text>
-        </Box>
-        <Text font="mono" fontSize={11} color="var(--kairo-color-faint)">
-          © 2026 Kairo
-        </Text>
-      </Box>
-    </Box>
+    </HandoffShell>
   );
 }

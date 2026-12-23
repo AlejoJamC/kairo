@@ -10,7 +10,7 @@ import {
   type ReactElement,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { styled, Stack, Text } from '@tamagui/core'
+import { styled, View, Text } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { px } from './lib/units'
 
@@ -21,7 +21,7 @@ import { px } from './lib/units'
 const HOVER_DELAY_MS = 400
 const GAP = 8
 
-const Bubble = styled(Stack, {
+const Bubble = styled(View, {
   name: 'Tooltip',
   position: 'fixed' as never,
   zIndex: 100,
@@ -40,13 +40,13 @@ const Bubble = styled(Stack, {
 const Label = styled(Text, {
   name: 'TooltipLabel',
   fontSize: 12,
-  lineHeight: 17.4,
+  lineHeight: '17.4px',
   color: tokens['text.inverse'],
 })
 
 const Shortcut = styled(Text, {
   name: 'TooltipShortcut',
-  fontFamily: '$mono',
+  fontFamily: tokens['font.family.mono'] as never,
   fontSize: 11,
   color: tokens['color.inverse-faint'],
 })
@@ -76,6 +76,8 @@ function Tooltip({ label, shortcut, side = 'top', disabled, children }: TooltipP
 
   const show = useCallback((element: Element, delay: number) => {
     clearTimeout(timer.current)
+    // Without room for a pointer the accessible name is enough.
+    if (window.innerWidth < px(tokens['layout.breakpoint-mobile'])) return
     timer.current = setTimeout(() => setAnchor(element.getBoundingClientRect()), delay)
   }, [])
 

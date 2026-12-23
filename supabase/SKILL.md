@@ -25,7 +25,7 @@ Use this skill whenever:
 Before writing any SQL, understand what already exists:
 
 ```bash
-supabase db diff --schema public
+supabase db diff --remote --schema public 2>/dev/null
 ```
 
 If the output shows unexpected changes, stop and report them to the user before proceeding.
@@ -60,7 +60,7 @@ Write the SQL into that file. The SQL must be:
 ### Step 3 — Diff, then stop
 
 ```bash
-supabase db diff --linked --schema public 2>/dev/null
+supabase db diff --remote --schema public 2>/dev/null
 ```
 
 Read-only. It confirms the only pending difference is the migration just
@@ -84,14 +84,15 @@ migration, that is the moment these steps are allowed, as part of processing
 that commit. Not when the code looks finished, not when the tests pass, not
 because this file lists them.
 
-`--linked` on every command: without it they target the local stack on 54322.
-`2>/dev/null` on every redirect: with a bare `>` the CLI's logs land inside the
-file and `gen types` truncates it to 0 bytes.
+`--remote` on every command: without it they target the local stack on 54322.
+`gen types` has no file flag: it writes to a temporary file and replaces
+`database.ts` only on success, because a failed run behind a bare `>` leaves the
+file empty. `db diff` and `db dump` need Docker running.
 
 ### Step 4 — Push to remote
 
 ```bash
-supabase db push --linked
+supabase db push --remote
 ```
 
 If this fails, do not attempt to apply the SQL manually. Report the error.
@@ -99,13 +100,13 @@ If this fails, do not attempt to apply the SQL manually. Report the error.
 ### Step 5 — Update the canonical schema dump
 
 ```bash
-supabase db dump --linked --schema public > supabase/schema.sql 2>/dev/null
+supabase db dump --remote --schema public -f supabase/schema.sql
 ```
 
 ### Step 6 — Regenerate TypeScript types
 
 ```bash
-supabase gen types typescript --linked --schema public > packages/types/src/database.ts 2>/dev/null
+supabase gen types typescript --remote --schema public > database.ts.tmp 2>/dev/null && mv database.ts.tmp packages/types/src/database.ts
 ```
 
 Then commit the migration, `schema.sql` and `database.ts` together.
@@ -161,11 +162,11 @@ Next migration will be: `008_<name>.sql`
 
 ```bash
 supabase login                          # authenticate
-supabase link --project-ref <ref>       # link to remote project
-supabase db diff --schema public        # diff local vs remote
+supabase link <ref>                     # link to remote project
+supabase db diff --remote --schema public  # diff migrations vs the linked project
 supabase migration new <name>           # create versioned migration file
-supabase db push --linked               # apply pending migrations to remote (only after approval)
-supabase db dump --linked --schema public  # dump full schema (only after approval)
-supabase gen types typescript --linked  # generate types from schema (only after approval)
-supabase migration list                 # list applied migrations
+supabase db push --remote               # apply pending migrations to remote (only after approval)
+supabase db dump --remote --schema public -f supabase/schema.sql  # dump full schema (only after approval)
+supabase gen types typescript --remote  # generate types from schema (only after approval)
+supabase migration list --remote        # migrations applied on the linked project
 ```

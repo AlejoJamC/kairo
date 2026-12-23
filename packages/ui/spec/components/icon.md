@@ -35,4 +35,4 @@ Priority glyph, confidence ring and sentiment face are drawn as their own compon
 
 - **web**: Triage app in the browser and the public web.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Public web: designed, below 720px. App: not designed; below 980px the panes stack.
+- **mobile**: Public web: designed, below 720px. App: not designed.

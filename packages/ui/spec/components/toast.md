@@ -2,31 +2,31 @@
 
 ## Purpose
 
-Short confirmation after an action.
+Short confirmation after an action. The only inverted surface.
 
 ## Variants
 
-- Inverted surface (`surface.inverse`), radius input, `shadow.pop`, centered 16px from the top. Check in `color.inverse-ok`, text in `text.inverse`, optional Undo in `color.inverse-link`, close in `color.inverse-faint`.
+- Pill (`.toast`): 40px, `surface.inverse`, `shadow.pop`, centered 44px from the bottom edge, above everything except the tooltip, the palette included. Check in `color.inverse-ok` · 12.5px text in `text.inverse` · "Undo" in `color.inverse-link` 500 when the action can be undone · close in `color.inverse-faint`. One line.
 
 ## States
 
-- **default**: Single line; replaced by the next toast; dismisses itself.
-- **hover**: Not applicable.
-- **active**: Not applicable.
+- **default**: Replaced by the next toast; dismisses itself.
+- **hover**: "Undo" underlined.
+- **active**: "Undo" reverts the action and closes it.
 - **disabled**: Not applicable.
 - **loading**: Not applicable.
-- **error**: Error toast: same inverse surface; the check is replaced by an alert icon in `color.bad`, with an optional Retry in `color.inverse-link`.
+- **error**: An error that needs an action does not go in a toast: the piece that failed says it, with Retry.
 
 ## Accessibility
 
-- `role="status"`; close button with `aria-label`.
+- `role="status"`: announced without moving focus. It does not close while it has focus or the pointer on it. Close carries `aria-label`.
 
 ## Domain value
 
-Confirms resolve, insert draft, copy and export.
+Confirms resolve, group, insert draft, copy and export.
 
 ## Platforms
 
-- **web**: Triage app in the browser.
+- **web**: Triage app in the browser. Below 720px it sits above mobile-bar, 16px from the edges. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Not designed. Below 980px the app panes stack to full width.
+- **mobile**: Not designed.

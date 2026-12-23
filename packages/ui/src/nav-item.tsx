@@ -1,11 +1,16 @@
+import { useContext } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Icon, type IconName } from './icon'
 import { Box, Pressable, Text } from './layout'
-import { PulseDot } from './loading'
-import { VisuallyHidden } from './lib/visually-hidden'
+import { SettingsNavRow } from './lib/settings-nav-row'
+import { px } from './lib/units'
 
-// Navigation entry in the sidebar (30px) and the settings sub-navigation
-// (32px). Collapsed, only the icon shows and the label moves to the title.
+// Navigation entry. On the sidebar (a blue rail) collapsed it is a square with
+// the icon and the count under it; expanded, a row with the name and the count.
+// In the Settings sub-navigation it is a 32px row without a count.
+
+/** White veil of a hovered destination on the blue rail. */
+const HOVER_ON_FIELD = `color-mix(in srgb, ${tokens['text.onAccent']} 16%, transparent)`
 
 type NavItemProps = {
   icon: IconName
@@ -14,20 +19,15 @@ type NavItemProps = {
   active?: boolean
   /** Sidebar (default) or settings sub-navigation. */
   variant?: 'sidebar' | 'settings'
-  /** Icon only; the label is kept in the title. */
+  /** Sidebar collapsed to the rail: the name moves to the accessible name. */
   collapsed?: boolean
+  /** The 36px size of the secondary destinations. */
+  small?: boolean
   count?: number
-  /** Screen reader text of the count, for example "12 tickets". */
+  /** The count in words, for the accessible name ("9 tickets"). */
   countLabel?: string
-  /** The count belongs to overdue tickets. */
-  overdue?: boolean
-  /** The view is updating: a live dot before the count. */
-  live?: boolean
-  /** The count failed to load: shows a dash and a red dot. */
+  /** The count failed to load: shows a dash. */
   countError?: boolean
-  /** Collapsed sidebar: a dot on the icon (Triage with tickets). */
-  railDot?: boolean
-  disabled?: boolean
   /** Handlers a wrapping Tooltip injects. */
   onMouseEnter?: () => void
   onMouseLeave?: () => void
@@ -36,62 +36,85 @@ type NavItemProps = {
   'aria-describedby'?: string
 }
 
-function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed, count, countLabel, overdue, live, countError, railDot, disabled, onMouseEnter, onMouseLeave, onFocus, onBlur, ...aria }: NavItemProps) {
+function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed, small, count, countLabel, countError, onMouseEnter, onMouseLeave, onFocus, onBlur, ...aria }: NavItemProps) {
   const settings = variant === 'settings'
-  const showCount = !disabled && !collapsed && (countError || count !== undefined)
+  const row = useContext(SettingsNavRow)
+  const counted = countError || count !== undefined
+  const countText = countError ? '—' : count !== undefined && count > 99 ? '99+' : count
+  const handlers = { onMouseEnter, onMouseLeave, onFocus, onBlur }
+
+  if (settings) {
+    return (
+      <Pressable
+        {...aria}
+        {...handlers}
+        aria-current={active ? 'page' : undefined}
+        onClick={onPress}
+        display="flex"
+        width={row ? undefined : '100%'}
+        flexShrink={0}
+        alignItems="center"
+        gap={10}
+        height={32}
+        paddingHorizontal={row ? 14 : 10}
+        borderRadius={row ? 999 : px(tokens['radius.control'])}
+        textAlign="left"
+        fontSize={13}
+        fontWeight={active ? 500 : 400}
+        color={active ? tokens['text.primary'] : tokens['text.secondary']}
+        backgroundColor={active ? tokens['surface.hover'] : 'transparent'}
+        hoverStyle={active ? undefined : { backgroundColor: tokens['surface.hover'], color: tokens['text.primary'] }}
+        cursor="pointer"
+      >
+        <Icon name={icon} size={15} />
+        <Text flexGrow={1} flexShrink={1} flexBasis="0%" whiteSpace="nowrap">
+          {label}
+        </Text>
+      </Pressable>
+    )
+  }
+
+  const height = collapsed ? (small ? 36 : px(tokens['size.nav'])) : 36
   return (
     <Pressable
       {...aria}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      aria-label={collapsed ? label : undefined}
+      {...handlers}
+      aria-label={countLabel ? `${label}, ${countLabel}` : label}
       aria-current={active ? 'page' : undefined}
-      aria-disabled={disabled || undefined}
-      disabled={disabled}
-      onClick={() => !disabled && onPress()}
+      onClick={onPress}
       display="flex"
-      width="100%"
+      flexDirection={collapsed ? 'column' : 'row'}
       alignItems="center"
       justifyContent={collapsed ? 'center' : 'flex-start'}
-      gap={10}
-      height={settings ? 32 : 30}
-      paddingHorizontal={collapsed ? 8 : 10}
-      borderRadius={6}
+      gap={collapsed ? 2 : 12}
+      width={collapsed ? px(tokens['size.nav']) : '100%'}
+      height={height}
+      paddingHorizontal={collapsed ? 0 : 13}
+      borderRadius={px(tokens['radius.dialog'])}
       textAlign="left"
-      fontSize={13}
-      fontWeight={active ? 500 : 400}
-      color={active ? tokens['text.primary'] : tokens['text.secondary']}
-      backgroundColor={active ? (settings ? tokens['surface.hover'] : tokens['surface.panel']) : 'transparent'}
-      borderWidth={1}
-      borderStyle="solid"
-      borderColor={active && !settings ? tokens['border.default'] : 'transparent'}
-      boxShadow={active && !settings ? tokens['shadow.xs'] : 'none'}
-      hoverStyle={disabled || active ? undefined : { backgroundColor: tokens['surface.hover'], color: tokens['text.primary'] }}
-      opacity={disabled ? 0.6 : 1}
-      cursor={disabled ? 'default' : 'pointer'}
+      color={active ? tokens['accent.default'] : tokens['text.onAccent']}
+      backgroundColor={active ? tokens['text.onAccent'] : 'transparent'}
+      hoverStyle={active ? undefined : { backgroundColor: HOVER_ON_FIELD }}
+      focusVisibleStyle={{ outlineColor: active ? tokens['accent.default'] : tokens['text.onAccent'], outlineWidth: 2, outlineStyle: 'solid', outlineOffset: -3 }}
+      cursor="pointer"
     >
-      <Box position="relative" display="flex">
-        <Icon name={icon} size={settings ? 15 : 16} />
-        {collapsed && railDot && (
-          <Box position="absolute" top={-3} right={-4} width={6} height={6} circle backgroundColor={tokens['accent.default']} boxShadow={`0 0 0 2px ${tokens['surface.sidebar']}`} aria-hidden />
-        )}
-      </Box>
-      {!collapsed && <Text flexGrow={1} flexShrink={1} flexBasis="0%" whiteSpace="nowrap">{label}</Text>}
-      {showCount && (
-        <Box display="flex" alignItems="center" gap={4}>
-          {live && <PulseDot width={5} height={5} />}
-          {countError && <Box width={5} height={5} borderRadius={999} backgroundColor={tokens['color.bad']} />}
-          <Text font="mono" fontSize={11} color={overdue ? tokens['sla.overdueText'] : active ? tokens['accent.ink'] : tokens['text.tertiary']}>
-            {countError ? '—' : count !== undefined && count > 99 ? '99+' : count}
+      {/* Said outright: the spark would otherwise paint itself accent and vanish on the blue rail. */}
+      <Icon name={icon} size={16} color={active ? tokens['accent.default'] : tokens['text.onAccent']} />
+      {!collapsed && (
+        <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={13.5} fontWeight={500} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+          {label}
+        </Text>
+      )}
+      {counted && (
+        <Box display="flex" aria-hidden>
+          <Text font="mono" fontSize={collapsed ? 10 : 12} fontWeight={500} lineHeightRatio={1}>
+            {countText}
           </Text>
-          {countLabel && <VisuallyHidden>{countLabel}</VisuallyHidden>}
         </Box>
       )}
     </Pressable>
   )
 }
 
-export { NavItem }
+export { NavItem, HOVER_ON_FIELD }
 export type { NavItemProps }

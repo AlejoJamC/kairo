@@ -2,13 +2,18 @@
 
 ## Purpose
 
-AI proposal to confirm or reject.
+Proposal of the AI for one ticket, to confirm or reject. Every answer is a review: with them Kairo measures its precision on that ticket type for that company, and stops asking only once it has earned it (90% correct over at least 30 reviews, counted in the 50 most recent of that type).
 
 ## Variants
 
-- Strip above ticket-bar, only in AI Classification › To review (`surface.panel`, padding 14px 24px, 10px gap, `border.default` bottom border): 13px spark, title "AI proposal" 600, mono 11px model in `text.tertiary`; 26px key–value chips (Type, Category, Priority, Tone; key in `text.tertiary`, value in `text.primary` 500) and a confidence chip with a 14px confidence-ring and the mono value; Confirm (primary, check) and Reject (secondary, ×).
-- Confidence is always written with two decimals (0.73), as everywhere in the system, never as a percentage.
-- Web compact: card with header, compact property rows and footer with Reject (R) and Confirm (⌘↵).
+- Strip above ticket-bar, only in AI classification › To review (`.aip`, `accent.soft`, padding 14px 20px, 10px gap, no border):
+  1. 13px spark · "AI proposal" 600. No model name: the interface never names models.
+  2. 26px key–value chips (chip): Type · Category · Priority · Urgency · Tone, key in `text.tertiary`, value in `text.primary` 500, with the panel names (prospect, technical, high, frustrated…); and the Confidence chip with a 14px confidence-ring and the mono value, as data. A missing field shows —.
+  3. Classification explanation: one or two sentences in 12.5/1.5 `text.secondary`, in the language of the email.
+  4. Actions: Confirm (primary, check) and Reject (secondary), which opens reclassify-popover to say what was right. Reject has no key: R is Resolve.
+- Confidence is the one the AI declares. It is stored and shown as data with two decimals (0.73), the same in the row, the trace and the proposal. It decides nothing: it neither approves nor sends to review; what decides is the measured precision against people's reviews.
+- Open decision TD-C: Reject opens the correction or moves to the next ticket.
+- Web compact: card with header, `.prop.sm` rows with the key in `label` and the explanation; footer on `surface.sunken` with Reject (R) and Confirm (⌘↵).
 
 ## States
 
@@ -16,21 +21,20 @@ AI proposal to confirm or reject.
 - **hover**: Button hovers.
 - **active**: On Confirm or Reject the strip disappears, the ticket leaves To review, the queue selects the next one and a toast says "[ID] · proposal confirmed" or "… rejected".
 - **disabled**: While the answer is saved, both buttons are disabled.
-- **loading**: While the proposal is computed, the chips are replaced by three 26px pill skeletons (`.shim`) and Confirm and Reject are disabled. After Confirm, the button shows a 12px white spinner until the change is saved.
-- **error**: Proposal failed: a bad callout (`role="alert"`) replaces the chips with Retry (secondary); Confirm is hidden and Reject stays to dismiss the strip.
+- **loading**: While the proposal is computed, the values that are missing are `.shim` pills and both buttons are at .6. While the answer is saved, Confirm or Reject is disabled (opacity .6) with `aria-busy="true"`, keeping its size; no spinner. Without a proposal the strip is not shown.
+- **error**: The strip stays and says "It could not be saved. Try again." in `color.bad-ink`, above the buttons.
 
 ## Accessibility
 
-- Buttons carry their shortcuts in `title`.
-- The strip is a region with `aria-label="AI proposal"`; the confidence ring carries its accessible name ("Confidence 0.29").
-- After answering, focus moves to the next row of the queue.
+- The strip is a `region` named "AI proposal"; chips are text and the ring carries its accessible name ("Confidence 0.29").
+- Confirm and Reject name the action; when it finishes, focus moves to the next row of the queue.
 
 ## Domain value
 
-The agent always has the last word on an AI proposal; every answer teaches Kairo when it can act on its own. For a welcome email from Acme, the agent confirms internal · general · P3.
+A person confirms or rejects what the AI classified. Ticket types: support, prospect, internal, other, spam (`packages/types`).
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web. Below `layout.breakpoint`, padding 14px 16px and the chips wrap.
+- **web**: Triage app in the browser. Below 720px the chips wrap and the buttons are 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
-- **mobile**: Public web: designed, below 720px. App: Not designed.
+- **mobile**: Not designed.

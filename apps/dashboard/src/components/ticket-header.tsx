@@ -10,7 +10,6 @@ import { assignTicket, setTicketStatus } from "@kairo/client-core/endpoints";
 import { useTicketChangeRequest, useTicketMenuRequest } from "@/hooks/use-ticket-menu-request";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
-import { formatRelativeTime } from "@/lib/relative-time";
 import { Button, Icon, StatusChip, TicketBar, TicketHeading, type PriorityLevel, type StatusKey } from "@kairo/ui";
 import { normalizeTicketCategory, normalizeTicketType } from "@/lib/ticket-labels";
 import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
@@ -45,7 +44,7 @@ export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes 
   const updateClassification = useTriageStore((s) => s.updateClassification);
   const selectRelativeTicket = useTriageStore((s) => s.selectRelativeTicket);
   const queueIds = useTriageStore((s) => s.queueIds);
-  const allTickets = useTriageStore((s) => s.tickets);
+  const requestPanelTab = useTriageStore((s) => s.requestPanelTab);
   const selectTicket = useTriageStore((s) => s.selectTicket);
   const { hidden: queueHidden, showable, showList } = useTicketListVisibility();
   const listHidden = queueHidden && showable;
@@ -97,7 +96,9 @@ export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes 
   }
 
   const ticketId = ticket.ticket_number ? formatId(ticket.ticket_number) : "";
-  const statusOptions = STATUS_OPTIONS.map((status) => ({ status, label: t(`ticketStatus.${status}`) }));
+  // A and R change the status without opening the menu.
+  const statusKeys: Partial<Record<TicketStatus, string>> = { in_progress: "A", resolved: "R" };
+  const statusOptions = STATUS_OPTIONS.map((status) => ({ status, label: t(`ticketStatus.${status}`), shortcut: statusKeys[status] }));
 
   const status: ReactNode = (
     <>
@@ -137,43 +138,19 @@ export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes 
           ? { count: noteCount, label: t("notes.headerCount", { count: noteCount, defaultValue: "{{count}} notes" }), ariaLabel: t("ticketHeader.viewNotes", { count: noteCount }), onOpen: onOpenNotes }
           : undefined
       }
-      escalatedLabel={ticket.status === "escalated" ? t("ticketHeader.escalated") : undefined}
+      escalated={ticket.status === "escalated" ? { label: t("ticketHeader.escalated"), onOpen: () => requestPanelTab("escalate") } : undefined}
       status={status}
       superpowersHidden={
         superpowersHidden
-          ? { showLabel: showPanel.label, shortcut: showPanel.shortcut, keyshortcuts: showPanel.keyshortcuts, controls: showPanel.controls, onShow: showPanel.onShow }
+          ? { showLabel: "Superpowers", shortcut: showPanel.shortcut, keyshortcuts: showPanel.keyshortcuts, controls: showPanel.controls, onShow: showPanel.onShow }
           : undefined
       }
       listHidden={
         listHidden
-          ? {
-              showLabel: showList.label,
-              shortcut: showList.shortcut,
-              keyshortcuts: showList.keyshortcuts,
-              controls: showList.controls,
-              onShow: showList.onShow,
-              switcher: {
-                label: t("ticketList.switcherLabel", { queue: queueName }),
-                count: String(queueIds.length),
-                items: queueIds.flatMap((id) => {
-                  const entry = allTickets.find((candidate) => candidate.id === id);
-                  if (!entry) return [];
-                  return [{
-                    id,
-                    priority: entry.priority,
-                    code: entry.ticket_number ? formatId(entry.ticket_number) : "",
-                    subject: entry.subject ?? "—",
-                    age: formatRelativeTime(entry.received_at ?? entry.created_at, t),
-                    current: id === ticket.id,
-                  }];
-                }),
-                onSelect: selectTicket,
-                pinLabel: t("ticketList.pin"),
-                footer: t("ticketList.switcherFooter"),
-              },
-            }
+          ? { showLabel: showList.label, shortcut: showList.shortcut, keyshortcuts: showList.keyshortcuts, controls: showList.controls, onShow: showList.onShow }
           : undefined
       }
+      back={{ label: t("ticketHeader.back"), onBack: () => selectTicket(null) }}
       hasPrevious={index > 0}
       hasNext={index >= 0 && index < queueIds.length - 1}
       onPrevious={() => selectRelativeTicket(-1)}

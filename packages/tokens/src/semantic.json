@@ -14,7 +14,7 @@
     "sidebar": {
       "$type": "color",
       "$value": "{color.side}",
-      "$description": "App sidebar and status bar; alternate public web sections."
+      "$description": "Gray floor of the dashboard, under its panes and the status bar; Settings cards; alternate public web sections."
     },
     "sunken": {
       "$type": "color",
@@ -30,11 +30,6 @@
       "$type": "color",
       "$value": "{color.inverse-bg}",
       "$description": "Toast background."
-    },
-    "glass": {
-      "$type": "color",
-      "$value": "{color.glass}",
-      "$description": "Public web navigation bar, with backdrop blur."
     },
     "scrim": {
       "$type": "color",
@@ -93,7 +88,7 @@
     "focus": {
       "$type": "color",
       "$value": "{color.focus-ring}",
-      "$description": "2px focus outline with 1px offset."
+      "$description": "2px solid focus outline with 3px offset."
     }
   },
   "accent": {
@@ -472,6 +467,60 @@
       "$type": "color",
       "$value": "{color.muted}",
       "$description": "Message from outside the company."
+    }
+  },
+  "field": {
+    "blue": {
+      "$type": "color",
+      "$value": "{color.field-blue}",
+      "$description": "App: sidebar, next step, inbox clear and first entry, plain. Public web: cover panel and closing band, with the pattern."
+    },
+    "violet": {
+      "$type": "color",
+      "$value": "{color.field-violet}",
+      "$description": "Public web violet color field: benefits band. Carries the pattern."
+    },
+    "orange": {
+      "$type": "color",
+      "$value": "{color.field-orange}",
+      "$description": "Public web orange color field. Text on it uses color.on-field. Carries the pattern."
+    },
+    "lilac": {
+      "$type": "color",
+      "$value": "{color.field-lilac}",
+      "$description": "Public web lilac color field: product panels. Text on it uses color.on-field. Carries the pattern."
+    },
+    "yellow": {
+      "$type": "color",
+      "$value": "{color.field-yellow}",
+      "$description": "Public web yellow accent: chips and markers. Not a field: no pattern."
+    }
+  },
+  "pattern": {
+    "blue": {
+      "$type": "color",
+      "$value": "{color.pattern-blue}",
+      "$description": "Dark tone of the pattern over the blue field."
+    },
+    "violet": {
+      "$type": "color",
+      "$value": "{color.pattern-violet}",
+      "$description": "Dark tone of the pattern over the violet field."
+    },
+    "orange": {
+      "$type": "color",
+      "$value": "{color.pattern-orange}",
+      "$description": "Dark tone of the pattern over the orange field."
+    },
+    "lilac": {
+      "$type": "color",
+      "$value": "{color.pattern-lilac}",
+      "$description": "Dark tone of the pattern over the lilac field."
+    },
+    "light": {
+      "$type": "color",
+      "$value": "{color.pattern-light}",
+      "$description": "Light tone of the pattern over any field."
     }
   }
 }

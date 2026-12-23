@@ -41,6 +41,9 @@ export default defineConfig({
   root: __dirname,
   base: '/',
   envDir: '../../',
+  // The Tamagui plugin sets envPrefix to its own prefix, which replaces Vite's
+  // default; keep VITE_ so the dashboard still receives its variables.
+  envPrefix: ['VITE_', 'TAMAGUI_'],
   plugins: [
     stubs,
     react(),
@@ -49,6 +52,11 @@ export default defineConfig({
       components: ['@tamagui/core'],
     }),
   ],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  resolve: {
+    alias: [
+      { find: /^@kairo\/tokens$/, replacement: path.resolve(__dirname, '../../packages/tokens/generated/tokens.themed.ts') },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
+  },
   server: { port: 5174 },
 })
