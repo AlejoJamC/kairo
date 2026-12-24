@@ -46,7 +46,7 @@ export async function GET(request: Request) {
     if (!consent) response.cookies.set(CONSENT_COOKIE, "", { maxAge: 0, path: "/" });
     const locale = params.get("locale");
     if (locale === "en" || locale === "es") {
-      response.cookies.set("kairo-locale", locale, {
+      response.cookies.set("kairo-language", locale, {
         path: "/", sameSite: "lax", maxAge: 31536000, secure: canonicalUrl.protocol === "https:",
       });
     }

@@ -32,11 +32,12 @@ i18n
     defaultNS: defaultNamespace,
     supportedLngs: [...supportedLanguages],
 
-    // The shared cookie keeps the choice between the landing and dashboard ports.
+    // Only a choice already made counts, never the browser's language. The shared
+    // cookie keeps that choice between the landing and dashboard ports.
     detection: {
-      order: ["cookie", "localStorage", "navigator"],
-      lookupCookie: "kairo-locale",
-      lookupLocalStorage: "kairo-lang",
+      order: ["cookie", "localStorage"],
+      lookupCookie: "kairo-language",
+      lookupLocalStorage: "kairo-language",
       caches: ["cookie", "localStorage"],
       cookieMinutes: 525600,
       cookieOptions: { path: "/", sameSite: "lax" },
@@ -59,5 +60,9 @@ i18n.on("languageChanged", (lng) => {
     document.documentElement.lang = lng;
   }
 });
+// The first language is set during init, before the listener above exists.
+if (typeof document !== "undefined") {
+  document.documentElement.lang = i18n.language;
+}
 
 export default i18n;

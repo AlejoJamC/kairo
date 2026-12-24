@@ -28,8 +28,8 @@ describe("OAuth PKCE cookies", () => {
       expect(canonicalRedirect.headers.get("location")).toBe("http://127.0.0.1:3000/bff/auth/google?desktop=1&port=1234&locale=es");
       const response = await GET(new Request("http://localhost:3000/bff/auth/google?locale=es", { headers: { host: "127.0.0.1:3000" } }));
       expect(response.status).toBe(307);
-      expect(response.cookies.get("kairo-locale")?.value).toBe("es");
-      expect(response.cookies.get("kairo-locale")?.path).toBe("/");
+      expect(response.cookies.get("kairo-language")?.value).toBe("es");
+      expect(response.cookies.get("kairo-language")?.path).toBe("/");
       // The browser returns every cookie it was given; the library picks its verifier among them.
       const carried = response.cookies.getAll().filter((cookie) => cookie.value);
       expect(carried.some((cookie) => cookie.name.endsWith("-code-verifier"))).toBe(true);
