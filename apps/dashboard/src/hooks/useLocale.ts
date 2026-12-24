@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 import {
+  defaultLanguage,
   supportedLanguages,
   languageMeta,
   type SupportedLanguage,
@@ -16,7 +17,7 @@ export function useLocale() {
   const currentLanguage = (
     supportedLanguages.includes(i18n.language as SupportedLanguage)
       ? i18n.language
-      : "en"
+      : defaultLanguage
   ) as SupportedLanguage;
 
   const setLanguage = useCallback(

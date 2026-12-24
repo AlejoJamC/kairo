@@ -21,7 +21,7 @@ export const supportedLanguages = ["en", "es"] as const;
 export type SupportedLanguage = (typeof supportedLanguages)[number];
 
 /** Default language and namespace */
-export const defaultLanguage: SupportedLanguage = "en";
+export const defaultLanguage: SupportedLanguage = "es";
 export const defaultNamespace: I18nNamespace = "common";
 
 /** Language display metadata */

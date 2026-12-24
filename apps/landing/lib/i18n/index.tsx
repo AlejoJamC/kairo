@@ -12,6 +12,9 @@ import { es } from "./locales/es";
 
 type Locale = "en" | "es";
 
+// Spanish is the language of this site: English shows only when the person picks it.
+const DEFAULT_LOCALE: Locale = "es";
+
 const translations = { en, es };
 
 interface LanguageContextType {
@@ -21,26 +24,20 @@ interface LanguageContextType {
 }
 
 const LanguageContext = createContext<LanguageContextType>({
-  locale: "en",
+  locale: DEFAULT_LOCALE,
   setLocale: () => {},
-  t: en,
+  t: translations[DEFAULT_LOCALE],
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
   useEffect(() => {
-    const cookie = document.cookie.split("; ").find((part) => part.startsWith("kairo-locale="))?.split("=")[1];
+    const cookie = document.cookie.split("; ").find((part) => part.startsWith("kairo-language="))?.split("=")[1];
     let stored: string | null = null;
-    try { stored = localStorage.getItem("kairo-locale"); } catch { /* Storage may be unavailable. */ }
-    const preferred = cookie === "en" || cookie === "es" ? cookie : stored;
-    const detected = navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
-    const initial = preferred === "en" || preferred === "es" ? preferred : detected;
-    setLocaleState(initial);
-    if (!cookie && (stored === "en" || stored === "es")) {
-      const secure = window.location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = `kairo-locale=${stored}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-    }
+    try { stored = localStorage.getItem("kairo-language"); } catch { /* Storage may be unavailable. */ }
+    const chosen = cookie === "en" || cookie === "es" ? cookie : stored;
+    if (chosen === "en" || chosen === "es") setLocaleState(chosen);
   }, []);
 
   useEffect(() => {
@@ -49,9 +46,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   function setLocale(newLocale: Locale) {
     setLocaleState(newLocale);
-    try { localStorage.setItem("kairo-locale", newLocale); } catch { /* Storage may be unavailable. */ }
+    try { localStorage.setItem("kairo-language", newLocale); } catch { /* Storage may be unavailable. */ }
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `kairo-locale=${newLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    document.cookie = `kairo-language=${newLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
 
   return (
