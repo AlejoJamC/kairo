@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Avatar } from './avatar'
@@ -14,11 +14,13 @@ import { px } from './lib/units'
 
 type DataTableColumn<Row> = {
   id: string
-  header: string
+  header: ReactNode
   /** CSS width of the column, for example "34%". */
   width?: string
   /** Narrowest dashboard that shows it: tablet from 720px, desktop from 980px. */
   from?: 'tablet' | 'desktop'
+  /** Numbers and times go on the right, in mono. */
+  align?: 'right'
   render: (row: Row, state: { hovered: boolean }) => ReactNode
 }
 
@@ -37,6 +39,14 @@ type DataTableProps<Row> = {
   error?: { message: string; retryLabel: string; onRetry: () => void }
   /** Shown when there are no rows. */
   emptyLabel: string
+  /** More columns than fit: the table keeps this width and scrolls inside its box. */
+  minWidth?: number
+  /** Grouped rows: a row with the name and the count opens each group. */
+  group?: (row: Row) => { key: string; label: string; count: number }
+  /** Total row: what goes under each column, by column id. */
+  footer?: Partial<Record<string, ReactNode>>
+  /** Rows chosen with a checkbox, which is not the same as the open one. */
+  chosenKeys?: readonly string[]
 }
 
 const display = (value: string) => ({ display: value as never })
@@ -60,7 +70,7 @@ function cellStyle(index: number, count: number) {
   }
 }
 
-function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewRow, label, loading, error, emptyLabel }: DataTableProps<Row>) {
+function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewRow, label, loading, error, emptyLabel, minWidth, group, footer, chosenKeys }: DataTableProps<Row>) {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
   const tablet = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const desktop = useMinWidth(px(tokens['layout.breakpoint']))
@@ -79,9 +89,10 @@ function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewR
       {emptyLabel}
     </Text>
   ) : null
-  return (
-    <Box tag="table" aria-label={label} aria-busy={loading || undefined} width="100%" {...display('table')} {...({ borderCollapse: 'collapse', tableLayout: 'fixed' } as object)}>
-      <Box tag="thead" {...(tablet ? display('table-header-group') : HIDDEN)}>
+  const head = tablet || !!minWidth
+  const table = (
+    <Box tag="table" aria-label={label} aria-busy={loading || undefined} width="100%" minWidth={minWidth} {...display('table')} {...({ borderCollapse: 'collapse', tableLayout: 'fixed' } as object)}>
+      <Box tag="thead" {...(head ? display('table-header-group') : HIDDEN)}>
         <Box tag="tr" {...display('table-row')}>
           {shown.map((column) => (
             <Text
@@ -92,7 +103,7 @@ function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewR
               {...display('table-cell')}
               paddingVertical={8}
               paddingHorizontal={12}
-              textAlign="left"
+              textAlign={column.align ?? 'left'}
               fontSize={12}
               fontWeight={500}
               color={tokens['text.tertiary']}
@@ -123,20 +134,32 @@ function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewR
             </Box>
           ))
         ) : (
-          rows.map((row) => {
+          rows.map((row, position) => {
             const key = rowKey(row)
             const hovered = hoveredKey === key
             const selected = selectedKey === key
             const background = selected
               ? tokens['accent.soft']
-              : hovered && onRowClick
+              : chosenKeys?.includes(key)
+                ? tokens['surface.sidebar']
+                : hovered && onRowClick
                 ? tokens['surface.hover']
                 : (isNewRow?.(row) ?? false)
                   ? tokens['accent.soft']
                   : 'transparent'
+            const heading = group?.(row)
+            const opens = heading && (position === 0 || group!(rows[position - 1]!).key !== heading.key)
             return (
+              <Fragment key={key}>
+              {opens && (
+                <Box tag="tr" {...display('table-row')}>
+                  <Text tag="th" scope="rowgroup" colSpan={shown.length} {...display('table-cell')} textAlign="left" paddingTop={18} paddingBottom={6} paddingHorizontal={12} fontSize={13} fontWeight={600} color={tokens['text.primary']}>
+                    {heading.label}{' '}
+                    <Text font="mono" fontSize={12} fontWeight={400} color={tokens['text.tertiary']}>{heading.count}</Text>
+                  </Text>
+                </Box>
+              )}
               <Box
-                key={key}
                 tag="tr"
                 {...display('table-row')}
                 aria-selected={selected || undefined}
@@ -165,15 +188,34 @@ function DataTable<Row>({ columns, rows, rowKey, onRowClick, selectedKey, isNewR
                     {...cellStyle(index, shown.length)}
                     fontWeight={400}
                     backgroundColor={background}
+                    {...(column.align ? { textAlign: column.align, fontFamily: tokens['font.family.mono'] as never, fontSize: 12 } : null)}
                   >
                     {column.render(row, { hovered })}
                   </Text>
                 ))}
               </Box>
+              </Fragment>
             )
           })
         )}
       </Box>
+      {footer && !message && !loading && (
+        <Box tag="tfoot" {...display('table-footer-group')}>
+          <Box tag="tr" {...display('table-row')}>
+            {shown.map((column) => (
+              <Text key={column.id} tag="td" {...display('table-cell')} paddingVertical={9} paddingHorizontal={12} textAlign={column.align ?? 'left'} font={column.align ? 'mono' : undefined} fontSize={12} fontWeight={500} color={tokens['text.secondary']} borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']}>
+                {footer[column.id]}
+              </Text>
+            ))}
+          </Box>
+        </Box>
+      )}
+    </Box>
+  )
+  if (!minWidth) return table
+  return (
+    <Box role="region" aria-label={label} tabIndex={0} maxWidth="100%" overflowX="auto">
+      {table}
     </Box>
   )
 }

@@ -1,0 +1,228 @@
+{
+ "calls": 486,
+ "failed": 22,
+ "medianSeconds": 1.3,
+ "inputTokens": 1071400,
+ "outputTokens": 98080,
+ "corrected": 143,
+ "tickets30d": 1929,
+ "hours": [
+  {
+   "hour": 18,
+   "ok": 6,
+   "failed": 0
+  },
+  {
+   "hour": 19,
+   "ok": 5,
+   "failed": 0
+  },
+  {
+   "hour": 20,
+   "ok": 4,
+   "failed": 0
+  },
+  {
+   "hour": 21,
+   "ok": 3,
+   "failed": 0
+  },
+  {
+   "hour": 22,
+   "ok": 2,
+   "failed": 0
+  },
+  {
+   "hour": 23,
+   "ok": 2,
+   "failed": 0
+  },
+  {
+   "hour": 0,
+   "ok": 1,
+   "failed": 0
+  },
+  {
+   "hour": 1,
+   "ok": 1,
+   "failed": 0
+  },
+  {
+   "hour": 2,
+   "ok": 2,
+   "failed": 0
+  },
+  {
+   "hour": 3,
+   "ok": 4,
+   "failed": 0
+  },
+  {
+   "hour": 4,
+   "ok": 9,
+   "failed": 0
+  },
+  {
+   "hour": 5,
+   "ok": 17,
+   "failed": 1
+  },
+  {
+   "hour": 6,
+   "ok": 29,
+   "failed": 2
+  },
+  {
+   "hour": 7,
+   "ok": 39,
+   "failed": 3
+  },
+  {
+   "hour": 8,
+   "ok": 45,
+   "failed": 3
+  },
+  {
+   "hour": 9,
+   "ok": 44,
+   "failed": 2
+  },
+  {
+   "hour": 10,
+   "ok": 38,
+   "failed": 1
+  },
+  {
+   "hour": 11,
+   "ok": 32,
+   "failed": 1
+  },
+  {
+   "hour": 12,
+   "ok": 35,
+   "failed": 2
+  },
+  {
+   "hour": 13,
+   "ok": 39,
+   "failed": 2
+  },
+  {
+   "hour": 14,
+   "ok": 38,
+   "failed": 2
+  },
+  {
+   "hour": 15,
+   "ok": 33,
+   "failed": 1
+  },
+  {
+   "hour": 16,
+   "ok": 23,
+   "failed": 1
+  },
+  {
+   "hour": 17,
+   "ok": 13,
+   "failed": 1
+  }
+ ],
+ "confidence": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  5,
+  13,
+  34,
+  65,
+  77
+ ],
+ "functions": [
+  {
+   "id": "classify",
+   "provider": "A",
+   "model": "modelo-a-1",
+   "prompt": "v14",
+   "calls": 212,
+   "inputTokens": 318400,
+   "outputTokens": 25440,
+   "medianSeconds": 0.9,
+   "p95Seconds": 2.1,
+   "failed": 9,
+   "confidence": 0.88
+  },
+  {
+   "id": "summarize",
+   "provider": "A",
+   "model": "modelo-a-1",
+   "prompt": "v6",
+   "calls": 168,
+   "inputTokens": 403200,
+   "outputTokens": 30240,
+   "medianSeconds": 1.4,
+   "p95Seconds": 3.0,
+   "failed": 0,
+   "confidence": null
+  },
+  {
+   "id": "draft",
+   "provider": "B",
+   "model": "modelo-b-2",
+   "prompt": "v9",
+   "calls": 106,
+   "inputTokens": 349800,
+   "outputTokens": 42400,
+   "medianSeconds": 3.2,
+   "p95Seconds": 7.8,
+   "failed": 13,
+   "confidence": null
+  }
+ ],
+ "corrections": [
+  {
+   "field": "category",
+   "from": "general",
+   "to": "billing",
+   "count": 31
+  },
+  {
+   "field": "category",
+   "from": "technical",
+   "to": "account",
+   "count": 27
+  },
+  {
+   "field": "priority",
+   "from": "P2",
+   "to": "P1",
+   "count": 22
+  },
+  {
+   "field": "category",
+   "from": "account",
+   "to": "billing",
+   "count": 19
+  },
+  {
+   "field": "priority",
+   "from": "P2",
+   "to": "P3",
+   "count": 17
+  },
+  {
+   "field": "type",
+   "from": "support",
+   "to": "prospect",
+   "count": 16
+  },
+  {
+   "field": "type",
+   "from": "other",
+   "to": "spam",
+   "count": 11
+  }
+ ]
+}

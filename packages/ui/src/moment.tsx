@@ -2,6 +2,7 @@ import { tokens } from '@kairo/tokens'
 import { Button } from './button'
 import { ConfidenceRing } from './confidence-ring'
 import { KairoCharacter } from './kairo-character'
+import { KairoMark } from './kairo-mark'
 import { Box, Text } from './layout'
 import { px } from './lib/units'
 import { useMinWidth } from './lib/use-min-width'
@@ -22,8 +23,8 @@ type MomentTicket = {
 }
 
 type MomentProps = {
-  /** clear: the inbox is empty. first: the first entry after connecting. */
-  variant?: 'clear' | 'first'
+  /** clear: the inbox is empty. first: the first entry after connecting. use: the first use of a page. */
+  variant?: 'clear' | 'first' | 'use'
   title: string
   /** Part of the title drawn on a white pill. */
   highlight?: string
@@ -55,6 +56,7 @@ function Moment({ variant = 'clear', title, highlight, text, actionLabel, onActi
   const roomy = useMinWidth(px(tokens['layout.breakpoint-wide']))
   const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const first = variant === 'first'
+  const use = variant === 'use'
   const size = first ? (wide ? (roomy ? 56 : 44) : 36) : wide ? 36 : 29
   return (
     <Box
@@ -66,15 +68,16 @@ function Moment({ variant = 'clear', title, highlight, text, actionLabel, onActi
       flexShrink={1}
       flexBasis="0%"
       minWidth={0}
-      minHeight={0}
       gap={20}
       paddingVertical={wide ? 40 : 28}
       paddingHorizontal={wide ? 32 : 20}
-      backgroundColor={tokens['field.blue']}
+      backgroundColor={tokens[use ? 'app.frame' : 'field.blue']}
+      minHeight={use ? 440 : 0}
+      borderRadius={use ? px(tokens['radius.frame']) : 0}
       color={tokens['text.onAccent']}
       overflowY="auto"
     >
-      <KairoCharacter limbs size={wide ? 168 : 148} />
+      {use ? <KairoMark size={110} /> : <KairoCharacter limbs size={wide ? 168 : 148} />}
       <Text tag="h2" display="block" margin={0} fontSize={size} fontWeight={600} lineHeightRatio={1.16} letterSpacing={-0.042 * size} maxWidth={first ? Math.round(9.5 * size) : undefined} textAlign="center">
         <Title title={title} highlight={highlight} />
       </Text>

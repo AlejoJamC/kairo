@@ -1,0 +1,977 @@
+[
+ {
+  "id": "t1",
+  "number": "#4812",
+  "subject": "No puedo ingresar a mi cuenta",
+  "accountId": "acme",
+  "status": "open",
+  "classification": "done",
+  "category": "account",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.92,
+  "assignee": null,
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T17:42",
+  "firstResponseAt": null,
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T17:42",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T17:42",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T17:43",
+    "actor": "ai",
+    "action": "classified"
+   }
+  ]
+ },
+ {
+  "id": "t2",
+  "number": "#4811",
+  "subject": "Cobro duplicado en la factura",
+  "accountId": "acme-sur",
+  "status": "acknowledged",
+  "classification": "pending",
+  "category": null,
+  "priority": null,
+  "type": null,
+  "confidence": null,
+  "assignee": "Persona 3 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T17:11",
+  "firstResponseAt": "2027-01-01T17:34",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T17:11",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T17:34",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T17:11",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T17:34",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t3",
+  "number": "#4810",
+  "subject": "La exportación se queda cargando",
+  "accountId": "acme-digital",
+  "status": "awaiting",
+  "classification": "done",
+  "category": "technical",
+  "priority": "P3",
+  "type": "support",
+  "confidence": 0.7,
+  "assignee": "Persona 4 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T16:40",
+  "firstResponseAt": "2027-01-01T17:12",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T16:40",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T17:12",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T16:40",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T16:41",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T17:12",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t4",
+  "number": "#4809",
+  "subject": "Cómo cambio el correo del titular",
+  "accountId": "acme-central",
+  "status": "resolved",
+  "classification": "done",
+  "category": "account",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.71,
+  "assignee": "Persona 2 Acme",
+  "slaBreached": true,
+  "receivedAt": "2027-01-01T16:09",
+  "firstResponseAt": "2027-01-01T16:50",
+  "resolvedAt": "2027-01-01T17:44",
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T16:09",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T16:50",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T16:09",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T16:10",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T16:50",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t5",
+  "number": "#4808",
+  "subject": "Solicitud de reembolso",
+  "accountId": "acme-norte",
+  "status": "open",
+  "classification": "done",
+  "category": "billing",
+  "priority": "P2",
+  "type": "support",
+  "confidence": 0.73,
+  "assignee": null,
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T15:38",
+  "firstResponseAt": null,
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T15:38",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T15:38",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T15:39",
+    "actor": "ai",
+    "action": "classified"
+   }
+  ]
+ },
+ {
+  "id": "t6",
+  "number": "#4807",
+  "subject": "Error al subir un archivo",
+  "accountId": "acme-labs",
+  "status": "acknowledged",
+  "classification": "failed",
+  "category": null,
+  "priority": null,
+  "type": null,
+  "confidence": null,
+  "assignee": "Persona 4 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T15:07",
+  "firstResponseAt": "2027-01-01T15:21",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T15:07",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T15:21",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T15:07",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T15:21",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t7",
+  "number": "#4806",
+  "subject": "Horarios de atención",
+  "accountId": "acme",
+  "status": "awaiting",
+  "classification": "done",
+  "category": "general",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.71,
+  "assignee": "Persona 2 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T14:36",
+  "firstResponseAt": "2027-01-01T14:59",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T14:36",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T14:59",
+    "status": "failed",
+    "error": "rejected_by_provider"
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T14:36",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T14:37",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T14:59",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t8",
+  "number": "#4805",
+  "subject": "Invoice shows the wrong company name",
+  "accountId": "acme-sur",
+  "status": "resolved",
+  "classification": "done",
+  "category": "billing",
+  "priority": "P2",
+  "type": "support",
+  "confidence": 0.83,
+  "assignee": "Persona 3 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T14:05",
+  "firstResponseAt": "2027-01-01T14:37",
+  "resolvedAt": "2027-01-01T15:40",
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T14:05",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T14:37",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T14:05",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T14:06",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T14:37",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t9",
+  "number": "#4804",
+  "subject": "Password reset email never arrives",
+  "accountId": "acme-digital",
+  "status": "open",
+  "classification": "done",
+  "category": "account",
+  "priority": "P3",
+  "type": "support",
+  "confidence": 0.71,
+  "assignee": null,
+  "slaBreached": true,
+  "receivedAt": "2027-01-01T13:34",
+  "firstResponseAt": null,
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T13:34",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T13:34",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T13:35",
+    "actor": "ai",
+    "action": "classified"
+   }
+  ]
+ },
+ {
+  "id": "t10",
+  "number": "#4803",
+  "subject": "The report is empty since yesterday",
+  "accountId": "acme-central",
+  "status": "acknowledged",
+  "classification": "done",
+  "category": "technical",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.77,
+  "assignee": "Persona 2 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T13:03",
+  "firstResponseAt": "2027-01-01T13:53",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T13:03",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T13:53",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T13:03",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T13:04",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T13:53",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t11",
+  "number": "#4802",
+  "subject": "Question about the annual plan",
+  "accountId": "acme-norte",
+  "status": "awaiting",
+  "classification": "done",
+  "category": "general",
+  "priority": "P2",
+  "type": "support",
+  "confidence": 0.67,
+  "assignee": "Persona 3 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T12:32",
+  "firstResponseAt": "2027-01-01T12:46",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T12:32",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T12:46",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T12:32",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T12:33",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T12:46",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t12",
+  "number": "#4801",
+  "subject": "Actualizar el medio de pago",
+  "accountId": "acme-labs",
+  "status": "resolved",
+  "classification": "done",
+  "category": "billing",
+  "priority": "P3",
+  "type": "support",
+  "confidence": 0.95,
+  "assignee": "Persona 4 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T12:01",
+  "firstResponseAt": "2027-01-01T12:24",
+  "resolvedAt": "2027-01-01T13:36",
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T12:01",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T12:24",
+    "status": "failed",
+    "error": "rejected_by_provider"
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T12:01",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T12:02",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T12:24",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t13",
+  "number": "#4800",
+  "subject": "La aplicación no abre en el teléfono",
+  "accountId": "acme",
+  "status": "open",
+  "classification": "done",
+  "category": "technical",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.75,
+  "assignee": null,
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T11:30",
+  "firstResponseAt": null,
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T11:30",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T11:30",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T11:31",
+    "actor": "ai",
+    "action": "classified"
+   }
+  ]
+ },
+ {
+  "id": "t14",
+  "number": "#4799",
+  "subject": "Agregar un usuario al equipo",
+  "accountId": "acme-sur",
+  "status": "acknowledged",
+  "classification": "done",
+  "category": "account",
+  "priority": "P2",
+  "type": "support",
+  "confidence": 0.78,
+  "assignee": "Persona 3 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T10:59",
+  "firstResponseAt": "2027-01-01T11:40",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T10:59",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T11:40",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T10:59",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T11:00",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T11:40",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t15",
+  "number": "#4798",
+  "subject": "Certificado de pagos del año",
+  "accountId": "acme-digital",
+  "status": "awaiting",
+  "classification": "done",
+  "category": "billing",
+  "priority": "P3",
+  "type": "support",
+  "confidence": 0.83,
+  "assignee": "Persona 4 Acme",
+  "slaBreached": true,
+  "receivedAt": "2027-01-01T10:28",
+  "firstResponseAt": "2027-01-01T11:18",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T10:28",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T11:18",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T10:28",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T10:29",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T11:18",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t16",
+  "number": "#4797",
+  "subject": "Integration stopped working",
+  "accountId": "acme-central",
+  "status": "resolved",
+  "classification": "done",
+  "category": "technical",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.95,
+  "assignee": "Persona 2 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T09:57",
+  "firstResponseAt": "2027-01-01T10:11",
+  "resolvedAt": "2027-01-01T11:32",
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T09:57",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T10:11",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T09:57",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T09:58",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T10:11",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t17",
+  "number": "#4796",
+  "subject": "Cambio de dirección de envío",
+  "accountId": "acme-norte",
+  "status": "open",
+  "classification": "done",
+  "category": "general",
+  "priority": "P2",
+  "type": "support",
+  "confidence": 0.77,
+  "assignee": null,
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T09:26",
+  "firstResponseAt": null,
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T09:26",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T09:26",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T09:27",
+    "actor": "ai",
+    "action": "classified"
+   }
+  ]
+ },
+ {
+  "id": "t18",
+  "number": "#4795",
+  "subject": "No llega la confirmación del pedido",
+  "accountId": "acme-labs",
+  "status": "acknowledged",
+  "classification": "failed",
+  "category": null,
+  "priority": null,
+  "type": null,
+  "confidence": null,
+  "assignee": "Persona 4 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T08:55",
+  "firstResponseAt": "2027-01-01T09:27",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T08:55",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T09:27",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T08:55",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T09:27",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t19",
+  "number": "#4794",
+  "subject": "Cancelar la suscripción",
+  "accountId": "acme",
+  "status": "awaiting",
+  "classification": "done",
+  "category": "billing",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.95,
+  "assignee": "Persona 2 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T08:24",
+  "firstResponseAt": "2027-01-01T09:05",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T08:24",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T09:05",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T08:24",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T08:25",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T09:05",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t20",
+  "number": "#4793",
+  "subject": "Feedback about the new screen",
+  "accountId": "acme-sur",
+  "status": "resolved",
+  "classification": "done",
+  "category": "general",
+  "priority": "P2",
+  "type": "support",
+  "confidence": 0.8,
+  "assignee": "Persona 3 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T07:53",
+  "firstResponseAt": "2027-01-01T08:43",
+  "resolvedAt": "2027-01-01T09:28",
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T07:53",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T08:43",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T07:53",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T07:54",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T08:43",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ },
+ {
+  "id": "t21",
+  "number": "#4792",
+  "subject": "El enlace de verificación venció",
+  "accountId": "acme-digital",
+  "status": "open",
+  "classification": "done",
+  "category": "account",
+  "priority": "P3",
+  "type": "support",
+  "confidence": 0.81,
+  "assignee": null,
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T07:22",
+  "firstResponseAt": null,
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T07:22",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T07:22",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T07:23",
+    "actor": "ai",
+    "action": "classified"
+   }
+  ]
+ },
+ {
+  "id": "t22",
+  "number": "#4791",
+  "subject": "Duplicate tickets on my account",
+  "accountId": "acme-central",
+  "status": "acknowledged",
+  "classification": "done",
+  "category": "technical",
+  "priority": "P1",
+  "type": "support",
+  "confidence": 0.81,
+  "assignee": "Persona 2 Acme",
+  "slaBreached": false,
+  "receivedAt": "2027-01-01T06:51",
+  "firstResponseAt": "2027-01-01T07:14",
+  "resolvedAt": null,
+  "messages": [
+   {
+    "direction": "in",
+    "at": "2027-01-01T06:51",
+    "status": "delivered",
+    "error": null
+   },
+   {
+    "direction": "out",
+    "at": "2027-01-01T07:14",
+    "status": "delivered",
+    "error": null
+   }
+  ],
+  "audit": [
+   {
+    "at": "2027-01-01T06:51",
+    "actor": "system",
+    "action": "received"
+   },
+   {
+    "at": "2027-01-01T06:52",
+    "actor": "ai",
+    "action": "classified"
+   },
+   {
+    "at": "2027-01-01T07:14",
+    "actor": "agent",
+    "action": "replied"
+   }
+  ]
+ }
+]

@@ -13,7 +13,7 @@ import {
 import { readFileSync } from "node:fs";
 import { generate } from "../scripts/generate.ts";
 
-const { resolved, dark, css, ts } = generate();
+const { resolved, dark, kelan, css, kelanCss, ts, themed } = generate();
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -51,6 +51,21 @@ describe("design tokens", () => {
     const dir = new URL("../generated/", import.meta.url);
     expect(readFileSync(new URL("tokens.css", dir), "utf8")).toBe(css);
     expect(readFileSync(new URL("tokens.ts", dir), "utf8")).toBe(ts);
+    expect(readFileSync(new URL("kelan.css", dir), "utf8")).toBe(kelanCss);
+  });
+
+  describe("Kelan theme", () => {
+    it("draws the frame in ink and leaves the dashboard values alone", () => {
+      expect(kelan["app.frame"]).toBe("#09090B");
+      expect(resolved["app.frame"]).toBe(resolved["color.accent"]);
+      expect(contrast(String(kelan["app.frameText"]), String(kelan["app.frame"]))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("switches in CSS and in the themed build", () => {
+      expect(kelanCss).toContain('[data-app="kelan"] {');
+      expect(css).not.toContain('data-app="kelan"');
+      expect(themed).toContain('"app.frame": "var(--kairo-app-frame, ');
+    });
   });
 
   describe("dark theme", () => {

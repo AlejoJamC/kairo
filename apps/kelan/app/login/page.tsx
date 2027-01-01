@@ -3,7 +3,7 @@ import { LoginScreen } from '@/components/LoginScreen';
 import { SEARCH_PARAMS, ERROR_CODES } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: 'Sign in — Kelan',
+  title: 'Acceso — Kelan',
 };
 
 interface LoginPageProps {

@@ -18,6 +18,8 @@ export type BadgeVariant =
   | 'beta'
   | 'escalated'
   | 'bell'
+  | 'alert'
+  | 'app'
 
 interface BadgeStyle {
   background: string
@@ -70,6 +72,16 @@ const STYLE: Record<BadgeVariant, BadgeStyle> = {
   bell: {
     background: tokens['field.yellow'], border: tokens['field.yellow'], text: tokens['color.on-field'],
     height: 15, mono: true, uppercase: false, fontSize: 9, fontWeight: '600',
+  },
+  // Things to attend to in a module of the sidebar.
+  alert: {
+    background: tokens['field.yellow'], border: tokens['field.yellow'], text: tokens['color.on-field'],
+    height: 18, mono: true, uppercase: false, fontSize: 10.5, fontWeight: '500',
+  },
+  // What the app is for, next to its name in the sidebar.
+  app: {
+    background: tokens['app.highlight'], border: tokens['app.highlight'], text: tokens['app.highlightText'],
+    height: 22, mono: false, uppercase: false, fontSize: 11.5, fontWeight: '500',
   },
 }
 

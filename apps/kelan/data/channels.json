@@ -1,0 +1,578 @@
+[
+ {
+  "id": "c1",
+  "accountId": "acme",
+  "mailbox": "soporte.acme@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "ok",
+  "lastSyncAt": "2027-01-01T17:57",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 0.9,
+    "startedAt": "2027-01-01T17:57",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.3,
+    "startedAt": "2027-01-01T17:52",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.3,
+    "startedAt": "2027-01-01T17:47",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.0,
+    "startedAt": "2027-01-01T17:42",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.5,
+    "startedAt": "2027-01-01T17:37",
+    "error": null
+   }
+  ]
+ },
+ {
+  "id": "c2",
+  "accountId": "acme",
+  "mailbox": "ventas.acme@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "ok",
+  "lastSyncAt": "2027-01-01T17:56",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.6,
+    "startedAt": "2027-01-01T17:56",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.5,
+    "startedAt": "2027-01-01T17:51",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.6,
+    "startedAt": "2027-01-01T17:46",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.5,
+    "startedAt": "2027-01-01T17:41",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.5,
+    "startedAt": "2027-01-01T17:36",
+    "error": null
+   }
+  ]
+ },
+ {
+  "id": "c3",
+  "accountId": "acme-sur",
+  "mailbox": "soporte.acme-sur@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "failing",
+  "lastSyncAt": "2027-01-01T14:50",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "failed"
+  ],
+  "processes": [
+   {
+    "schedule": "hourlyRetry",
+    "status": "failed",
+    "seconds": 0.4,
+    "startedAt": "2027-01-01T14:50",
+    "error": "invalid_grant"
+   },
+   {
+    "schedule": "hourlyRetry",
+    "status": "failed",
+    "seconds": 0.5,
+    "startedAt": "2027-01-01T13:50",
+    "error": "invalid_grant"
+   },
+   {
+    "schedule": "hourlyRetry",
+    "status": "failed",
+    "seconds": 0.6,
+    "startedAt": "2027-01-01T12:50",
+    "error": "invalid_grant"
+   },
+   {
+    "schedule": "hourlyRetry",
+    "status": "failed",
+    "seconds": 0.7,
+    "startedAt": "2027-01-01T11:50",
+    "error": "invalid_grant"
+   },
+   {
+    "schedule": "hourlyRetry",
+    "status": "failed",
+    "seconds": 0.8,
+    "startedAt": "2027-01-01T10:50",
+    "error": "invalid_grant"
+   }
+  ]
+ },
+ {
+  "id": "c4",
+  "accountId": "acme-digital",
+  "mailbox": "support.acme-digital@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "ok",
+  "lastSyncAt": "2027-01-01T17:58",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.2,
+    "startedAt": "2027-01-01T17:58",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.2,
+    "startedAt": "2027-01-01T17:53",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.2,
+    "startedAt": "2027-01-01T17:48",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.2,
+    "startedAt": "2027-01-01T17:43",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.9,
+    "startedAt": "2027-01-01T17:38",
+    "error": null
+   }
+  ]
+ },
+ {
+  "id": "c5",
+  "accountId": "acme-central",
+  "mailbox": "ayuda.acme-central@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "delayed",
+  "lastSyncAt": "2027-01-01T17:28",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.4,
+    "startedAt": "2027-01-01T17:28",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.3,
+    "startedAt": "2027-01-01T17:23",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.7,
+    "startedAt": "2027-01-01T17:18",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.0,
+    "startedAt": "2027-01-01T17:13",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.2,
+    "startedAt": "2027-01-01T17:08",
+    "error": null
+   }
+  ]
+ },
+ {
+  "id": "c6",
+  "accountId": "acme-norte",
+  "mailbox": "contacto.acme-norte@acme.com",
+  "provider": "Gmail",
+  "active": false,
+  "status": "inactive",
+  "lastSyncAt": "2026-12-31T17:00",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "none",
+   "none",
+   "none",
+   "none",
+   "none",
+   "none"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.0,
+    "startedAt": "2026-12-31T17:00",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.0,
+    "startedAt": "2026-12-31T16:55",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.4,
+    "startedAt": "2026-12-31T16:50",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.2,
+    "startedAt": "2026-12-31T16:45",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.2,
+    "startedAt": "2026-12-31T16:40",
+    "error": null
+   }
+  ]
+ },
+ {
+  "id": "c7",
+  "accountId": "acme-labs",
+  "mailbox": "support.acme-labs@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "ok",
+  "lastSyncAt": "2027-01-01T17:55",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.7,
+    "startedAt": "2027-01-01T17:55",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.1,
+    "startedAt": "2027-01-01T17:50",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.2,
+    "startedAt": "2027-01-01T17:45",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.4,
+    "startedAt": "2027-01-01T17:40",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.2,
+    "startedAt": "2027-01-01T17:35",
+    "error": null
+   }
+  ]
+ },
+ {
+  "id": "c8",
+  "accountId": "acme-logistica",
+  "mailbox": "soporte.acme-logistica@acme.com",
+  "provider": "Gmail",
+  "active": true,
+  "status": "ok",
+  "lastSyncAt": "2027-01-01T17:53",
+  "hours": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "processes": [
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.5,
+    "startedAt": "2027-01-01T17:53",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.5,
+    "startedAt": "2027-01-01T17:48",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 1.5,
+    "startedAt": "2027-01-01T17:43",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.5,
+    "startedAt": "2027-01-01T17:38",
+    "error": null
+   },
+   {
+    "schedule": "every5",
+    "status": "done",
+    "seconds": 2.1,
+    "startedAt": "2027-01-01T17:33",
+    "error": null
+   }
+  ]
+ }
+]

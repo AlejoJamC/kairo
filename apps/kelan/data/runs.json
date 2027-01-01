@@ -1,0 +1,1248 @@
+{
+ "targets": [
+  {
+   "id": "prod",
+   "name": {
+    "es": "Pipeline de producción",
+    "en": "Production pipeline"
+   }
+  },
+  {
+   "id": "extA",
+   "name": {
+    "es": "Modelo externo A",
+    "en": "External model A"
+   }
+  },
+  {
+   "id": "extB",
+   "name": {
+    "es": "Modelo externo B",
+    "en": "External model B"
+   }
+  },
+  {
+   "id": "extC",
+   "name": {
+    "es": "Modelo externo C",
+    "en": "External model C"
+   }
+  }
+ ],
+ "runs": [
+  {
+   "id": "r4",
+   "number": 4,
+   "datasetId": "d1",
+   "targetId": "prod",
+   "date": "2026-12-30",
+   "f1": {
+    "technical": {
+     "f1": 0.88,
+     "emails": 7
+    },
+    "billing": {
+     "f1": 1.0,
+     "emails": 6
+    },
+    "account": {
+     "f1": 0.89,
+     "emails": 5
+    },
+    "general": {
+     "f1": 0.67,
+     "emails": 4
+    }
+   },
+   "averageF1": 0.86,
+   "correct": 19,
+   "emails": 22,
+   "calibrationGap": 0.26,
+   "calibration": [
+    {
+     "from": 0.5,
+     "count": 1,
+     "confidence": 0.56,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.6,
+     "count": 5,
+     "confidence": 0.65,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.7,
+     "count": 8,
+     "confidence": 0.77,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.8,
+     "count": 2,
+     "confidence": 0.84,
+     "accuracy": 0.5
+    },
+    {
+     "from": 0.9,
+     "count": 5,
+     "confidence": 0.93,
+     "accuracy": 0.8
+    }
+   ],
+   "rows": [
+    {
+     "index": 1,
+     "subject": "No puedo ingresar a mi cuenta",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.56,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 2,
+     "subject": "Cobro duplicado en la factura",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.63,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 3,
+     "subject": "La exportación se queda cargando",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.9,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 4,
+     "subject": "Cómo cambio el correo del titular",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.76,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 5,
+     "subject": "Solicitud de reembolso",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.79,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 6,
+     "subject": "Error al subir un archivo",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.78,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 7,
+     "subject": "Horarios de atención",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.9,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 8,
+     "subject": "Invoice shows the wrong company name",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.8,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 9,
+     "subject": "Password reset email never arrives",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.67,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 10,
+     "subject": "The report is empty since yesterday",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.77,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 11,
+     "subject": "Question about the annual plan",
+     "expected": "general",
+     "predicted": "technical",
+     "confidence": 0.88,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 12,
+     "subject": "Actualizar el medio de pago",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.75,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 13,
+     "subject": "La aplicación no abre en el teléfono",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.77,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 14,
+     "subject": "Agregar un usuario al equipo",
+     "expected": "account",
+     "predicted": null,
+     "confidence": null,
+     "reasoning": null
+    },
+    {
+     "index": 15,
+     "subject": "Certificado de pagos del año",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.78,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 16,
+     "subject": "Integration stopped working",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.96,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 17,
+     "subject": "Cambio de dirección de envío",
+     "expected": "general",
+     "predicted": "technical",
+     "confidence": 0.94,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 18,
+     "subject": "No llega la confirmación del pedido",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.66,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 19,
+     "subject": "Cancelar la suscripción",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.97,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 20,
+     "subject": "Feedback about the new screen",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.61,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 21,
+     "subject": "El enlace de verificación venció",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.74,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 22,
+     "subject": "Duplicate tickets on my account",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.66,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "number": 3,
+   "datasetId": "d1",
+   "targetId": "extA",
+   "date": "2026-12-30",
+   "f1": {
+    "technical": {
+     "f1": 0.86,
+     "emails": 7
+    },
+    "billing": {
+     "f1": 0.92,
+     "emails": 6
+    },
+    "account": {
+     "f1": 0.57,
+     "emails": 5
+    },
+    "general": {
+     "f1": 0.6,
+     "emails": 4
+    }
+   },
+   "averageF1": 0.74,
+   "correct": 17,
+   "emails": 22,
+   "calibrationGap": 0.19,
+   "calibration": [
+    {
+     "from": 0.5,
+     "count": 1,
+     "confidence": 0.56,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.6,
+     "count": 5,
+     "confidence": 0.65,
+     "accuracy": 0.8
+    },
+    {
+     "from": 0.7,
+     "count": 6,
+     "confidence": 0.74,
+     "accuracy": 0.83
+    },
+    {
+     "from": 0.8,
+     "count": 3,
+     "confidence": 0.87,
+     "accuracy": 0.67
+    },
+    {
+     "from": 0.9,
+     "count": 7,
+     "confidence": 0.96,
+     "accuracy": 0.71
+    }
+   ],
+   "rows": [
+    {
+     "index": 1,
+     "subject": "No puedo ingresar a mi cuenta",
+     "expected": "account",
+     "predicted": "general",
+     "confidence": 0.84,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 2,
+     "subject": "Cobro duplicado en la factura",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.94,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 3,
+     "subject": "La exportación se queda cargando",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.87,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 4,
+     "subject": "Cómo cambio el correo del titular",
+     "expected": "account",
+     "predicted": "general",
+     "confidence": 0.61,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 5,
+     "subject": "Solicitud de reembolso",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.98,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 6,
+     "subject": "Error al subir un archivo",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.97,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 7,
+     "subject": "Horarios de atención",
+     "expected": "general",
+     "predicted": "technical",
+     "confidence": 0.76,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 8,
+     "subject": "Invoice shows the wrong company name",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.92,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 9,
+     "subject": "Password reset email never arrives",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.74,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 10,
+     "subject": "The report is empty since yesterday",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.7,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 11,
+     "subject": "Question about the annual plan",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.69,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 12,
+     "subject": "Actualizar el medio de pago",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.56,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 13,
+     "subject": "La aplicación no abre en el teléfono",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.74,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 14,
+     "subject": "Agregar un usuario al equipo",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.7,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 15,
+     "subject": "Certificado de pagos del año",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.78,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 16,
+     "subject": "Integration stopped working",
+     "expected": "technical",
+     "predicted": "billing",
+     "confidence": 0.98,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 17,
+     "subject": "Cambio de dirección de envío",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.98,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 18,
+     "subject": "No llega la confirmación del pedido",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.67,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 19,
+     "subject": "Cancelar la suscripción",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.89,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 20,
+     "subject": "Feedback about the new screen",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.61,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 21,
+     "subject": "El enlace de verificación venció",
+     "expected": "account",
+     "predicted": "general",
+     "confidence": 0.95,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 22,
+     "subject": "Duplicate tickets on my account",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.66,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "number": 2,
+   "datasetId": "d2",
+   "targetId": "prod",
+   "date": "2026-12-12",
+   "f1": {
+    "technical": {
+     "f1": 1.0,
+     "emails": 7
+    },
+    "billing": {
+     "f1": 1.0,
+     "emails": 6
+    },
+    "account": {
+     "f1": 0.75,
+     "emails": 5
+    },
+    "general": {
+     "f1": 0.89,
+     "emails": 4
+    }
+   },
+   "averageF1": 0.91,
+   "correct": 20,
+   "emails": 22,
+   "calibrationGap": 0.21,
+   "calibration": [
+    {
+     "from": 0.5,
+     "count": 3,
+     "confidence": 0.57,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.6,
+     "count": 7,
+     "confidence": 0.64,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.7,
+     "count": 4,
+     "confidence": 0.75,
+     "accuracy": 0.75
+    },
+    {
+     "from": 0.8,
+     "count": 1,
+     "confidence": 0.86,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.9,
+     "count": 6,
+     "confidence": 0.94,
+     "accuracy": 1.0
+    }
+   ],
+   "rows": [
+    {
+     "index": 1,
+     "subject": "No puedo ingresar a mi cuenta",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.95,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 2,
+     "subject": "Cobro duplicado en la factura",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.86,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 3,
+     "subject": "La exportación se queda cargando",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.58,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 4,
+     "subject": "Cómo cambio el correo del titular",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.74,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 5,
+     "subject": "Solicitud de reembolso",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.96,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 6,
+     "subject": "Error al subir un archivo",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.9,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 7,
+     "subject": "Horarios de atención",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.93,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 8,
+     "subject": "Invoice shows the wrong company name",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.93,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 9,
+     "subject": "Password reset email never arrives",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.7,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 10,
+     "subject": "The report is empty since yesterday",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.96,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 11,
+     "subject": "Question about the annual plan",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.61,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 12,
+     "subject": "Actualizar el medio de pago",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.65,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 13,
+     "subject": "La aplicación no abre en el teléfono",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.62,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 14,
+     "subject": "Agregar un usuario al equipo",
+     "expected": "account",
+     "predicted": null,
+     "confidence": null,
+     "reasoning": null
+    },
+    {
+     "index": 15,
+     "subject": "Certificado de pagos del año",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.68,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 16,
+     "subject": "Integration stopped working",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.68,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 17,
+     "subject": "Cambio de dirección de envío",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.63,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 18,
+     "subject": "No llega la confirmación del pedido",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.56,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 19,
+     "subject": "Cancelar la suscripción",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.56,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 20,
+     "subject": "Feedback about the new screen",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.79,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 21,
+     "subject": "El enlace de verificación venció",
+     "expected": "account",
+     "predicted": "general",
+     "confidence": 0.76,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 22,
+     "subject": "Duplicate tickets on my account",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.6,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    }
+   ]
+  },
+  {
+   "id": "r1",
+   "number": 1,
+   "datasetId": "d2",
+   "targetId": "extB",
+   "date": "2026-12-12",
+   "f1": {
+    "technical": {
+     "f1": 0.77,
+     "emails": 7
+    },
+    "billing": {
+     "f1": 0.77,
+     "emails": 6
+    },
+    "account": {
+     "f1": 0.91,
+     "emails": 5
+    },
+    "general": {
+     "f1": 0.86,
+     "emails": 4
+    }
+   },
+   "averageF1": 0.83,
+   "correct": 18,
+   "emails": 22,
+   "calibrationGap": 0.26,
+   "calibration": [
+    {
+     "from": 0.5,
+     "count": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "from": 0.6,
+     "count": 3,
+     "confidence": 0.63,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.7,
+     "count": 10,
+     "confidence": 0.75,
+     "accuracy": 0.9
+    },
+    {
+     "from": 0.8,
+     "count": 3,
+     "confidence": 0.85,
+     "accuracy": 1.0
+    },
+    {
+     "from": 0.9,
+     "count": 6,
+     "confidence": 0.95,
+     "accuracy": 0.5
+    }
+   ],
+   "rows": [
+    {
+     "index": 1,
+     "subject": "No puedo ingresar a mi cuenta",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.74,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 2,
+     "subject": "Cobro duplicado en la factura",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.92,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 3,
+     "subject": "La exportación se queda cargando",
+     "expected": "technical",
+     "predicted": "billing",
+     "confidence": 0.77,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 4,
+     "subject": "Cómo cambio el correo del titular",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.98,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 5,
+     "subject": "Solicitud de reembolso",
+     "expected": "billing",
+     "predicted": "account",
+     "confidence": 0.92,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 6,
+     "subject": "Error al subir un archivo",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.83,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 7,
+     "subject": "Horarios de atención",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.7,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 8,
+     "subject": "Invoice shows the wrong company name",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.61,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 9,
+     "subject": "Password reset email never arrives",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.88,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 10,
+     "subject": "The report is empty since yesterday",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.62,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 11,
+     "subject": "Question about the annual plan",
+     "expected": "general",
+     "predicted": "technical",
+     "confidence": 0.92,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 12,
+     "subject": "Actualizar el medio de pago",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.85,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 13,
+     "subject": "La aplicación no abre en el teléfono",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.66,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 14,
+     "subject": "Agregar un usuario al equipo",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.75,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 15,
+     "subject": "Certificado de pagos del año",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.75,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 16,
+     "subject": "Integration stopped working",
+     "expected": "technical",
+     "predicted": "billing",
+     "confidence": 0.97,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 17,
+     "subject": "Cambio de dirección de envío",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.79,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 18,
+     "subject": "No llega la confirmación del pedido",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.97,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    },
+    {
+     "index": 19,
+     "subject": "Cancelar la suscripción",
+     "expected": "billing",
+     "predicted": "billing",
+     "confidence": 0.71,
+     "reasoning": {
+      "es": "El mensaje habla de un cobro o una factura.",
+      "en": "The message is about a charge or an invoice."
+     }
+    },
+    {
+     "index": 20,
+     "subject": "Feedback about the new screen",
+     "expected": "general",
+     "predicted": "general",
+     "confidence": 0.72,
+     "reasoning": {
+      "es": "El mensaje pide información y no reporta una falla.",
+      "en": "The message asks for information and reports no failure."
+     }
+    },
+    {
+     "index": 21,
+     "subject": "El enlace de verificación venció",
+     "expected": "account",
+     "predicted": "account",
+     "confidence": 0.77,
+     "reasoning": {
+      "es": "El mensaje pide un cambio en el acceso o en la cuenta.",
+      "en": "The message asks for a change of access or of the account."
+     }
+    },
+    {
+     "index": 22,
+     "subject": "Duplicate tickets on my account",
+     "expected": "technical",
+     "predicted": "technical",
+     "confidence": 0.77,
+     "reasoning": {
+      "es": "El mensaje describe una falla de la aplicación.",
+      "en": "The message describes a failure of the application."
+     }
+    }
+   ]
+  }
+ ]
+}

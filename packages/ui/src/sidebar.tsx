@@ -1,15 +1,17 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { IconButton } from './button'
 import { Icon, type IconName } from './icon'
 import { Kbd } from './kbd'
 import { KairoMark } from './kairo-mark'
+import { Badge } from './badge'
 import { Box, Pressable, Text } from './layout'
 import { Menu, MenuItem } from './menu'
 import { HOVER_ON_FIELD, NavItem } from './nav-item'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Tooltip } from './tooltip'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 import { useWindowChrome, WindowControlsSlot } from './window-chrome'
 
 // First column of the dashboard shell, a blue rail: where the agent is and how
@@ -293,5 +295,147 @@ function Sidebar({ collapsed, onToggleCollapsed, bell, search, groups, language,
   )
 }
 
-export { Sidebar, SidebarBell }
-export type { SidebarBellProps, SidebarEntry, SidebarLanguage, SidebarProps }
+type SidebarSection = { id: string; label: string; active?: boolean; onSelect: () => void }
+
+type SidebarModule = {
+  id: string
+  icon: IconName
+  label: string
+  /** One word for the bottom bar, where the module name does not fit. */
+  shortLabel: string
+  /** Things to attend to inside the module, not how many there are. */
+  alert?: number
+  /** The alert in words ("6 errors in 24 hours"). */
+  alertLabel?: string
+  sections: readonly SidebarSection[]
+}
+
+type ModuleSidebarProps = {
+  /** Name next to the symbol ("Kelan"). */
+  appName: string
+  /** Pill next to the name that tells the app apart ("Admin"). */
+  appTag?: string
+  modules: readonly SidebarModule[]
+  collapsed: boolean
+  onToggleCollapsed: () => void
+  language: SidebarLanguage
+  /** The account button with its popover (PersonMenu). */
+  account: (collapsed: boolean) => ReactNode
+  collapseShortcut?: string
+  labels: { nav: string; collapse: string; expand: string; language: string }
+}
+
+/** Collapsed module: a press opens its sections in a popover beside the rail. */
+function ModuleFlyout({ module, current }: { module: SidebarModule; current: boolean }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger>
+        <NavItem icon={module.icon} label={module.label} collapsed active={current} alert={module.alert} alertLabel={module.alertLabel} />
+      </PopoverTrigger>
+      <PopoverContent role="menu" label={module.label} width={216} side="right" align="start">
+        <Menu label={module.label}>
+          {module.sections.map((section) => (
+            <MenuItem
+              key={section.id}
+              label={section.label}
+              current={section.active}
+              onSelect={() => {
+                setOpen(false)
+                section.onSelect()
+              }}
+            />
+          ))}
+        </Menu>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/** The sidebar by modules, for an app with more pages than work views. */
+function ModuleSidebar({ appName, appTag, modules, collapsed, onToggleCollapsed, language, account, collapseShortcut, labels }: ModuleSidebarProps) {
+  // Between the two breakpoints the page needs the width: the rail stays collapsed.
+  const roomy = useMinWidth(px(tokens['layout.breakpoint-wide']))
+  const narrow = collapsed || !roomy
+  const toggleLabel = narrow ? labels.expand : labels.collapse
+
+  const toggle = (
+    <Tooltip label={toggleLabel} shortcut={collapseShortcut} side="right">
+      <IconButton
+        label={toggleLabel}
+        aria-expanded={!narrow}
+        {...(collapseShortcut ? { 'aria-keyshortcuts': 'Control+Meta+S' } : null)}
+        width={44}
+        height={36}
+        borderRadius={px(tokens['radius.dialog'])}
+        hoverStyle={{ backgroundColor: tokens['app.frameHover'] }}
+        onPress={onToggleCollapsed}
+      >
+        <Icon name="sidebar" size={16} color={tokens['text.onAccent']} />
+      </IconButton>
+    </Tooltip>
+  )
+
+  return (
+    <Box
+      tag="nav"
+      aria-label={labels.nav}
+      display="flex"
+      flexDirection="column"
+      alignItems={narrow ? 'center' : 'stretch'}
+      gap={2}
+      flexShrink={0}
+      width={px(tokens[narrow ? 'layout.sidebar-collapsed' : 'layout.sidebar'])}
+      overflow="hidden"
+      paddingVertical={12}
+      paddingHorizontal={narrow ? 8 : 10}
+      backgroundColor={tokens['app.frame']}
+      color={tokens['text.onAccent']}
+      transition="width 160ms ease"
+    >
+      <Box display="flex" alignItems="center" gap={10} paddingHorizontal={narrow ? 0 : 3} marginBottom={14}>
+        <Brand />
+        {!narrow && (
+          <>
+            <Text flexGrow={1} flexShrink={1} flexBasis="0%" fontSize={15} fontWeight={600} letterSpacing={-0.15}>
+              {appName}
+            </Text>
+            {appTag && (
+              <Badge variant="app" alignSelf="center" paddingHorizontal={9} marginRight={3}>
+                {appTag}
+              </Badge>
+            )}
+          </>
+        )}
+      </Box>
+      <Box display="flex" flexDirection="column" alignItems={narrow ? 'center' : 'stretch'} gap={2} flexGrow={1} flexShrink={1} flexBasis="0%" minHeight={0} overflowY="auto" marginBottom={16}>
+        {modules.map((module) => {
+          const current = module.sections.some((section) => section.active)
+          if (narrow) return <ModuleFlyout key={module.id} module={module} current={current} />
+          return (
+            <Box key={module.id} display="flex" flexDirection="column" gap={2} flexShrink={0}>
+              {/* One module open at a time: the one of the current page. */}
+              <NavItem icon={module.icon} label={module.label} alert={module.alert} alertLabel={module.alertLabel} expanded={current} onPress={() => { if (!current) module.sections[0]?.onSelect() }} />
+              {current && (
+                <Box display="flex" flexDirection="column" gap={2} paddingBottom={8}>
+                  {module.sections.map((section) => (
+                    <NavItem key={section.id} variant="section" label={section.label} active={section.active} onPress={section.onSelect} />
+                  ))}
+                </Box>
+              )}
+            </Box>
+          )
+        })}
+      </Box>
+      {/* The tag takes the place beside the name, so the collapse button sits here, above the language. */}
+      <Box display="flex" flexDirection="column" alignItems={narrow ? 'center' : 'flex-start'} gap={2} marginBottom={narrow ? 4 : 8}>
+        {toggle}
+        <LanguageControl language={language} label={labels.language} />
+      </Box>
+      {account(narrow)}
+    </Box>
+  )
+}
+
+export { Sidebar, SidebarBell, ModuleSidebar }
+export type { SidebarBellProps, SidebarEntry, SidebarLanguage, SidebarProps, ModuleSidebarProps, SidebarModule, SidebarSection }

@@ -1,0 +1,16 @@
+[
+ {
+  "id": "d1",
+  "name": "Conjunto Acme general",
+  "labelVersion": "v3",
+  "date": "2026-12-18",
+  "emails": 60
+ },
+ {
+  "id": "d2",
+  "name": "Conjunto Acme facturación",
+  "labelVersion": "v1",
+  "date": "2026-11-30",
+  "emails": 45
+ }
+]

@@ -3,7 +3,7 @@ import { tokens } from '@kairo/tokens'
 import { Button } from './button'
 import { Callout } from './callout'
 import { Icon } from './icon'
-import { Box, Text } from './layout'
+import { Box, Pressable, Text } from './layout'
 import { PlainInput } from './plain'
 import { VisuallyHidden } from './lib/visually-hidden'
 import { SettingsNavRow } from './lib/settings-nav-row'
@@ -51,10 +51,12 @@ type PageHeaderProps = {
   description?: string
   /** The single main action of the view (a primary button of size lg). */
   action?: ReactNode
+  /** On a page that comes from another one: its name, above the title. */
+  back?: { label: string; onPress: () => void }
 }
 
-function PageHeader({ title, count, countLabel, description, action }: PageHeaderProps) {
-  return (
+function PageHeader({ title, count, countLabel, description, action, back }: PageHeaderProps) {
+  const row = (
     <Box display="flex" alignItems="flex-start" gap={16}>
       <Box flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0}>
         <Box display="flex" alignItems="baseline" gap={10}>
@@ -75,6 +77,18 @@ function PageHeader({ title, count, countLabel, description, action }: PageHeade
         )}
       </Box>
       {action}
+    </Box>
+  )
+  if (!back) return row
+  return (
+    <Box display="flex" flexDirection="column" alignItems="stretch" gap={6}>
+      <Pressable onClick={back.onPress} display="inline-flex" alignSelf="flex-start" alignItems="center" gap={4} minHeight={28} fontSize={12.5} fontWeight={500} color={tokens['text.secondary']} hoverStyle={{ color: tokens['text.primary'] }}>
+        <Box display="inline-flex" transform="rotate(180deg)" aria-hidden>
+          <Icon name="arrow" size={13} />
+        </Box>
+        {back.label}
+      </Pressable>
+      {row}
     </Box>
   )
 }

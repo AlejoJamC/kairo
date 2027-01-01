@@ -16,6 +16,8 @@ type KpiItem = {
   value: ReactNode | null | undefined
   /** Colors the value as urgent. */
   urgent?: boolean
+  /** Second line under the name. */
+  note?: string
 }
 
 type KpiStripProps = {
@@ -27,9 +29,11 @@ type KpiStripProps = {
   onRetry?: () => void
   /** web: the onboarding wizard's counts, three blocks on the sidebar surface with 56px figures. */
   variant?: 'app' | 'web'
+  /** For three, five or six figures: columns of at least 140px. */
+  fit?: boolean
 }
 
-function KpiStrip({ items, loading, error, retryLabel = 'Retry', onRetry, variant = 'app' }: KpiStripProps) {
+function KpiStrip({ items, loading, error, retryLabel = 'Retry', onRetry, variant = 'app', fit }: KpiStripProps) {
   const web = variant === 'web'
   const wide = useMinWidth(720)
   if (web) {
@@ -59,7 +63,7 @@ function KpiStrip({ items, loading, error, retryLabel = 'Retry', onRetry, varian
   }
   return (
     <Box>
-      <Box grid gridTemplateColumns={`repeat(${wide ? items.length : 2}, minmax(0, 1fr))`} gap={8}>
+      <Box grid gridTemplateColumns={fit ? 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))' : `repeat(${wide ? items.length : 2}, minmax(0, 1fr))`} gap={8}>
         {items.map((item) => (
           // The name comes first in the document and reads under its figure.
           <Box
@@ -73,6 +77,11 @@ function KpiStrip({ items, loading, error, retryLabel = 'Retry', onRetry, varian
             borderRadius={px(tokens['radius.dialog'])}
             backgroundColor={tokens['surface.sidebar']}
           >
+            {item.note && (
+              <Text tag="div" display="block" order={-1} fontSize={12} lineHeightRatio={1.4} color={tokens['text.tertiary']}>
+                {item.note}
+              </Text>
+            )}
             <Text tag="div" display="block" fontSize={12.5} color={tokens['text.secondary']}>
               {item.label}
             </Text>

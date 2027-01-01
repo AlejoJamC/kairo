@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
-import { DashboardHome } from '@/components/DashboardHome';
+import { ActivityScreen } from '@/components/screens/ActivityScreen';
+import { getAccounts, getChannels } from '@/lib/data';
 
-export const metadata: Metadata = {
-  title: 'Dashboard — Kelan',
-};
-
-export default function DashboardPage() {
-  return <DashboardHome />;
+export default async function Page() {
+  const [data, channels] = await Promise.all([getAccounts(), getChannels()]);
+  return <ActivityScreen data={data} channels={channels} />;
 }

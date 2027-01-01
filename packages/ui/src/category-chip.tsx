@@ -1,6 +1,7 @@
 import { styled, View } from '@tamagui/core'
 import { tokens } from '@kairo/tokens'
 import { Text } from './layout'
+import { VisuallyHidden } from './lib/visually-hidden'
 import { Chip, type ChipProps } from './chip'
 
 // Ticket type or category: neutral chip with a dot in the scale color and the
@@ -23,6 +24,8 @@ type CategoryChipProps = Omit<ChipProps, 'children' | 'icon' | 'tone'> & {
   label: string
   /** Tickets in the category, in mono after the name (the wizard's detected categories). */
   count?: number
+  /** The value does not match what was expected: wrong ink and border, and these words for screen readers. */
+  miss?: string
 }
 
 function dotColor(scale: CategoryScale, value: string): string {
@@ -30,7 +33,17 @@ function dotColor(scale: CategoryScale, value: string): string {
   return key in tokens ? (tokens[key] as string) : tokens['color.p3']
 }
 
-function CategoryChip({ scale, value, label, count, ...props }: CategoryChipProps) {
+function CategoryChip({ scale, value, label, count, miss, ...props }: CategoryChipProps) {
+  if (miss) {
+    return (
+      <Chip icon={<Dot backgroundColor={dotColor(scale, value)} />} borderColor={tokens['color.bad-line']} {...props}>
+        <Text fontSize={12} color={tokens['color.bad-ink']}>
+          {label}
+        </Text>
+        <VisuallyHidden>{miss}</VisuallyHidden>
+      </Chip>
+    )
+  }
   return (
     <Chip icon={<Dot backgroundColor={dotColor(scale, value)} />} {...props}>
       {count === undefined ? (
