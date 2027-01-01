@@ -6,7 +6,7 @@ Lets the agent change the size of a pane by dragging its edge.
 
 ## Variants
 
-- Vertical (`.grip`), between the ticket and Superpowers: 10px strip, invisible at rest, 2px line on hover. Min 320px, initial 344px, max 520px. The width is remembered per person.
+- Vertical (`.grip`), between the ticket and Superpowers, or between a page and its detail-panel: 10px strip, invisible at rest, 2px line on hover. Min 320px, initial 344px, max 520px. The width is remembered per person.
 - Horizontal (`.grip-h`), top edge of the composer textarea: 32×3px bar in `border.strong`, always visible. Min 60px, initial 87px, max 300px.
 - Horizontal, top edge of ask-box: min 30px, initial by the text, max 366px.
 
@@ -26,10 +26,10 @@ Lets the agent change the size of a pane by dragging its edge.
 
 ## Domain value
 
-Superpowers gives the reading column back its width in one gesture.
+Superpowers gives the reading column back its width in one gesture, and so does the record of a page.
 
 ## Platforms
 
-- **web**: Triage app in the browser. Widths are those of the dashboard, not of the window.
+- **web**: Triage app and Kelan in the browser. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

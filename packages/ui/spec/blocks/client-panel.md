@@ -16,7 +16,7 @@
 - Similar tickets (when there are any): open tickets about the same issue, as similar-ticket rows of source-list. Similar resolved cases go in the Similar tab (case-card).
 - Sections without rows are not shown: there is never a header without content.
 - Confirmed client: no draft badge and no notice. Draft client: both. Person without a plan: Plan "No plan"; the other rows show what there is. New client: "This is their first message. Kairo keeps their details from this ticket on."
-- In the Clients page the same record sits next to data-table, with "See their tickets" and "Edit".
+- In the Clients page the same record sits inside a detail-panel, next to data-table, with "See their tickets" and "Edit".
 - Open decision SP-E: where the open tickets about the same issue go.
 - Open decision SP-F: actions or only a notice on a draft client.
 

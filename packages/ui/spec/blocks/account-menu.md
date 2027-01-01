@@ -13,6 +13,7 @@ Account popover: presence, appearance and session actions.
 - Actions (padding 6px): Settings with kbd ⌘, · All commands with kbd ⌘/ (opens command-palette in the Commands scope) · Sign out in `color.bad-ink`, always last.
 - Reduced, with the reduced sidebar: the popover holds only Sign out; no header, presence, theme or other actions.
 - With the keyboard commands switched off: no All commands and no kbd.
+- Person and role, for an app without presence or theme: the header carries the name of the person and their email in mono 11.5px; then two prop-row entries, "Role" and "Last access" (date and time), and last "Sign out" in `color.bad-ink`. Same width and dividers.
 - With the sidebar collapsed the menu anchors to the avatar in the same way.
 
 ## States
@@ -36,6 +37,6 @@ The agent of Acme Support marks themselves Away during a break and switches to t
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below 720px, a bottom sheet with `radius.sheet`, opened from "More" in mobile-bar. Widths are those of the dashboard, not of the window.
+- **web**: Triage app and Kelan in the browser. Below 720px, a bottom sheet with `radius.sheet`, opened from "More" in mobile-bar. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.
