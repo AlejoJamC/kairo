@@ -17,9 +17,9 @@
   },
   "dependencies": {
     "@kairo/types": "*",
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.121.0",
     "email-addresses": "^5.0.0",
-    "libphonenumber-js": "^1.13.18"
+    "libphonenumber-js": "^1.13.19"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
