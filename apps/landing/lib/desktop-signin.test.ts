@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { callbackPath, desktopHandoffUrl, handoffPath, desktopTarget, isDesktopDestination, readDesktopCookie, loopbackHandoffUrl, parsePort } from "./desktop-signin";
+import { callbackPath, desktopHandoffUrl, handoffPath, desktopTarget, isDesktopDestination, readDesktopCookie, loopbackHandoffUrl, parsePort, forgetWebSession } from "./desktop-signin";
 
 describe("desktop sign-in", () => {
   it("recognizes only the desktop destination", () => {
@@ -52,3 +52,25 @@ describe("desktop sign-in", () => {
     expect(readDesktopCookie(null)).toEqual({ desktop: false, port: null });
   });
 });
+
+describe("web session after the desktop hand-off", () => {
+  const written = (cookie: string) => {
+    const writes: string[] = [];
+    forgetWebSession({ get cookie() { return cookie; }, set cookie(value: string) { writes.push(value); } });
+    return writes;
+  };
+
+  it("drops the session cookie, whole or in chunks", () => {
+    expect(written("sb-abc-auth-token=x; sb-127-auth-token.0=y; sb-127-auth-token.1=z")).toEqual([
+      "sb-abc-auth-token=; Max-Age=0; Path=/",
+      "sb-127-auth-token.0=; Max-Age=0; Path=/",
+      "sb-127-auth-token.1=; Max-Age=0; Path=/",
+    ]);
+  });
+
+  it("leaves every other cookie", () => {
+    expect(written("kairo-language=es; sb-abc-auth-token-code-verifier=v; kairo_desktop=0")).toEqual([]);
+    expect(written("")).toEqual([]);
+  });
+});
+

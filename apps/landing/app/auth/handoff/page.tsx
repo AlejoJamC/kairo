@@ -20,7 +20,7 @@ import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { getDashboardUrl } from '@/lib/api-config';
 import { useTranslation } from '@/lib/i18n';
-import { DESKTOP_PARAM, PORT_PARAM, desktopTarget, isDesktopDestination, parsePort } from '@/lib/desktop-signin';
+import { DESKTOP_PARAM, PORT_PARAM, desktopTarget, forgetWebSession, isDesktopDestination, parsePort } from '@/lib/desktop-signin';
 import { AppLink } from '@/components/app-link';
 import { LangToggle } from '@/components/lang-toggle';
 import { HandoffShell, KairoLogo, ProgressSteps, type ProgressStep } from '@kairo/ui';
@@ -67,6 +67,7 @@ function Handoff() {
 
       current = 'open';
       setStage('open');
+      if (desktop) forgetWebSession();
       window.location.href = app;
       setStage('done');
     } catch {
@@ -75,7 +76,11 @@ function Handoff() {
     }
   }, [desktop, port]);
 
+  // Once per attempt: after the desktop hand-off the session can no longer be read here.
+  const started = useRef<number | null>(null);
   useEffect(() => {
+    if (started.current === attempt) return;
+    started.current = attempt;
     void go();
   }, [go, attempt]);
 
