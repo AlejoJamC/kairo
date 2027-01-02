@@ -42,6 +42,6 @@ Resolved tickets replace the composer with read-only-bar. The agent answers supp
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below 720px the buttons are 44px, with no keys and no handle, and Acknowledge moves to the status menu. When the ticket pane is below 500px, the buttons lose their key. Widths are those of the dashboard, not of the window.
+- **web**: Triage app in the browser. Below 720px the buttons are 44px, with no keys and no handle, Acknowledge moves to the status menu, and the mode hint is read by assistive technology only. When the ticket pane is below 500px, the buttons lose their key. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

@@ -2,6 +2,11 @@ import { describe, expect, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { UiProvider } from "@kairo/ui";
 import type { ReactNode } from "react";
+import { es } from "@/lib/i18n/locales/es";
+
+// Without a provider the page renders in the default language, Spanish.
+const w = es.wizard;
+const d = w.detect;
 
 type Mocked = { data: unknown; error: string | null };
 const state: Mocked = { data: null, error: null };
@@ -35,37 +40,37 @@ describe("DetectionStep", () => {
     state.data = null;
     state.error = null;
     const html = page(<DetectionStep onContinue={() => {}} onPersonalize={() => {}} />);
-    expect(html).toContain("Reading your inbox…");
-    expect(html).toContain("Classifying…");
-    for (const label of ["Emails read", "Tickets created", "Urgent"]) expect(html).toContain(label);
-    expect(html).not.toContain("See my Triage");
+    expect(html).toContain(w.detectScanningTitle);
+    expect(html).toContain(d.classifying);
+    for (const label of [d.metricMails, d.metricTickets, d.metricUrgent]) expect(html).toContain(label);
+    expect(html).not.toContain(d.continue);
   });
 
   it("shows the connected mailbox under the title", () => {
     state.data = null;
-    expect(page(<DetectionStep onContinue={() => {}} mailbox="support@acme.com" />)).toContain("Connected mailbox: support@acme.com");
+    expect(page(<DetectionStep onContinue={() => {}} mailbox="support@acme.com" />)).toContain(w.mailboxConnected.replace("{mailbox}", "support@acme.com"));
   });
 
   it("opens Triage and links to the optional last step once the scan is done, with no setup fields", () => {
     state.data = finished;
     const html = page(<DetectionStep onContinue={() => {}} onPersonalize={() => {}} />);
-    expect(html).toContain("See my Triage");
-    expect(html).toContain("Personalize my setup (optional)");
+    expect(html).toContain(d.continue);
+    expect(html).toContain(w.setup.personalize);
     expect(html).toContain("Duplicate charge");
-    expect(html).not.toContain("Select an industry");
-    expect(html).not.toContain("What does your company do?");
+    expect(html).not.toContain(w.setup.industryPlaceholder);
+    expect(html).not.toContain(w.setup.contextLabel);
   });
 
   it("omits the link where there is no last step to go to", () => {
     state.data = finished;
-    expect(page(<DetectionStep onContinue={() => {}} />)).not.toContain("Personalize my setup");
+    expect(page(<DetectionStep onContinue={() => {}} />)).not.toContain(w.setup.personalize);
   });
 
   it("keeps the way forward when the progress cannot be read", () => {
     state.data = null;
     state.error = "unreachable";
     const html = page(<DetectionStep onContinue={() => {}} />);
-    expect(html).toContain("Could not load pipeline data.");
-    expect(html).toContain("See my Triage");
+    expect(html).toContain(d.errorTitle);
+    expect(html).toContain(d.continue);
   });
 });

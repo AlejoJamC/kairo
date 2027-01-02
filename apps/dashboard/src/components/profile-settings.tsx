@@ -241,6 +241,7 @@ function IntegrationsSection({ onViewChange }: { onViewChange: (view: AppView) =
 
   const labels = {
     beta: "BETA",
+    connected: t("dashboard:settings.integrations.connected"),
     soon: t("dashboard:settings.integrations.comingSoon"),
     connect: t("dashboard:settings.integrations.connect"),
     connecting: "…",

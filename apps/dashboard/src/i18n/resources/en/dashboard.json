@@ -392,6 +392,7 @@
       }
     },
     "integrations": {
+      "connected": "connected",
       "title": "Integrations",
       "subtitle": "Connect the channels through which your customers write.",
       "configure": "Configure",
@@ -900,6 +901,7 @@
     "not_applicable": "n/a"
   },
   "channelsSettings": {
+    "connected": "connected",
     "title": "Support Channels",
     "subtitle": "Email inboxes connected to this account as support channels.",
     "loadError": "Could not load channels.",

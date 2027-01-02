@@ -12,6 +12,7 @@ import { Resizer } from './resizer'
 import { Segmented } from './segmented'
 import { px } from './lib/units'
 import { useMinWidth } from './lib/use-min-width'
+import { VisuallyHidden } from './lib/visually-hidden'
 import type { ComposerProps } from './composer-types'
 
 // Reply and internal-note composer of a ticket. Internal-note mode switches the
@@ -178,9 +179,17 @@ function Composer({
               ]}
             />
           )}
-          <Text id={hintId} flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={12} color={status?.tone === 'success' ? tokens['color.ok-ink'] : tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" title={hintText}>
-            {hintText}
-          </Text>
+          {wide || status?.tone === 'success' ? (
+            <Text id={hintId} flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={12} color={status?.tone === 'success' ? tokens['color.ok-ink'] : tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" title={hintText}>
+              {hintText}
+            </Text>
+          ) : (
+            <Box flexGrow={1}>
+              <VisuallyHidden>
+                <Text id={hintId}>{hintText}</Text>
+              </VisuallyHidden>
+            </Box>
+          )}
           {tools}
         </Box>
         {note && noteRow && (

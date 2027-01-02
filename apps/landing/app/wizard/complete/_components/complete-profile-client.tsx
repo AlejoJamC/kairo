@@ -73,6 +73,7 @@ export function CompleteProfileClient({ showDetectionStep, localReplay }: Props)
   const [profileLoading, setProfileLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [settings, setSettings] = useState<OnboardingSettings>(EMPTY_SETTINGS);
 
   // Fake scan animation state (flag OFF only)
@@ -120,7 +121,7 @@ export function CompleteProfileClient({ showDetectionStep, localReplay }: Props)
         setProfileLoading(false);
       })
       .catch(() => {
-        setError("Failed to load profile. Please try again.");
+        setLoadFailed(true);
         setProfileLoading(false);
       });
   }, [router, localReplay]);
@@ -209,7 +210,7 @@ export function CompleteProfileClient({ showDetectionStep, localReplay }: Props)
           onOpen={() => void finish(settings)}
           onSkip={() => void finish(EMPTY_SETTINGS)}
           saving={saving}
-          error={error}
+          error={loadFailed ? t.wizard.loadError : error}
           askName={askName}
           companyName={companyName}
           onCompanyName={setCompanyName}

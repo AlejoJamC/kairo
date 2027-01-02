@@ -17,7 +17,7 @@ import {
   removeMentionToken,
 } from "@kairo/client-core/note-mentions";
 import { TeamOnlyChip } from "./triage/note-primitives";
-import { Box, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, PlainTextarea, Text, type SendOption, SuggestedReplyNotice } from "@kairo/ui";
+import { Box, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, PlainTextarea, Text, type SendOption, SuggestedReplyNotice, useMinWidth } from "@kairo/ui";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
 import { useReplyDraft } from "@/hooks/use-reply-draft";
 import { useAuth } from "@kairo/client-core/auth";
@@ -86,8 +86,12 @@ interface ReplyBarProps {
   onReplyQueued?: (message: ThreadMessage) => void;
 }
 
+/** Below this width the workspace is a phone. */
+const PHONE_BREAKPOINT = parseInt(tokens["layout.breakpoint-mobile"], 10);
+
 export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   const { t } = useTranslation("dashboard");
+  const wide = useMinWidth(PHONE_BREAKPOINT);
   const { user } = useAuth();
   const selectedTicketId = useTriageStore((s) => s.selectedTicketId);
   const tickets = useTriageStore((s) => s.tickets);
@@ -346,8 +350,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       const res = await addTicketNote(selectedTicketId, draft);
 
       if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setSendError((body as { error?: string }).error ?? t("replyBar.errorGeneric"));
+        setSendError(t("replyBar.errorGeneric"));
         return;
       }
 
@@ -521,7 +524,8 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
 
   const lifecycleActions = visibleActions.length > 0 || canEscalate ? (
     <>
-      {visibleActions.map((action) => {
+      {/* On a phone Acknowledge lives in the status menu. */}
+      {visibleActions.filter((action) => wide || action !== "reconocer").map((action) => {
         const cfg = ACTION_CONFIG[action];
         const loading = actionLoading === action;
         return (

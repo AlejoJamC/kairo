@@ -392,6 +392,7 @@
       }
     },
     "integrations": {
+      "connected": "conectado",
       "title": "Integraciones",
       "subtitle": "Conecte los canales por donde le escriben sus clientes.",
       "configure": "Configurar",
@@ -900,6 +901,7 @@
     "not_applicable": "n/a"
   },
   "channelsSettings": {
+    "connected": "conectado",
     "title": "Canales de soporte",
     "subtitle": "Buzones de correo conectados a esta cuenta como canales de soporte.",
     "loadError": "No se pudieron cargar los canales.",

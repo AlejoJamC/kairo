@@ -321,7 +321,7 @@ export const es: Translations = {
     featuresNoteAuthor: "Valentina",
     featuresNoteBadge: "SOLO EQUIPO",
     featuresNoteMention: "@Diego",
-    featuresNoteText: "¿puedes confirmar con facturación antes de responder?",
+    featuresNoteText: "¿puede confirmar con facturación antes de responder?",
     featuresNoteMode: "Modo nota interna",
     featuresDraftBadge: "BORRADOR",
     featuresDraftSource: "de 5 casos similares + KB",
@@ -538,6 +538,7 @@ export const es: Translations = {
     errorAccept: "No se pudo aceptar la invitación. Inténtelo de nuevo.",
   },
   wizard: {
+    loadError: "No pudimos cargar su perfil. Inténtelo de nuevo.",
     rulesLabel: "Reglas iniciales",
     channelsNoted: "Slack, WhatsApp, Telegram e Instagram, próximamente.",
     deniedTitle: "Google no concedió el acceso.",
