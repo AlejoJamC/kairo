@@ -20,6 +20,8 @@
     "./stores/triage-store": "./src/stores/triage-store.ts",
     "./stores/assistant-chat-store": "./src/stores/assistant-chat-store.ts",
     "./stores/ticket-summary-store": "./src/stores/ticket-summary-store.ts",
+    "./attachments": "./src/attachments.ts",
+    "./hooks/use-mailbox-health": "./src/hooks/use-mailbox-health.ts",
     "./hooks/use-account-members": "./src/hooks/use-account-members.ts",
     "./hooks/use-ticket-thread": "./src/hooks/use-ticket-thread.ts",
     "./hooks/use-ticket-id": "./src/hooks/use-ticket-id.ts",

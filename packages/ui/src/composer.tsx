@@ -1,6 +1,7 @@
 import { useKeyboardCommands } from './lib/keyboard-commands'
 import { tokens } from '@kairo/tokens'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { IconButton } from './button'
 import { Callout } from './callout'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
@@ -115,6 +116,29 @@ function SendControls({ note, canSend, sending, onSend, sendOptions, labels, hei
   )
 }
 
+/** The clip: opens the file chooser of the browser. */
+function AttachButton({ label, onFiles, disabled }: { label: string; onFiles: (files: File[]) => void; disabled?: boolean }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <IconButton label={label} title={label} disabled={disabled} onPress={() => input.current?.click()}>
+        <Icon name="clip" size={14} color={tokens['text.tertiary']} />
+      </IconButton>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        hidden
+        aria-label={label}
+        onChange={(event) => {
+          onFiles(Array.from(event.target.files ?? []))
+          event.target.value = ''
+        }}
+      />
+    </>
+  )
+}
+
 function Composer({
   mode,
   onModeChange,
@@ -141,6 +165,8 @@ function Composer({
   onFieldKeyDown,
   onFieldSelect,
   disabled,
+  attach,
+  attachments,
   labels,
 }: ComposerProps) {
   const keyboard = useKeyboardCommands()
@@ -191,6 +217,7 @@ function Composer({
             </Box>
           )}
           {tools}
+          {attach && <AttachButton {...attach} disabled={sending || disabled} />}
         </Box>
         {note && noteRow && (
           <Box display="flex" alignItems="center" gap={6} flexWrap="wrap">
@@ -255,6 +282,11 @@ function Composer({
               transition="border-color 0.1s ease"
               focusStyle={{ borderColor: note ? tokens['notes.label'] : tokens['accent.line'] }}
             />
+          </Box>
+        )}
+        {attachments && !note && (
+          <Box display="flex" flexWrap="wrap" gap={6}>
+            {attachments}
           </Box>
         )}
         {panel}

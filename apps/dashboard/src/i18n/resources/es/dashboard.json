@@ -535,7 +535,9 @@
     "replyPlaceholder": "Escriba su respuesta a {{name}}…",
     "draftReady": "Kairo tiene una respuesta lista.",
     "draftInsert": "Insertar",
-    "draftDismiss": "Descartar el aviso del borrador"
+    "draftDismiss": "Descartar el aviso del borrador",
+    "attachmentTooLarge": "supera 3 MB",
+    "attachmentRemove": "Quitar {{name}}"
   },
   "notes": {
     "loading": "cargando notas…",
@@ -778,7 +780,15 @@
     "assistantCommandsNoMatch": "Ningún comando coincide con «{{command}}»",
     "assistantCommandsNoMatchHint": "Pulse ↵ para enviarlo como pregunta.",
     "sourceOpenKnowledge": "Abrir en Conocimiento",
-    "sourceOpenTicket": "Abrir ticket"
+    "sourceOpenTicket": "Abrir ticket",
+    "tone": {
+      "label": "Tono",
+      "group": "Tono del borrador",
+      "friendly": "Amigable",
+      "brief": "Breve",
+      "formal": "Formal"
+    },
+    "toneRewrite": "Reescriba este borrador de respuesta con un tono {{tone}}. Devuelva solo el texto del mensaje.\n\n{{body}}"
   },
   "relatedHistory": {
     "title": "Historial relacionado",
@@ -1282,6 +1292,30 @@
     "retry": "Reintentar",
     "unavailable": "Resumen no disponible",
     "tooShort": "El mensaje es muy corto para resumirlo. Léalo completo en el ticket.",
-    "question": "Resuma este ticket en un párrafo corto: quién escribe, cuál es su plan si tiene uno y qué problema tiene. Añada viñetas de Urgencia, Política y Precedente solo cuando tenga una fuente y cítela. No redacte una respuesta."
+    "question": "Resuma este ticket en un párrafo corto: quién escribe, cuál es su plan si tiene uno y qué problema tiene. Añada viñetas de Urgencia, Política y Precedente solo cuando tenga una fuente y cítela. No redacte una respuesta. Termine con una línea que empiece exactamente con \"NEXT:\" y diga la única acción que recomienda; si no tiene una política ni un caso similar que la respalde, escriba \"NEXT: none\"."
+  },
+  "nextStep": {
+    "label": "Siguiente paso",
+    "region": "Siguiente paso recomendado",
+    "basedOn": "Se basa en {{sources}}",
+    "reply": "Redactar respuesta",
+    "followUp": "Redactar seguimiento",
+    "update": "Redactar actualización",
+    "article": "Crear borrador de artículo",
+    "empty": "No hay recomendación para este ticket",
+    "emptyDetail": "Todavía no hay una política ni un caso similar.",
+    "scratch": "Redactar desde cero",
+    "error": "No se pudo calcular el siguiente paso",
+    "errorDetail": "Mientras tanto puede escribir su respuesta.",
+    "alsoAsk": "También puede preguntar",
+    "followUpQuestion": "Redacte un mensaje de seguimiento para este cliente.",
+    "updateQuestion": "Redacte una actualización para este cliente sobre el caso escalado.",
+    "articleQuestion": "Redacte un borrador de artículo de conocimiento a partir de este ticket resuelto."
+  },
+  "mailbox": {
+    "disconnectedSince": "{{email}} se desconectó. La cola muestra lo que llegó hasta las {{time}}.",
+    "disconnected": "{{email}} se desconectó. La cola muestra lo que alcanzó a llegar.",
+    "reconnect": "Reconectar",
+    "connectToReply": "Conecte un canal para responder"
   }
 }

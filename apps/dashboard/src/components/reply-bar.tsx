@@ -17,10 +17,12 @@ import {
   removeMentionToken,
 } from "@kairo/client-core/note-mentions";
 import { TeamOnlyChip } from "./triage/note-primitives";
-import { Button, Composer, Icon, IconButton, MentionChip, MentionMenu, Text, type SendOption, SuggestedReplyNotice, useMinWidth, EditableDraft } from "@kairo/ui";
+import { AttachmentChip, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, Text, type SendOption, SuggestedReplyNotice, useMinWidth, EditableDraft } from "@kairo/ui";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
 import { useReplyDraft } from "@/hooks/use-reply-draft";
 import { useAuth } from "@kairo/client-core/auth";
+import { ATTACHMENTS_MAX_BYTES, ATTACHMENTS_MAX_FILES, fileSize, toReplyAttachment } from "@kairo/client-core/attachments";
+import { useMailboxHealth } from "@kairo/client-core/hooks/use-mailbox-health";
 import type { ThreadMessage } from "@kairo/client-core/hooks/use-ticket-thread";
 import type { TicketStatus } from "@kairo/types";
 
@@ -93,6 +95,8 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   const { t } = useTranslation("dashboard");
   const wide = useMinWidth(PHONE_BREAKPOINT);
   const { user } = useAuth();
+  const [files, setFiles] = React.useState<{ file: File; tooLarge: boolean }[]>([]);
+  const noChannel = useMailboxHealth().state === "none";
   const selectedTicketId = useTriageStore((s) => s.selectedTicketId);
   const tickets = useTriageStore((s) => s.tickets);
   const aiSuggestedReply = useTriageStore((s) => s.aiSuggestedReply);
@@ -270,6 +274,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       setSendError(null);
       setSendSuccess(false);
       setShowAiBanner(false);
+      setFiles([]);
       setMode(saved?.mode ?? "reply");
     }
   }, [selectedTicketId]);
@@ -295,6 +300,20 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   // ---------------------------------------------------------------------------
   // Send reply
   // ---------------------------------------------------------------------------
+  /** Files that no longer fit stay listed with the reason and are not sent. */
+  function addFiles(chosen: File[]) {
+    setSendError(null);
+    setFiles((current) => {
+      let total = current.reduce((sum, entry) => sum + (entry.tooLarge ? 0 : entry.file.size), 0);
+      let count = current.filter((entry) => !entry.tooLarge).length;
+      return [...current, ...chosen.map((file) => {
+        const tooLarge = total + file.size > ATTACHMENTS_MAX_BYTES || count >= ATTACHMENTS_MAX_FILES;
+        if (!tooLarge) { total += file.size; count += 1; }
+        return { file, tooLarge };
+      })];
+    });
+  }
+
   async function handleSend(resolveAfter = false) {
     if (!draft.trim() || !selectedTicketId || sending) return;
     setSending(true);
@@ -302,7 +321,8 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
     setSendSuccess(false);
 
     try {
-      const res = await replyToTicket(selectedTicketId, draft, resolveAfter ? "resolve" : "reply");
+      const attachments = await Promise.all(files.filter((entry) => !entry.tooLarge).map((entry) => toReplyAttachment(entry.file)));
+      const res = await replyToTicket(selectedTicketId, draft, resolveAfter ? "resolve" : "reply", attachments);
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -325,6 +345,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       if (body?.status) updateClassification(selectedTicketId, { status: body.status } as never);
 
       setDraft("");
+      setFiles([]);
       setSendSuccess(true);
       setShowAiBanner(false);
       clearSuggestedReply();
@@ -557,6 +578,18 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       onRetry={() => void (isNote ? handleSendNote() : handleSend(false))}
       hint={hint}
       status={sendError || !sendSuccess ? undefined : { tone: "success", text: isNote ? t("replyBar.noteSuccess", "Note added.") : t("replyBar.sendSuccess") }}
+      attach={isNote ? undefined : { label: t("ticketDetail.attach"), onFiles: addFiles }}
+      attachments={files.length > 0 ? files.map((entry, index) => (
+        <AttachmentChip
+          key={`${entry.file.name}:${index}`}
+          name={entry.file.name}
+          detail={fileSize(entry.file.size)}
+          error={entry.tooLarge ? t("replyBar.attachmentTooLarge") : undefined}
+          disabled={sending}
+          removeLabel={t("replyBar.attachmentRemove", { name: entry.file.name, interpolation: { escapeValue: false } })}
+          onRemove={() => setFiles((current) => current.filter((other) => other !== entry))}
+        />
+      )) : undefined}
       tools={
         <>
           {!isNote && (
@@ -566,9 +599,6 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
               </IconButton>
             </TemplatePicker>
           )}
-          <IconButton label={t("ticketDetail.attach")}>
-            <Icon name="clip" size={14} color="var(--kairo-color-faint)" />
-          </IconButton>
         </>
       }
       noteRow={
@@ -631,7 +661,8 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
           }}
         />
       ) : undefined}
-      placeholder={isNote
+      disabled={noChannel && !isNote}
+      placeholder={noChannel && !isNote ? t("mailbox.connectToReply") : isNote
         ? t("replyBar.notePlaceholder")
         : t("replyBar.replyPlaceholder", { name: clientName })}
       maxLength={isNote ? NOTE_MAX_LENGTH : undefined}

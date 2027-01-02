@@ -4,6 +4,8 @@
 // this interface. The outbox endpoint and the Inngest worker depend only on
 // this contract — never on a provider's API directly.
 
+import type { ReplyAttachment } from "../reply-attachments.js";
+
 export interface OutboundMessage {
   to: string;
   subject: string;
@@ -11,6 +13,7 @@ export interface OutboundMessage {
   /** HTML version of the body (multipart/alternative). Null/absent = plain-only send. */
   bodyHtml?: string | null;
   threadExternalId: string;
+  attachments?: ReplyAttachment[];
   /** RFC 2822 Message-ID of the last inbound message — sets In-Reply-To + References. */
   inReplyToExternalId?: string | null;
 }

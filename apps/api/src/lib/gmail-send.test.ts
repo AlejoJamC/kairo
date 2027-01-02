@@ -305,3 +305,24 @@ describe("MIME message construction", () => {
     expect(decoded).not.toContain("In-Reply-To");
   });
 });
+
+describe("sendGmailReply with attachments", () => {
+  it("sends the files beside the message", async () => {
+    const { sendGmailReply } = await import("./gmail-send.js");
+    const originalFetch = globalThis.fetch;
+    let raw = "";
+    globalThis.fetch = (async (url: string, opts: RequestInit) => {
+      if (String(url).includes("/send")) raw = JSON.parse(String(opts.body)).raw;
+      return { ok: true, status: 200, json: async () => ({ id: "m1", threadId: "t1" }), text: async () => "" };
+    }) as never;
+    try {
+      await sendGmailReply({ accessToken: "a", threadId: "t1", to: "client@outside.com", subject: "Re: Export", bodyPlain: "Attached.", attachments: [{ filename: "invoice.pdf", mimeType: "application/pdf", data: "aGVsbG8=" }] });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+    const mime = Buffer.from(raw, "base64url").toString("utf-8");
+    expect(mime).toContain("multipart/mixed");
+    expect(mime).toContain('filename="invoice.pdf"');
+    expect(mime).toContain("aGVsbG8=");
+  });
+});

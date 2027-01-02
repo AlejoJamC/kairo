@@ -26,6 +26,8 @@ import { useTicketMenuRequest } from "@/hooks/use-ticket-menu-request";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { Box, Button, Callout, EmptyState, Icon, IconButton, Menu, MenuItem, Popover, PopoverContent, PopoverTrigger, PriorityFilterTabs, PulseDot, QueueHeader, type PriorityLevel, QueueNotice, RelatedDrawer } from "@kairo/ui";
 import { TicketSkeleton, VirtualTicketList } from "@/components/ticket-list-parts";
+import { useMailboxHealth } from "@kairo/client-core/hooks/use-mailbox-health";
+import { startGmailConnect } from "@kairo/client-core/endpoints";
 import { INITIAL_FILTERS, applyFilters, assignToGroupOrCreate, deriveGroupName, type BatchTicketResult, type FilterState, type SimilarTicketRow } from "@/components/ticket-list-helpers";
 import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 
@@ -37,7 +39,8 @@ import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 const VIRTUALIZE_THRESHOLD = 50;
 
 export function TicketList() {
-  const { t } = useTranslation("dashboard");
+  const { t, i18n } = useTranslation("dashboard");
+  const mailbox = useMailboxHealth();
   const { user, accountId } = useAuth();
   const {
     tickets,
@@ -561,7 +564,13 @@ export function TicketList() {
       )}
 
       {/* One notice at a time above the list: a failed grouping, or a suggestion to group. */}
-      {groupError ? (
+      {mailbox.state === "disconnected" ? (
+        <QueueNotice tone="bad" actionLabel={t("mailbox.reconnect")} onAction={() => { startGmailConnect(); }}>
+          {mailbox.lastSyncedAt
+            ? t("mailbox.disconnectedSince", { email: mailbox.email, time: new Intl.DateTimeFormat(i18n.language, { hour: "2-digit", minute: "2-digit" }).format(new Date(mailbox.lastSyncedAt)), interpolation: { escapeValue: false } })
+            : t("mailbox.disconnected", { email: mailbox.email, interpolation: { escapeValue: false } })}
+        </QueueNotice>
+      ) : groupError ? (
         <QueueNotice tone="bad">{groupError}</QueueNotice>
       ) : TICKET_GROUPING_ENABLED && similarTickets && similarTickets.length > 0 ? (
         <QueueNotice

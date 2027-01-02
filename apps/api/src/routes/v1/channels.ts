@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { supabase } from "../../lib/supabase.js";
 import { requireRole } from "../../middleware/rbac.js";
+import { mailboxHealth } from "../../lib/mailbox-health.js";
 
 export const channels = new Hono();
 
@@ -27,6 +28,17 @@ channels.get("/:accountId/channels", requireRole(["owner", "admin", "supervisor"
   if (error) return c.json({ code: "FETCH_FAILED", detail: error.message }, 500);
 
   return c.json({ channels: data ?? [] });
+});
+
+// GET /v1/accounts/:accountId/channels/health — whether the mailbox can still be read.
+channels.get("/:accountId/channels/health", requireRole(["owner", "admin", "supervisor", "agent"]), async (c) => {
+  const accountId = c.req.param("accountId");
+  if (accountId !== c.req.header("x-account-id")) return c.json({ code: "FORBIDDEN" }, 403);
+  try {
+    return c.json(await mailboxHealth(accountId));
+  } catch {
+    return c.json({ code: "FETCH_FAILED" }, 500);
+  }
 });
 
 // ---------------------------------------------------------------------------

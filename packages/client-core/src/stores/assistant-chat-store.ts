@@ -5,12 +5,16 @@ import type { StoragePort } from "../platform";
 // One conversation per ticket (and one for the account), kept in memory while the app runs and in
 // the platform storage for a few days, so switching ticket or view never loses a chat.
 
+export type DraftTone = "friendly" | "brief" | "formal";
+
 export interface AssistantAnswer {
   steps: { label: string; detail: string }[];
   /** The model that wrote the answer. */
   model?: string;
   prose: ({ type: "p"; text: string } | { type: "bullets"; items: string[] })[];
-  draft?: { subject: string; body: string };
+  draft?: { subject: string; body: string; tone?: DraftTone };
+  /** The action recommended with a ticket summary. */
+  nextStep?: string;
   citations?: { kind: "kb" | "ticket"; id: string; title: string; meta: string; ref?: string; excerpt?: string }[];
 }
 export type AssistantTurn =

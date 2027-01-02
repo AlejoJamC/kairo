@@ -12,7 +12,13 @@ vi.mock("@kairo/client-core/config", () => ({
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 
 import { useTicketSummaries } from "@kairo/client-core/stores/ticket-summary-store";
-import { SUMMARY_DELAY_MS, TicketSummary } from "./ticket-summary";
+import { TicketNextStep, TicketSummary as Summary } from "./ticket-summary";
+import { SUMMARY_DELAY_MS, useTicketSummary } from "./use-ticket-summary";
+
+function TicketSummary({ ticketId, message, collapsed }: { ticketId: string; message: string; collapsed: boolean }) {
+  const view = useTicketSummary(ticketId, message, collapsed);
+  return <><Summary view={view} collapsed={collapsed} /><TicketNextStep view={view} kind="reply" onDraft={() => {}} /></>;
+}
 
 const long = "Hello, the export keeps failing with a timeout since this morning and we have a board meeting at three this afternoon, please help us.";
 
@@ -33,6 +39,15 @@ describe("TicketSummary", () => {
     await wait();
     expect(askAssistant).toHaveBeenCalledWith("t-1", [{ role: "user", content: "ticketSummary.question" }]);
     expect(screen.getByText("Dana cannot export.")).toBeTruthy();
+  });
+
+  it("shows the recommendation apart from the summary", async () => {
+    askAssistant.mockResolvedValue({ ok: true, status: 200, json: async () => ({ text: "Dana cannot export.\nNEXT: Confirm the fix with Dana", operations: [] }) });
+    renderWithProviders(<TicketSummary ticketId="t-1" message={long} collapsed={false} />);
+    await wait();
+    expect(screen.getByText("Confirm the fix with Dana")).toBeTruthy();
+    expect(screen.getByText("Dana cannot export.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "nextStep.reply" })).toBeTruthy();
   });
 
   it("spends nothing on a ticket that is only passed by", async () => {

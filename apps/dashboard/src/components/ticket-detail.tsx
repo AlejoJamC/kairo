@@ -1,5 +1,5 @@
 import { TICKET_DETAIL_ENABLED, TICKET_SUMMARY_ENABLED } from "@/lib/panel-flags";
-import { TicketSummary } from "./triage/ticket-summary";
+import { TicketSummaryRow } from "./triage/ticket-summary-row";
 import { TicketDecisions } from './ticket-decisions';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -318,12 +318,11 @@ function TicketDetailView() {
 
           <TicketDecisions ticketId={ticket.id} />
 
-          {TICKET_SUMMARY_ENABLED && !isReadOnly && !threadLoading && (
-            <TicketSummary
+          {TICKET_SUMMARY_ENABLED && !threadLoading && (
+            <TicketSummaryRow
               key={ticket.id}
               ticketId={ticket.id}
               message={(messages[0]?.body_plain ?? messages[0]?.snippet ?? ticket.body_plain ?? ticket.snippet) || ""}
-              collapsed={messages.length > 1}
             />
           )}
 

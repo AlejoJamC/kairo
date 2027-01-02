@@ -15,8 +15,11 @@ const patch = (body?: unknown): RequestInit =>
   body === undefined ? { method: "PATCH" } : { method: "PATCH", body: json(body) };
 
 // ── Tickets ────────────────────────────────────────────────────────────────
-export const replyToTicket = (ticketId: string, body: string, intent: "reply" | "resolve") =>
-  apiCall(`/api/v1/tickets/${ticketId}/reply`, post({ body, intent }));
+/** A file sent with a reply, its content in base64. */
+export interface ReplyAttachment { filename: string; mimeType: string; data: string }
+
+export const replyToTicket = (ticketId: string, body: string, intent: "reply" | "resolve", attachments: ReplyAttachment[] = []) =>
+  apiCall(`/api/v1/tickets/${ticketId}/reply`, post({ body, intent, ...(attachments.length ? { attachments } : {}) }));
 export const addTicketNote = (ticketId: string, body: string) =>
   apiCall(`/api/v1/tickets/${ticketId}/notes`, post({ body }));
 export const setTicketStatus = (ticketId: string, status: string) =>
@@ -91,6 +94,8 @@ export const getOperationalSlaConfig = () =>
   apiCall("/api/v1/tenants/operational-sla-config");
 export const saveOperationalSlaConfig = (config: unknown) =>
   apiCall("/api/v1/tenants/operational-sla-config", { method: "PUT", body: json({ config }) });
+export const getMailboxHealth = (accountId: string) =>
+  apiCall(`/api/v1/accounts/${accountId}/channels/health`, { headers: { "x-account-id": accountId } });
 export const listChannels = (accountId: string) =>
   apiCall(`/api/v1/accounts/${accountId}/channels`, { headers: { "x-account-id": accountId } });
 export const deleteChannel = (accountId: string, channelId: string) =>

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 import { QUEUE_VIEWS } from "@/hooks/use-commands";
+import { useMailboxHealth } from "@kairo/client-core/hooks/use-mailbox-health";
 import { useInboxAddress } from "@/hooks/use-inbox-address";
 import { isCommandOffered } from "@/lib/command-availability";
 import type { CommandId } from "@/lib/commands";
@@ -14,6 +15,7 @@ import { StatusBar, type StatusBarShortcut } from "@kairo/ui";
 export function AppStatusBar({ view }: { view: AppView }) {
   const { t } = useTranslation(["dashboard"]);
   const address = useInboxAddress();
+  const mailbox = useMailboxHealth();
 
   // A, R, E, N and the Superpowers tabs only apply with an editable ticket open.
   const editable = useTriageStore((state) => {
@@ -49,6 +51,7 @@ export function AppStatusBar({ view }: { view: AppView }) {
       ]}
       label={t("dashboard:statusBar.label")}
       status={address ?? undefined}
+      offline={mailbox.state === "disconnected"}
     />
   );
 }
