@@ -55,6 +55,7 @@ Each surface is its own build-time flag, off by default. When disabled it does n
 | `VITE_FF_ENABLE_ASSISTANT_TAB` | `false` | AI copilot chat for ticket resolution |
 | `VITE_FF_ENABLE_CLIENT_TAB` | `false` | Client profile, contact info, KPIs |
 | `VITE_FF_ENABLE_ESCALATE_TAB` | `false` | Escalation flow & recommendation |
+| `VITE_FF_ENABLE_TICKET_SUMMARY` | `false` | Summary at the top of the open ticket; also requires the server-side assistant flag; one model call per ticket |
 | `VITE_FF_ENABLE_NOTES_TAB` | `false` | Notes tab; also requires `VITE_FF_ENABLE_INTERNAL_NOTES` |
 | `VITE_FF_ENABLE_SIMILAR_TAB` | `false` | Earlier resolved tickets similar to the open one |
 | `VITE_FF_ENABLE_ARTICLES_TAB` | `false` | Knowledge-base articles for the open ticket |

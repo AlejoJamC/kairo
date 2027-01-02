@@ -728,6 +728,8 @@
     "assistantAnswering": "Escriba la siguiente pregunta…",
     "assistantContextLabel": "Contexto",
     "assistantHistory": "Conversaciones anteriores",
+    "assistantHistoryEmpty": "Todavía no hay conversaciones anteriores en este ticket.",
+    "assistantHistoryMeta": "Usted · {{when}}",
     "assistantNewConversation": "Nueva conversación",
     "assistantConversation": "Conversación",
     "assistantCopyAnswer": "Copiar respuesta",
@@ -1268,5 +1270,18 @@
     "text": "Por ahora no se puede trabajar en Kairo. Los mensajes de sus clientes siguen llegando a sus canales.",
     "action": "Escribir a soporte",
     "subject": "Kairo en mantenimiento"
+  },
+  "ticketSummary": {
+    "title": "Resumen del ticket",
+    "short": "Resumen",
+    "show": "Ver el resumen completo",
+    "madeAt": "al abrir · {{time}}",
+    "regenerate": "Regenerar resumen",
+    "error": "No se pudo preparar el resumen",
+    "errorDetail": "El ticket está completo abajo; puede responder sin el resumen.",
+    "retry": "Reintentar",
+    "unavailable": "Resumen no disponible",
+    "tooShort": "El mensaje es muy corto para resumirlo. Léalo completo en el ticket.",
+    "question": "Resuma este ticket en un párrafo corto: quién escribe, cuál es su plan si tiene uno y qué problema tiene. Añada viñetas de Urgencia, Política y Precedente solo cuando tenga una fuente y cítela. No redacte una respuesta."
   }
 }

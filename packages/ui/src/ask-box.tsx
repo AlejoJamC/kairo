@@ -299,3 +299,14 @@ function AskBox({ value, onChange, onSend, onStop, answering, error, onRetry, co
 
 export { AskBox }
 export type { AskBoxProps }
+
+/** The fixed foot of the Assistant tab that holds the ask box. */
+function AskBoxFoot({ children }: { children: ReactNode }) {
+  return (
+    <Box borderTopWidth={1} borderStyle="solid" borderTopColor={tokens['border.default']} backgroundColor={tokens['surface.panel']} paddingTop={10} paddingHorizontal={12} paddingBottom={12} flexShrink={0}>
+      {children}
+    </Box>
+  )
+}
+
+export { AskBoxFoot }

@@ -17,7 +17,7 @@ import {
   removeMentionToken,
 } from "@kairo/client-core/note-mentions";
 import { TeamOnlyChip } from "./triage/note-primitives";
-import { Box, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, PlainTextarea, Text, type SendOption, SuggestedReplyNotice, useMinWidth } from "@kairo/ui";
+import { Button, Composer, Icon, IconButton, MentionChip, MentionMenu, Text, type SendOption, SuggestedReplyNotice, useMinWidth, EditableDraft } from "@kairo/ui";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
 import { useReplyDraft } from "@/hooks/use-reply-draft";
 import { useAuth } from "@kairo/client-core/auth";
@@ -490,36 +490,21 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   ];
 
   const aiBanner = showAiBanner && !isNote ? (
-    <Box marginBottom={10} borderWidth={1} borderColor="var(--kairo-color-accent-line)" borderRadius={10} overflow="hidden" backgroundColor={tokens['color.accent-soft']} borderStyle="solid">
-      {/* Card header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" paddingTop={7} paddingHorizontal={10} paddingBottom={6} borderBottomWidth={1} borderBottomColor="var(--kairo-color-accent-line)" borderStyle="solid">
-        <Box display="flex" alignItems="center" gap={8}>
-          <Text fontSize={10} fontWeight={700} paddingVertical={2} paddingHorizontal={7} borderRadius={999} backgroundColor={tokens['color.accent']} color={tokens['text.onAccent']} letterSpacing={0.5}>
-            ✦ {t("replyBar.aiBadge", "AI DRAFT")}
-          </Text>
-          <Text fontSize={11} color={tokens['color.faint']}>
-            {t("replyBar.aiDraftSource", "generated from similar cases + KB")}
-          </Text>
-        </Box>
-        <Box display="flex" alignItems="center" gap={4}>
-          <Button variant="link" size="sm" icon={<Icon name="refresh" size={10} color="var(--kairo-color-accent-ink)" />} onPress={() => { setDraft(""); clearSuggestedReply(); setShowAiBanner(false); }}>
-            {t("replyBar.regenerate", "Regenerate")}
-          </Button>
-          <IconButton label={t("replyBar.dismissSuggestion")} onPress={() => setShowAiBanner(false)}>
-            <Icon name="x" size={13} color="var(--kairo-color-faint)" />
-          </IconButton>
-        </Box>
-      </Box>
-
-      {/* Editable draft text */}
-      <PlainTextarea value={draft} onChange={(e) => {
-          setDraft(e.target.value);
-          if (sendError) setSendError(null);
-          if (sendSuccess) setSendSuccess(false);
-        }} onKeyDown={(e) => {
-          if (KEYBOARD_COMMANDS_ENABLED && (e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void handleSend(false); }
-        }} width="100%" rows={4} resize="none" borderWidth={0} backgroundColor="transparent" paddingVertical={10} paddingHorizontal={12} fontSize={13} lineHeight={20.8} color={tokens['color.text']} outlineWidth={0} />
-    </Box>
+    <EditableDraft
+      badge={t("replyBar.aiBadge", "AI DRAFT")}
+      source={t("replyBar.aiDraftSource", "generated from similar cases + KB")}
+      regenerateLabel={t("replyBar.regenerate", "Regenerate")}
+      onRegenerate={() => { setDraft(""); clearSuggestedReply(); setShowAiBanner(false); }}
+      dismissLabel={t("replyBar.dismissSuggestion")}
+      onDismiss={() => setShowAiBanner(false)}
+      value={draft}
+      onChange={(value) => {
+        setDraft(value);
+        if (sendError) setSendError(null);
+        if (sendSuccess) setSendSuccess(false);
+      }}
+      onSubmit={KEYBOARD_COMMANDS_ENABLED ? () => void handleSend(false) : undefined}
+    />
   ) : undefined;
 
   const lifecycleActions = visibleActions.length > 0 || canEscalate ? (

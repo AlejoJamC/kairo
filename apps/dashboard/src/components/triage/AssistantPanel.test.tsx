@@ -128,7 +128,19 @@ describe("AssistantPanel with a selected ticket", () => {
     expect(screen.getAllByText("ACM-8")).toHaveLength(1);
     expect(screen.queryByText("Dana")).toBeNull();
     expect(screen.queryByRole("button", { name: /ai\.assistantContextLabel/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "ai.assistantHistory" })).toBeNull();
+    expect(screen.getByRole("button", { name: "ai.assistantHistory" })).toBeTruthy();
+  });
+
+  it("opens a previous conversation of the ticket from the clock", async () => {
+    selectTicket();
+    askAssistant.mockResolvedValue(reply([]));
+    renderWithProviders(<AssistantPanel />);
+    await ask("What happened first?");
+    fireEvent.click(screen.getByRole("button", { name: "ai.assistantNewConversation" }));
+    expect(screen.queryByText("What happened first?")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "ai.assistantHistory" }));
+    fireEvent.click(await screen.findByRole("button", { name: /What happened first\?/ }));
+    expect(screen.getByRole("log").textContent).toContain("What happened first?");
   });
 
   it("asks for an answer type by command", async () => {

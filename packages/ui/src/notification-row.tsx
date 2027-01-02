@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
+import { Button } from './button'
 import { Box, Pressable, Text } from './layout'
 
 // One entry in the activity popover: an event with a dot, or a mention with an
@@ -87,3 +88,40 @@ function NotificationRow(props: NotificationRowProps) {
 
 export { NotificationRow }
 export type { NotificationRowProps }
+
+type NotificationPanelProps = {
+  /** Omitted where the surrounding sheet already names the panel. */
+  title?: string
+  unreadLabel: string
+  markAllLabel: string
+  onMarkAll: () => void
+  tabs: ReactNode
+  /** The list, under the header. */
+  children: ReactNode
+}
+
+function NotificationPanel({ title, unreadLabel, markAllLabel, onMarkAll, tabs, children }: NotificationPanelProps) {
+  return (
+    <Box width={title ? 380 : '100%'} overflow="hidden" borderRadius={11}>
+      <Box paddingTop={12} paddingHorizontal={14} paddingBottom={8} borderBottomWidth={1} borderBottomColor={tokens['color.line']} borderStyle="solid">
+        <Box display="flex" alignItems="center" justifyContent="space-between" marginBottom={8}>
+          <Box display="flex" alignItems="baseline" gap={8}>
+            {title && (
+              <Text fontSize={15} fontWeight={600} letterSpacing={-0.15} color={tokens['text.primary']}>
+                {title}
+              </Text>
+            )}
+            <Text fontSize={11} font="mono" color={tokens['text.tertiary']}>
+              {unreadLabel}
+            </Text>
+          </Box>
+          <Button size="sm" onPress={onMarkAll}>{markAllLabel}</Button>
+        </Box>
+        {tabs}
+      </Box>
+      {children}
+    </Box>
+  )
+}
+
+export { NotificationPanel }

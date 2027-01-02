@@ -101,10 +101,24 @@ describe("assistant chat changes", () => {
     expect(JSON.stringify(readChat(storage, "acme:t-1"))).toContain("Again");
   });
 
-  it("starts a conversation over and drops what was stored", () => {
-    chats().addQuestion("acme:t-1", "Question");
+  it("starts a conversation over and keeps the previous one to open again", () => {
+    chats().addQuestion("acme:t-1", "First");
+    chats().clear("acme:t-1");
+    expect(chats().chats["acme:t-1"]!.turns).toEqual([]);
+    expect(readChat(storage, "acme:t-1")).toEqual([]);
+    chats().addQuestion("acme:t-1", "Second");
+    const id = chats().chats["acme:t-1"]!.past[0]!.id;
+    chats().restore("acme:t-1", id);
+    expect(chats().chats["acme:t-1"]!.turns).toMatchObject([{ text: "First" }]);
+    expect(chats().chats["acme:t-1"]!.past).toMatchObject([{ turns: [{ text: "Second" }] }]);
+
+    useAssistantChats.setState({ chats: {} });
+    chats().open("acme:t-1");
+    expect(chats().chats["acme:t-1"]!.past).toHaveLength(1);
+  });
+
+  it("keeps nothing from a conversation with no question", () => {
     chats().clear("acme:t-1");
     expect(chats().chats["acme:t-1"]).toEqual(EMPTY_CHAT);
-    expect(readChat(storage, "acme:t-1")).toEqual([]);
   });
 });

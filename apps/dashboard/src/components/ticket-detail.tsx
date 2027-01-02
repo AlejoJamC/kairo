@@ -1,4 +1,5 @@
-import { TICKET_DETAIL_ENABLED } from "@/lib/panel-flags";
+import { TICKET_DETAIL_ENABLED, TICKET_SUMMARY_ENABLED } from "@/lib/panel-flags";
+import { TicketSummary } from "./triage/ticket-summary";
 import { TicketDecisions } from './ticket-decisions';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +14,7 @@ import { NoteBody } from "./triage/note-body";
 import { TeamOnlyChip } from "./triage/note-primitives";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { useBreakpoints } from "@/hooks/use-breakpoints";
-import { Avatar, Box, Button, Chip, Pane, Pressable, ReadOnlyBar, SlaIndicator, Text, ThreadMessage as ThreadMessageView, ScrollJump, EmptyState, KairoCharacter, KbdGroup } from "@kairo/ui";
+import { Avatar, Box, Button, Chip, Pane, Pressable, ReadOnlyBar, SlaIndicator, Text, ThreadMessage as ThreadMessageView, ScrollJump, EmptyState, KairoCharacter, KbdGroup, JumpedTag } from "@kairo/ui";
 import { tokens } from "@kairo/tokens";
 import { startGmailConnect } from "@kairo/client-core/endpoints";
 import type { Ticket } from "@kairo/types";
@@ -124,11 +125,7 @@ function MessageCard({ message, jumped = false }: { message: ThreadMessage; jump
           <>
             <TeamOnlyChip />
             {/* Only exists while the jump highlight is running. */}
-            {jumped && (
-              <Text font="mono" fontSize={9.5} color={tokens['color.note']} backgroundColor="color-mix(in srgb, var(--kairo-color-warn) 16%, transparent)" paddingVertical={2} paddingHorizontal={6} borderRadius={3} letterSpacing={0.38}>
-                ↳ {t("notes.jumpedFromNotes", "JUMPED FROM NOTES")}
-              </Text>
-            )}
+            {jumped && <JumpedTag>{t("notes.jumpedFromNotes", "JUMPED FROM NOTES")}</JumpedTag>}
           </>
         }
         meta={timestamp}
@@ -320,6 +317,15 @@ function TicketDetailView() {
           <TicketHeadingBlock ticket={ticket} readOnly={isReadOnly} sla={<PrioritySlaBar ticket={ticket} />} />
 
           <TicketDecisions ticketId={ticket.id} />
+
+          {TICKET_SUMMARY_ENABLED && !isReadOnly && !threadLoading && (
+            <TicketSummary
+              key={ticket.id}
+              ticketId={ticket.id}
+              message={(messages[0]?.body_plain ?? messages[0]?.snippet ?? ticket.body_plain ?? ticket.snippet) || ""}
+              collapsed={messages.length > 1}
+            />
+          )}
 
           {/* Thread: render message cards if available, fallback to legacy body_plain */}
           {threadLoading ? (

@@ -1,18 +1,26 @@
-"use client";
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ColorField } from './section'
+import { ConfidenceRing } from './confidence-ring'
+import { Icon } from './icon'
+import { KairoCharacter } from './kairo-character'
+import { Box, Text } from './layout'
+import { useMinWidth } from './lib/use-min-width'
+import { PriorityGlyph } from './priority-glyph'
+import { SentimentFace } from './sentiment-face'
 
-import { useEffect, useRef, useState } from "react";
-import { Box, ColorField, ConfidenceRing, Icon, KairoCharacter, PriorityGlyph, SentimentFace, Text } from "@kairo/ui";
-import { useTranslation } from "@/lib/i18n";
-import { useMinWidth } from "@/lib/hooks/useMinWidth";
+type HeroStageProps = {
+  /** Similar cases, best match first. */
+  similar: readonly { code: string; score: string; subject: string }[]
+  signalsLabel: string
+  signals: { priority: string; confidence: string; mood: string; moodValue: string; sla: string; slaValue: string; escalation: string; escalationValue: string }
+}
 
 const LIMBS_ASPECT = 616 / 556;
 const SURFACE = "var(--kairo-color-surface)";
 const LINE = "var(--kairo-color-line)";
 
 /** The hero stage, in four layers from back to front: the blue field, the similar-cases card, the character and the ticket-signals card. */
-export function HeroStage() {
-  const { t } = useTranslation();
-  const h = t.home;
+function HeroStage({ similar, signalsLabel, signals }: HeroStageProps) {
   const wide = useMinWidth(720, true);
   const offset = wide ? -28 : 8;
   const stage = useRef<HTMLDivElement>(null);
@@ -52,7 +60,7 @@ export function HeroStage() {
         borderColor={LINE}
         boxShadow="var(--kairo-shadow-pop)"
       >
-        {h.heroSimilar.map((item, index) => (
+        {similar.map((item, index) => (
           <Box key={item.code} display="flex" flexDirection="column" gap={3} paddingVertical={10} paddingHorizontal={12} borderRadius={9} borderWidth={1} borderStyle="solid" borderColor={LINE} backgroundColor="var(--kairo-surface-page)">
             <Box display="flex" justifyContent="space-between">
               <Text font="mono" fontSize={11} color="var(--kairo-color-faint)">{item.code}</Text>
@@ -69,7 +77,7 @@ export function HeroStage() {
 
       <Box
         tag="ul"
-        aria-label={h.heroSignalsLabel}
+        aria-label={signalsLabel}
         position="absolute"
         bottom={-28}
         right={offset}
@@ -87,17 +95,17 @@ export function HeroStage() {
         borderColor={LINE}
         boxShadow="var(--kairo-shadow-pop)"
       >
-        <Signal icon={<PriorityGlyph priority="P1" label={false} />} label={h.heroSignals.priority} value="P1" />
-        <Signal icon={<ConfidenceRing value={0.94} label={h.heroSignals.confidence} />} label={h.heroSignals.confidence} value="0.94" />
-        <Signal icon={<SentimentFace sentiment="frustrated" label={`${h.heroSignals.mood}: ${h.heroSignals.moodValue}`} />} label={h.heroSignals.mood} value={h.heroSignals.moodValue} />
-        <Signal icon={<Icon name="clock" size={14} color="var(--kairo-color-bad-ink)" />} label={h.heroSignals.sla} value={h.heroSignals.slaValue} />
-        <Signal icon={<Icon name="escalate" size={13} />} label={h.heroSignals.escalation} value={h.heroSignals.escalationValue} last />
+        <Signal icon={<PriorityGlyph priority="P1" label={false} />} label={signals.priority} value="P1" />
+        <Signal icon={<ConfidenceRing value={0.94} label={signals.confidence} />} label={signals.confidence} value="0.94" />
+        <Signal icon={<SentimentFace sentiment="frustrated" label={`${signals.mood}: ${signals.moodValue}`} />} label={signals.mood} value={signals.moodValue} />
+        <Signal icon={<Icon name="clock" size={14} color="var(--kairo-color-bad-ink)" />} label={signals.sla} value={signals.slaValue} />
+        <Signal icon={<Icon name="escalate" size={13} />} label={signals.escalation} value={signals.escalationValue} last />
       </Box>
     </Box>
   );
 }
 
-function Signal({ icon, label, value, last }: { icon: React.ReactNode; label: string; value: string; last?: boolean }) {
+function Signal({ icon, label, value, last }: { icon: ReactNode; label: string; value: string; last?: boolean }) {
   return (
     <Box tag="li" display="flex" alignItems="center" gap={10} minHeight={38} fontSize={13} borderBottomWidth={last ? 0 : 1} borderStyle="solid" borderBottomColor={LINE}>
       {icon}
@@ -107,3 +115,4 @@ function Signal({ icon, label, value, last }: { icon: React.ReactNode; label: st
   );
 }
 
+export { HeroStage }

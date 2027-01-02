@@ -54,6 +54,11 @@ export const NOTES_TAB_ENABLED = section(
   import.meta.env.VITE_FF_ENABLE_NOTES_TAB
 );
 
+/** The summary of the open ticket. Each new one is a model call; also requires the server-side assistant flag. */
+export const TICKET_SUMMARY_ENABLED = section(
+  import.meta.env.VITE_FF_ENABLE_TICKET_SUMMARY
+);
+
 /** The drawer listing earlier tickets related to the selected one. */
 export const RELATED_HISTORY_DRAWER_ENABLED = section(
   import.meta.env.VITE_FF_ENABLE_RELATED_HISTORY_DRAWER

@@ -56,7 +56,7 @@ const plainText = (blocks: AssistantAnswer["prose"]) =>
   blocks.map((block) => block.type === "p" ? block.text : block.items.map((item) => `- ${item}`).join("\n")).join("\n\n");
 
 /** The answer's paragraphs and lists, with each source cited where it is named, or at the end. */
-function AnswerText({ answer }: { answer: AssistantAnswer }) {
+export function AnswerText({ answer }: { answer: AssistantAnswer }) {
   const blocks: ProseBlock[] = answer.prose.flatMap((block) => block.type === "p" ? proseBlocks(block.text) : [block]);
   const sources = answer.citations ?? [];
   const text = plainText(answer.prose);

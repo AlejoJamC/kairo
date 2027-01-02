@@ -1,6 +1,5 @@
-import { tokens } from "@kairo/tokens";
 import { useRef } from "react";
-import { Box, Skeleton } from "@kairo/ui";
+import { Box, TicketRowSkeleton } from "@kairo/ui";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type Ticket } from "@kairo/client-core/stores/triage-store";
 import { TicketCard } from "@/components/ticket-card";
@@ -10,16 +9,7 @@ import { TicketCard } from "@/components/ticket-card";
 // ---------------------------------------------------------------------------
 
 export function TicketSkeleton() {
-  return (
-    <Box display="flex" flexDirection="column" gap={8} borderBottomWidth={1} borderBottomColor={tokens['color.line']} paddingVertical={12} paddingHorizontal={16} borderStyle="solid">
-      <Box display="flex" alignItems="center" justifyContent="space-between">
-        <Skeleton height={11} width={128} />
-        <Skeleton height={11} width={32} />
-      </Box>
-      <Skeleton height={10} width="100%" />
-      <Skeleton height={8} width="75%" />
-    </Box>
-  );
+  return <TicketRowSkeleton />;
 }
 
 // ---------------------------------------------------------------------------

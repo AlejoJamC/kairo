@@ -11,7 +11,7 @@ import { AnswerTurn } from "./assistant-answer";
 import { citationsFrom, TOOL_LABELS } from "./assistant-tools";
 import { useAppCommands } from "@/lib/app-commands";
 import { ASSISTANT_OPEN_CHAT_ENABLED } from "@/lib/panel-flags";
-import { AskBox, AssistantEmpty, AssistantHeader, AssistantMark, AssistantTurn, Box, PromptStarters, Text, UserTurn, type IconName } from "@kairo/ui";
+import { AskBox, AssistantEmpty, AssistantHeader, AssistantMark, AssistantTurn, Box, ConversationList, Icon, IconButton, PromptStarters, Text, UserTurn, type IconName, AskBoxFoot } from "@kairo/ui";
 import { tokens } from "@kairo/tokens";
 
 /** Requests in flight by conversation: a request outlives a ticket switch and lands in its own chat. */
@@ -44,7 +44,7 @@ const ProposalSchema = z.object({ suggestion: z.string(), proposalId: z.string()
 
 // ── Panel ────────────────────────────────────────────────────────────────────
 export function AssistantPanel() {
-  const { t } = useTranslation("dashboard");
+  const { t, i18n } = useTranslation("dashboard");
   const { selectedTicketId, tickets, setSuggestedReply, undoSuggestedReply } = useTriageStore();
   const selectedTicket = tickets.find((tk) => tk.id === selectedTicketId) ?? null;
   // Without a ticket the chat exists only while the open-chat flag is on.
@@ -62,7 +62,7 @@ export function AssistantPanel() {
   const formatId = useFormatTicketId();
   const chatKey = `${user?.id ?? "anonymous"}:${selectedTicketId ?? "account"}`;
   const chat = useAssistantChats((state) => state.chats[chatKey]) ?? EMPTY_CHAT;
-  const { turns, busy, draft, failed, replacing } = chat;
+  const { turns, busy, draft, failed, replacing, past } = chat;
   const openChat = useAssistantChats((state) => state.open);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Each ticket keeps its own conversation: switching loads the one already there instead of starting over.
@@ -168,6 +168,26 @@ export function AssistantPanel() {
           contextLabel={t("ai.assistantContextLabel")}
           summary={ticketLabel}
           historyLabel={t("ai.assistantHistory")}
+          history={
+            <ConversationList
+              trigger={
+                <IconButton label={t("ai.assistantHistory")} title={t("ai.assistantHistory")}>
+                  <Icon name="conversations" size={15} />
+                </IconButton>
+              }
+              title={t("ai.assistantHistory")}
+              emptyText={t("ai.assistantHistoryEmpty")}
+              items={past.map((entry) => {
+                const first = entry.turns.find((turn) => turn.role === "u");
+                return {
+                  id: entry.id,
+                  question: first?.role === "u" ? first.text : "",
+                  meta: t("ai.assistantHistoryMeta", { when: new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(entry.at) }),
+                };
+              })}
+              onSelect={(id) => { stop(); useAssistantChats.getState().restore(chatKey, id); }}
+            />
+          }
           newLabel={t("ai.assistantNewConversation")}
           onNew={() => { stop(); useAssistantChats.getState().clear(chatKey); }}
         />
@@ -217,7 +237,7 @@ export function AssistantPanel() {
           </>
         )}
       </Box>
-      <Box borderTopWidth={1} borderStyle="solid" borderTopColor={tokens["border.default"]} backgroundColor={tokens["surface.panel"]} paddingTop={10} paddingHorizontal={12} paddingBottom={12} flexShrink={0}>
+      <AskBoxFoot>
         <AskBox
           value={draft}
           onChange={(value) => useAssistantChats.getState().setDraft(chatKey, value)}
@@ -264,7 +284,7 @@ export function AssistantPanel() {
             attach: t("ai.assistantAttach"),
           }}
         />
-      </Box>
+      </AskBoxFoot>
     </Box>
   );
 }

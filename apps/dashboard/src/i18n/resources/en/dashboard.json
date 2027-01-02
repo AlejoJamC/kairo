@@ -728,6 +728,8 @@
     "assistantAnswering": "Write your next question…",
     "assistantContextLabel": "Context",
     "assistantHistory": "Previous conversations",
+    "assistantHistoryEmpty": "There are no previous conversations on this ticket yet.",
+    "assistantHistoryMeta": "You · {{when}}",
     "assistantNewConversation": "New conversation",
     "assistantConversation": "Conversation",
     "assistantCopyAnswer": "Copy answer",
@@ -1268,5 +1270,18 @@
     "text": "You cannot work in Kairo for now. Your customers' messages keep arriving in your channels.",
     "action": "Write to support",
     "subject": "Kairo under maintenance"
+  },
+  "ticketSummary": {
+    "title": "Ticket summary",
+    "short": "Summary",
+    "show": "See the full summary",
+    "madeAt": "on open · {{time}}",
+    "regenerate": "Regenerate summary",
+    "error": "The summary could not be prepared",
+    "errorDetail": "The ticket is complete below; you can reply without it.",
+    "retry": "Retry",
+    "unavailable": "Summary not available",
+    "tooShort": "The message is too short to summarise. Read it in full in the ticket.",
+    "question": "Summarise this ticket in one short paragraph: who writes, their plan if they have one, and the problem. Add Urgency, Policy and Precedent bullets only when you have a source, and cite it. Do not draft a reply."
   }
 }

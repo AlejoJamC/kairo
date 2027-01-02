@@ -1,3 +1,4 @@
+import { Skeleton } from './loading'
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
 import { ConfidenceRing } from './confidence-ring'
@@ -249,3 +250,19 @@ function TicketRow(props: TicketRowProps) {
 
 export { TicketRow }
 export type { TicketRowProps, TicketRowFullProps, TicketRowCompactProps }
+
+/** Placeholder of a queue row while the queue loads. */
+function TicketRowSkeleton() {
+  return (
+    <Box display="flex" flexDirection="column" gap={8} borderBottomWidth={1} borderBottomColor={tokens['color.line']} paddingVertical={12} paddingHorizontal={16} borderStyle="solid">
+      <Box display="flex" alignItems="center" justifyContent="space-between">
+        <Skeleton height={11} width={128} />
+        <Skeleton height={11} width={32} />
+      </Box>
+      <Skeleton height={10} width="100%" />
+      <Skeleton height={8} width="75%" />
+    </Box>
+  )
+}
+
+export { TicketRowSkeleton }

@@ -1,8 +1,61 @@
-"use client";
+import { Avatar } from './avatar'
+import { Button } from './button'
+import { Callout } from './callout'
+import { Chip } from './chip'
+import { ColorField } from './section'
+import { DraftCard } from './draft-card'
+import { Icon } from './icon'
+import { Box, Text } from './layout'
+import { useMinWidth } from './lib/use-min-width'
+import { NoteCard } from './note-card'
+import { ProductFrame } from './product-frame'
+import { PropRow } from './prop-row'
+import { Segmented } from './segmented'
+import { SourceList } from './source-list'
+import { ThreadMessage } from './thread-message'
+import { TicketRow } from './ticket-row'
+import type { PriorityLevel } from './priority-glyph'
 
-import { Avatar, Box, Button, Callout, Chip, ColorField, DraftCard, Icon, NoteCard, Segmented, PropRow, SourceList, Text, ThreadMessage, TicketRow, ProductFrame } from "@kairo/ui";
-import { useTranslation } from "@/lib/i18n";
-import { useMinWidth } from "@/lib/hooks/useMinWidth";
+type TicketStrings = { ticketCode: string; ticketCategory: string; ticketSubject: string }
+
+type TriageDemoStrings = TicketStrings & {
+  triageFrameLabel: string
+  triageTitle: string
+  triageByPriority: string
+  triageByRecent: string
+  triageQueue: readonly { subject: string; priority: string; escalated?: boolean; age: string; sender: string }[]
+  ticketMessage: string
+  proposalTitle: string
+  proposalCategory: string
+  proposalPriority: string
+  proposalPriorityValue: string
+  proposalPriorityNote: string
+  proposalAction: string
+  proposalActionValue: string
+  proposalOrder: string
+  proposalReject: string
+  proposalConfirm: string
+}
+
+type TicketContextDemoStrings = TicketStrings & {
+  featuresFrameLabel: string
+  ticketMessageShort: string
+  featuresClient: string
+  featuresClientRole: string
+  featuresSimilar: string
+  featuresSimilarList: readonly { code: string; subject: string; score: string }[]
+  featuresNoteAuthor: string
+  featuresNoteBadge: string
+  featuresNoteMention: string
+  featuresNoteText: string
+  featuresDraftBadge: string
+  featuresDraftSource: string
+  featuresDraftGreeting: string
+  featuresDraftBody: string
+  featuresRegenerate: string
+  featuresEdit: string
+  featuresSend: string
+}
 
 const noop = () => {};
 const LINE = "var(--kairo-color-line)";
@@ -12,9 +65,7 @@ function CategoryChip({ label }: { label: string }) {
 }
 
 /** The Triage view as it is in the app: the prioritized queue and an open ticket with the AI proposal. */
-export function TriageFrame() {
-  const { t } = useTranslation();
-  const h = t.home;
+function TriageDemo({ strings: h }: { strings: TriageDemoStrings }) {
   const split = useMinWidth(980, true);
   const withTicket = useMinWidth(720, true);
 
@@ -43,7 +94,7 @@ export function TriageFrame() {
                 key={item.subject}
                 code={`KAI-${String(1247 - index).padStart(4, "0")}`}
                 subject={item.subject}
-                priority={item.priority}
+                priority={item.priority as PriorityLevel}
                 escalated={item.escalated}
                 age={item.age}
                 sender={item.sender}
@@ -89,9 +140,7 @@ export function TriageFrame() {
 }
 
 /** A ticket with the customer context and similar cases, on a lilac field with a team note and a draft. */
-export function TicketField() {
-  const { t } = useTranslation();
-  const h = t.home;
+function TicketContextDemo({ strings: h }: { strings: TicketContextDemoStrings }) {
   const withContext = useMinWidth(720, true);
 
   return (
@@ -156,3 +205,6 @@ export function TicketField() {
     </ColorField>
   );
 }
+
+export { TriageDemo, TicketContextDemo }
+export type { TriageDemoStrings, TicketContextDemoStrings }

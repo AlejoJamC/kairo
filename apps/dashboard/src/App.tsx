@@ -1,4 +1,3 @@
-import { tokens } from "@kairo/tokens";
 import { KEYBOARD_COMMANDS_ENABLED, MAINTENANCE_MODE_ENABLED, SIDEBAR_ENABLED, TRIAGE_PANELS_OFF } from "@/lib/panel-flags";
 import { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { Navigate } from "react-router";
@@ -33,7 +32,7 @@ import { useBreakpoints } from "@/hooks/use-breakpoints";
 import { useTriageStore } from "@kairo/client-core/stores/triage-store";
 import { useAppCommands } from "@/lib/app-commands";
 import { pathForView } from "@/routes";
-import { AppShell, Box, KeyboardCommandsContext, Pane, PriorityNameProvider, Spinner, Text, WindowChromeProvider } from "@kairo/ui";
+import { AppShell, Box, KeyboardCommandsContext, Pane, PriorityNameProvider, Spinner, WindowChromeProvider, EmptyState } from "@kairo/ui";
 import { TabTitleCount } from "@/components/tab-title-count";
 
 const COMING_SOON_VIEWS: AppView[] = ["in-progress"];
@@ -45,14 +44,7 @@ function ComingSoon({ view }: { view: AppView }) {
     view === "resolved" ? "dashboard:sidebar.resolved" :
     "dashboard:sidebar.escalation";
   return (
-    <Box display="flex" flexGrow={1} flexShrink={1} flexBasis="0%" flexDirection="column" alignItems="center" justifyContent="center" gap={8} backgroundColor={tokens['color.bg']}>
-      <Text tag="p" color={tokens['color.text']} fontSize={15} fontWeight={600} display="block">
-        {t(titleKey)}
-      </Text>
-      <Text tag="p" color={tokens['color.faint']} fontSize={13} display="block">
-        {t("dashboard:settings.comingSoon")}
-      </Text>
-    </Box>
+    <EmptyState flexGrow={1} title={t(titleKey)} description={t("dashboard:settings.comingSoon")} />
   );
 }
 
@@ -108,10 +100,7 @@ function AppContent() {
 
   if (loading) {
     return (
-      <Box display="flex" alignItems="center" justifyContent="center" height="100vh" flexDirection="column" gap={12} backgroundColor={tokens['color.bg']}>
-        <Spinner size="lg" />
-        <Text tag="p" color={tokens['color.faint']} fontSize={13} display="block">{t("loadingApp", "Loading Kairo…")}</Text>
-      </Box>
+      <EmptyState height="100vh" icon={<Spinner size="lg" />} title={t("loadingApp", "Loading Kairo…")} />
     );
   }
 
