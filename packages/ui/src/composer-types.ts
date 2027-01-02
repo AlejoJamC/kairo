@@ -65,5 +65,9 @@ export type ComposerProps = {
   onFieldSelect?: (value: string, caret: number) => void
   /** No channel connected: the field is disabled and the placeholder says why. */
   disabled?: boolean
+  /** Adds the attach button to the mode row; the caller receives the chosen files. */
+  attach?: { label: string; onFiles: (files: File[]) => void }
+  /** The attachment-chip entries, below the textarea. */
+  attachments?: ReactNode
   labels: ComposerLabels
 }

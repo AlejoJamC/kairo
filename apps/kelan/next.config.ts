@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // The UI packages ship TypeScript source.
   transpilePackages: ["@kairo/ui", "@kairo/tokens"],
+  // Token values as CSS variables, so the Kelan theme reaches the components.
+  turbopack: {
+    resolveAlias: { "@kairo/tokens": "@kairo/tokens/themed" },
+  },
 };
 
 export default nextConfig;

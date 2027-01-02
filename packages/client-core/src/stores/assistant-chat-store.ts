@@ -5,12 +5,16 @@ import type { StoragePort } from "../platform";
 // One conversation per ticket (and one for the account), kept in memory while the app runs and in
 // the platform storage for a few days, so switching ticket or view never loses a chat.
 
+export type DraftTone = "friendly" | "brief" | "formal";
+
 export interface AssistantAnswer {
   steps: { label: string; detail: string }[];
   /** The model that wrote the answer. */
   model?: string;
   prose: ({ type: "p"; text: string } | { type: "bullets"; items: string[] })[];
-  draft?: { subject: string; body: string };
+  draft?: { subject: string; body: string; tone?: DraftTone };
+  /** The action recommended with a ticket summary. */
+  nextStep?: string;
   citations?: { kind: "kb" | "ticket"; id: string; title: string; meta: string; ref?: string; excerpt?: string }[];
 }
 export type AssistantTurn =
@@ -23,6 +27,9 @@ export const CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const CHAT_MAX_TURNS = 40;
 /** Only the most recently used conversations are kept. */
 export const CHAT_MAX_CHATS = 30;
+
+/** Earlier conversations kept for each ticket. */
+export const CHAT_MAX_PAST = 5;
 
 const ITEM_PREFIX = "assistant-chat:";
 const INDEX_KEY = "assistant-chat-index";
@@ -68,9 +75,33 @@ export function removeChat(storage: StoragePort, key: string): void {
   if (key in index) { delete index[key]; writeIndex(storage, index); }
 }
 
+/** A conversation the person started over from, kept so it can be opened again. */
+export interface PastChat {
+  id: string;
+  /** When it was last written to. */
+  at: number;
+  turns: AssistantTurn[];
+}
+
+function isPast(value: unknown): value is PastChat {
+  if (typeof value !== "object" || value === null) return false;
+  const past = value as Record<string, unknown>;
+  return typeof past["id"] === "string" && typeof past["at"] === "number"
+    && Array.isArray(past["turns"]) && past["turns"].every(isTurn);
+}
+
+/** The earlier conversations of a ticket that have not expired, newest first. */
+export function readPast(storage: StoragePort, key: string, now = Date.now()): PastChat[] {
+  try {
+    const saved = JSON.parse(storage.getItem(ITEM_PREFIX + key) ?? "null") as { past?: unknown } | null;
+    if (!saved || !Array.isArray(saved.past)) return [];
+    return saved.past.filter(isPast).filter((past) => now - past.at <= CHAT_TTL_MS);
+  } catch { return []; }
+}
+
 /** Saves the latest turns of a conversation, renews its expiry and drops expired or surplus conversations. */
-export function writeChat(storage: StoragePort, key: string, turns: AssistantTurn[], now = Date.now()): void {
-  try { storage.setItem(ITEM_PREFIX + key, JSON.stringify({ updatedAt: now, turns: turns.slice(-CHAT_MAX_TURNS) })); }
+export function writeChat(storage: StoragePort, key: string, turns: AssistantTurn[], now = Date.now(), past = readPast(storage, key, now)): void {
+  try { storage.setItem(ITEM_PREFIX + key, JSON.stringify({ updatedAt: now, turns: turns.slice(-CHAT_MAX_TURNS), ...(past.length ? { past } : {}) })); }
   catch { return; }
   const index = { ...readIndex(storage), [key]: now };
   const ordered = Object.entries(index).sort((a, b) => b[1] - a[1]);
@@ -91,8 +122,10 @@ export interface AssistantChat {
   draft: string;
   /** The answer the request in flight is writing again. */
   replacing: number | null;
+  /** Earlier conversations of the same ticket, newest first. */
+  past: PastChat[];
 }
-export const EMPTY_CHAT: AssistantChat = { turns: [], busy: false, failed: false, draft: "", replacing: null };
+export const EMPTY_CHAT: AssistantChat = { turns: [], busy: false, failed: false, draft: "", replacing: null, past: [] };
 
 interface AssistantChatState {
   chats: Record<string, AssistantChat>;
@@ -101,8 +134,10 @@ interface AssistantChatState {
   addQuestion: (key: string, text: string) => void;
   addAnswer: (key: string, answer: AssistantAnswer) => void;
   replaceAnswer: (key: string, id: number, answer: AssistantAnswer) => void;
-  /** Starts the conversation over: what was said is dropped. */
+  /** Starts the conversation over; what was said moves to the earlier conversations. */
   clear: (key: string) => void;
+  /** Brings an earlier conversation back; the current one takes its place among the earlier ones. */
+  restore: (key: string, id: string) => void;
   setBusy: (key: string, busy: boolean, replacing?: number) => void;
   setFailed: (key: string, failed: boolean) => void;
   setDraft: (key: string, draft: string) => void;
@@ -117,7 +152,13 @@ export const useAssistantChats = create<AssistantChatState>((set, get) => {
     const next = change(get().chats[key] ?? EMPTY_CHAT);
     set((state) => ({ chats: { ...state.chats, [key]: next } }));
     const port = storage();
-    if (persist && port) writeChat(port, key, next.turns);
+    if (persist && port) writeChat(port, key, next.turns, Date.now(), next.past);
+  };
+  /** The earlier conversations once the current one joins them; a conversation with no question is not kept. */
+  const archived = (chat: AssistantChat): PastChat[] => {
+    if (!chat.turns.some((turn) => turn.role === "u")) return chat.past;
+    const at = Date.now();
+    return [{ id: `${at}-${chat.past.length}`, at, turns: chat.turns }, ...chat.past].slice(0, CHAT_MAX_PAST);
   };
   const nextId = (chat: AssistantChat) => (chat.turns.at(-1)?.id ?? 0) + 1;
   return {
@@ -125,7 +166,7 @@ export const useAssistantChats = create<AssistantChatState>((set, get) => {
     open: (key) => {
       if (get().chats[key]) return;
       const port = storage();
-      update(key, (chat) => ({ ...chat, turns: port ? readChat(port, key) : [] }));
+      update(key, (chat) => ({ ...chat, turns: port ? readChat(port, key) : [], past: port ? readPast(port, key) : [] }));
     },
     addQuestion: (key, text) => update(key, (chat) => ({ ...chat, failed: false,
       turns: [...chat.turns, { id: nextId(chat), role: "u", text }] }), true),
@@ -133,9 +174,15 @@ export const useAssistantChats = create<AssistantChatState>((set, get) => {
     replaceAnswer: (key, id, answer) => update(key, (chat) => ({ ...chat,
       turns: chat.turns.map((turn) => turn.id === id ? { id, role: "a", answer } : turn) }), true),
     clear: (key) => {
-      update(key, () => EMPTY_CHAT);
-      const port = storage();
-      if (port) removeChat(port, key);
+      update(key, (chat) => ({ ...EMPTY_CHAT, past: archived(chat) }), true);
+    },
+    restore: (key, id) => {
+      update(key, (chat) => {
+        const chosen = chat.past.find((past) => past.id === id);
+        if (!chosen) return chat;
+        const past = archived({ ...chat, past: chat.past.filter((entry) => entry.id !== id) });
+        return { ...EMPTY_CHAT, turns: chosen.turns, past };
+      }, true);
     },
     setBusy: (key, busy, replacing) => update(key, (chat) => ({ ...chat, busy, replacing: replacing ?? null })),
     setFailed: (key, failed) => update(key, (chat) => ({ ...chat, failed })),

@@ -10,7 +10,8 @@ import { assignTicket, setTicketStatus } from "@kairo/client-core/endpoints";
 import { useTicketChangeRequest, useTicketMenuRequest } from "@/hooks/use-ticket-menu-request";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
-import { Button, Icon, StatusChip, TicketBar, TicketHeading, type PriorityLevel, type StatusKey } from "@kairo/ui";
+import { tokens } from "@kairo/tokens";
+import { Button, Icon, StatusChip, TicketBar, TicketHeading, useMinWidth, type PriorityLevel, type StatusKey } from "@kairo/ui";
 import { normalizeTicketCategory, normalizeTicketType } from "@/lib/ticket-labels";
 import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
 import { useTicketCorrection } from "@/components/ticket-correction";
@@ -38,8 +39,12 @@ interface TicketHeaderProps {
   onOpenNotes?: () => void;
 }
 
+/** Below this width the workspace is a phone. */
+const PHONE_BREAKPOINT = parseInt(tokens["layout.breakpoint-mobile"], 10);
+
 export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes }: TicketHeaderProps) {
   const { t } = useTranslation("dashboard");
+  const wide = useMinWidth(PHONE_BREAKPOINT);
   const formatId = useFormatTicketId();
   const updateClassification = useTriageStore((s) => s.updateClassification);
   const selectRelativeTicket = useTriageStore((s) => s.selectRelativeTicket);
@@ -102,7 +107,7 @@ export function TicketHeader({ ticket, queueName, readOnly = false, onOpenNotes 
 
   const status: ReactNode = (
     <>
-      {!readOnly && (isAssigned || assignToMeEnabled) && (
+      {wide && !readOnly && (isAssigned || assignToMeEnabled) && (
         <Button
           variant={isAssigned ? "secondary" : "primary"}
           disabled={isAssigned}

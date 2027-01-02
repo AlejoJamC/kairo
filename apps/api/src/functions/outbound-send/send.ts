@@ -16,6 +16,7 @@
 
 import { NonRetriableError } from "inngest";
 import { inngest } from "../../lib/inngest.js";
+import { queuedAttachments } from "../../lib/reply-attachments.js";
 import { supabase } from "../../lib/supabase.js";
 import { getFreshGmailToken, getGmailEmailByAccount } from "../../lib/gmail-token.js";
 import { getChannelSender } from "../../lib/channels/index.js";
@@ -80,8 +81,11 @@ export const outboundMessageSend = inngest.createFunction(
 
       const sendResult = await step.run("send", async () => {
         try {
+          // Read here, not carried in the event: files are too large for it.
+          const { data: queued, error } = await supabase.from("messages").select("raw_payload").eq("id", messageId).maybeSingle();
+          if (error) throw new Error("Queued message lookup failed");
           return await getChannelSender(provider).send(
-            { to, subject, bodyPlain, bodyHtml, threadExternalId, inReplyToExternalId },
+            { to, subject, bodyPlain, bodyHtml, threadExternalId, inReplyToExternalId, attachments: queuedAttachments(queued?.raw_payload) },
             credential,
           );
         } catch (err) {

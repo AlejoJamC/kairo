@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { tokens } from '@kairo/tokens'
+import { Checkbox } from './checkbox'
 import { Icon } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { px } from './lib/units'
+import { useMinWidth } from './lib/use-min-width'
 
 // Selects the channel to connect in onboarding. Available choices toggle;
 // coming-soon choices are dashed and inert.
@@ -78,5 +80,41 @@ function ChoiceGroup({ legend, children }: ChoiceGroupProps) {
   )
 }
 
-export { ChoiceCard, ChoiceGroup }
+type ChoiceRowProps = {
+  /** radio: only one of the list. checkbox: several. */
+  type: 'radio' | 'checkbox'
+  name: string
+  /** One line of explanation. */
+  detail?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  /** Radios of one group share it. */
+  group?: string
+  disabled?: boolean
+}
+
+/** A choice of a list where each option needs its own line. */
+function ChoiceRow({ type, name, detail, checked, onChange, group, disabled }: ChoiceRowProps) {
+  const wide = useMinWidth(720)
+  return (
+    <Box
+      display="flex"
+      alignItems="center"
+      minHeight={wide ? 40 : 44}
+      paddingVertical={9}
+      paddingHorizontal={12}
+      borderRadius={px(tokens['radius.card'])}
+      backgroundColor={checked ? tokens['accent.soft'] : tokens['surface.panel']}
+    >
+      <Checkbox type={type} name={group} checked={checked} onChange={onChange} disabled={disabled}>
+        <Box tag="span" display="inline-flex" flexDirection="column">
+          <Text fontSize={13} fontWeight={500} color={tokens['text.primary']}>{name}</Text>
+          {detail && <Text fontSize={12} color={tokens['text.tertiary']}>{detail}</Text>}
+        </Box>
+      </Checkbox>
+    </Box>
+  )
+}
+
+export { ChoiceCard, ChoiceGroup, ChoiceRow }
 export type { ChoiceCardProps, ChoiceGroupProps }

@@ -23,7 +23,7 @@ type IntegrationCardProps = {
   /** Error text, shown instead of the description when the connection is lost. */
   errorMessage?: string
   beta?: boolean
-  labels: { beta: string; soon: string; connect: string; connecting: string; configure: string; requestAccess: string; requested: string }
+  labels: { beta: string; connected: string; soon: string; connect: string; connecting: string; configure: string; requestAccess: string; requested: string }
   onConnect?: () => void
   onConfigure?: () => void
   onRequest?: () => void
@@ -66,7 +66,7 @@ function IntegrationCard({ name, initial, tileColor, logo, status, description, 
             {name}
           </Text>
           {status === 'connected' && <Box width={7} height={7} circle backgroundColor={tokens['color.ok']} />}
-          {status === 'connected' && <VisuallyHidden>connected</VisuallyHidden>}
+          {status === 'connected' && <VisuallyHidden>{labels.connected}</VisuallyHidden>}
           {beta && (
             <Text font="mono" fontSize={9.5} fontWeight={600} paddingVertical={1} paddingHorizontal={5} borderRadius={4} backgroundColor={tokens['accent.soft']} color={tokens['accent.ink']}>
               {labels.beta}

@@ -4,9 +4,10 @@ import { fileURLToPath } from "node:url";
 import { generate } from "./generate.ts";
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "generated");
-const { css, ts, themed } = generate();
+const { css, kelanCss, ts, themed } = generate();
 const files: [string, string][] = [
   [join(OUT, "tokens.css"), css],
+  [join(OUT, "kelan.css"), kelanCss],
   [join(OUT, "tokens.ts"), ts],
   [join(OUT, "tokens.themed.ts"), themed],
 ];

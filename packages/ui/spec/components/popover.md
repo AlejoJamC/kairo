@@ -17,6 +17,7 @@ Floating surface for menus and small anchored dialogs; the base of every menu of
   - Person options, 200px: member-row.
   - Ways to send, 268px: button (split send).
   - Language, 180px, to the right of the bar: sidebar.
+  - Sections of a module, 216px, to the right of the bar: sidebar by modules.
   - Quick reply, 340px: composer.
   - Previous conversations, 300px: conversation-list.
   - Source preview, 300px: citation.
@@ -42,6 +43,6 @@ Classification correction lets the agent fix the AI; every correction teaches Tr
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below 720px the sidebar menus become bottom sheets and rows are 44px. Widths are those of the dashboard, not of the window.
+- **web**: Triage app and Kelan in the browser. Below 720px the sidebar menus become bottom sheets and rows are 44px. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

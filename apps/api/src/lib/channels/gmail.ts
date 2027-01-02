@@ -33,6 +33,7 @@ export class GmailChannelSender implements ChannelSender {
         bodyPlain: message.bodyPlain,
         bodyHtml: message.bodyHtml ?? undefined,
         inReplyToMessageId: message.inReplyToExternalId ?? undefined,
+        ...(message.attachments?.length ? { attachments: message.attachments } : {}),
       });
       return {
         providerMessageId: result.messageId,

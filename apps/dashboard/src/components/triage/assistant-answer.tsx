@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { getPlatform } from "@kairo/client-core/config";
-import type { AssistantAnswer } from "@kairo/client-core/stores/assistant-chat-store";
+import type { AssistantAnswer, DraftTone } from "@kairo/client-core/stores/assistant-chat-store";
 import { AssistantTurn, Bold, Box, Bullet, Button, Citation, DraftCard, Icon, InlineCode, Paragraph, Text, AnswerActions } from "@kairo/ui";
 import { tokens } from "@kairo/tokens";
 import { isInlineSourceId, mentions, proseBlocks, type ProseBlock } from "./assistant-prose";
@@ -56,7 +56,7 @@ const plainText = (blocks: AssistantAnswer["prose"]) =>
   blocks.map((block) => block.type === "p" ? block.text : block.items.map((item) => `- ${item}`).join("\n")).join("\n\n");
 
 /** The answer's paragraphs and lists, with each source cited where it is named, or at the end. */
-function AnswerText({ answer }: { answer: AssistantAnswer }) {
+export function AnswerText({ answer }: { answer: AssistantAnswer }) {
   const blocks: ProseBlock[] = answer.prose.flatMap((block) => block.type === "p" ? proseBlocks(block.text) : [block]);
   const sources = answer.citations ?? [];
   const text = plainText(answer.prose);
@@ -99,12 +99,31 @@ function useCopy() {
   };
 }
 
-function AnswerDraft({ draft, readOnly, onInsert, onUndoInsert }: { draft: NonNullable<AssistantAnswer["draft"]>; readOnly: boolean; onInsert: () => void; onUndoInsert: () => void }) {
+const TONES = ["friendly", "brief", "formal"] as const satisfies readonly DraftTone[];
+
+function AnswerDraft({ draft, readOnly, onInsert, onUndoInsert, onRetone }: { draft: NonNullable<AssistantAnswer["draft"]>; readOnly: boolean; onInsert: () => void; onUndoInsert: () => void; onRetone?: (tone: DraftTone) => Promise<void> }) {
   const { t } = useTranslation("dashboard");
   const { copied, copy } = useCopy();
   const [inserted, setInserted] = useState(false);
+  const [rewriting, setRewriting] = useState(false);
+  async function change(tone: DraftTone) {
+    if (!onRetone || tone === (draft.tone ?? "friendly")) return;
+    setRewriting(true);
+    setInserted(false);
+    try { await onRetone(tone); }
+    catch { /* the draft and its tone stay as they were */ }
+    finally { setRewriting(false); }
+  }
   return (
     <DraftCard
+      writing={rewriting}
+      tone={onRetone ? {
+        label: t("ai.tone.label"),
+        groupLabel: t("ai.tone.group"),
+        value: draft.tone ?? "friendly",
+        options: TONES.map((value) => ({ value, label: t(`ai.tone.${value}`) })),
+        onChange: (value) => void change(value as DraftTone),
+      } : undefined}
       badge={t("ai.assistantDraftBadge")}
       heading={/^re:/i.test(draft.subject) ? draft.subject : `Re: ${draft.subject}`}
       body={draft.body}
@@ -129,7 +148,7 @@ function AnswerDraft({ draft, readOnly, onInsert, onUndoInsert }: { draft: NonNu
   );
 }
 
-export function AnswerTurn({ answer, readOnly, onInsert, onUndoInsert, onRegenerate }: {
+export function AnswerTurn({ answer, readOnly, onInsert, onUndoInsert, onRegenerate, onRetone }: {
   answer: AssistantAnswer;
   /** The ticket no longer takes replies. */
   readOnly: boolean;
@@ -138,6 +157,7 @@ export function AnswerTurn({ answer, readOnly, onInsert, onUndoInsert, onRegener
   onUndoInsert: () => void;
   /** Writes this answer again. Only the latest answer offers it. */
   onRegenerate?: () => void;
+  onRetone?: (tone: DraftTone) => Promise<void>;
 }) {
   const { t } = useTranslation("dashboard");
   const { copied, copy } = useCopy();
@@ -147,7 +167,7 @@ export function AnswerTurn({ answer, readOnly, onInsert, onUndoInsert, onRegener
       steps={answer.steps.map((step, index) => ({ id: String(index), label: step.label, detail: step.detail, status: "done" as const }))}
       phase="done"
       stepsLabels={{ thinking: t("ai.assistantThinking"), writing: t("ai.assistantWriting"), done: t("ai.assistantReasoned", { count: answer.steps.length }) }}
-      draft={answer.draft && <AnswerDraft draft={answer.draft} readOnly={readOnly} onInsert={onInsert} onUndoInsert={onUndoInsert} />}
+      draft={answer.draft && <AnswerDraft draft={answer.draft} readOnly={readOnly} onInsert={onInsert} onUndoInsert={onUndoInsert} onRetone={onRetone} />}
       footer={
         <AnswerActions
           onCopy={() => copy(plainText(answer.prose))}

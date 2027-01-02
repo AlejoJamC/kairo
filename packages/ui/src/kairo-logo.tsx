@@ -11,6 +11,10 @@ type KairoLogoProps = {
   layout?: 'horizontal' | 'stacked'
   /** The word in white, for the accent background. */
   onAccent?: boolean
+  /** Name of another app of the family, with the same symbol. */
+  name?: string
+  /** Without the symbol, when the symbol is already large next to it. */
+  wordOnly?: boolean
 }
 
 // Word size and gap, as a fraction of the symbol height.
@@ -19,15 +23,16 @@ const PROPORTIONS = {
   stacked: { word: 0.6, gap: 0.115 },
 } as const
 
-function KairoLogo({ size = 24, layout = 'horizontal', onAccent = false }: KairoLogoProps) {
+function KairoLogo({ size = 24, layout = 'horizontal', onAccent = false, name = 'Kairo', wordOnly }: KairoLogoProps) {
   const { word, gap } = PROPORTIONS[layout]
-  const fontSize = size * word
+  // Alone, the word never goes below 20px.
+  const fontSize = wordOnly ? Math.max(20, size * word) : size * word
 
   return (
     <Box display="inline-flex" flexDirection={layout === 'stacked' ? 'column' : 'row'} alignItems="center" gap={size * gap}>
-      <KairoMark size={size} />
+      {!wordOnly && <KairoMark size={size} />}
       <Text font="sans" fontSize={fontSize} fontWeight={600} letterSpacing={-0.04 * fontSize} lineHeightRatio={1} color={onAccent ? tokens['text.onAccent'] : tokens['text.primary']}>
-        Kairo
+        {name}
       </Text>
     </Box>
   )

@@ -11,11 +11,13 @@ import { px } from './lib/units'
 
 type StatusPanelProps = {
   title: string
-  description: string
+  description: ReactNode
   /** neutral: centered, one secondary action. error: alert icon, stacked actions and code footer. */
   tone?: 'neutral' | 'error'
   icon?: IconName
   action: { label: string; onPress: () => void }
+  /** Neutral variant: the single action in the accent, for an account without access. */
+  primary?: boolean
   /** Second action under the first (error variant: back to home). */
   secondary?: { label: string; onPress: () => void }
   /** Neutral variant: a small line above the action. */
@@ -25,7 +27,7 @@ type StatusPanelProps = {
   support?: ReactNode
 }
 
-function StatusPanel({ title, description, tone = 'neutral', icon, action, secondary, note, errorCode, support }: StatusPanelProps) {
+function StatusPanel({ title, description, tone = 'neutral', icon, action, secondary, note, errorCode, support, primary }: StatusPanelProps) {
   const error = tone === 'error'
   const align = error ? 'left' : 'center'
   return (
@@ -63,7 +65,7 @@ function StatusPanel({ title, description, tone = 'neutral', icon, action, secon
           </Text>
         )}
         <Box display="flex" flexDirection="column" gap={8} width="100%">
-          <Button variant={error ? 'primary' : 'soft'} size="webXl" full onPress={action.onPress}>
+          <Button variant={error || primary ? 'primary' : 'soft'} size="webXl" full onPress={action.onPress}>
             {action.label}
           </Button>
           {secondary && (

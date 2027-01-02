@@ -5,6 +5,8 @@
 // to a dedicated task — this architecture must be revisited before supporting
 // multiple connected Gmail accounts per tenant or omnichannel token abstraction.
 
+import type { ReplyAttachment } from "./reply-attachments.js";
+
 const GMAIL_SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
 
 /**
@@ -62,6 +64,33 @@ function base64Body(value: string): string {
   return Buffer.from(value, "utf-8").toString("base64").replace(/(.{76})/g, "$1\r\n");
 }
 
+const MIXED_BOUNDARY = "kairo_mixed_boundary_v1";
+
+/** Puts the message and its files side by side: the message keeps its own content headers inside. */
+function withAttachments(message: string, files: ReplyAttachment[]): string {
+  const [head = "", ...rest] = message.split("\r\n\r\n");
+  const headers = head.split("\r\n");
+  const isContent = (line: string) => /^content-/i.test(line);
+  return [
+    ...headers.filter((line) => !isContent(line)),
+    `Content-Type: multipart/mixed; boundary="${MIXED_BOUNDARY}"`,
+    "",
+    `--${MIXED_BOUNDARY}`,
+    ...headers.filter(isContent),
+    "",
+    rest.join("\r\n\r\n"),
+    ...files.flatMap((file) => [
+      `--${MIXED_BOUNDARY}`,
+      `Content-Type: ${file.mimeType}; name="${encodeHeader(file.filename)}"`,
+      `Content-Disposition: attachment; filename="${encodeHeader(file.filename)}"`,
+      "Content-Transfer-Encoding: base64",
+      "",
+      file.data.replace(/(.{76})/g, "$1\r\n"),
+    ]),
+    `--${MIXED_BOUNDARY}--`,
+  ].join("\r\n");
+}
+
 function buildMimeMessage(opts: {
   to: string;
   subject: string;
@@ -69,6 +98,7 @@ function buildMimeMessage(opts: {
   bodyHtml?: string;
   threadId: string;
   inReplyToMessageId?: string;
+  attachments?: ReplyAttachment[];
 }): string {
   const threadingHeaders = opts.inReplyToMessageId
     ? [
@@ -117,6 +147,8 @@ function buildMimeMessage(opts: {
     raw = lines.join("\r\n");
   }
 
+  if (opts.attachments?.length) raw = withAttachments(raw, opts.attachments);
+
   return Buffer.from(raw)
     .toString("base64")
     .replace(/\+/g, "-")
@@ -146,6 +178,7 @@ export async function sendGmailReply(opts: {
   bodyPlain: string;
   bodyHtml?: string;
   inReplyToMessageId?: string;
+  attachments?: ReplyAttachment[];
 }): Promise<GmailSendResult> {
   const raw = buildMimeMessage({
     to: opts.to,
@@ -154,6 +187,7 @@ export async function sendGmailReply(opts: {
     bodyHtml: opts.bodyHtml,
     threadId: opts.threadId,
     inReplyToMessageId: opts.inReplyToMessageId,
+    attachments: opts.attachments,
   });
 
   const res = await fetch(GMAIL_SEND_URL, {

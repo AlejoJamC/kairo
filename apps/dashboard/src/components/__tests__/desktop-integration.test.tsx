@@ -25,7 +25,7 @@ vi.mock("@/lib/panel-flags", () => ({
   MAINTENANCE_MODE_ENABLED: false,
   KEYBOARD_COMMANDS_ENABLED: true,
   SIDEBAR_ENABLED: true,
-  TICKET_DETAIL_ENABLED: true,
+  TICKET_DETAIL_ENABLED: true, TICKET_SUMMARY_ENABLED: false,
   WORK_QUEUE_ENABLED: true,
   SUPERPOWERS_ENABLED: true,
 }));

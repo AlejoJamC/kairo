@@ -65,6 +65,7 @@ export function ChannelsSettings({ onViewChange }: Props) {
 
   const labels = {
     beta: "BETA",
+    connected: t("channelsSettings.connected"),
     soon: t("channelsSettings.soon"),
     connect: t("channelsSettings.connect"),
     connecting: t("channelsSettings.connecting"),

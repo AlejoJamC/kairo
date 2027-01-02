@@ -11,6 +11,7 @@ Header and frame of the app page views (Clients, Knowledge and every Settings se
 - Header (`.pghead`): `<h1>` in `typography.page-title`.
   - With count: `.cnt` 13px on the same line, baseline aligned ("Clients 6").
   - With description: below, in `text.tertiary` with line height 1.5, 6px gap (for example, what the Integrations section is for).
+  - With a way back (`.pgback`): on a page that comes from another one, a link above the title with the name of the previous page ("‹ Results"), 12.5px/500 in `text.secondary`, with the right icon turned around. It always leads to the same page, not to the history.
   - With action: on the right, a single action of `size.control-lg`: primary in Team ("Invite"), secondary in Knowledge ("New article").
 - Toolbar (under the header, optional; flex with wrap, 8px gap): segmented for tabs with count, filter-pill for options that add up · search (`.search`: `size.control-lg` pill, `border.default`, `surface.panel`, up to 300px, aligned right; 14px magnifier in `text.tertiary` + borderless 12.5px input; on focus the border and halo of field) · flexible space · secondary buttons of `size.control-lg` ("Export") and the primary action when it is not in the header.
 - Form footer (`.formfoot`): `border.default` top border, 14px top padding, right aligned: Discard (secondary, `size.control-lg`, padding 0 14px) and Save changes (primary, `size.control-lg`, padding 0 16px).
@@ -37,6 +38,6 @@ Every page of the Acme workspace starts the same way: what it is, how many items
 
 ## Platforms
 
-- **web**: Triage app in the browser. Below 980px the Settings sub-navigation is a row of pills above the content; below 720px, padding 20px 16px 32px, the toolbar wraps and the search takes the full width. Widths are those of the dashboard, not of the window.
+- **web**: Triage app and Kelan in the browser. Below 980px the Settings sub-navigation is a row of pills above the content; below 720px, padding 20px 16px 32px, the toolbar wraps and the search takes the full width. Widths are those of the dashboard, not of the window.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

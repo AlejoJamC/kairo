@@ -24,6 +24,7 @@ html,
 }
 
 body {
+  font-family: var(--kairo-font-family-sans);
   line-height: inherit;
   background: var(--kairo-color-bg);
   color: var(--kairo-color-text);

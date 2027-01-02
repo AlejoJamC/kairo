@@ -116,6 +116,36 @@ function OptionsMenu({ options, labels }: { options: NonNullable<MemberRowProps[
   )
 }
 
+type CompactMemberRowProps = {
+  name: string
+  /** Seed of the avatar color. */
+  email: string
+  /** One fact under the name ("Joined Sep 12"). */
+  fact: string
+  /** Role label. */
+  role: string
+}
+
+/** A person inside the record list of a record: read, not managed. */
+function CompactMemberRow({ name, email, fact, role }: CompactMemberRowProps) {
+  return (
+    <Box display="flex" alignItems="center" justifyContent="space-between" gap={12}>
+      <Box display="flex" alignItems="center" gap={10} minWidth={0}>
+        <Avatar name={name} email={email} size={28} aria-hidden />
+        <Box minWidth={0}>
+          <Text tag="div" display="block" fontWeight={500} color={tokens['text.primary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+            {name}
+          </Text>
+          <Text tag="div" display="block" fontSize={12} fontWeight={400} color={tokens['text.tertiary']}>
+            {fact}
+          </Text>
+        </Box>
+      </Box>
+      <Chip>{role}</Chip>
+    </Box>
+  )
+}
+
 function MemberRow({ name, email, role, state, presence, isYou, options, labels }: MemberRowProps) {
   const menuOptions = options && isYou ? { ...options, onRemove: undefined } : options
   return (
@@ -201,5 +231,5 @@ function SeatsBar({ used, total, label }: SeatsBarProps) {
   return <ProgressBar value={total > 0 ? used / total : 0} label={label} valueText={label} hideLegend />
 }
 
-export { MemberRow, MemberTable, SeatsBar }
-export type { MemberRowProps, MemberState, MemberTableProps, SeatsBarProps }
+export { MemberRow, CompactMemberRow, MemberTable, SeatsBar }
+export type { CompactMemberRowProps, MemberRowProps, MemberState, MemberTableProps, SeatsBarProps }

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useNotifications, type NotifItem } from "@/hooks/use-notifications";
 import { useTranslation } from "react-i18next";
 import { INTERNAL_NOTES_ENABLED } from "@/lib/internal-notes-flags";
-import { Avatar, Box, Button, EmptyState, NotificationRow, Popover, PopoverContent, PopoverTrigger, Segmented, SidebarBell, Text } from "@kairo/ui";
+import { Avatar, Box, EmptyState, NotificationRow, Popover, PopoverContent, PopoverTrigger, Segmented, SidebarBell, Text, NotificationPanel } from "@kairo/ui";
 import type { AppView } from "@/types";
 
 const T = {
@@ -60,30 +60,20 @@ export function NotificationsPanel({ titled = false, items, onMarkAll, onSelect 
   ];
 
   return (
-    <Box width={titled ? 380 : "100%"} overflow="hidden" borderRadius={11}>
-      {/* Header */}
-      <Box paddingTop={12} paddingHorizontal={14} paddingBottom={8} borderBottomWidth={1} borderBottomColor={T.borderSubtle} borderStyle="solid">
-        <Box display="flex" alignItems="center" justifyContent="space-between" marginBottom={8}>
-          <Box display="flex" alignItems="baseline" gap={8}>
-            {titled && (
-              <Text fontSize={15} fontWeight={600} letterSpacing={-0.15} color={T.textPrimary}>
-                {t("dashboard:topChrome.notifications.title")}
-              </Text>
-            )}
-            <Text fontSize={11} font="mono" color={T.textTertiary}>
-              {t("dashboard:topChrome.notifications.unreadCount", { count: unread })}
-            </Text>
-          </Box>
-          <Button size="sm" onPress={onMarkAll}>{t("dashboard:topChrome.notifications.markRead")}</Button>
-        </Box>
-        {/* Tabs */}
+    <NotificationPanel
+      title={titled ? t("dashboard:topChrome.notifications.title") : undefined}
+      unreadLabel={t("dashboard:topChrome.notifications.unreadCount", { count: unread })}
+      markAllLabel={t("dashboard:topChrome.notifications.markRead")}
+      onMarkAll={onMarkAll}
+      tabs={
         <Segmented
           label={t("dashboard:topChrome.notifications.title")}
           value={tab}
           onChange={setTab}
           items={TABS.map(([id, label]) => ({ value: id as typeof tab, label, count: id === "menciones" && unreadMentions > 0 ? unreadMentions : undefined }))}
         />
-      </Box>
+      }
+    >
 
       {/* List */}
       <Box maxHeight={420} scroll>
@@ -95,7 +85,7 @@ export function NotificationsPanel({ titled = false, items, onMarkAll, onSelect 
         ))}
       </Box>
 
-    </Box>
+    </NotificationPanel>
   );
 }
 

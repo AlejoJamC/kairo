@@ -1,32 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  Box,
-  Button,
-  ClosingButton,
-  Highlight,
-  Icon,
-  KairoCharacter,
-  MascotNote,
-  PersonaCard,
-  Section,
-  SectionBenefits,
-  SectionDots,
-  SectionFeatures,
-  SectionHeader,
-  SectionResult,
-  SectionSteps,
-  SectionTiles,
-  Text,
-  Avatar,
-  useFluidSize,
-} from "@kairo/ui";
+import { Box, Button, ClosingButton, Highlight, Icon, KairoCharacter, MascotNote, PersonaCard, Section, SectionBenefits, SectionDots, SectionFeatures, SectionHeader, SectionResult, SectionSteps, SectionTiles, Text, useFluidSize, ChannelList, TeamGrowth, HeroStage, InboxPhone, TriageDemo, TicketContextDemo } from "@kairo/ui";
 import { useTranslation } from "@/lib/i18n";
 import { AppLink } from "@/components/app-link";
-import { HeroStage } from "@/components/home/hero-stage";
-import { InboxPhone } from "@/components/home/inbox-phone";
-import { TicketField, TriageFrame } from "@/components/home/product-frames";
 import { useMinWidth } from "@/lib/hooks/useMinWidth";
 
 const FEATURE_MARKERS = ["orange", "yellow", "violet", "blue", "yellow", "ink"] as const;
@@ -73,7 +50,7 @@ export default function HomePage() {
               <Button variant="white" size="webLg" onPress={goToHow}>{h.heroCtaSecondary}</Button>
             </Box>
           </Box>
-          <HeroStage />
+          <HeroStage similar={h.heroSimilar} signalsLabel={h.heroSignalsLabel} signals={h.heroSignals} />
         </Box>
       </Section>
 
@@ -81,17 +58,12 @@ export default function HomePage() {
       <Section surface="sidebar" flat paddingTop={8} paddingBottom={40}>
         <Box display="flex" flexDirection={desktop ? "row" : "column"} flexWrap="wrap" alignItems={desktop ? "center" : "stretch"} justifyContent="space-between" gap={16}>
           <Text tag="p" display="block" margin={0} flexGrow={desktop ? 1 : 0} flexBasis={desktop ? 420 : "auto"} fontSize={17} lineHeightRatio={1.5}>{h.channelsLead}</Text>
-          <Box tag="ul" margin={0} padding={0} listStyle="none" display="flex" flexWrap="wrap" gap={8}>
-            {[
-              { name: h.channelEmail, state: h.channelAvailable, dot: "var(--kairo-color-ok)", ink: "var(--kairo-color-ok-ink)" },
-              { name: h.channelWhatsApp, state: h.channelSoon, dot: "var(--kairo-color-line-strong)", ink: "var(--kairo-color-muted)" },
-            ].map((channel) => (
-              <Box tag="li" key={channel.name} display="flex" alignItems="center" gap={8} height={32} paddingHorizontal={14} borderRadius={999} backgroundColor="var(--kairo-surface-page)" fontSize={15}>
-                <Box aria-hidden width={8} height={8} circle backgroundColor={channel.dot} />
-                <Text>{channel.name} · <Text color={channel.ink}>{channel.state}</Text></Text>
-              </Box>
-            ))}
-          </Box>
+          <ChannelList
+            items={[
+              { name: h.channelEmail, state: h.channelAvailable, available: true },
+              { name: h.channelWhatsApp, state: h.channelSoon, available: false },
+            ]}
+          />
         </Box>
       </Section>
 
@@ -100,7 +72,7 @@ export default function HomePage() {
         <Box display="flex" flexDirection="column" gap={32}>
           <SectionHeader title={<Title before={h.problemTitleBefore} highlight={h.problemTitleHighlight} />} body={h.problemBody} />
           <Box grid gridTemplateColumns={columns("minmax(0, 0.8fr) minmax(0, 1.2fr)")} gap={48} alignItems="center">
-            <InboxPhone />
+            <InboxPhone label={h.problemInboxLabel} title={h.problemInboxTitle} unread={h.problemUnread} rows={h.problemInbox} />
             <Box display="flex" flexDirection="column" gap={20}>
               <Text tag="h3" display="block" margin={0} fontSize={20} fontWeight={600} letterSpacing={-0.24} lineHeightRatio={1.3}>{h.problemQuestion}</Text>
               <SectionDots items={h.problemList} />
@@ -125,7 +97,7 @@ export default function HomePage() {
             </Box>
           </Box>
           <Box display="flex" flexDirection="column" gap={24} minWidth={0}>
-            <TriageFrame />
+            <TriageDemo strings={h} />
             <MascotNote lead={h.productNoteLead}>{h.productNote}</MascotNote>
           </Box>
         </Box>
@@ -147,7 +119,7 @@ export default function HomePage() {
         <Box display="flex" flexDirection="column" gap={28}>
           <SectionHeader title={<Title before={h.featuresTitleBefore} highlight={h.featuresTitleHighlight} />} />
           <Box grid gridTemplateColumns={columns("minmax(0, 1.45fr) minmax(0, 1fr)")} gap={48} alignItems="center">
-            <TicketField />
+            <TicketContextDemo strings={h} />
             <SectionFeatures items={h.features.map((item, index) => ({ ...item, marker: FEATURE_MARKERS[index] }))} />
           </Box>
         </Box>
@@ -193,25 +165,7 @@ export default function HomePage() {
               <Text tag="h3" display="block" margin={0} fontSize={24} fontWeight={600} lineHeightRatio={1.25} letterSpacing={-0.43}>{h.growthTitle}</Text>
               <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.6}>{h.growthBody}</Text>
             </Box>
-            <Box role="img" aria-label={h.growthLabel} display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-around" gap={24} paddingVertical={40} paddingHorizontal={32} borderRadius={28} backgroundColor="var(--kairo-surface-hover)">
-              <Box display="flex" flexDirection="column" alignItems="center" gap={14}>
-                <Avatar name="LM" seed="LM" size={60} />
-                <Text fontSize={17} fontWeight={600}>{h.growthOne}</Text>
-              </Box>
-              <Box aria-hidden display="inline-flex" alignItems="center" justifyContent="center" width={46} height={46} circle backgroundColor="var(--kairo-color-text)">
-                <Icon name="arrow" size={16} color="var(--kairo-surface-page)" />
-              </Box>
-              <Box display="flex" flexDirection="column" alignItems="center" gap={14}>
-                <Box display="flex">
-                  {TEAM_AVATARS.map((initials, index) => (
-                    <Box key={initials} marginLeft={index === 0 ? 0 : -12} borderRadius={999} borderWidth={3} borderStyle="solid" borderColor="var(--kairo-surface-hover)">
-                      <Avatar name={initials} seed={initials} size={60} />
-                    </Box>
-                  ))}
-                </Box>
-                <Text fontSize={17} fontWeight={600}>{h.growthTeam}</Text>
-              </Box>
-            </Box>
+            <TeamGrowth label={h.growthLabel} oneLabel={h.growthOne} teamLabel={h.growthTeam} team={TEAM_AVATARS} />
           </Box>
         </Box>
       </Section>

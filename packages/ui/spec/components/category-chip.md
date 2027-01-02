@@ -22,6 +22,7 @@ Shows the ticket type or the ticket category. Two dimensions, two scales: type a
 - Names come from the panel (`ticketTypes`, `ticketCategories`); colors from `packages/tokens`. A value without a color uses `color.p3`. There is no "lead": that value is `prospect`.
 - Static (`<span class="chip">`): in ticket-heading after the priority chip, first the type and then the category; in the compact ticket-row, the category.
 - Static with count: the name followed by the number of tickets in mono 11px `text.tertiary`. For lists detected in the scan (wizard), wrapping with a 6px gap; each list shows one scale.
+- No match (`.chip.miss`): when what the AI answered is compared with what was expected, the wrong value goes in `color.bad-ink` with a `color.bad-line` border; the dot keeps its color. Always next to the expected value, with visually hidden text "no match".
 - Selectable (`button.chip`): in reclassify-popover, one group per scale; `.on` on the chosen value, one per group (`accent.soft` + `accent.line`, text `accent.ink`; the dot keeps its color).
 
 ## States
@@ -45,6 +46,6 @@ Type: support, prospect, spam, internal, other. Category: technical, billing, ac
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web wizard. Below 720px the chips wrap to several lines.
+- **web**: Triage app and Kelan in the browser, and the public web wizard. Below 720px the chips wrap to several lines.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: Not designed.

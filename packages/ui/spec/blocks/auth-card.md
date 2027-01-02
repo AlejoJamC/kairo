@@ -7,7 +7,9 @@ Access shell and card for sign-in, invitation, password and error pages, plus th
 ## Variants
 
 - Shell (`.a-shell`): two equal columns with a 16px margin and a 16px gap, on `surface.sidebar`, full viewport height.
-- Left panel (`.a-panel`): `accent.default`, `radius.stage` (28px), padding 40px, full height. Top: the logo in white (kairo-logo on accent: 24px symbol, 20px word, 8px gap). Center: the hero mascot (character with limbs) at 60% of the panel, max 380px. Bottom `.a-say`: a 36px/600 sentence (`.a-big`, tracking −0.03em) with its last word in a white `.hl` pill with `accent.default` text, and a supporting line `.a-line` at 17px. The panel is plain: no background pattern.
+- Left panel (`.a-panel`): `app.frame` (`accent.default` in Kairo), `radius.stage` (28px), padding 40px, full height. Top: the logo in white (kairo-logo on accent: 24px symbol, 20px word, 8px gap). Center: the hero mascot (character with limbs) at 60% of the panel, max 380px. Bottom `.a-say`: a 36px/600 sentence (`.a-big`, tracking −0.03em) with its last words in an `.hl` pill (`app.highlight` with `app.highlightText`: white with accent text in Kairo), and a supporting line `.a-line` at 17px. The panel is plain: no background pattern.
+- With the symbol: the panel carries a large kairo-mark (`.a-mascot.sym`, 78% of the width, 56% of the height) instead of the mascot, and at the top the kairo-logo with the word alone. It is the one of Kelan: ink panel, highlight in `accent.default` with white text.
+- Google only: the card holds a single `.gbtn.lg` "Continue with Google", with no fields, no "or with your email" and no sign-up link. For an app with restricted access; an account without permission lands on status-panel.
 - Right column (`.a-col`) on `surface.sidebar`: header `.a-head` 56px (`size.auth-header`) with the ES / EN selector (`.segc.fseg`) on the right · centered content `.a-main` · footer `.a-foot`, one centered 13px line in `text.secondary` (Terms · Privacy · copyright · version).
 - Content: a 420px column (`layout.auth`; 440px for the invitation), 20px gap: title `.a-h1` 24px/600 and subtitle `.a-sub` 15px `text.secondary`, centered; then the card; under it the alternative link in `.a-sub` (create an account).
 - Card (`.card.acard`): white (`surface.page`), no border, no shadow, `radius.sheet` (24px), padding 32px, 20px gap. Providers: 48px `.gbtn.lg` full width on `surface.sidebar` (hover `surface.hover`) with the Google logo or a lock for SSO; under them "or with your email" in `.a-note` (13px `text.secondary`). No divider lines. Fields: web field (48px, `radius.field-lg` 14px, 15px) with a 13px `.flabel`; the forgotten password `.lnk` 13px, to the right of the password label. Error: callout `.bad.lg` (15px, padding 14×16, radius 14px, no shadow) with `role="alert"`. Action: `.pbtn.lg` 48px full width. ↵ in any field submits.
@@ -38,6 +40,6 @@ Sign in, accept an invitation, create or reset a password, and hand the session 
 
 ## Platforms
 
-- **web**: Public web (no session).
+- **web**: Public web (no session) and the sign-in of Kelan.
 - **desktop**: Sign-in window of the desktop app, desktop variant on macOS; on Windows and Linux the same window with the native frame and no controls slot.
 - **mobile**: Designed. Below 860px the access shell becomes one column with the panel as a 200px strip.

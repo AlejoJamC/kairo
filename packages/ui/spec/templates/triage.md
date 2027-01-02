@@ -6,7 +6,7 @@ Triage, the main view where the operator works the queue all day.
 
 ## Variants
 
-- Shell: sidebar on `field.blue` · three `surface.panel` panes with `radius.frame`, 8px apart on the gray floor (`surface.sidebar`): queue (`layout.queue`, 356px), ticket (flexible, reading width `layout.reading`) and Superpowers (`layout.context`, 344px, 320 to 520px with resizer) · status-bar at the foot. command-palette (⌘K in All, ⌘/ in Commands) and toast sit above everything.
+- Shell: sidebar on `app.frame` · three `surface.panel` panes with `radius.frame`, 8px apart on the gray floor (`surface.sidebar`): queue (`layout.queue`, 356px), ticket (flexible, reading width `layout.reading`) and Superpowers (`layout.context`, 344px, 320 to 520px with resizer) · status-bar at the foot. command-palette (⌘K in All, ⌘/ in Commands) and toast sit above everything.
 - The character is the assistant avatar and appears in no selection, inbox clear, first entry and the wide next-step: never in rows, tables or errors.
 - Titles: ticket 24px, queue 20px, inbox clear 36px, first entry 56px.
 - Color, character and web titles enter the app only in the sidebar, next-step, inbox clear and first entry. No petals and no floating cards.

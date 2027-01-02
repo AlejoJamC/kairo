@@ -26,6 +26,8 @@ import { useTicketMenuRequest } from "@/hooks/use-ticket-menu-request";
 import { useTicketListVisibility } from "@/hooks/use-ticket-list-visibility";
 import { Box, Button, Callout, EmptyState, Icon, IconButton, Menu, MenuItem, Popover, PopoverContent, PopoverTrigger, PriorityFilterTabs, PulseDot, QueueHeader, type PriorityLevel, QueueNotice, RelatedDrawer } from "@kairo/ui";
 import { TicketSkeleton, VirtualTicketList } from "@/components/ticket-list-parts";
+import { useMailboxHealth } from "@kairo/client-core/hooks/use-mailbox-health";
+import { startGmailConnect } from "@kairo/client-core/endpoints";
 import { INITIAL_FILTERS, applyFilters, assignToGroupOrCreate, deriveGroupName, type BatchTicketResult, type FilterState, type SimilarTicketRow } from "@/components/ticket-list-helpers";
 import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 
@@ -37,7 +39,8 @@ import { isTicketReadOnly } from "@kairo/client-core/triage-status";
 const VIRTUALIZE_THRESHOLD = 50;
 
 export function TicketList() {
-  const { t } = useTranslation("dashboard");
+  const { t, i18n } = useTranslation("dashboard");
+  const mailbox = useMailboxHealth();
   const { user, accountId } = useAuth();
   const {
     tickets,
@@ -364,9 +367,7 @@ export function TicketList() {
     try {
       const res = await syncGmail();
       if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        const msg = (body as { error?: string }).error ?? t("ticketList.syncError", "Sync failed");
-        setSyncError(msg);
+        setSyncError(t("ticketList.syncError", "Sync failed"));
         return;
       }
       const data = await res.json() as { summary?: { created: number; skipped: number } };
@@ -390,7 +391,7 @@ export function TicketList() {
     if (classifyingAll || tickets.length === 0) return;
     setMenuOpen(false);
     setClassifyingAll(true);
-    setClassifyProgress("Starting...");
+    setClassifyProgress(t("ticketList.classifying"));
 
     try {
       const ids = tickets.map((t) => t.id);
@@ -406,7 +407,7 @@ export function TicketList() {
 
       if (data.mode === "sync") {
         const results = data.results as BatchTicketResult[];
-        setClassifyProgress(`${data.processed} / ${data.total} classified`);
+        setClassifyProgress(t("ticketList.classifyProgress", { processed: data.processed, total: data.total }));
         for (const r of results) {
           if (r.status === "success" && r.classification) {
             updateClassification(r.ticket_id, {
@@ -422,7 +423,7 @@ export function TicketList() {
         }
       } else {
         const jobId = data.job_id as string;
-        setClassifyProgress(`Queued (${data.total} tickets)...`);
+        setClassifyProgress(t("ticketList.classifyProgress", { processed: 0, total: data.total }));
         await pollJobStatus(jobId);
       }
     } catch (err) {
@@ -443,7 +444,7 @@ export function TicketList() {
         const row = await fetchBatchJobStatus(jobId);
 
         if (row?.status === "completed") {
-          setClassifyProgress(`${row.processed} / ${row.total} classified`);
+          setClassifyProgress(t("ticketList.classifyProgress", { processed: row.processed, total: row.total }));
           resolve();
           return;
         }
@@ -563,7 +564,13 @@ export function TicketList() {
       )}
 
       {/* One notice at a time above the list: a failed grouping, or a suggestion to group. */}
-      {groupError ? (
+      {mailbox.state === "disconnected" ? (
+        <QueueNotice tone="bad" actionLabel={t("mailbox.reconnect")} onAction={() => { startGmailConnect(); }}>
+          {mailbox.lastSyncedAt
+            ? t("mailbox.disconnectedSince", { email: mailbox.email, time: new Intl.DateTimeFormat(i18n.language, { hour: "2-digit", minute: "2-digit" }).format(new Date(mailbox.lastSyncedAt)), interpolation: { escapeValue: false } })
+            : t("mailbox.disconnected", { email: mailbox.email, interpolation: { escapeValue: false } })}
+        </QueueNotice>
+      ) : groupError ? (
         <QueueNotice tone="bad">{groupError}</QueueNotice>
       ) : TICKET_GROUPING_ENABLED && similarTickets && similarTickets.length > 0 ? (
         <QueueNotice

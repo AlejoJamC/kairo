@@ -5,6 +5,7 @@ import { domProps } from './lib/dom-props'
 import { styleProps, type StateStyleProps } from './lib/style-props'
 import { px } from './lib/units'
 import { Kbd } from './kbd'
+import { useMinWidth } from './lib/use-min-width'
 import { Box } from './layout'
 
 // Triggers an action. One primary action per area; secondary actions use the
@@ -155,6 +156,7 @@ function Button({
   ...props
 }: ButtonProps) {
   const inactive = disabled || loading
+  const wide = useMinWidth(px(tokens['layout.breakpoint-mobile']))
   const keys = keyshortcuts ?? (keyHint && /^[A-Za-z0-9]$/.test(keyHint) ? keyHint : undefined)
   return (
     <ButtonFrame
@@ -175,7 +177,7 @@ function Button({
         {loading && loadingLabel ? loadingLabel : children}
       </LabelText>
       {iconEnd}
-      {keyHint && (
+      {keyHint && wide && (
         <Box tag="span" aria-hidden display="flex" alignItems="center" marginLeft={4}>
           <Kbd alignSelf="center" tone={variant === 'primary' ? 'onAccent' : undefined}>{keyHint}</Kbd>
         </Box>

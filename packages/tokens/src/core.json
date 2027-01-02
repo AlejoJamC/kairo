@@ -1,5 +1,5 @@
 {
-  "$description": "Kairo design system core tokens. Light theme values; a token that changes in the dark theme carries its dark value in $extensions['kairo.dark']. Source: the Kairo design system (app and public web).",
+  "$description": "Kairo design system core tokens. Light theme values; a token that changes in the dark theme carries its dark value in $extensions['kairo.dark']. A token that changes in the Kelan app carries its value in $extensions['kairo.kelan']. Source: the Kairo design system (app and public web).",
   "color": {
     "bg": {
       "$type": "color",
@@ -341,6 +341,125 @@
     "pattern-light": {
       "$type": "color",
       "$value": "#FFFFFF"
+    },
+    "ink-frame": {
+      "$type": "color",
+      "$value": "#09090B"
+    },
+    "ink-frame-text": {
+      "$type": "color",
+      "$value": "#C9C9D1"
+    },
+    "ink-frame-inset": {
+      "$type": "color",
+      "$value": "#1F1F24"
+    },
+    "app-frame": {
+      "$type": "color",
+      "$value": "{color.accent}",
+      "$extensions": {
+        "kairo.kelan": "{color.ink-frame}"
+      }
+    },
+    "app-frame-text": {
+      "$type": "color",
+      "$value": "{color.on-accent}",
+      "$extensions": {
+        "kairo.kelan": "{color.ink-frame-text}"
+      }
+    },
+    "app-frame-inset": {
+      "$type": "color",
+      "$value": "rgba(255,255,255,0.16)",
+      "$extensions": {
+        "kairo.kelan": "{color.ink-frame-inset}"
+      }
+    },
+    "app-frame-hover": {
+      "$type": "color",
+      "$value": "rgba(255,255,255,0.16)",
+      "$extensions": {
+        "kairo.kelan": "rgba(255,255,255,0.12)"
+      }
+    },
+    "app-hl": {
+      "$type": "color",
+      "$value": "{color.on-accent}",
+      "$extensions": {
+        "kairo.kelan": "{color.accent}"
+      }
+    },
+    "app-hl-text": {
+      "$type": "color",
+      "$value": "{color.accent}",
+      "$extensions": {
+        "kairo.kelan": "{color.on-accent}"
+      }
+    },
+    "app-bar": {
+      "$type": "color",
+      "$value": "{color.surface}",
+      "$extensions": {
+        "kairo.kelan": "{color.ink-frame}"
+      }
+    },
+    "app-bar-line": {
+      "$type": "color",
+      "$value": "{color.line}",
+      "$extensions": {
+        "kairo.kelan": "{color.ink-frame-inset}"
+      }
+    },
+    "app-bar-text": {
+      "$type": "color",
+      "$value": "{color.muted}",
+      "$extensions": {
+        "kairo.kelan": "{color.ink-frame-text}"
+      }
+    },
+    "app-bar-on": {
+      "$type": "color",
+      "$value": "{color.accent-ink}",
+      "$extensions": {
+        "kairo.kelan": "{color.on-accent}"
+      }
+    },
+    "app-bar-pill": {
+      "$type": "color",
+      "$value": "{color.accent-soft}",
+      "$extensions": {
+        "kairo.kelan": "{color.on-accent}"
+      }
+    },
+    "app-bar-icon": {
+      "$type": "color",
+      "$value": "{color.accent-ink}",
+      "$extensions": {
+        "kairo.kelan": "{color.accent}"
+      }
+    },
+    "data-main": {
+      "$type": "color",
+      "$value": "{color.accent}"
+    },
+    "data-ref": {
+      "$type": "color",
+      "$value": "{color.text}"
+    },
+    "data-error": {
+      "$type": "color",
+      "$value": "{color.bad}"
+    },
+    "data-none": {
+      "$type": "color",
+      "$value": "{color.line-strong}"
+    },
+    "data-track": {
+      "$type": "color",
+      "$value": "#E9E9ED",
+      "$extensions": {
+        "kairo.dark": "#26262C"
+      }
     }
   },
   "font": {

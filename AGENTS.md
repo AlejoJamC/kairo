@@ -110,6 +110,11 @@ Kairo puts in order the channels through which customers write to a company, lea
 - An agent never changes repository settings, rulesets, `.github/CODEOWNERS` or the workflows under `.github/workflows/` without an explicit instruction in that message.
 - An agent never runs the Promote or Release workflows and never creates, moves or deletes `v*` tags.
 
+## ⛔ Commit messages and pull request descriptions state only what the change contains
+
+- A commit message and a pull request title or body give the facts of what the change contains, in clear sentences.
+- Never add limitations, risks, caveats, known gaps, pending items or follow-ups unless the user asks for them in that message.
+
 ## ⛔ Inngest runs what was synced, not what was deployed
 
 Inngest keeps each function as it was registered at the last sync. Deploying the API does not sync it.

@@ -41,6 +41,9 @@ export default defineConfig({
   root: __dirname,
   base: '/',
   envDir: '../../',
+  // Its own folder: sharing the dev server's pre-bundled dependencies breaks a
+  // dev server that is running.
+  cacheDir: 'node_modules/.vite-preview',
   // The Tamagui plugin sets envPrefix to its own prefix, which replaces Vite's
   // default; keep VITE_ so the dashboard still receives its variables.
   envPrefix: ['VITE_', 'TAMAGUI_'],

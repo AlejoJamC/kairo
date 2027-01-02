@@ -1,0 +1,391 @@
+{
+ "totals": {
+  "process": 1420,
+  "model": 486,
+  "delivery": 312
+ },
+ "errors": [
+  {
+   "id": "e1",
+   "kind": "process",
+   "message": {
+    "es": "El permiso de Gmail venció",
+    "en": "Gmail permission expired"
+   },
+   "code": "invalid_grant",
+   "where": "sync-mailbox",
+   "event": "cron/every-5-min",
+   "hours": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "accountIds": [
+    "acme-sur"
+   ],
+   "firstSeenAt": "2026-12-31T22:00",
+   "lastSeenAt": "2027-01-01T17:48",
+   "occurrences": [
+    {
+     "at": "2027-01-01T17:48",
+     "accountId": "acme-sur",
+     "seconds": 0.8,
+     "detail": "sync-mailbox"
+    },
+    {
+     "at": "2027-01-01T17:01",
+     "accountId": "acme-sur",
+     "seconds": 0.6,
+     "detail": "sync-mailbox"
+    },
+    {
+     "at": "2027-01-01T16:14",
+     "accountId": "acme-sur",
+     "seconds": 0.7,
+     "detail": "sync-mailbox"
+    },
+    {
+     "at": "2027-01-01T15:27",
+     "accountId": "acme-sur",
+     "seconds": 2.7,
+     "detail": "sync-mailbox"
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "kind": "model",
+   "message": {
+    "es": "La respuesta del modelo no cumple el esquema",
+    "en": "Model response does not match the schema"
+   },
+   "code": "schema_mismatch",
+   "where": "modelo-a-1 · v14",
+   "event": "ticket/received",
+   "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    2,
+    2,
+    1,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   "accountIds": [
+    "acme",
+    "acme-central",
+    "acme-digital"
+   ],
+   "firstSeenAt": "2027-01-01T05:00",
+   "lastSeenAt": "2027-01-01T17:22",
+   "occurrences": [
+    {
+     "at": "2027-01-01T17:22",
+     "accountId": "acme",
+     "seconds": 2.5,
+     "detail": "modelo-a-1 · v14"
+    },
+    {
+     "at": "2027-01-01T16:35",
+     "accountId": "acme-central",
+     "seconds": 0.7,
+     "detail": "modelo-a-1 · v14"
+    },
+    {
+     "at": "2027-01-01T15:48",
+     "accountId": "acme-digital",
+     "seconds": 2.5,
+     "detail": "modelo-a-1 · v14"
+    },
+    {
+     "at": "2027-01-01T15:01",
+     "accountId": "acme",
+     "seconds": 2.9,
+     "detail": "modelo-a-1 · v14"
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "kind": "model",
+   "message": {
+    "es": "El modelo tardó más de 30 segundos",
+    "en": "The model took longer than 30 seconds"
+   },
+   "code": "timeout",
+   "where": "modelo-b-2 · v9",
+   "event": "draft/requested",
+   "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    3,
+    0,
+    0,
+    2,
+    1,
+    0,
+    2,
+    0,
+    0
+   ],
+   "accountIds": [
+    "acme-central",
+    "acme-sur"
+   ],
+   "firstSeenAt": "2027-01-01T06:00",
+   "lastSeenAt": "2027-01-01T17:05",
+   "occurrences": [
+    {
+     "at": "2027-01-01T17:05",
+     "accountId": "acme-central",
+     "seconds": 2.1,
+     "detail": "modelo-b-2 · v9"
+    },
+    {
+     "at": "2027-01-01T16:18",
+     "accountId": "acme-sur",
+     "seconds": 1.2,
+     "detail": "modelo-b-2 · v9"
+    },
+    {
+     "at": "2027-01-01T15:31",
+     "accountId": "acme-central",
+     "seconds": 1.8,
+     "detail": "modelo-b-2 · v9"
+    },
+    {
+     "at": "2027-01-01T14:44",
+     "accountId": "acme-sur",
+     "seconds": 0.7,
+     "detail": "modelo-b-2 · v9"
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "kind": "delivery",
+   "message": {
+    "es": "El proveedor rechazó el envío",
+    "en": "The provider rejected the delivery"
+   },
+   "code": "rejected_by_provider",
+   "where": "send-reply",
+   "event": "reply/approved",
+   "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0
+   ],
+   "accountIds": [
+    "acme-sur",
+    "acme-norte"
+   ],
+   "firstSeenAt": "2027-01-01T08:00",
+   "lastSeenAt": "2027-01-01T15:40",
+   "occurrences": [
+    {
+     "at": "2027-01-01T15:40",
+     "accountId": "acme-sur",
+     "seconds": 0.3,
+     "detail": "send-reply"
+    },
+    {
+     "at": "2027-01-01T14:53",
+     "accountId": "acme-norte",
+     "seconds": 2.9,
+     "detail": "send-reply"
+    },
+    {
+     "at": "2027-01-01T14:06",
+     "accountId": "acme-sur",
+     "seconds": 2.1,
+     "detail": "send-reply"
+    },
+    {
+     "at": "2027-01-01T13:19",
+     "accountId": "acme-norte",
+     "seconds": 1.7,
+     "detail": "send-reply"
+    }
+   ]
+  },
+  {
+   "id": "e5",
+   "kind": "process",
+   "message": {
+    "es": "La conexión con la base de datos se cerró",
+    "en": "Database connection closed"
+   },
+   "code": "connection_reset",
+   "where": "build-metrics",
+   "event": "cron/hourly",
+   "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "accountIds": [
+    "acme"
+   ],
+   "firstSeenAt": "2027-01-01T03:00",
+   "lastSeenAt": "2027-01-01T11:00",
+   "occurrences": [
+    {
+     "at": "2027-01-01T11:00",
+     "accountId": "acme",
+     "seconds": 2.8,
+     "detail": "build-metrics"
+    },
+    {
+     "at": "2027-01-01T10:13",
+     "accountId": "acme",
+     "seconds": 1.5,
+     "detail": "build-metrics"
+    }
+   ]
+  },
+  {
+   "id": "e6",
+   "kind": "delivery",
+   "message": {
+    "es": "Dirección de destino no válida",
+    "en": "Invalid destination address"
+   },
+   "code": "invalid_recipient",
+   "where": "send-reply",
+   "event": "reply/approved",
+   "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "accountIds": [
+    "acme-digital"
+   ],
+   "firstSeenAt": "2027-01-01T16:00",
+   "lastSeenAt": "2027-01-01T16:25",
+   "occurrences": [
+    {
+     "at": "2027-01-01T16:25",
+     "accountId": "acme-digital",
+     "seconds": 2.7,
+     "detail": "send-reply"
+    }
+   ]
+  }
+ ]
+}

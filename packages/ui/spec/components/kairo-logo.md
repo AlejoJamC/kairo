@@ -12,6 +12,8 @@ The logotype: the symbol next to the word "Kairo". Drawn in `packages/ui` (`kair
 - Horizontal: the one above; it is the web one.
 - Stacked: symbol on top, word below. The word is 60% of the symbol height and the gap 11.5%.
 - On accent: the word in white (`text.onAccent`); the symbol keeps its colors. Used on the access panel and the access handoff.
+- Word alone (`.logo.word`): the name of the app in 20px/600, without the symbol, when the symbol is already large next to it (access panel with the symbol). Never below 20px.
+- Another app of the family: the same symbol and the same measures with the name of the app ("Kelan"). There is no symbol per app.
 - There is no variant of the word with a colored dot.
 - Minimum size: with the word, the logo never goes below 24/20 (symbol 24px, word 20px). The symbol alone never goes below 16px (favicon; see kairo-mark).
 
@@ -34,6 +36,6 @@ The brand in the public web header and footer, the access pages and the wizard.
 
 ## Platforms
 
-- **web**: Public web, also below 720px. In the app, the sidebar shows the 24px symbol and the name at its size.
+- **web**: Public web, also below 720px, and the sign-in of Kelan. In the app, the sidebar shows the 24px symbol and the name at its size.
 - **desktop**: Sidebar and window chrome show the 24px symbol.
 - **mobile**: Public web: designed. App: not designed.

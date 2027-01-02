@@ -68,3 +68,17 @@ export function readDesktopCookie(header: string | null | undefined): { desktop:
   if (!match) return { desktop: false, port: null };
   return { desktop: true, port: parsePort(match.slice(DESKTOP_COOKIE.length + 1)) };
 }
+
+/** The cookies that hold the web session, whole or in chunks. */
+const SESSION_COOKIE = /^sb-.+-auth-token(\.\d+)?$/;
+
+/**
+ * Once the desktop app holds the session, the browser drops its own copy, which would go stale
+ * as the app renews it. It does not sign out: that would end the session the app just received.
+ */
+export function forgetWebSession(jar: { cookie: string } = document): void {
+  for (const pair of jar.cookie.split(";")) {
+    const name = pair.split("=")[0]!.trim();
+    if (SESSION_COOKIE.test(name)) jar.cookie = `${name}=; Max-Age=0; Path=/`;
+  }
+}

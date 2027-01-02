@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { GmailReconnectRequired } from "./gmail-reconnect.js";
 
 // ---------------------------------------------------------------------------
 // Gmail token management — ADR-022 Phase 5
@@ -41,7 +42,8 @@ async function refreshGmailToken(
 
   if (!res.ok || data.error) {
     console.error("[gmail-token] refresh failed:", res.status, data.error, data.error_description);
-    throw new Error(`Token refresh failed: ${data.error_description ?? data.error ?? res.statusText}`);
+    const message = `Token refresh failed: ${data.error_description ?? data.error ?? res.statusText}`;
+    throw data.error === "invalid_grant" ? new GmailReconnectRequired(message) : new Error(message);
   }
 
   const newAccessToken = data.access_token;
@@ -83,7 +85,7 @@ export async function getFreshGmailToken(accountId: string): Promise<string> {
   }
 
   if (!cred.refresh_token_enc) {
-    throw new Error(`Gmail token expired and no refresh_token available for account ${accountId}`);
+    throw new GmailReconnectRequired(`Gmail token expired and no refresh_token available for account ${accountId}`);
   }
 
   return refreshGmailToken(accountId, cred.refresh_token_enc);

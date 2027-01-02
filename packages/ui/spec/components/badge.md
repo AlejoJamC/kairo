@@ -7,6 +7,8 @@ Small status or count marker. The badge family.
 ## Variants
 
 - Count (`.badge`): 16px pill, `accent.default`, mono 10px/600. The notification bell uses 15px on `field.yellow` with `color.on-field` text (`.bell-count`, see sidebar and mobile-bar): red is kept for overdue SLAs; the same number is the desktop app icon counter (see dock-badge).
+- Module alert (`.n.alert`): things to attend to in a module of the sidebar, `field.yellow` with `color.on-field` text: 18px on the right of the row; with the bar collapsed, 16px on the corner of the icon with a 2px `app.frame` ring.
+- App tag (`.tag.app`): what the app is for, next to its name in the sidebar: "Admin". 22px pill, `app.highlight` with `app.highlightText`, 11.5px/500. One per app.
 - Team only (`.team`): mono 9.5px/500 uppercase on `notes.background` with a lock icon. As a button (`button.team`, `size.chip`, 10.5px) for "2 NOTES" in ticket-bar.
 - AI (`.aibadge`): mono 9.5px/500 uppercase on `accent.soft` in `accent.ink` with the spark (DRAFT, NEW).
 - Draft client (`.tag.draft`): "draft" in lowercase, mono 10.5px, `notes.label` on `notes.background` with `notes.border` inset.
@@ -35,6 +37,6 @@ Internal is amber (notes scale), AI is accent, escalation is mood. Nothing amber
 
 ## Platforms
 
-- **web**: Triage app in the browser and the public web. Below 720px it is the same.
+- **web**: Triage app and Kelan in the browser, and the public web. Below 720px it is the same.
 - **desktop**: Triage desktop app, same component.
 - **mobile**: `.badge`, `.esc` and `.tag.draft` keep the same shape. The rest: Not designed.

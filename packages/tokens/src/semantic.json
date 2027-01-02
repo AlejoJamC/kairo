@@ -473,7 +473,7 @@
     "blue": {
       "$type": "color",
       "$value": "{color.field-blue}",
-      "$description": "App: sidebar, next step, inbox clear and first entry, plain. Public web: cover panel and closing band, with the pattern."
+      "$description": "App: next step, plain. Public web: cover panel and closing band, with the pattern."
     },
     "violet": {
       "$type": "color",
@@ -521,6 +521,95 @@
       "$type": "color",
       "$value": "{color.pattern-light}",
       "$description": "Light tone of the pattern over any field."
+    }
+  },
+  "app": {
+    "frame": {
+      "$type": "color",
+      "$value": "{color.app-frame}",
+      "$description": "App frame: sidebar, access panel and moment. Blue in Kairo, ink in Kelan. Next step and the web fields stay on field.blue."
+    },
+    "frameText": {
+      "$type": "color",
+      "$value": "{color.app-frame-text}",
+      "$description": "Secondary text on the app frame: sections of a module, role of the account. Primary text is text.onAccent."
+    },
+    "frameInset": {
+      "$type": "color",
+      "$value": "{color.app-frame-inset}",
+      "$description": "Track of a segmented control inside the app frame."
+    },
+    "frameHover": {
+      "$type": "color",
+      "$value": "{color.app-frame-hover}",
+      "$description": "Hover and open menu inside the app frame."
+    },
+    "highlight": {
+      "$type": "color",
+      "$value": "{color.app-hl}",
+      "$description": "Fill of the highlighted words on the app frame, and of the app tag."
+    },
+    "highlightText": {
+      "$type": "color",
+      "$value": "{color.app-hl-text}",
+      "$description": "Text of the highlighted words on the app frame, and of the app tag."
+    },
+    "bar": {
+      "$type": "color",
+      "$value": "{color.app-bar}",
+      "$description": "Mobile bar background."
+    },
+    "barLine": {
+      "$type": "color",
+      "$value": "{color.app-bar-line}",
+      "$description": "Mobile bar top line."
+    },
+    "barText": {
+      "$type": "color",
+      "$value": "{color.app-bar-text}",
+      "$description": "Mobile bar names and icons at rest."
+    },
+    "barActive": {
+      "$type": "color",
+      "$value": "{color.app-bar-on}",
+      "$description": "Name of the current destination in the mobile bar."
+    },
+    "barPill": {
+      "$type": "color",
+      "$value": "{color.app-bar-pill}",
+      "$description": "Pill behind the current icon of the mobile bar."
+    },
+    "barIcon": {
+      "$type": "color",
+      "$value": "{color.app-bar-icon}",
+      "$description": "Current icon of the mobile bar."
+    }
+  },
+  "data": {
+    "main": {
+      "$type": "color",
+      "$value": "{color.data-main}",
+      "$description": "Charts, main series."
+    },
+    "reference": {
+      "$type": "color",
+      "$value": "{color.data-ref}",
+      "$description": "Charts, what the main series is compared with."
+    },
+    "error": {
+      "$type": "color",
+      "$value": "{color.data-error}",
+      "$description": "Charts, failures. Never the second series of something that is not an error."
+    },
+    "none": {
+      "$type": "color",
+      "$value": "{color.data-none}",
+      "$description": "Charts, an hour or day without data; dot of an inactive status label."
+    },
+    "track": {
+      "$type": "color",
+      "$value": "{color.data-track}",
+      "$description": "Track under a horizontal bar."
     }
   }
 }

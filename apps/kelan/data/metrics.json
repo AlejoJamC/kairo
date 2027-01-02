@@ -1,0 +1,109 @@
+{
+ "firstResponseMinutes": 102,
+ "resolutionMinutes": 560,
+ "slaBreached": 129,
+ "tickets": 1929,
+ "csat": 4.3,
+ "csatAnswers": 212,
+ "weeks": [
+  {
+   "weekOf": "2026-10-09",
+   "received": 96,
+   "resolved": 80
+  },
+  {
+   "weekOf": "2026-10-16",
+   "received": 121,
+   "resolved": 110
+  },
+  {
+   "weekOf": "2026-10-23",
+   "received": 158,
+   "resolved": 149
+  },
+  {
+   "weekOf": "2026-10-30",
+   "received": 190,
+   "resolved": 181
+  },
+  {
+   "weekOf": "2026-11-06",
+   "received": 214,
+   "resolved": 209
+  },
+  {
+   "weekOf": "2026-11-13",
+   "received": 262,
+   "resolved": 250
+  },
+  {
+   "weekOf": "2026-11-20",
+   "received": 301,
+   "resolved": 296
+  },
+  {
+   "weekOf": "2026-11-27",
+   "received": 338,
+   "resolved": 330
+  },
+  {
+   "weekOf": "2026-12-04",
+   "received": 412,
+   "resolved": 398
+  },
+  {
+   "weekOf": "2026-12-11",
+   "received": 445,
+   "resolved": 441
+  },
+  {
+   "weekOf": "2026-12-18",
+   "received": 463,
+   "resolved": 455
+  },
+  {
+   "weekOf": "2026-12-25",
+   "received": 480,
+   "resolved": 462
+  }
+ ],
+ "scores": [
+  {
+   "score": 5,
+   "answers": 118
+  },
+  {
+   "score": 4,
+   "answers": 57
+  },
+  {
+   "score": 3,
+   "answers": 21
+  },
+  {
+   "score": 2,
+   "answers": 9
+  },
+  {
+   "score": 1,
+   "answers": 7
+  }
+ ],
+ "comments": [
+  {
+   "score": 5,
+   "accountId": "acme",
+   "text": "Respondieron el mismo día y quedó resuelto."
+  },
+  {
+   "score": 2,
+   "accountId": "acme-sur",
+   "text": "Tuve que escribir tres veces."
+  },
+  {
+   "score": 4,
+   "accountId": "acme-digital",
+   "text": "Clear answer, a bit slow."
+  }
+ ]
+}

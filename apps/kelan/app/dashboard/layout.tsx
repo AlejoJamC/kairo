@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { verifyAdminSession } from '@/lib/auth/guard';
-import { AdminShell } from '@/components/AdminShell';
+import { KelanShell } from '@/components/KelanShell';
+import { getErrors } from '@/lib/data';
 import { ROUTES } from '@/lib/constants';
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -11,5 +12,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     redirect(ROUTES.LOGIN);
   }
 
-  return <AdminShell admin={admin}>{children}</AdminShell>;
+  const { errors } = await getErrors();
+
+  return (
+    <KelanShell admin={admin} errorCount={errors.length}>
+      {children}
+    </KelanShell>
+  );
 }

@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { tokens } from '@kairo/tokens'
 import { Avatar } from './avatar'
+import { Button } from './button'
+import { Icon } from './icon'
 import { Kbd } from './kbd'
 import { Box, Pressable, Text } from './layout'
 import { Menu, MenuItem } from './menu'
 import { HOVER_ON_FIELD } from './nav-item'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { PropRow } from './prop-row'
 import { Segmented } from './segmented'
 import { px } from './lib/units'
 
@@ -162,5 +166,92 @@ function AccountMenu({ name, email, presence, onPresenceChange, theme, onThemeCh
   )
 }
 
-export { AccountMenu }
-export type { AccountMenuProps, AccountPresence, AccountTheme }
+type PersonMenuProps = {
+  name: string
+  email: string
+  role: string
+  /** Date and time of the last access, already formatted. */
+  lastAccess?: string
+  onSignOut: () => void
+  /** Where the button sits: the collapsed rail shows only the avatar; `bar` is the bottom bar of the phone. */
+  variant?: 'expanded' | 'collapsed' | 'bar'
+  labels: { account: string; role: string; lastAccess: string; signOut: string }
+}
+
+/** The account of a person with a role, for an app without presence or theme. */
+function PersonMenu({ name, email, role, lastAccess, onSignOut, variant = 'expanded', labels }: PersonMenuProps) {
+  const [open, setOpen] = useState(false)
+  const expanded = variant === 'expanded'
+  const bar = variant === 'bar'
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger>
+        <Pressable
+          aria-label={`${name}, ${role}`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          title={expanded ? undefined : name}
+          display="flex"
+          flexDirection={bar ? 'column' : 'row'}
+          alignItems="center"
+          justifyContent={expanded ? 'flex-start' : 'center'}
+          gap={bar ? 3 : 10}
+          width={expanded || bar ? '100%' : 44}
+          minHeight={bar ? 52 : 48}
+          paddingHorizontal={expanded ? 8 : 0}
+          borderRadius={px(tokens['radius.dialog'])}
+          color={bar ? tokens['app.barText'] : tokens['text.onAccent']}
+          backgroundColor={open && !bar ? tokens['app.frameHover'] : 'transparent'}
+          hoverStyle={bar ? undefined : { backgroundColor: tokens['app.frameHover'] }}
+        >
+          <Avatar name={name} email={email} size={bar ? 26 : 28} />
+          {expanded && (
+            <>
+              <Box display="flex" flexDirection="column" flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} alignItems="flex-start">
+                <Text maxWidth="100%" fontSize={13} fontWeight={500} lineHeightRatio={1.3} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                  {name}
+                </Text>
+                <Text fontSize={11.5} lineHeightRatio={1.3} color={tokens['app.frameText']}>
+                  {role}
+                </Text>
+              </Box>
+              <Icon name="upDown" size={14} color={tokens['text.onAccent']} />
+            </>
+          )}
+          {bar && (
+            <Text fontSize={11} fontWeight={500} whiteSpace="nowrap">
+              {labels.account}
+            </Text>
+          )}
+        </Pressable>
+      </PopoverTrigger>
+      <PopoverContent label={labels.account} side={variant === 'collapsed' ? 'right' : 'top'} align={variant === 'expanded' ? 'start' : 'end'}>
+        <Box width={272} maxWidth="calc(100vw - 20px)">
+          <Box display="flex" alignItems="center" gap={10} paddingVertical={12} paddingHorizontal={14} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
+            <Avatar name={name} email={email} size={32} soft />
+            <Box minWidth={0} flexGrow={1} flexShrink={1} flexBasis="0%">
+              <Text tag="div" display="block" fontSize={15} fontWeight={600} color={tokens['text.primary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                {name}
+              </Text>
+              <Text tag="div" display="block" font="mono" fontSize={11.5} color={tokens['text.tertiary']} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                {email}
+              </Text>
+            </Box>
+          </Box>
+          <Box tag="dl" margin={0} paddingHorizontal={14} paddingVertical={6} borderBottomWidth={1} borderStyle="solid" borderBottomColor={tokens['border.default']}>
+            <PropRow label={labels.role} last={!lastAccess}>{role}</PropRow>
+            {lastAccess && <PropRow label={labels.lastAccess} last>{lastAccess}</PropRow>}
+          </Box>
+          <Box padding={10}>
+            <Button variant="secondary" width="100%" height={34} color={tokens['color.bad-ink']} onPress={onSignOut}>
+              {labels.signOut}
+            </Button>
+          </Box>
+        </Box>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+export { AccountMenu, PersonMenu }
+export type { AccountMenuProps, PersonMenuProps, AccountPresence, AccountTheme }

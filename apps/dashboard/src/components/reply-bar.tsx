@@ -17,10 +17,12 @@ import {
   removeMentionToken,
 } from "@kairo/client-core/note-mentions";
 import { TeamOnlyChip } from "./triage/note-primitives";
-import { Box, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, PlainTextarea, Text, type SendOption, SuggestedReplyNotice } from "@kairo/ui";
+import { AttachmentChip, Button, Composer, Icon, IconButton, MentionChip, MentionMenu, Text, type SendOption, SuggestedReplyNotice, useMinWidth, EditableDraft } from "@kairo/ui";
 import { useSuperpowersVisibility } from "@/hooks/use-superpowers-visibility";
 import { useReplyDraft } from "@/hooks/use-reply-draft";
 import { useAuth } from "@kairo/client-core/auth";
+import { ATTACHMENTS_MAX_BYTES, ATTACHMENTS_MAX_FILES, fileSize, toReplyAttachment } from "@kairo/client-core/attachments";
+import { useMailboxHealth } from "@kairo/client-core/hooks/use-mailbox-health";
 import type { ThreadMessage } from "@kairo/client-core/hooks/use-ticket-thread";
 import type { TicketStatus } from "@kairo/types";
 
@@ -86,9 +88,15 @@ interface ReplyBarProps {
   onReplyQueued?: (message: ThreadMessage) => void;
 }
 
+/** Below this width the workspace is a phone. */
+const PHONE_BREAKPOINT = parseInt(tokens["layout.breakpoint-mobile"], 10);
+
 export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   const { t } = useTranslation("dashboard");
+  const wide = useMinWidth(PHONE_BREAKPOINT);
   const { user } = useAuth();
+  const [files, setFiles] = React.useState<{ file: File; tooLarge: boolean }[]>([]);
+  const noChannel = useMailboxHealth().state === "none";
   const selectedTicketId = useTriageStore((s) => s.selectedTicketId);
   const tickets = useTriageStore((s) => s.tickets);
   const aiSuggestedReply = useTriageStore((s) => s.aiSuggestedReply);
@@ -266,6 +274,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       setSendError(null);
       setSendSuccess(false);
       setShowAiBanner(false);
+      setFiles([]);
       setMode(saved?.mode ?? "reply");
     }
   }, [selectedTicketId]);
@@ -291,6 +300,20 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   // ---------------------------------------------------------------------------
   // Send reply
   // ---------------------------------------------------------------------------
+  /** Files that no longer fit stay listed with the reason and are not sent. */
+  function addFiles(chosen: File[]) {
+    setSendError(null);
+    setFiles((current) => {
+      let total = current.reduce((sum, entry) => sum + (entry.tooLarge ? 0 : entry.file.size), 0);
+      let count = current.filter((entry) => !entry.tooLarge).length;
+      return [...current, ...chosen.map((file) => {
+        const tooLarge = total + file.size > ATTACHMENTS_MAX_BYTES || count >= ATTACHMENTS_MAX_FILES;
+        if (!tooLarge) { total += file.size; count += 1; }
+        return { file, tooLarge };
+      })];
+    });
+  }
+
   async function handleSend(resolveAfter = false) {
     if (!draft.trim() || !selectedTicketId || sending) return;
     setSending(true);
@@ -298,7 +321,8 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
     setSendSuccess(false);
 
     try {
-      const res = await replyToTicket(selectedTicketId, draft, resolveAfter ? "resolve" : "reply");
+      const attachments = await Promise.all(files.filter((entry) => !entry.tooLarge).map((entry) => toReplyAttachment(entry.file)));
+      const res = await replyToTicket(selectedTicketId, draft, resolveAfter ? "resolve" : "reply", attachments);
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -321,6 +345,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       if (body?.status) updateClassification(selectedTicketId, { status: body.status } as never);
 
       setDraft("");
+      setFiles([]);
       setSendSuccess(true);
       setShowAiBanner(false);
       clearSuggestedReply();
@@ -346,8 +371,7 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       const res = await addTicketNote(selectedTicketId, draft);
 
       if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setSendError((body as { error?: string }).error ?? t("replyBar.errorGeneric"));
+        setSendError(t("replyBar.errorGeneric"));
         return;
       }
 
@@ -487,41 +511,27 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
   ];
 
   const aiBanner = showAiBanner && !isNote ? (
-    <Box marginBottom={10} borderWidth={1} borderColor="var(--kairo-color-accent-line)" borderRadius={10} overflow="hidden" backgroundColor={tokens['color.accent-soft']} borderStyle="solid">
-      {/* Card header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" paddingTop={7} paddingHorizontal={10} paddingBottom={6} borderBottomWidth={1} borderBottomColor="var(--kairo-color-accent-line)" borderStyle="solid">
-        <Box display="flex" alignItems="center" gap={8}>
-          <Text fontSize={10} fontWeight={700} paddingVertical={2} paddingHorizontal={7} borderRadius={999} backgroundColor={tokens['color.accent']} color={tokens['text.onAccent']} letterSpacing={0.5}>
-            ✦ {t("replyBar.aiBadge", "AI DRAFT")}
-          </Text>
-          <Text fontSize={11} color={tokens['color.faint']}>
-            {t("replyBar.aiDraftSource", "generated from similar cases + KB")}
-          </Text>
-        </Box>
-        <Box display="flex" alignItems="center" gap={4}>
-          <Button variant="link" size="sm" icon={<Icon name="refresh" size={10} color="var(--kairo-color-accent-ink)" />} onPress={() => { setDraft(""); clearSuggestedReply(); setShowAiBanner(false); }}>
-            {t("replyBar.regenerate", "Regenerate")}
-          </Button>
-          <IconButton label={t("replyBar.dismissSuggestion")} onPress={() => setShowAiBanner(false)}>
-            <Icon name="x" size={13} color="var(--kairo-color-faint)" />
-          </IconButton>
-        </Box>
-      </Box>
-
-      {/* Editable draft text */}
-      <PlainTextarea value={draft} onChange={(e) => {
-          setDraft(e.target.value);
-          if (sendError) setSendError(null);
-          if (sendSuccess) setSendSuccess(false);
-        }} onKeyDown={(e) => {
-          if (KEYBOARD_COMMANDS_ENABLED && (e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void handleSend(false); }
-        }} width="100%" rows={4} resize="none" borderWidth={0} backgroundColor="transparent" paddingVertical={10} paddingHorizontal={12} fontSize={13} lineHeight={20.8} color={tokens['color.text']} outlineWidth={0} />
-    </Box>
+    <EditableDraft
+      badge={t("replyBar.aiBadge", "AI DRAFT")}
+      source={t("replyBar.aiDraftSource", "generated from similar cases + KB")}
+      regenerateLabel={t("replyBar.regenerate", "Regenerate")}
+      onRegenerate={() => { setDraft(""); clearSuggestedReply(); setShowAiBanner(false); }}
+      dismissLabel={t("replyBar.dismissSuggestion")}
+      onDismiss={() => setShowAiBanner(false)}
+      value={draft}
+      onChange={(value) => {
+        setDraft(value);
+        if (sendError) setSendError(null);
+        if (sendSuccess) setSendSuccess(false);
+      }}
+      onSubmit={KEYBOARD_COMMANDS_ENABLED ? () => void handleSend(false) : undefined}
+    />
   ) : undefined;
 
   const lifecycleActions = visibleActions.length > 0 || canEscalate ? (
     <>
-      {visibleActions.map((action) => {
+      {/* On a phone Acknowledge lives in the status menu. */}
+      {visibleActions.filter((action) => wide || action !== "reconocer").map((action) => {
         const cfg = ACTION_CONFIG[action];
         const loading = actionLoading === action;
         return (
@@ -568,6 +578,18 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
       onRetry={() => void (isNote ? handleSendNote() : handleSend(false))}
       hint={hint}
       status={sendError || !sendSuccess ? undefined : { tone: "success", text: isNote ? t("replyBar.noteSuccess", "Note added.") : t("replyBar.sendSuccess") }}
+      attach={isNote ? undefined : { label: t("ticketDetail.attach"), onFiles: addFiles }}
+      attachments={files.length > 0 ? files.map((entry, index) => (
+        <AttachmentChip
+          key={`${entry.file.name}:${index}`}
+          name={entry.file.name}
+          detail={fileSize(entry.file.size)}
+          error={entry.tooLarge ? t("replyBar.attachmentTooLarge") : undefined}
+          disabled={sending}
+          removeLabel={t("replyBar.attachmentRemove", { name: entry.file.name, interpolation: { escapeValue: false } })}
+          onRemove={() => setFiles((current) => current.filter((other) => other !== entry))}
+        />
+      )) : undefined}
       tools={
         <>
           {!isNote && (
@@ -577,9 +599,6 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
               </IconButton>
             </TemplatePicker>
           )}
-          <IconButton label={t("ticketDetail.attach")}>
-            <Icon name="clip" size={14} color="var(--kairo-color-faint)" />
-          </IconButton>
         </>
       }
       noteRow={
@@ -642,7 +661,8 @@ export function ReplyBar({ onReplyQueued }: ReplyBarProps) {
           }}
         />
       ) : undefined}
-      placeholder={isNote
+      disabled={noChannel && !isNote}
+      placeholder={noChannel && !isNote ? t("mailbox.connectToReply") : isNote
         ? t("replyBar.notePlaceholder")
         : t("replyBar.replyPlaceholder", { name: clientName })}
       maxLength={isNote ? NOTE_MAX_LENGTH : undefined}

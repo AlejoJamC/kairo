@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { tokens } from '@kairo/tokens'
+import { Badge } from './badge'
 import { Icon, type IconName } from './icon'
 import { Box, Pressable, Text } from './layout'
 import { SettingsNavRow } from './lib/settings-nav-row'
@@ -13,12 +14,14 @@ import { px } from './lib/units'
 const HOVER_ON_FIELD = `color-mix(in srgb, ${tokens['text.onAccent']} 16%, transparent)`
 
 type NavItemProps = {
-  icon: IconName
+  icon?: IconName
   label: string
-  onPress: () => void
+  /** Absent when a wrapping trigger injects the press. */
+  onPress?: () => void
   active?: boolean
-  /** Sidebar (default) or settings sub-navigation. */
-  variant?: 'sidebar' | 'settings'
+  /** Sidebar (default), a section of a sidebar module, or the settings sub-navigation. */
+  variant?: 'sidebar' | 'section' | 'settings'
+  /** Needed by the sidebar and the settings entries. */
   /** Sidebar collapsed to the rail: the name moves to the accessible name. */
   collapsed?: boolean
   /** The 36px size of the secondary destinations. */
@@ -34,14 +37,48 @@ type NavItemProps = {
   onFocus?: () => void
   onBlur?: () => void
   'aria-describedby'?: string
+  /** A module: things to attend to, on a yellow badge. Not a count of tickets. */
+  alert?: number
+  /** The alert in words ("6 errors"). */
+  alertLabel?: string
+  /** A module: whether its sections are showing. */
+  expanded?: boolean
 }
 
-function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed, small, count, countLabel, countError, onMouseEnter, onMouseLeave, onFocus, onBlur, ...aria }: NavItemProps) {
+function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed, small, count, countLabel, countError, alert, alertLabel, expanded, onMouseEnter, onMouseLeave, onFocus, onBlur, ...aria }: NavItemProps) {
   const settings = variant === 'settings'
   const row = useContext(SettingsNavRow)
   const counted = countError || count !== undefined
   const countText = countError ? '—' : count !== undefined && count > 99 ? '99+' : count
   const handlers = { onMouseEnter, onMouseLeave, onFocus, onBlur }
+
+  if (variant === 'section') {
+    return (
+      <Pressable
+        {...aria}
+        {...handlers}
+        aria-current={active ? 'page' : undefined}
+        onClick={onPress}
+        display="block"
+        width="100%"
+        flexShrink={0}
+        minHeight={32}
+        paddingLeft={41}
+        paddingRight={13}
+        borderRadius={px(tokens['radius.card'])}
+        textAlign="left"
+        fontSize={13}
+        fontWeight={active ? 500 : 400}
+        color={active ? tokens['accent.default'] : tokens['app.frameText']}
+        backgroundColor={active ? tokens['text.onAccent'] : 'transparent'}
+        hoverStyle={active ? undefined : { backgroundColor: tokens['app.frameHover'], color: tokens['text.onAccent'] }}
+        focusVisibleStyle={{ outlineColor: active ? tokens['accent.default'] : tokens['text.onAccent'], outlineWidth: 2, outlineStyle: 'solid', outlineOffset: -3 }}
+        cursor="pointer"
+      >
+        {label}
+      </Pressable>
+    )
+  }
 
   if (settings) {
     return (
@@ -66,7 +103,7 @@ function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed,
         hoverStyle={active ? undefined : { backgroundColor: tokens['surface.hover'], color: tokens['text.primary'] }}
         cursor="pointer"
       >
-        <Icon name={icon} size={15} />
+        {icon && <Icon name={icon} size={15} />}
         <Text flexGrow={1} flexShrink={1} flexBasis="0%" whiteSpace="nowrap">
           {label}
         </Text>
@@ -77,11 +114,13 @@ function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed,
   const height = collapsed ? (small ? 36 : px(tokens['size.nav'])) : 36
   return (
     <Pressable
-      {...aria}
       {...handlers}
-      aria-label={countLabel ? `${label}, ${countLabel}` : label}
-      aria-current={active ? 'page' : undefined}
+      aria-label={countLabel ? `${label}, ${countLabel}` : alert && alertLabel ? `${label}, ${alertLabel}` : label}
+      aria-current={active && expanded === undefined ? 'page' : undefined}
+      aria-expanded={expanded}
       onClick={onPress}
+      {...(aria as object)}
+      {...(alert ? { position: 'relative' as const } : null)}
       display="flex"
       flexDirection={collapsed ? 'column' : 'row'}
       alignItems="center"
@@ -99,7 +138,7 @@ function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed,
       cursor="pointer"
     >
       {/* Said outright: the spark would otherwise paint itself accent and vanish on the blue rail. */}
-      <Icon name={icon} size={16} color={active ? tokens['accent.default'] : tokens['text.onAccent']} />
+      {icon && <Icon name={icon} size={16} color={active ? tokens['accent.default'] : tokens['text.onAccent']} />}
       {!collapsed && (
         <Text flexGrow={1} flexShrink={1} flexBasis="0%" minWidth={0} fontSize={13.5} fontWeight={500} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
           {label}
@@ -111,6 +150,17 @@ function NavItem({ icon, label, onPress, active, variant = 'sidebar', collapsed,
             {countText}
           </Text>
         </Box>
+      )}
+      {!!alert && (
+        <Badge
+          variant="alert"
+          aria-hidden
+          {...(collapsed
+            ? { position: 'absolute' as const, top: 3, right: 2, height: 16, minWidth: 16, paddingHorizontal: 4, boxShadow: `0 0 0 2px ${tokens['app.frame']}` }
+            : { minWidth: 20, paddingHorizontal: 5, alignSelf: 'center' as const })}
+        >
+          {alert}
+        </Badge>
       )}
     </Pressable>
   )

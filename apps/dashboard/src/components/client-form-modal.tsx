@@ -119,7 +119,7 @@ export function ClientFormModal({ isOpen, client, onClose, onSaved }: Props) {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error ?? t("form.saveError"));
+        setError(t("form.saveError"));
         return;
       }
 

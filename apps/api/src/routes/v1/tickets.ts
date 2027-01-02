@@ -7,6 +7,7 @@ import { correctionAttributes, recordDecision } from "../../lib/decision-telemet
 import { sendTypeCorrectionScore } from "../../lib/langfuse-scores.js";
 import { classifyEmailWithMeta, ProviderError } from "@kairo/intelligence";
 import { searchTicketMatches } from "../../lib/semantic-ticket-search.js";
+import { ReplyAttachmentsSchema } from "../../lib/reply-attachments.js";
 import { suggestReply } from "../../lib/reply-suggestion.js";
 import { findResolvedCases, retrieveTicketContext, ticketQueryText } from "../../lib/ticket-context.js";
 import { logLlmCall } from "../../lib/llm-logging.js";
@@ -1182,6 +1183,7 @@ const ReplySchema = z.object({
   bodyMarkdown: z.string().optional(),
   templateId: z.string().uuid().optional(),
   intent: z.enum(["reply", "resolve"]).default("reply"),
+  attachments: ReplyAttachmentsSchema.optional(),
 });
 
 // KAI-191 — statuses that auto-transition to `awaiting_customer` when an
@@ -1462,7 +1464,8 @@ tickets.post("/:id/reply", async (c) => {
       body_plain: finalBodyPlain,
       body_html: finalBodyHtml,
       snippet: resolvedBody.slice(0, 200),
-      raw_payload: {},
+      // Held here until the worker sends them; marking the message sent drops them.
+      raw_payload: parsed.data.attachments?.length ? { attachments: parsed.data.attachments } : {},
       received_at: nowIso,
     })
     .select("id, direction, sender_external_id, sender_display_name, body_plain, body_html, snippet, received_at, delivery_status")
@@ -2231,6 +2234,7 @@ tickets.post("/:id/correct-classification", async (c) => {
   const { data: feedback, error: insertErr } = await supabase
     .from("classification_feedback")
     .insert({
+      account_id:       ctx.accountId,
       ticket_id:        ticketId,
       submitted_by_user_id: user.id,
       corrected_by:     user.id,

@@ -536,6 +536,7 @@ export const en = {
     errorAccept: "The invitation could not be accepted. Try again.",
   },
   wizard: {
+    loadError: "We could not load your profile. Please try again.",
     rulesLabel: "Initial rules",
     channelsNoted: "Slack, WhatsApp, Telegram and Instagram, coming soon.",
     deniedTitle: "Google did not grant access.",

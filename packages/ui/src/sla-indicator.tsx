@@ -24,6 +24,13 @@ const BAR: Record<SlaStatus, string> = {
 
 type SlaIndicatorProps =
   | {
+      /** Only whether it was met, for records that review answered tickets. */
+      variant: 'state'
+      /** "On time" or "Breached". */
+      label: string
+      breached?: boolean
+    }
+  | {
       variant: 'compact'
       /** Mono time: "in 40m" while it counts down, "153d" once overdue. */
       time: string
@@ -43,6 +50,17 @@ type SlaIndicatorProps =
     }
 
 function SlaIndicator(props: SlaIndicatorProps) {
+  if (props.variant === 'state') {
+    const color = props.breached ? tokens['sla.overdueText'] : tokens['text.tertiary']
+    return (
+      <Box tag="span" display="inline-flex" alignItems="center" gap={5}>
+        <Icon name="clock" size={13} color={color} />
+        <Text fontSize={12.5} color={color} whiteSpace="nowrap">
+          {props.label}
+        </Text>
+      </Box>
+    )
+  }
   const status = props.status ?? 'overdue'
   if (props.variant === 'compact') {
     const color = TEXT[status].compact

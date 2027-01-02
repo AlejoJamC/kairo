@@ -392,6 +392,7 @@
       }
     },
     "integrations": {
+      "connected": "connected",
       "title": "Integrations",
       "subtitle": "Connect the channels through which your customers write.",
       "configure": "Configure",
@@ -534,7 +535,9 @@
     "replyPlaceholder": "Reply to {{name}}…",
     "draftReady": "Kairo has a reply ready.",
     "draftInsert": "Insert",
-    "draftDismiss": "Dismiss the draft notice"
+    "draftDismiss": "Dismiss the draft notice",
+    "attachmentTooLarge": "over 3 MB",
+    "attachmentRemove": "Remove {{name}}"
   },
   "notes": {
     "loading": "loading notes…",
@@ -727,6 +730,8 @@
     "assistantAnswering": "Write your next question…",
     "assistantContextLabel": "Context",
     "assistantHistory": "Previous conversations",
+    "assistantHistoryEmpty": "There are no previous conversations on this ticket yet.",
+    "assistantHistoryMeta": "You · {{when}}",
     "assistantNewConversation": "New conversation",
     "assistantConversation": "Conversation",
     "assistantCopyAnswer": "Copy answer",
@@ -775,7 +780,15 @@
     "assistantCommandsNoMatch": "No command matches “{{command}}”",
     "assistantCommandsNoMatchHint": "Press ↵ to send it as a question.",
     "sourceOpenKnowledge": "Open in Knowledge",
-    "sourceOpenTicket": "Open ticket"
+    "sourceOpenTicket": "Open ticket",
+    "tone": {
+      "label": "Tone",
+      "group": "Draft tone",
+      "friendly": "Friendly",
+      "brief": "Brief",
+      "formal": "Formal"
+    },
+    "toneRewrite": "Rewrite this reply draft in a {{tone}} tone. Return only the message text.\n\n{{body}}"
   },
   "relatedHistory": {
     "title": "Related history",
@@ -900,6 +913,7 @@
     "not_applicable": "n/a"
   },
   "channelsSettings": {
+    "connected": "connected",
     "title": "Support Channels",
     "subtitle": "Email inboxes connected to this account as support channels.",
     "loadError": "Could not load channels.",
@@ -1266,5 +1280,42 @@
     "text": "You cannot work in Kairo for now. Your customers' messages keep arriving in your channels.",
     "action": "Write to support",
     "subject": "Kairo under maintenance"
+  },
+  "ticketSummary": {
+    "title": "Ticket summary",
+    "short": "Summary",
+    "show": "See the full summary",
+    "madeAt": "on open · {{time}}",
+    "regenerate": "Regenerate summary",
+    "error": "The summary could not be prepared",
+    "errorDetail": "The ticket is complete below; you can reply without it.",
+    "retry": "Retry",
+    "unavailable": "Summary not available",
+    "tooShort": "The message is too short to summarise. Read it in full in the ticket.",
+    "question": "Summarise this ticket in one short paragraph: who writes, their plan if they have one, and the problem. Add Urgency, Policy and Precedent bullets only when you have a source, and cite it. Do not draft a reply. End with one line starting exactly with \"NEXT:\" that states the single action you recommend; with no policy or similar case behind it, write \"NEXT: none\"."
+  },
+  "nextStep": {
+    "label": "Next step",
+    "region": "Recommended next step",
+    "basedOn": "Based on {{sources}}",
+    "reply": "Draft reply",
+    "followUp": "Draft follow-up",
+    "update": "Draft update",
+    "article": "Create article draft",
+    "empty": "No recommendation for this ticket",
+    "emptyDetail": "There is no policy or similar case yet.",
+    "scratch": "Draft from scratch",
+    "error": "The next step could not be worked out",
+    "errorDetail": "You can write your reply in the meantime.",
+    "alsoAsk": "You can also ask",
+    "followUpQuestion": "Draft a follow-up message for this customer.",
+    "updateQuestion": "Draft an update for this customer about the escalated case.",
+    "articleQuestion": "Draft a knowledge article from this resolved ticket."
+  },
+  "mailbox": {
+    "disconnectedSince": "{{email}} got disconnected. The queue shows what arrived until {{time}}.",
+    "disconnected": "{{email}} got disconnected. The queue shows what had arrived.",
+    "reconnect": "Reconnect",
+    "connectToReply": "Connect a channel to reply"
   }
 }

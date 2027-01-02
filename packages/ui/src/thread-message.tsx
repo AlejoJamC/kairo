@@ -111,3 +111,14 @@ function ThreadMessage({ variant, avatar, name, tag, meta, time, children, missi
 
 export { ThreadMessage }
 export type { ThreadMessageProps }
+
+/** Marks the note the person jumped to from the Notes panel, while the highlight runs. */
+function JumpedTag({ children }: { children: string }) {
+  return (
+    <Text font="mono" fontSize={9.5} color={tokens['color.note']} backgroundColor="color-mix(in srgb, var(--kairo-color-warn) 16%, transparent)" paddingVertical={2} paddingHorizontal={6} borderRadius={3} letterSpacing={0.38}>
+      ↳ {children}
+    </Text>
+  )
+}
+
+export { JumpedTag }

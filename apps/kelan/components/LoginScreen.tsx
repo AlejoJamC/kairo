@@ -1,32 +1,75 @@
 'use client';
 
-import { AuthLayout, Box, Card, CardContent, KairoMark, Text } from '@kairo/ui';
-import { AccessDenied } from '@/components/AccessDenied';
-import { LoginButton } from '@/components/LoginButton';
+import { useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { AuthCard, AuthShell, GoogleMark, KairoLogo, Segmented, StatusPanel } from '@kairo/ui';
+import { useKelan } from '@/components/KelanProvider';
+import { ROUTES } from '@/lib/constants';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
 export function LoginScreen({ accessDenied }: { accessDenied: boolean }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const { t, lang, setLang } = useKelan();
+
+  function signIn() {
+    startTransition(async () => {
+      const supabase = createBrowserSupabaseClient();
+      // OAuth initiation must happen client-side so @supabase/ssr can store
+      // the PKCE code_verifier in a cookie. If done server-side (server action),
+      // the verifier is lost between requests and Supabase falls back to
+      // implicit flow (hash-based tokens) which the callback cannot process.
+      await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback/`,
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+    });
+  }
+
   return (
-    <AuthLayout>
-      <Box alignItems="center" marginBottom={24}>
-        <Box display="flex" alignItems="center" justifyContent="center" marginBottom={16} aria-hidden>
-          <KairoMark size={48} />
-        </Box>
-        <Text tag="h1" display="block" margin={0} fontSize={24} fontWeight={600} color="var(--kairo-color-text)">
-          Kelan
-        </Text>
-        <Text tag="p" display="block" margin={0} marginTop={4} fontSize={14} color="var(--kairo-color-muted)">
-          Kairo Platform Administration
-        </Text>
-      </Box>
+    <AuthShell
+      art="symbol"
+      panelLabel="Kelan"
+      brand={<KairoLogo name="Kelan" wordOnly onAccent />}
+      say={{ before: t('Todo para administrar Kairo, en ', 'Everything to run Kairo, in '), highlight: t('un solo lugar.', 'one place.') }}
+      language={
+        <Segmented
+          label={t('Idioma', 'Language')}
+          semantics="group"
+          size="sm"
+          items={[
+            { value: 'es', label: 'Español' },
+            { value: 'en', label: 'English' },
+          ]}
+          value={lang}
+          onChange={setLang}
+        />
+      }
+    >
       {accessDenied ? (
-        <AccessDenied />
+        <StatusPanel
+          icon="lock"
+          primary
+          title={t('Esta cuenta no tiene acceso', 'This account does not have access')}
+          description={t(
+            'Esta cuenta no está autorizada para entrar a Kelan. Contacte al administrador para pedir acceso.',
+            'This account is not authorized to use Kelan. Contact the administrator to request access.',
+          )}
+          action={{ label: t('Probar con otra cuenta', 'Try another account'), onPress: () => router.push(ROUTES.LOGIN) }}
+        />
       ) : (
-        <Card>
-          <CardContent>
-            <LoginButton />
-          </CardContent>
-        </Card>
+        <AuthCard
+          sheet
+          title={t('Inicie sesión en Kelan', 'Sign in to Kelan')}
+          subtitle={t('Administración de Kairo', 'Kairo administration')}
+          providers={[{ id: 'google', label: t('Continuar con Google', 'Continue with Google'), icon: <GoogleMark size={18} />, onPress: signIn }]}
+          loading={isPending}
+          footer={t('Use su cuenta de Google autorizada.', 'Use your authorized Google account.')}
+        />
       )}
-    </AuthLayout>
+    </AuthShell>
   );
 }

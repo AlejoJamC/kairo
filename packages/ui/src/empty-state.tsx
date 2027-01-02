@@ -16,6 +16,8 @@ const Frame = styled(View, {
   variants: {
     variant: {
       list: {},
+      // Filters or a search left nothing: a title and the way to clear them.
+      results: { gap: 12, paddingVertical: 40 },
       // The ticket pane with no ticket selected: the character and a larger title.
       selection: { gap: 12, flexGrow: 1 },
       pending: {
@@ -109,12 +111,12 @@ function EmptyState({
   }
   return (
     <Frame variant={variant} role={role} {...(scanning ? { 'aria-live': 'polite' as const } : null)} {...styleProps(props)}>
-      {icon ?? (
+      {variant === 'results' ? null : icon ?? (
         <Glyph tone={tone} aria-hidden>
           {glyph ?? (tone === 'error' ? '!' : '◌')}
         </Glyph>
       )}
-      <Title fontSize={variant === 'selection' ? 15 : 14}>{title}</Title>
+      <Title fontSize={variant === 'selection' ? 15 : 14} fontWeight={variant === 'results' ? '600' : '500'}>{title}</Title>
       {description && (
         <DescriptionRow>
           {scanning && <PulseDot />}

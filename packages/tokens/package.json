@@ -8,6 +8,7 @@
   "exports": {
     ".": "./generated/tokens.ts",
     "./tokens.css": "./generated/tokens.css",
+    "./kelan.css": "./generated/kelan.css",
     "./themed": "./generated/tokens.themed.ts",
     "./core.json": "./src/core.json",
     "./semantic.json": "./src/semantic.json"

@@ -9,6 +9,7 @@ import { Spinner } from './loading'
 import { Box, Text } from './layout'
 import { Highlight } from './section'
 import { KairoCharacter } from './kairo-character'
+import { KairoMark } from './kairo-mark'
 import { LIMBS_ASPECT } from './lib/brand-artwork'
 import { useMinWidth } from './lib/use-min-width'
 import { useViewportWidth } from './lib/use-viewport-width'
@@ -43,12 +44,16 @@ function AuthLayout({ header, footer, wide, children }: AuthLayoutProps) {
 type AuthShellProps = {
   /** The logo, linked home, drawn on the accent panel. */
   brand: ReactNode
+  /** What the panel carries: the character, or the large symbol of an internal app. */
+  art?: 'character' | 'symbol'
+  /** Accessible name of the panel. */
+  panelLabel?: string
   /** The sentence on the panel: the text before the highlighted words, the highlight and the supporting line. */
-  say: { before: string; highlight: string; line: string }
+  say: { before: string; highlight: string; line?: string }
   /** Language selector, top right. */
   language?: ReactNode
-  links: readonly { label: string; href: string }[]
-  copyright: string
+  links?: readonly { label: string; href: string }[]
+  copyright?: string
   version?: string
   /** Width of the content column: 420px, or wider for invitations (440) and errors (460). */
   maxWidth?: number
@@ -58,7 +63,8 @@ type AuthShellProps = {
 const PANEL_BREAKPOINT = 860
 
 /** The access page of the public web: an accent panel with the brand beside a column with the language selector, the content and the reduced footer. One column below 860px. */
-function AuthShell({ brand, say, language, links, copyright, version, maxWidth = 420, children }: AuthShellProps) {
+function AuthShell({ brand, say, language, links = [], copyright, version, maxWidth = 420, art = 'character', panelLabel = 'Kairo', children }: AuthShellProps) {
+  const symbol = art === 'symbol'
   const split = useMinWidth(PANEL_BREAKPOINT, true)
   const viewport = useViewportWidth()
   const mascotWidth = split ? Math.min(380, ((viewport - 48) / 2) * 0.6) : 150
@@ -75,7 +81,7 @@ function AuthShell({ brand, say, language, links, copyright, version, maxWidth =
     >
       <Box
         tag="aside"
-        aria-label="Kairo"
+        aria-label={panelLabel}
         position="relative"
         overflow="hidden"
         display="flex"
@@ -85,10 +91,10 @@ function AuthShell({ brand, say, language, links, copyright, version, maxWidth =
         flexGrow={split ? 1 : 0}
         flexShrink={0}
         flexBasis={split ? '0%' : 'auto'}
-        minHeight={split ? 'calc(100svh - 32px)' : 200}
+        minHeight={split ? 'calc(100svh - 32px)' : symbol ? 420 : 200}
         padding={split ? 40 : 24}
         borderRadius={px(tokens['radius.stage'])}
-        backgroundColor={tokens['accent.default']}
+        backgroundColor={tokens['app.frame']}
         color={tokens['text.onAccent']}
       >
         <Box position="relative" alignSelf="flex-start">
@@ -106,17 +112,19 @@ function AuthShell({ brand, say, language, links, copyright, version, maxWidth =
           justifyContent={split ? 'center' : 'flex-end'}
           pointerEvents="none"
         >
-          <KairoCharacter limbs size={mascotHeight} />
+          {symbol ? <KairoMark size={split ? Math.min(420, Math.round(viewport * 0.3)) : 200} /> : <KairoCharacter limbs size={mascotHeight} />}
         </Box>
-        {split && (
+        {(split || symbol) && (
           <Box position="relative" display="flex" flexDirection="column" gap={12} maxWidth={520}>
-            <Text tag="p" display="block" margin={0} fontSize={36} fontWeight={600} lineHeightRatio={1.1} letterSpacing={-1.08} color={tokens['text.onAccent']}>
+            <Text tag="p" display="block" margin={0} fontSize={split ? 36 : 28} fontWeight={600} lineHeightRatio={symbol ? 1.16 : 1.1} letterSpacing={-1.08} color={tokens['text.onAccent']}>
               {say.before}
-              <Highlight tone="white">{say.highlight}</Highlight>
+              <Highlight tone={symbol ? 'accent' : 'white'}>{say.highlight}</Highlight>
             </Text>
-            <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.5} color={tokens['text.onAccent']}>
-              {say.line}
-            </Text>
+            {say.line && (
+              <Text tag="p" display="block" margin={0} fontSize={17} lineHeightRatio={1.5} color={tokens['text.onAccent']}>
+                {say.line}
+              </Text>
+            )}
           </Box>
         )}
       </Box>
@@ -129,15 +137,17 @@ function AuthShell({ brand, say, language, links, copyright, version, maxWidth =
             {children}
           </Box>
         </Box>
-        <Box tag="footer" display="flex" flexWrap="wrap" justifyContent="center" alignItems="center" columnGap={24} rowGap={8} paddingHorizontal={16} paddingBottom={12}>
-          {links.map((link) => (
-            <Text key={link.label} tag="a" href={link.href} fontSize={13} textDecoration="none" color={tokens['text.secondary']} hoverStyle={{ color: tokens['text.primary'] }}>
-              {link.label}
-            </Text>
-          ))}
-          <Text fontSize={13} color={tokens['text.secondary']}>{copyright}</Text>
-          {version && <Text fontSize={13} color={tokens['text.secondary']}>{version}</Text>}
-        </Box>
+        {(links.length > 0 || copyright) && (
+          <Box tag="footer" display="flex" flexWrap="wrap" justifyContent="center" alignItems="center" columnGap={24} rowGap={8} paddingHorizontal={16} paddingBottom={12}>
+            {links.map((link) => (
+              <Text key={link.label} tag="a" href={link.href} fontSize={13} textDecoration="none" color={tokens['text.secondary']} hoverStyle={{ color: tokens['text.primary'] }}>
+                {link.label}
+              </Text>
+            ))}
+            {copyright && <Text fontSize={13} color={tokens['text.secondary']}>{copyright}</Text>}
+            {version && <Text fontSize={13} color={tokens['text.secondary']}>{version}</Text>}
+          </Box>
+        )}
       </Box>
     </Box>
   )
@@ -177,14 +187,15 @@ type AuthCardProps = {
   /** Link under the fields (forgot password). */
   aside?: ReactNode
   error?: string
-  submitLabel: string
+  /** Without it the card has no form: only its providers. */
+  submitLabel?: string
   loading?: boolean
   loadingLabel?: string
   /** Submit disabled until the form is valid. */
   submitDisabled?: boolean
   /** Key shown inside the submit button (↵ in the desktop sign-in). */
   submitKey?: string
-  onSubmit: () => void
+  onSubmit?: () => void
   /** Text below the card (no account yet, and so on). */
   footer?: ReactNode
 }
@@ -244,6 +255,13 @@ function AuthCard({ sheet, mark, wait, title, subtitle, secondary, providers, di
             )}
           </Box>
         )}
+        {submitLabel === undefined ? (
+          error && (
+            <Callout tone="error" size={sheet ? 'lg' : 'md'} icon={sheet ? <Icon name="alert" size={16} /> : undefined}>
+              {error}
+            </Callout>
+          )
+        ) : (
         <Box
           tag="form"
           display="flex"
@@ -251,7 +269,7 @@ function AuthCard({ sheet, mark, wait, title, subtitle, secondary, providers, di
           gap={sheet ? 16 : 14}
           onSubmit={(event: FormEvent<HTMLElement>) => {
             event.preventDefault()
-            if (!loading && !submitDisabled) onSubmit()
+            if (!loading && !submitDisabled) onSubmit?.()
           }}
         >
           {children}
@@ -270,6 +288,7 @@ function AuthCard({ sheet, mark, wait, title, subtitle, secondary, providers, di
             </Button>
           )}
         </Box>
+        )}
       </Box>
       )}
       {footer && (

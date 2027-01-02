@@ -70,7 +70,7 @@ export function ChangePasswordSettings({ onViewChange }: Props) {
         <SettingsCard>
           {success ? (
             <Text tag="div" display="flex" flexDirection="column" alignItems="center" gap={12} paddingVertical={32} paddingHorizontal={0} textAlign="center">
-              <Box width={48} height={48} borderRadius={999} display="flex" alignItems="center" justifyContent="center">
+              <Box width={48} height={48} display="flex" alignItems="center" justifyContent="center">
                 <Icon name="check" size={22} color={tokens["color.ok"]} />
               </Box>
               <Text tag="p" fontSize={14} fontWeight={500} color={tokens["text.primary"]} display="block">
