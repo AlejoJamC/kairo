@@ -44,7 +44,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `password-strength` | implemented | `PasswordStrength`, `checkPassword` | Shows password strength and requirements, under the Password field inside the access card. |
 | `popover` | implemented | `Popover`, `PopoverContent`, `PopoverTrigger` | Floating surface for menus and small anchored dialogs; the base of every menu of the app. |
 | `priority-glyph` | implemented | `PriorityGlyph`, `PriorityNameProvider` | Shows ticket priority as three ascending bars. |
-| `progress-bar` | implemented | `ProgressBar` | Bar of something that advances until it ends: the initial scan (wizard, step 2) or a run in progress. |
+| `progress-bar` | implemented | `CellGrid`, `ProgressBar` | Bar of something that advances until it ends: the initial scan (wizard, step 2) or a run in progress. |
 | `progress-steps` | implemented | `ProgressSteps`, `ReasoningSteps` | Shows the steps of a process in progress: the session handoff of the public web and the reasoning steps of the assistant. |
 | `prompt-suggestions` | implemented | `FollowUps`, `PromptStarters` | Suggests what to ask the AI. |
 | `prop-row` | implemented | `PropRow` | Key–value row for entity properties. |
@@ -69,7 +69,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `tooltip` | implemented | `Tooltip` | Short floating label that names a control with no visible label and shows its shortcut. |
 | `window-chrome` | implemented | `WINDOW_CONTROLS_SLOT`, `WindowChromeProvider`, `WindowControlsSlot`, `WindowDragArea`, `useWindowChrome` | Window frame of the desktop app: the corner reserved for the system window controls and the areas that drag the window. |
 
-## Blocks (53 of 53 implemented)
+## Blocks (54 of 54 implemented)
 
 | Piece | Status | Exports | Purpose |
 | --- | --- | --- | --- |
@@ -104,6 +104,7 @@ A piece is implemented when `src/<name>.tsx` exists and is exported from `src/in
 | `moment` | implemented | `Moment` | Screen for a moment worth marking: a color field with the character or the symbol, one sentence and one action. |
 | `next-step` | implemented | `NextStep` | The action Kairo recommends for the ticket, with its source. |
 | `page-header` | implemented | `PageFormFooter`, `PageFrame`, `PageHeader`, `PageSearch`, `PageToolbar`, `SettingsNav` | Header and frame of the app page views (Clients, Knowledge and every Settings section), the counterpart of queue-header for views that are not queues. |
+| `panel` | implemented | `MutedNote`, `PanelCard`, `PanelColumns`, `PanelHeading` | The titled panels of the back office: a heading with a note, a card that carries one, columns that wrap and a muted note. |
 | `permission-list` | implemented | `PermissionList` | List of permissions or rules with a switch per row, on a block on `surface.sidebar` (`radius.card`, no border, no shadow). It says what Kairo will do with the connected account before the person accepts it. |
 | `persona-card` | implemented | `PersonaCard` | Card for one role that uses Kairo, with its facts in pairs. |
 | `plan-card` | implemented | `PlanCard` | One pricing plan: `.card.pcard` in a `.plans` grid. |

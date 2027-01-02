@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BarChart, BarRows, Box, Button, CategoryChip, ChartLegend, Chip, DataTable, EmptyState, KpiStrip, Pagination, Segmented, StatusLabel, Text } from '@kairo/ui';
+import { BarChart, BarRows, Box, Button, CategoryChip, ChartLegend, Chip, DataTable, EmptyState, KpiStrip, Pagination, Segmented, StatusLabel, Text, PanelCard, PanelColumns, PanelHeading } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns, Heading } from '@/components/parts';
 import { CATEGORIES } from '@/lib/labels';
 import type { Dataset, Run, RunRow, RunsData } from '@/lib/data/types';
 
@@ -76,8 +75,8 @@ export function CompareScreen({ datasets, data, a, b }: { datasets: Dataset[]; d
           note: delta(item.from, item.to, item.decimals),
         }))}
       />
-      <Columns min={360}>
-        <Card title={t('F1 por categoría', 'F1 by category')} extra={<ChartLegend items={[{ label: t('Base', 'Baseline'), tone: 'reference' }, { label: t('Comparada', 'Compared'), tone: 'main' }]} />}>
+      <PanelColumns min={360}>
+        <PanelCard title={t('F1 por categoría', 'F1 by category')} extra={<ChartLegend items={[{ label: t('Base', 'Baseline'), tone: 'reference' }, { label: t('Comparada', 'Compared'), tone: 'main' }]} />}>
           <BarRows
             label={t('F1 por categoría', 'F1 by category')}
             max={1}
@@ -88,8 +87,8 @@ export function CompareScreen({ datasets, data, a, b }: { datasets: Dataset[]; d
               display: `${format.number(base.f1[code]!.f1, 2)} → ${format.number(other.f1[code]!.f1, 2)}`,
             }))}
           />
-        </Card>
-        <Card title={t('Aciertos por rango de confianza', 'Accuracy by confidence range')} extra={<ChartLegend items={[{ label: t('Base', 'Baseline'), tone: 'reference' }, { label: t('Comparada', 'Compared'), tone: 'main' }]} />}>
+        </PanelCard>
+        <PanelCard title={t('Aciertos por rango de confianza', 'Accuracy by confidence range')} extra={<ChartLegend items={[{ label: t('Base', 'Baseline'), tone: 'reference' }, { label: t('Comparada', 'Compared'), tone: 'main' }]} />}>
           <BarChart
             height={200}
             summary={t('Aciertos reales de las dos ejecuciones por rango de confianza', 'Actual accuracy of both runs by confidence range')}
@@ -102,10 +101,10 @@ export function CompareScreen({ datasets, data, a, b }: { datasets: Dataset[]; d
               values: [accuracy(bin), accuracy(other.calibration[index])],
             }))}
           />
-        </Card>
-      </Columns>
+        </PanelCard>
+      </PanelColumns>
       <Box>
-        <Heading title={t('Los mismos correos, lado a lado', 'The same emails, side by side')}>
+        <PanelHeading title={t('Los mismos correos, lado a lado', 'The same emails, side by side')}>
           <Segmented
             label={t('Filtrar', 'Filter')}
             semantics="group"
@@ -120,7 +119,7 @@ export function CompareScreen({ datasets, data, a, b }: { datasets: Dataset[]; d
               setPage(0);
             }}
           />
-        </Heading>
+        </PanelHeading>
         <DataTable<Pair>
           label={t('Los mismos correos, lado a lado', 'The same emails, side by side')}
           emptyLabel={t('Ningún correo en este filtro.', 'No emails in this filter.')}

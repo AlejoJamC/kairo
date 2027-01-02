@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BarChart, BarRows, Box, CategoryChip, ChartLegend, ConfidenceRing, DataTable, DetailSection, EmptyState, KpiStrip, Pagination, PropRow, Segmented, StatusLabel, Text } from '@kairo/ui';
+import { BarChart, BarRows, Box, CategoryChip, ChartLegend, ConfidenceRing, DataTable, DetailSection, EmptyState, KpiStrip, Pagination, PropRow, Segmented, StatusLabel, Text, PanelCard, PanelColumns, PanelHeading, MutedNote } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns, Heading, Muted } from '@/components/parts';
 import { CATEGORIES } from '@/lib/labels';
 import type { Dataset, RunRow, RunsData } from '@/lib/data/types';
 
@@ -61,8 +60,8 @@ export function RunScreen({ datasets, data, id }: { datasets: Dataset[]; data: R
           { label: t('Sin respuesta', 'No response'), value: format.number(run.rows.filter((r) => !r.predicted).length), note: t('correos', 'emails') },
         ]}
       />
-      <Columns min={330}>
-        <Card title={t('F1 por categoría', 'F1 by category')}>
+      <PanelColumns min={330}>
+        <PanelCard title={t('F1 por categoría', 'F1 by category')}>
           <BarRows
             label={t('F1 por categoría', 'F1 by category')}
             max={1}
@@ -73,8 +72,8 @@ export function RunScreen({ datasets, data, id }: { datasets: Dataset[]; data: R
               display: format.number(value.f1, 2),
             }))}
           />
-        </Card>
-        <Card title={t('Calibración de la confianza', 'Confidence calibration')} extra={<ChartLegend items={[{ label: stated, tone: 'reference' }, { label: actual, tone: 'main' }]} />}>
+        </PanelCard>
+        <PanelCard title={t('Calibración de la confianza', 'Confidence calibration')} extra={<ChartLegend items={[{ label: stated, tone: 'reference' }, { label: actual, tone: 'main' }]} />}>
           <Box display="flex" flexDirection="column" gap={10}>
             <BarChart
               height={200}
@@ -91,17 +90,17 @@ export function RunScreen({ datasets, data, id }: { datasets: Dataset[]; data: R
                 values: bin.confidence === null || bin.accuracy === null ? null : [bin.confidence, bin.accuracy],
               }))}
             />
-            <Muted>
+            <MutedNote>
               {t(
                 'Si los aciertos quedan por debajo de la confianza, el modelo se cree más seguro de lo que acierta.',
                 'If accuracy is below confidence, the model is more confident than it is accurate.',
               )}
-            </Muted>
+            </MutedNote>
           </Box>
-        </Card>
-      </Columns>
+        </PanelCard>
+      </PanelColumns>
       <Box>
-        <Heading title={t('Esperado frente a predicho', 'Expected versus predicted')}>
+        <PanelHeading title={t('Esperado frente a predicho', 'Expected versus predicted')}>
           <Segmented
             label={t('Filtrar', 'Filter')}
             semantics="group"
@@ -116,7 +115,7 @@ export function RunScreen({ datasets, data, id }: { datasets: Dataset[]; data: R
               setPage(0);
             }}
           />
-        </Heading>
+        </PanelHeading>
         <DataTable<RunRow>
           label={t('Esperado frente a predicho', 'Expected versus predicted')}
           emptyLabel={t('Ningún correo en este filtro.', 'No emails in this filter.')}

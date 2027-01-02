@@ -1,9 +1,8 @@
 'use client';
 
-import { BarChart, BarRows, Box, Chip, ChartLegend, DataTable, KpiStrip } from '@kairo/ui';
+import { BarChart, BarRows, Box, Chip, ChartLegend, DataTable, KpiStrip, PanelCard, PanelColumns, PanelHeading } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns, Heading } from '@/components/parts';
 import { AI_FUNCTIONS, CATEGORIES, TYPES } from '@/lib/labels';
 import type { AiData } from '@/lib/data/types';
 
@@ -29,8 +28,8 @@ export function AiScreen({ data }: { data: AiData }) {
           { label: t('Corregidas por personas', 'Corrected by people'), value: format.percent((data.corrected / data.tickets30d) * 100, 1), note: t(`${data.corrected} de ${format.number(data.tickets30d)} en 30 días`, `${data.corrected} of ${format.number(data.tickets30d)} in 30 days`) },
         ]}
       />
-      <Columns min={380}>
-        <Card title={t('Llamadas por hora', 'Calls per hour')} extra={<ChartLegend items={[{ label: ok, tone: 'main' }, { label: failed, tone: 'error' }]} />}>
+      <PanelColumns min={380}>
+        <PanelCard title={t('Llamadas por hora', 'Calls per hour')} extra={<ChartLegend items={[{ label: ok, tone: 'main' }, { label: failed, tone: 'error' }]} />}>
           <BarChart
             stacked
             height={160}
@@ -47,8 +46,8 @@ export function AiScreen({ data }: { data: AiData }) {
               };
             })}
           />
-        </Card>
-        <Card title={t('Confianza al clasificar', 'Classification confidence')} note={t('Clasificaciones por rango, 24 horas', 'Classifications by range, 24 hours')}>
+        </PanelCard>
+        <PanelCard title={t('Confianza al clasificar', 'Classification confidence')} note={t('Clasificaciones por rango, 24 horas', 'Classifications by range, 24 hours')}>
           <BarChart
             height={160}
             summary={t('Clasificaciones por rango de confianza', 'Classifications by confidence range')}
@@ -61,10 +60,10 @@ export function AiScreen({ data }: { data: AiData }) {
               values: [count],
             }))}
           />
-        </Card>
-      </Columns>
+        </PanelCard>
+      </PanelColumns>
       <Box>
-        <Heading title={t('Por función y modelo', 'By function and model')} note={t('Últimas 24 horas', 'Last 24 hours')} />
+        <PanelHeading title={t('Por función y modelo', 'By function and model')} note={t('Últimas 24 horas', 'Last 24 hours')} />
         <DataTable<AiData['functions'][number]>
           label={t('Por función y modelo', 'By function and model')}
           emptyLabel={t('Sin datos', 'No data')}
@@ -86,7 +85,7 @@ export function AiScreen({ data }: { data: AiData }) {
         />
       </Box>
       <Box>
-        <Heading title={t('Lo que más corrigen las personas', 'What people correct most')} note={t(`${data.corrected} correcciones en 30 días`, `${data.corrected} corrections in 30 days`)} />
+        <PanelHeading title={t('Lo que más corrigen las personas', 'What people correct most')} note={t(`${data.corrected} correcciones en 30 días`, `${data.corrected} corrections in 30 days`)} />
         <BarRows
           label={t('Lo que más corrigen las personas', 'What people correct most')}
           rows={data.corrections.map((c) => ({

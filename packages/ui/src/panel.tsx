@@ -1,10 +1,9 @@
-'use client';
+import type { ReactNode } from 'react'
+import { tokens } from '@kairo/tokens'
+import { Box, Text } from './layout'
+import { SettingsCard } from './settings-row'
 
-import type { ReactNode } from 'react';
-import { tokens } from '@kairo/tokens';
-import { Box, SettingsCard, Text } from '@kairo/ui';
-
-export function Heading({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
+function PanelHeading({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
   return (
     <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={12} marginBottom={10}>
       <Box display="flex" flexWrap="wrap" alignItems="baseline" gap={10}>
@@ -22,13 +21,13 @@ export function Heading({ title, note, children }: { title: string; note?: strin
   );
 }
 
-export function Card({ title, note, extra, children }: { title: string; note?: string; extra?: ReactNode; children: ReactNode }) {
+function PanelCard({ title, note, extra, children }: { title: string; note?: string; extra?: ReactNode; children: ReactNode }) {
   return (
     <SettingsCard aria-label={title}>
       <Box>
-        <Heading title={title} note={note}>
+        <PanelHeading title={title} note={note}>
           {extra}
-        </Heading>
+        </PanelHeading>
         {children}
       </Box>
     </SettingsCard>
@@ -36,7 +35,7 @@ export function Card({ title, note, extra, children }: { title: string; note?: s
 }
 
 /** Cards side by side where they fit, one under the other where they do not. */
-export function Columns({ min = 340, children }: { min?: number; children: ReactNode[] }) {
+function PanelColumns({ min = 340, children }: { min?: number; children: ReactNode[] }) {
   return (
     <Box display="flex" flexWrap="wrap" alignItems="stretch" gap={12}>
       {children.map((child, index) => (
@@ -48,10 +47,12 @@ export function Columns({ min = 340, children }: { min?: number; children: React
   );
 }
 
-export function Muted({ children }: { children: ReactNode }) {
+function MutedNote({ children }: { children: ReactNode }) {
   return (
     <Text tag="p" display="block" margin={0} fontSize={12.5} color={tokens['text.tertiary']}>
       {children}
     </Text>
   );
 }
+
+export { PanelHeading, PanelCard, PanelColumns, MutedNote }

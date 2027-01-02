@@ -2,23 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Box,
-  Button,
-  DataTable,
-  EmptyState,
-  FilterPillSelect,
-  PageSearch,
-  PageToolbar,
-  Pagination,
-  RecordList,
-  Segmented,
-  StatusLabel,
-  Text,
-} from '@kairo/ui';
+import { Box, Button, DataTable, EmptyState, FilterPillSelect, PageSearch, PageToolbar, Pagination, RecordList, Segmented, StatusLabel, Text, MutedNote } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Muted } from '@/components/parts';
 import type { Account, Ticket } from '@/lib/data/types';
 
 const PAGE_SIZE = 15;
@@ -205,7 +191,7 @@ export function ConversationsScreen({ tickets, accounts }: { tickets: Ticket[]; 
                 ),
               }))}
             />
-          <Muted>{t('Kelan no muestra el texto de los mensajes.', 'Kelan does not show message text.')}</Muted>
+          <MutedNote>{t('Kelan no muestra el texto de los mensajes.', 'Kelan does not show message text.')}</MutedNote>
         </>
       ),
     };

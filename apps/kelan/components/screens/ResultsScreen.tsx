@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { tokens } from '@kairo/tokens';
-import { Box, Button, Checkbox, Chip, DataTable, FilterPillSelect, PageToolbar, Pressable, ProgressBar, Text } from '@kairo/ui';
+import { Box, Button, Checkbox, Chip, DataTable, FilterPillSelect, PageToolbar, Pressable, ProgressBar, Text, MutedNote } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Muted } from '@/components/parts';
 import type { Dataset, Run, RunsData } from '@/lib/data/types';
 
 export function ResultsScreen({ datasets, data }: { datasets: Dataset[]; data: RunsData }) {
@@ -39,7 +38,7 @@ export function ResultsScreen({ datasets, data }: { datasets: Dataset[]; data: R
           options={[{ value: 'all', label: t('Todos los conjuntos', 'All datasets') }, ...datasets.map((d) => ({ value: d.id, label: d.name }))]}
         />
         <Box marginLeft="auto" display="flex" alignItems="center" gap={12}>
-          <Muted>{message}</Muted>
+          <MutedNote>{message}</MutedNote>
           <Button variant="primary" disabled={!comparable} onPress={() => router.push(`/dashboard/results/compare/?a=${chosen[0]}&b=${chosen[1]}`)}>
             {t('Comparar', 'Compare')}
           </Button>

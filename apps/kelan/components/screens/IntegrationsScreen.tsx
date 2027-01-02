@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { DataTable, DataTableMainCell, PageSearch, PageToolbar, Segmented, StatusLabel } from '@kairo/ui';
+import { DataTable, DataTableMainCell, PageSearch, PageToolbar, Segmented, StatusLabel, MutedNote } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Muted } from '@/components/parts';
 import { CHANNEL_STATUS } from '@/lib/labels';
 import type { AccountsData, Channel } from '@/lib/data/types';
 
@@ -49,7 +48,7 @@ export function IntegrationsScreen({ channels, data }: { channels: Channel[]; da
           { id: 'last', header: t('Última sincronización', 'Last sync'), align: 'right', render: (c) => format.ago(c.lastSyncAt, data.asOf) },
         ]}
       />
-      <Muted>{t(`${rows.length} integraciones`, `${rows.length} integrations`)}</Muted>
+      <MutedNote>{t(`${rows.length} integraciones`, `${rows.length} integrations`)}</MutedNote>
     </Screen>
   );
 }

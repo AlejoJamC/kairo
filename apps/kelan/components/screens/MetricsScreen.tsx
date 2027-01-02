@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { BarChart, BarRows, Box, ChartLegend, DataTable, DataTableMainCell, FilterPillSelect, KpiStrip, RecordList } from '@kairo/ui';
+import { BarChart, BarRows, Box, ChartLegend, DataTable, DataTableMainCell, FilterPillSelect, KpiStrip, RecordList, PanelCard, PanelColumns, PanelHeading } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns, Heading } from '@/components/parts';
 import type { Account, MetricsData } from '@/lib/data/types';
 
 type Order = 'sla' | 'response' | 'csat' | 'tickets';
@@ -33,8 +32,8 @@ export function MetricsScreen({ metrics, accounts }: { metrics: MetricsData; acc
           { label: t('Satisfacción', 'Satisfaction'), value: format.number(metrics.csat, 1), note: t(`de 5, con ${metrics.csatAnswers} respuestas`, `out of 5, ${metrics.csatAnswers} answers`) },
         ]}
       />
-      <Columns min={420}>
-        <Card
+      <PanelColumns min={420}>
+        <PanelCard
           title={t('Tickets por semana', 'Tickets per week')}
           extra={<ChartLegend items={[{ label: received, tone: 'reference' }, { label: resolved, tone: 'main' }]} />}
         >
@@ -50,8 +49,8 @@ export function MetricsScreen({ metrics, accounts }: { metrics: MetricsData; acc
               values: [week.received, week.resolved],
             }))}
           />
-        </Card>
-        <Card title={t('Satisfacción', 'Satisfaction')} note={t('Puntaje y cantidad de respuestas', 'Score and number of answers')}>
+        </PanelCard>
+        <PanelCard title={t('Satisfacción', 'Satisfaction')} note={t('Puntaje y cantidad de respuestas', 'Score and number of answers')}>
           <Box display="flex" flexDirection="column" gap={16}>
             <BarRows
               label={t('Respuestas por puntaje', 'Answers by score')}
@@ -67,10 +66,10 @@ export function MetricsScreen({ metrics, accounts }: { metrics: MetricsData; acc
                 }))}
               />
           </Box>
-        </Card>
-      </Columns>
+        </PanelCard>
+      </PanelColumns>
       <Box>
-        <Heading title={t('Por cuenta', 'By account')}>
+        <PanelHeading title={t('Por cuenta', 'By account')}>
           <FilterPillSelect
             label={t('Ordenar por', 'Sort by')}
             value={order}
@@ -82,7 +81,7 @@ export function MetricsScreen({ metrics, accounts }: { metrics: MetricsData; acc
               { value: 'tickets', label: 'Tickets' },
             ]}
           />
-        </Heading>
+        </PanelHeading>
         <DataTable<Account>
           label={t('Por cuenta', 'By account')}
           emptyLabel={t('Sin cuentas', 'No accounts')}

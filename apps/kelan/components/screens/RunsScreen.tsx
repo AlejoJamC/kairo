@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { tokens } from '@kairo/tokens';
-import { Box, Button, ChoiceRow, DataTable, ProgressBar, StatusLabel, Text } from '@kairo/ui';
+import { Box, Button, ChoiceRow, DataTable, ProgressBar, StatusLabel, Text, CellGrid, PanelCard, PanelColumns, PanelHeading, MutedNote } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns, Heading, Muted } from '@/components/parts';
 import { CATEGORIES } from '@/lib/labels';
 import type { Dataset, RunRow, RunsData } from '@/lib/data/types';
 
@@ -33,8 +32,8 @@ export function RunsScreen({ datasets, data }: { datasets: Dataset[]; data: Runs
 
   return (
     <Screen title={t('Ejecuciones', 'Runs')} description={t('Elija un conjunto y los objetivos que quiere medir.', 'Choose a dataset and the targets you want to measure.')}>
-      <Columns min={260}>
-        <Card title={t('Conjunto de datos', 'Dataset')}>
+      <PanelColumns min={260}>
+        <PanelCard title={t('Conjunto de datos', 'Dataset')}>
           <Box role="radiogroup" aria-label={t('Conjunto de datos', 'Dataset')} display="flex" flexDirection="column" gap={8}>
             {datasets.map((dataset) => (
               <ChoiceRow
@@ -48,8 +47,8 @@ export function RunsScreen({ datasets, data }: { datasets: Dataset[]; data: Runs
               />
             ))}
           </Box>
-        </Card>
-        <Card title={t('Objetivos', 'Targets')}>
+        </PanelCard>
+        <PanelCard title={t('Objetivos', 'Targets')}>
           <Box role="group" aria-label={t('Objetivos', 'Targets')} display="flex" flexDirection="column" gap={8}>
             {data.targets.map((target) => (
               <ChoiceRow
@@ -61,14 +60,14 @@ export function RunsScreen({ datasets, data }: { datasets: Dataset[]; data: Runs
               />
             ))}
           </Box>
-        </Card>
-        <Card title={t('Temperatura', 'Temperature')}>
+        </PanelCard>
+        <PanelCard title={t('Temperatura', 'Temperature')}>
           <Box display="flex" flexDirection="column" gap={12}>
             <Box display="flex" alignItems="center" gap={10}>
               <Text fontSize={36} fontWeight={600} color={tokens['text.primary']}>
                 0
               </Text>
-              <Muted>{t('Fija. No se puede cambiar.', 'Fixed. It cannot be changed.')}</Muted>
+              <MutedNote>{t('Fija. No se puede cambiar.', 'Fixed. It cannot be changed.')}</MutedNote>
             </Box>
             <Box alignSelf="flex-start">
               <Button variant="primary" disabled={!datasetId || targets.length === 0} onPress={() => setStarted({ datasetId, targets })}>
@@ -76,36 +75,32 @@ export function RunsScreen({ datasets, data }: { datasets: Dataset[]; data: Runs
               </Button>
             </Box>
           </Box>
-        </Card>
-      </Columns>
+        </PanelCard>
+      </PanelColumns>
       <Box>
-        <Heading title={`${started ? t('En curso', 'In progress') : t('Última ejecución', 'Latest run')}: ${shownDataset?.name ?? ''}`}>
+        <PanelHeading title={`${started ? t('En curso', 'In progress') : t('Última ejecución', 'Latest run')}: ${shownDataset?.name ?? ''}`}>
           {!started && latest && (
             <Button onPress={() => router.push(`/dashboard/results/run/?id=${latest.id}`)}>{t('Ver resultados', 'See results')}</Button>
           )}
-        </Heading>
+        </PanelHeading>
         <Box display="flex" flexDirection="column" gap={12}>
           {shownTargets.map((id) => (
             <ProgressBar key={id} label={targetName(id)} status={`${targetName(id)} · ${processed} / ${total}`} value={total ? processed / total : 0} />
           ))}
         </Box>
       </Box>
-      <Columns min={380}>
-        <Card title={t('Correo por correo', 'Email by email')} note={shownTargets[0] ? targetName(shownTargets[0]) : undefined}>
+      <PanelColumns min={380}>
+        <PanelCard title={t('Correo por correo', 'Email by email')} note={shownTargets[0] ? targetName(shownTargets[0]) : undefined}>
           <Box display="flex" flexDirection="column" gap={12}>
-            <Box display="flex" flexWrap="wrap" gap={4} role="img" aria-label={t(`${processed} de ${total} correos procesados`, `${processed} of ${total} emails processed`)}>
-              {cells.map((cell, index) => (
-                <Box key={index} width={14} height={14} borderRadius={3} backgroundColor={CELL_COLOR[cell]} />
-              ))}
-            </Box>
+            <CellGrid label={t(`${processed} de ${total} correos procesados`, `${processed} of ${total} emails processed`)} colors={cells.map((cell) => CELL_COLOR[cell])} />
             <Box display="flex" flexWrap="wrap" gap={14}>
               <StatusLabel tone="ok">{t('Procesado', 'Processed')}</StatusLabel>
               <StatusLabel tone="bad">{t('Sin respuesta', 'No response')}</StatusLabel>
               <StatusLabel tone="off">{t('Pendiente', 'Pending')}</StatusLabel>
             </Box>
           </Box>
-        </Card>
-        <Card title={t('Últimos procesados', 'Latest processed')}>
+        </PanelCard>
+        <PanelCard title={t('Últimos procesados', 'Latest processed')}>
           <DataTable<RunRow>
             label={t('Últimos procesados', 'Latest processed')}
             emptyLabel={t('Esperando el primer correo.', 'Waiting for the first email.')}
@@ -117,8 +112,8 @@ export function RunsScreen({ datasets, data }: { datasets: Dataset[]; data: Runs
               { id: 'confidence', header: t('Confianza', 'Confidence'), align: 'right', render: (row) => format.number(row.confidence, 2) },
             ]}
           />
-        </Card>
-      </Columns>
+        </PanelCard>
+      </PanelColumns>
     </Screen>
   );
 }

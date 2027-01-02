@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Box, Button, DataTable, DetailSection, KpiStrip, MiniBars, PropRow, RecordList, Segmented } from '@kairo/ui';
+import { Box, Button, DataTable, DetailSection, KpiStrip, MiniBars, PropRow, RecordList, Segmented, PanelCard, PanelColumns } from '@kairo/ui';
 import { useRouter } from 'next/navigation';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns } from '@/components/parts';
 import { ERROR_KINDS } from '@/lib/labels';
 import type { AccountsData, ErrorGroup, ErrorKind, ErrorsData } from '@/lib/data/types';
 
@@ -42,13 +41,13 @@ export function ErrorsScreen({ data, accounts }: { data: ErrorsData; accounts: A
           note: t(`${format.number(count(id))} de ${format.number(data.totals[id])}`, `${format.number(count(id))} of ${format.number(data.totals[id])}`),
         }))}
       />
-      <Columns min={240}>
+      <PanelColumns min={240}>
         {KINDS.map((id) => (
-          <Card key={id} title={ERROR_KINDS[id][lang]}>
+          <PanelCard key={id} title={ERROR_KINDS[id][lang]}>
             {trend(hourly(id), 220, 34, t(`${ERROR_KINDS[id].es}: errores por hora`, `${ERROR_KINDS[id].en}: errors per hour`))}
-          </Card>
+          </PanelCard>
         ))}
-      </Columns>
+      </PanelColumns>
       <Segmented
         label={t('Origen', 'Source')}
         semantics="group"

@@ -125,3 +125,4 @@ export * from './checkbox'
 export * from './file-drop'
 export * from './detail-panel'
 export * from './bar-chart'
+export * from "./panel";

@@ -68,3 +68,16 @@ function ProgressBar({ value, label, status, running, error, hideLegend, valueTe
 
 export { ProgressBar }
 export type { ProgressBarProps }
+
+/** One square per item of a run, colored by how it ended. */
+function CellGrid({ label, colors }: { label: string; colors: readonly string[] }) {
+  return (
+    <Box display="flex" flexWrap="wrap" gap={4} role="img" aria-label={label}>
+      {colors.map((color, index) => (
+        <Box key={index} width={14} height={14} borderRadius={3} backgroundColor={color} />
+      ))}
+    </Box>
+  )
+}
+
+export { CellGrid }

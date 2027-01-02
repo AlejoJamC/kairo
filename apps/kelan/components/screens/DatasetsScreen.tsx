@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Box, Button, Chip, DataTable, Field, FileDrop, Moment, PlainInput } from '@kairo/ui';
+import { Box, Button, Chip, DataTable, Field, FileDrop, Moment, PlainInput, PanelCard, PanelColumns } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Card, Columns } from '@/components/parts';
 import type { Dataset, Run } from '@/lib/data/types';
 
 export function DatasetsScreen({ datasets, runs }: { datasets: Dataset[]; runs: Run[] }) {
@@ -40,8 +39,8 @@ export function DatasetsScreen({ datasets, runs }: { datasets: Dataset[]; runs: 
       action={uploading ? undefined : <Button variant="primary" onPress={() => setUploading(true)}>{t('Subir conjunto', 'Upload dataset')}</Button>}
     >
       {uploading && (
-        <Card title={t('Subir conjunto', 'Upload dataset')}>
-          <Columns min={280}>
+        <PanelCard title={t('Subir conjunto', 'Upload dataset')}>
+          <PanelColumns min={280}>
             <FileDrop
               onFile={setFile}
               onRemove={() => setFile(null)}
@@ -69,8 +68,8 @@ export function DatasetsScreen({ datasets, runs }: { datasets: Dataset[]; runs: 
                 <Button onPress={close}>{t('Cancelar', 'Cancel')}</Button>
               </Box>
             </Box>
-          </Columns>
-        </Card>
+          </PanelColumns>
+        </PanelCard>
       )}
       {rows.length === 0 ? (
         <Moment

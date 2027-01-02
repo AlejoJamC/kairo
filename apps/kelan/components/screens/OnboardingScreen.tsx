@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { tokens } from '@kairo/tokens';
-import { Box, Button, DataTable, DataTableMainCell, ProgressBar, Segmented, SettingsCard, Text } from '@kairo/ui';
+import { Box, Button, DataTable, DataTableMainCell, ProgressBar, Segmented, SettingsCard, Text, PanelHeading, MutedNote } from '@kairo/ui';
 import { useKelan } from '@/components/KelanProvider';
 import { Screen } from '@/components/Screen';
-import { Heading, Muted } from '@/components/parts';
 import { PLANS, SECTORS } from '@/lib/labels';
 import type { Account, AccountsData } from '@/lib/data/types';
 
@@ -69,11 +68,11 @@ export function OnboardingScreen({ data }: { data: AccountsData }) {
                   {s[lang]}
                 </Text>
                 {index > 0 && (
-                  <Muted>
+                  <MutedNote>
                     {median(index) === 0
                       ? t('Mediana: el mismo día que el paso anterior', 'Median: same day as the previous step')
                       : t(`Mediana: ${days(median(index))} después del paso anterior`, `Median: ${days(median(index))} after the previous step`)}
-                  </Muted>
+                  </MutedNote>
                 )}
                 {lost > 0 && (
                   <Box marginLeft="auto">
@@ -90,14 +89,14 @@ export function OnboardingScreen({ data }: { data: AccountsData }) {
                 <Text fontSize={24} fontWeight={600} color={tokens['text.primary']} whiteSpace="nowrap">
                   {format.percent(ratio * 100)}
                 </Text>
-                <Muted>{t(`${counts[index]} cuentas`, `${counts[index]} accounts`)}</Muted>
+                <MutedNote>{t(`${counts[index]} cuentas`, `${counts[index]} accounts`)}</MutedNote>
               </Box>
             </SettingsCard>
           );
         })}
       </Box>
       <Box>
-        <Heading title={t(`Se detuvieron después de «${STEPS[step]!.es}»`, `Stopped after “${STEPS[step]!.en}”`)} />
+        <PanelHeading title={t(`Se detuvieron después de «${STEPS[step]!.es}»`, `Stopped after “${STEPS[step]!.en}”`)} />
         <DataTable<Account>
           label={t('Cuentas detenidas', 'Stopped accounts')}
           emptyLabel={t('Ninguna cuenta se detuvo en este paso.', 'No accounts stopped at this step.')}
